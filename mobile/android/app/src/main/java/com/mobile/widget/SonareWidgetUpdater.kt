@@ -5,21 +5,51 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.view.View
 import android.widget.RemoteViews
 import com.mobile.MainActivity
 import com.mobile.R
 import com.mobile.player.SonarePlaybackService
 
 /**
- * Renders RemoteViews and binds pending intents for Sonare's home-screen widgets.
+ * Renders RemoteViews and binds pending intents for Sonare's home-screen widgets: the 2 x 1 small
+ * one and the resizable player widget with the queue (design: "Sonare home-screen widget").
  */
 object SonareWidgetUpdater {
   const val ACTION_PLAY_PAUSE = "com.mobile.widget.PLAY_PAUSE"
   const val ACTION_NEXT = "com.mobile.widget.NEXT"
   const val ACTION_PREVIOUS = "com.mobile.widget.PREVIOUS"
   const val ACTION_LIKE = "com.mobile.widget.LIKE"
+  const val ACTION_REWIND = "com.mobile.widget.REWIND"
+  const val ACTION_FORWARD = "com.mobile.widget.FORWARD"
+  const val ACTION_SHUFFLE = "com.mobile.widget.SHUFFLE"
+  const val ACTION_REPEAT = "com.mobile.widget.REPEAT"
 
-  val WIDGET_ACTIONS = setOf(ACTION_PLAY_PAUSE, ACTION_NEXT, ACTION_PREVIOUS, ACTION_LIKE)
+  /** A queue row tapped; carries [EXTRA_QUEUE_INDEX] and [EXTRA_TRACK_ID]. */
+  const val ACTION_PLAY_AT = "com.mobile.widget.PLAY_AT"
+  const val EXTRA_QUEUE_INDEX = "com.mobile.widget.QUEUE_INDEX"
+  const val EXTRA_TRACK_ID = "com.mobile.widget.TRACK_ID"
+
+  val WIDGET_ACTIONS =
+    setOf(
+      ACTION_PLAY_PAUSE,
+      ACTION_NEXT,
+      ACTION_PREVIOUS,
+      ACTION_LIKE,
+      ACTION_REWIND,
+      ACTION_FORWARD,
+      ACTION_SHUFFLE,
+      ACTION_REPEAT,
+      ACTION_PLAY_AT,
+    )
+
+  /** The playing song's queue position the queue lists were last scrolled to the top for. */
+  private var scrolledFor: Int? = null
 
   fun updateAll(context: Context, state: WidgetState) {
     val manager = AppWidgetManager.getInstance(context) ?: return
@@ -33,15 +63,27 @@ object SonareWidgetUpdater {
     }
   }
 
+  /** JS sent a new queue ([WidgetStorage.saveQueue]): redraw the widgets and reload the queue lists. */
+  fun queueChanged(context: Context) {
+    val manager = AppWidgetManager.getInstance(context) ?: return
+    updateAll(context, currentState(context))
+    val largeIds = manager.getAppWidgetIds(ComponentName(context, SonareWidgetLarge::class.java))
+    if (largeIds != null && largeIds.isNotEmpty()) {
+      @Suppress("DEPRECATION")
+      manager.notifyAppWidgetViewDataChanged(largeIds, R.id.widget_large_queue)
+    }
+  }
+
   fun updateSmallWidgets(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
-    val state = SonarePlaybackService.currentWidgetState ?: WidgetStorage.loadState(context)
-    updateSmall(context, manager, appWidgetIds, state)
+    updateSmall(context, manager, appWidgetIds, currentState(context))
   }
 
   fun updateLargeWidgets(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
-    val state = SonarePlaybackService.currentWidgetState ?: WidgetStorage.loadState(context)
-    updateLarge(context, manager, appWidgetIds, state)
+    updateLarge(context, manager, appWidgetIds, currentState(context))
   }
+
+  private fun currentState(context: Context): WidgetState =
+    SonarePlaybackService.currentWidgetState ?: WidgetStorage.loadState(context)
 
   private fun updateSmall(
     context: Context,
@@ -50,39 +92,31 @@ object SonareWidgetUpdater {
     state: WidgetState,
   ) {
     val views = RemoteViews(context.packageName, R.layout.widget_small)
+    val queue = WidgetStorage.queue(context)
     val openApp = activityIntent(context, 100)
     val live = state.hasTrack && SonarePlaybackService.instance != null
 
     views.setOnClickPendingIntent(R.id.widget_small_root, openApp)
     views.setOnClickPendingIntent(R.id.widget_small_artwork, openApp)
+    views.setInt(R.id.widget_small_play_pause, "setBackgroundResource", playBackground(queue.gold))
+    views.setInt(R.id.widget_small_play_pause, "setColorFilter", WidgetColors.ON_ACCENT)
+
+    val playing = live && state.isPlaying
+    views.setImageViewResource(
+      R.id.widget_small_play_pause,
+      if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+    )
+    views.setContentDescription(R.id.widget_small_play_pause, if (playing) "Pause" else "Play")
 
     if (live) {
-      views.setImageViewResource(
-        R.id.widget_small_play_pause,
-        if (state.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
-      )
-      views.setOnClickPendingIntent(
-        R.id.widget_small_play_pause,
-        buttonIntent(context, ACTION_PLAY_PAUSE, 101),
-      )
-      views.setOnClickPendingIntent(
-        R.id.widget_small_next,
-        buttonIntent(context, ACTION_NEXT, 102),
-      )
+      views.setOnClickPendingIntent(R.id.widget_small_play_pause, buttonIntent(context, ACTION_PLAY_PAUSE, 101))
+      views.setOnClickPendingIntent(R.id.widget_small_next, buttonIntent(context, ACTION_NEXT, 102))
     } else {
-      views.setImageViewResource(R.id.widget_small_play_pause, R.drawable.ic_widget_play)
       views.setOnClickPendingIntent(R.id.widget_small_play_pause, openApp)
       views.setOnClickPendingIntent(R.id.widget_small_next, openApp)
     }
 
-    if (state.artworkBitmap != null) {
-      val density = context.resources.displayMetrics.density
-      val rounded = WidgetStorage.roundCorners(state.artworkBitmap, 8f * density)
-      views.setImageViewBitmap(R.id.widget_small_artwork, rounded)
-    } else {
-      views.setImageViewResource(R.id.widget_small_artwork, R.drawable.widget_artwork_placeholder)
-    }
-
+    setArtwork(context, views, R.id.widget_small_artwork, state, 10f)
     manager.updateAppWidget(appWidgetIds, views)
   }
 
@@ -92,67 +126,169 @@ object SonareWidgetUpdater {
     appWidgetIds: IntArray,
     state: WidgetState,
   ) {
+    val queue = WidgetStorage.queue(context)
+    // A new song: the lists go back to the top, where it sits (one played song above it).
+    val scroll = queue.index != scrolledFor
+    scrolledFor = queue.index
+    for (id in appWidgetIds) {
+      // The portrait height; the launcher sends it when the widget is placed or resized.
+      val heightDp = manager.getAppWidgetOptions(id)?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
+      val layout = WidgetLayouts.forHeight(heightDp)
+      val showPlayed = WidgetLayouts.showsPlayed(heightDp)
+      manager.updateAppWidget(id, largeViews(context, id, state, queue, layout, showPlayed, scroll))
+    }
+  }
+
+  private fun largeViews(
+    context: Context,
+    appWidgetId: Int,
+    state: WidgetState,
+    queue: WidgetQueue,
+    layout: WidgetLayout,
+    showPlayed: Boolean,
+    scroll: Boolean,
+  ): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.widget_large)
     val openApp = activityIntent(context, 200)
     // The last song stays on show after the player is gone (or a reboot); its buttons then open the app.
     val live = state.hasTrack && SonarePlaybackService.instance != null
+    val accent = WidgetColors.accent(queue.gold)
 
     views.setOnClickPendingIntent(R.id.widget_large_root, openApp)
     views.setOnClickPendingIntent(R.id.widget_large_artwork, openApp)
 
+    // Song
     if (state.hasTrack) {
-      views.setTextViewText(R.id.widget_large_title, state.title ?: "Unknown Title")
+      views.setTextViewText(R.id.widget_large_title, state.title ?: "Unknown title")
       views.setTextViewText(R.id.widget_large_artist, state.artist ?: "")
+      views.setViewVisibility(R.id.widget_large_source, View.VISIBLE)
+      views.setImageViewResource(
+        R.id.widget_large_source,
+        if (queue.gold) R.drawable.ic_widget_phone else R.drawable.ic_widget_cloud,
+      )
+      views.setInt(R.id.widget_large_source, "setColorFilter", accent)
+      views.setViewVisibility(R.id.widget_large_heart, View.VISIBLE)
     } else {
-      views.setTextViewText(R.id.widget_large_title, "Sonare")
-      views.setTextViewText(R.id.widget_large_artist, "No track playing")
+      views.setTextViewText(R.id.widget_large_title, "Nothing playing")
+      views.setTextViewText(R.id.widget_large_artist, "Tap to open Sonare")
+      views.setViewVisibility(R.id.widget_large_source, View.GONE)
+      views.setViewVisibility(R.id.widget_large_heart, View.INVISIBLE)
+    }
+    setArtwork(context, views, R.id.widget_large_artwork, state, 14f)
+
+    // Buttons
+    val playing = live && state.isPlaying
+    views.setImageViewResource(
+      R.id.widget_large_play_pause,
+      if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+    )
+    views.setContentDescription(R.id.widget_large_play_pause, if (playing) "Pause" else "Play")
+    views.setInt(R.id.widget_large_play_pause, "setBackgroundResource", playBackground(queue.gold))
+    views.setInt(R.id.widget_large_play_pause, "setColorFilter", WidgetColors.ON_ACCENT)
+
+    views.setImageViewResource(
+      R.id.widget_large_heart,
+      if (state.liked) R.drawable.ic_widget_heart_filled else R.drawable.ic_widget_heart,
+    )
+    views.setInt(R.id.widget_large_heart, "setColorFilter", if (state.liked) accent else WidgetColors.MUTED)
+    views.setContentDescription(
+      R.id.widget_large_heart,
+      if (state.liked) "Remove from Liked Songs" else "Add to Liked Songs",
+    )
+
+    val seek = if (queue.seekStep > 0) View.VISIBLE else View.GONE
+    views.setViewVisibility(R.id.widget_large_rewind, seek)
+    views.setViewVisibility(R.id.widget_large_forward, seek)
+    views.setContentDescription(R.id.widget_large_rewind, "Back ${queue.seekStep} seconds")
+    views.setContentDescription(R.id.widget_large_forward, "Forward ${queue.seekStep} seconds")
+
+    // Nothing to play: the song buttons fade back.
+    val alpha = if (state.hasTrack) 255 else 90
+    for (button in listOf(R.id.widget_large_previous, R.id.widget_large_rewind, R.id.widget_large_forward, R.id.widget_large_next)) {
+      views.setInt(button, "setImageAlpha", alpha)
     }
 
-    if (live) {
-      views.setImageViewResource(
-        R.id.widget_large_play_pause,
-        if (state.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+    val buttons =
+      listOf(
+        R.id.widget_large_previous to ACTION_PREVIOUS,
+        R.id.widget_large_rewind to ACTION_REWIND,
+        R.id.widget_large_play_pause to ACTION_PLAY_PAUSE,
+        R.id.widget_large_forward to ACTION_FORWARD,
+        R.id.widget_large_next to ACTION_NEXT,
+        R.id.widget_large_heart to ACTION_LIKE,
+        R.id.widget_large_shuffle to ACTION_SHUFFLE,
+        R.id.widget_large_repeat to ACTION_REPEAT,
+        R.id.widget_large_next_row to ACTION_NEXT,
       )
-      views.setImageViewResource(
-        R.id.widget_large_heart,
-        if (state.liked) R.drawable.ic_widget_heart_filled else R.drawable.ic_widget_heart,
-      )
-
-      views.setOnClickPendingIntent(
-        R.id.widget_large_previous,
-        buttonIntent(context, ACTION_PREVIOUS, 201),
-      )
-      views.setOnClickPendingIntent(
-        R.id.widget_large_play_pause,
-        buttonIntent(context, ACTION_PLAY_PAUSE, 202),
-      )
-      views.setOnClickPendingIntent(
-        R.id.widget_large_next,
-        buttonIntent(context, ACTION_NEXT, 203),
-      )
-      views.setOnClickPendingIntent(
-        R.id.widget_large_heart,
-        buttonIntent(context, ACTION_LIKE, 204),
-      )
-    } else {
-      views.setImageViewResource(R.id.widget_large_play_pause, R.drawable.ic_widget_play)
-      views.setImageViewResource(R.id.widget_large_heart, R.drawable.ic_widget_heart)
-
-      views.setOnClickPendingIntent(R.id.widget_large_previous, openApp)
-      views.setOnClickPendingIntent(R.id.widget_large_play_pause, openApp)
-      views.setOnClickPendingIntent(R.id.widget_large_next, openApp)
-      views.setOnClickPendingIntent(R.id.widget_large_heart, openApp)
+    buttons.forEachIndexed { i, (view, action) ->
+      views.setOnClickPendingIntent(view, if (live) buttonIntent(context, action, 201 + i) else openApp)
     }
 
+    // What fits under the player
+    views.setViewVisibility(R.id.widget_large_next_section, if (layout == WidgetLayout.NEXT) View.VISIBLE else View.GONE)
+    views.setViewVisibility(R.id.widget_large_queue_section, if (layout == WidgetLayout.QUEUE) View.VISIBLE else View.GONE)
+
+    if (layout == WidgetLayout.NEXT) {
+      val next = queue.next
+      val text: CharSequence =
+        when {
+          !state.hasTrack || queue.items.isEmpty() -> "Queue is empty"
+          next == null -> "End of queue"
+          else ->
+            SpannableStringBuilder(next.title).apply {
+              if (next.artist.isNotEmpty()) {
+                val start = length
+                append(" · ").append(next.artist)
+                setSpan(ForegroundColorSpan(WidgetColors.MUTED), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+              }
+            }
+        }
+      views.setTextViewText(R.id.widget_large_next_title, text)
+      views.setTextViewText(R.id.widget_large_next_duration, next?.let { WidgetLayouts.duration(it.durationMs) } ?: "")
+    }
+
+    if (layout == WidgetLayout.QUEUE) {
+      views.setTextViewText(R.id.widget_large_counter, queue.counter)
+      views.setTextViewText(
+        R.id.widget_large_time_left,
+        if (queue.timeLeft.isNotEmpty() && queue.counter.isNotEmpty()) " · ${queue.timeLeft}" else "",
+      )
+      views.setInt(R.id.widget_large_shuffle, "setColorFilter", if (queue.shuffle) accent else WidgetColors.MUTED)
+      views.setContentDescription(R.id.widget_large_shuffle, if (queue.shuffle) "Shuffle: on" else "Shuffle: off")
+      views.setImageViewResource(
+        R.id.widget_large_repeat,
+        if (queue.repeat == "one") R.drawable.ic_widget_repeat_one else R.drawable.ic_widget_repeat,
+      )
+      views.setInt(R.id.widget_large_repeat, "setColorFilter", if (queue.repeat != "off") accent else WidgetColors.MUTED)
+      views.setContentDescription(R.id.widget_large_repeat, "Repeat: ${queue.repeat}")
+
+      val adapter =
+        Intent(context, SonareWidgetQueueService::class.java).apply {
+          putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+          putExtra(SonareWidgetQueueService.EXTRA_SHOW_PLAYED, showPlayed)
+          // One list per widget and size: the launcher tells adapters apart by their intent's data.
+          data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+        }
+      @Suppress("DEPRECATION")
+      views.setRemoteAdapter(R.id.widget_large_queue, adapter)
+      views.setEmptyView(R.id.widget_large_queue, R.id.widget_large_queue_empty)
+      views.setPendingIntentTemplate(R.id.widget_large_queue, rowTemplate(context, live))
+      if (scroll) views.setScrollPosition(R.id.widget_large_queue, 0)
+    }
+
+    return views
+  }
+
+  private fun playBackground(gold: Boolean) =
+    if (gold) R.drawable.widget_play_bg_gold else R.drawable.widget_play_bg_green
+
+  private fun setArtwork(context: Context, views: RemoteViews, viewId: Int, state: WidgetState, radiusDp: Float) {
     if (state.artworkBitmap != null) {
       val density = context.resources.displayMetrics.density
-      val rounded = WidgetStorage.roundCorners(state.artworkBitmap, 10f * density)
-      views.setImageViewBitmap(R.id.widget_large_artwork, rounded)
+      views.setImageViewBitmap(viewId, WidgetStorage.roundCorners(state.artworkBitmap, radiusDp * density))
     } else {
-      views.setImageViewResource(R.id.widget_large_artwork, R.drawable.widget_artwork_placeholder)
+      views.setImageViewResource(viewId, R.drawable.widget_artwork_placeholder)
     }
-
-    manager.updateAppWidget(appWidgetIds, views)
   }
 
   /** A button press, delivered to [SonareWidgetReceiver]. */
@@ -166,15 +302,31 @@ object SonareWidgetUpdater {
     )
   }
 
-  private fun activityIntent(context: Context, requestCode: Int): PendingIntent {
-    val intent = Intent(context, MainActivity::class.java).apply {
+  /**
+   * What a queue row tap sends; each row fills in its index and song. Mutable so the fill-in can
+   * add them. While the player is gone, a tap opens the app.
+   */
+  private fun rowTemplate(context: Context, live: Boolean): PendingIntent {
+    val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+    val flags = PendingIntent.FLAG_UPDATE_CURRENT or mutable
+    return if (live) {
+      val intent = Intent(context, SonareWidgetReceiver::class.java).setAction(ACTION_PLAY_AT)
+      PendingIntent.getBroadcast(context, 230, intent, flags)
+    } else {
+      PendingIntent.getActivity(context, 231, appIntent(context), flags)
+    }
+  }
+
+  private fun appIntent(context: Context) =
+    Intent(context, MainActivity::class.java).apply {
       addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-    return PendingIntent.getActivity(
+
+  private fun activityIntent(context: Context, requestCode: Int): PendingIntent =
+    PendingIntent.getActivity(
       context,
       requestCode,
-      intent,
+      appIntent(context),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
-  }
 }

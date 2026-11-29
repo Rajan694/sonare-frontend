@@ -26,6 +26,10 @@ import com.mobile.player.dsp.AudioEffects
 import com.mobile.player.dsp.DspSettings
 import com.mobile.player.dsp.LevelMeter
 import com.mobile.player.dsp.SpatialEffects
+import com.mobile.widget.SonareWidgetUpdater
+import com.mobile.widget.WidgetQueue
+import com.mobile.widget.WidgetQueueItem
+import com.mobile.widget.WidgetStorage
 
 /**
  * JS face of [SonarePlaybackService]. Talks to the service through a MediaController, which
@@ -78,8 +82,15 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
           }
         controller = c
         c.addListener(listener)
-        RemoteCommands.listener = { command ->
-          emit(EVENT_REMOTE, Arguments.createMap().apply { putString("command", command) })
+        RemoteCommands.listener = { command, index, id ->
+          emit(
+            EVENT_REMOTE,
+            Arguments.createMap().apply {
+              putString("command", command)
+              if (index >= 0) putInt("index", index)
+              if (id != null) putString("id", id)
+            },
+          )
         }
         EngineEvents.advanceListener = { mediaId ->
           emit(EVENT_ADVANCE, Arguments.createMap().apply { putString("mediaId", mediaId) })
@@ -294,6 +305,40 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
   @ReactMethod
   fun setLiked(liked: Boolean) {
     SonarePlaybackService.setLiked(context, liked)
+  }
+
+  /** The queue the player widget lists (a window around the playing song) and its header and buttons. */
+  @ReactMethod
+  fun setWidgetQueue(options: ReadableMap) {
+    val array = options.getArray("items")
+    val items =
+      (0 until (array?.size() ?: 0)).mapNotNull { i ->
+        val item = array?.getMap(i) ?: return@mapNotNull null
+        WidgetQueueItem(
+          id = item.getString("id") ?: return@mapNotNull null,
+          title = item.getString("title") ?: "",
+          artist = item.getString("artist") ?: "",
+          durationMs = if (item.hasKey("durationMs")) item.getDouble("durationMs").toLong() else 0L,
+        )
+      }
+    fun int(key: String, fallback: Int) = if (options.hasKey(key)) options.getInt(key) else fallback
+    fun bool(key: String) = options.hasKey(key) && options.getBoolean(key)
+    val queue =
+      WidgetQueue(
+        items = items,
+        offset = int("offset", 0),
+        index = int("index", 0),
+        total = int("total", items.size),
+        timeLeft = if (options.hasKey("timeLeft")) options.getString("timeLeft") ?: "" else "",
+        gold = bool("gold"),
+        shuffle = bool("shuffle"),
+        repeat = if (options.hasKey("repeat")) options.getString("repeat") ?: "off" else "off",
+        seekStep = int("seekStep", 10),
+      )
+    main.post {
+      WidgetStorage.saveQueue(context, queue)
+      SonareWidgetUpdater.queueChanged(context)
+    }
   }
 
   /** The phone's media volume (0 = silent), so the app can say why nothing is heard. */

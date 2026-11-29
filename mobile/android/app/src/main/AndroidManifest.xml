@@ -67,6 +67,12 @@
         android:name=".widget.SonareWidgetReceiver"
         android:exported="false" />
 
+      <!-- The player widget's queue rows; only the launcher (holding BIND_REMOTEVIEWS) may bind it. -->
+      <service
+        android:name=".widget.SonareWidgetQueueService"
+        android:exported="false"
+        android:permission="android.permission.BIND_REMOTEVIEWS" />
+
       <receiver
         android:name=".widget.SonareWidgetLarge"
         android:label="@string/widget_large_name"

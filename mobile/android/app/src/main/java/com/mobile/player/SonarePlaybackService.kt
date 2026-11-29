@@ -157,8 +157,11 @@ class SonarePlaybackService : MediaSessionService() {
 
   override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
-  /** A widget button ([SonareWidgetReceiver]); play/pause goes the forwarding player's way, so fades apply. */
-  fun handleWidgetAction(action: String) {
+  /**
+   * A widget button or queue row ([SonareWidgetReceiver]). Play/pause goes the forwarding player's
+   * way, so fades apply; the rest go to JS, which owns the queue and the seek step.
+   */
+  fun handleWidgetAction(action: String, intent: Intent) {
     val eng = engine ?: return
     if (eng.active.mediaItemCount == 0) return
 
@@ -170,6 +173,15 @@ class SonarePlaybackService : MediaSessionService() {
       SonareWidgetUpdater.ACTION_NEXT -> RemoteCommands.send("next")
       SonareWidgetUpdater.ACTION_PREVIOUS -> RemoteCommands.send("previous")
       SonareWidgetUpdater.ACTION_LIKE -> RemoteCommands.send("like")
+      SonareWidgetUpdater.ACTION_REWIND -> RemoteCommands.send("rewind")
+      SonareWidgetUpdater.ACTION_FORWARD -> RemoteCommands.send("forward")
+      SonareWidgetUpdater.ACTION_SHUFFLE -> RemoteCommands.send("shuffle")
+      SonareWidgetUpdater.ACTION_REPEAT -> RemoteCommands.send("repeat")
+      SonareWidgetUpdater.ACTION_PLAY_AT -> {
+        val index = intent.getIntExtra(SonareWidgetUpdater.EXTRA_QUEUE_INDEX, -1)
+        val id = intent.getStringExtra(SonareWidgetUpdater.EXTRA_TRACK_ID)
+        if (index >= 0 && id != null) RemoteCommands.send("playAt", index, id)
+      }
     }
   }
 
@@ -460,11 +472,14 @@ private class QueueForwardingPlayer(player: Player, private val engine: Playback
   override fun seekToPreviousMediaItem() = RemoteCommands.send("previous")
 }
 
-/** Next/previous pressed outside the app, delivered to whoever is listening (the JS module). */
+/**
+ * Next/previous pressed outside the app, delivered to whoever is listening (the JS module). A
+ * widget queue row ("playAt") also says which entry: its queue [index] and song [id].
+ */
 object RemoteCommands {
-  @Volatile var listener: ((String) -> Unit)? = null
+  @Volatile var listener: ((command: String, index: Int, id: String?) -> Unit)? = null
 
-  fun send(command: String) {
-    listener?.invoke(command)
+  fun send(command: String, index: Int = -1, id: String? = null) {
+    listener?.invoke(command, index, id)
   }
 }

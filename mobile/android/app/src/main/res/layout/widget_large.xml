@@ -1,107 +1,321 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  The player widget (design canvas "Sonare home-screen widget", translucent). It resizes:
+  SonareWidgetUpdater shows the queue list when it is tall (4 x 3 and up), the next song at 4 x 2,
+  and only the player below that. Widgets allow only some view classes: spacers and dividers are
+  FrameLayouts, not View or Space. They can't use the app's fonts either (the launcher inflates
+  them in a restricted context, which skips font resources), so text is the system sans; numbers
+  use tabular figures so they line up.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_large_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="12dp">
-
-    <ImageView
-        android:id="@+id/widget_large_artwork"
-        android:layout_width="76dp"
-        android:layout_height="76dp"
-        android:contentDescription="@string/app_name"
-        android:scaleType="centerCrop"
-        android:src="@drawable/widget_artwork_placeholder" />
+    android:orientation="vertical"
+    android:padding="14dp">
 
     <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginStart="12dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
+        android:layout_width="match_parent"
+        android:layout_height="88dp"
+        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/widget_large_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Sonare"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_large_artist"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="No track playing"
-            android:textColor="#9A9AA8"
-            android:textSize="13sp" />
+        <ImageView
+            android:id="@+id/widget_large_artwork"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:contentDescription="Open Sonare"
+            android:scaleType="centerCrop"
+            android:src="@drawable/widget_artwork_placeholder" />
 
         <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/widget_large_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="22dp"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center_vertical"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="Sonare"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="18dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/widget_large_source"
+                            android:layout_width="13dp"
+                            android:layout_height="13dp"
+                            android:layout_marginEnd="5dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_widget_cloud" />
+
+                        <TextView
+                            android:id="@+id/widget_large_artist"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:text="Nothing playing"
+                            android:textColor="#9A9AA8"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/widget_large_heart"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="-9dp"
+                    android:layout_marginEnd="-10dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Like"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_widget_heart" />
+            </LinearLayout>
+
+            <!-- Equal-width buttons: they share the row on any phone width. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginStart="-10dp"
+                android:layout_marginEnd="-8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/widget_large_previous"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Previous"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_widget_skip_back" />
+
+                <ImageButton
+                    android:id="@+id/widget_large_rewind"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Back 10 seconds"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_widget_rewind" />
+
+                <ImageButton
+                    android:id="@+id/widget_large_play_pause"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/widget_play_bg_green"
+                    android:contentDescription="Play"
+                    android:padding="13dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_widget_play" />
+
+                <ImageButton
+                    android:id="@+id/widget_large_forward"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Forward 10 seconds"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_widget_fast_forward" />
+
+                <ImageButton
+                    android:id="@+id/widget_large_next"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Next"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_widget_skip_forward" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 4 x 2: the song after this one. -->
+    <LinearLayout
+        android:id="@+id/widget_large_next_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:background="#14FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/widget_large_next_row"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackground"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <ImageButton
-                android:id="@+id/widget_large_previous"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Previous"
-                android:padding="7dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_widget_skip_back" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08"
+                android:text="NEXT"
+                android:textColor="#9A9AA8"
+                android:textSize="11sp" />
 
-            <ImageButton
-                android:id="@+id/widget_large_play_pause"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:layout_marginStart="4dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Play/Pause"
-                android:padding="7dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_widget_play" />
-
-            <ImageButton
-                android:id="@+id/widget_large_next"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:layout_marginStart="4dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Next"
-                android:padding="7dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_widget_skip_forward" />
-
-            <FrameLayout
+            <TextView
+                android:id="@+id/widget_large_next_title"
                 android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/widget_large_next_duration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFeatureSettings="tnum"
+                android:textColor="#7E7E8C"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 4 x 3 and taller: the queue, scrolled to the playing song. -->
+    <LinearLayout
+        android:id="@+id/widget_large_queue_section"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:background="#14FFFFFF" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08"
+                android:text="QUEUE"
+                android:textColor="#9A9AA8"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/widget_large_counter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textColor="#7E7E8C"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/widget_large_time_left"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#7E7E8C"
+                android:textSize="12sp" />
 
             <ImageButton
-                android:id="@+id/widget_large_heart"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:id="@+id/widget_large_shuffle"
+                android:layout_width="40dp"
+                android:layout_height="44dp"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Like"
-                android:padding="7dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_widget_heart" />
+                android:contentDescription="Shuffle"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_widget_shuffle" />
 
+            <ImageButton
+                android:id="@+id/widget_large_repeat"
+                android:layout_width="40dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="-10dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Repeat"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_widget_repeat" />
         </LinearLayout>
 
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginStart="-6dp"
+            android:layout_marginEnd="-6dp"
+            android:layout_weight="1">
+
+            <ListView
+                android:id="@+id/widget_large_queue"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="@null"
+                android:dividerHeight="0dp"
+                android:fadingEdgeLength="24dp"
+                android:requiresFadingEdge="vertical"
+                android:scrollbars="none" />
+
+            <TextView
+                android:id="@+id/widget_large_queue_empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="Your queue is empty"
+                android:textColor="#7E7E8C"
+                android:textSize="13sp" />
+        </FrameLayout>
     </LinearLayout>
 
 </LinearLayout>

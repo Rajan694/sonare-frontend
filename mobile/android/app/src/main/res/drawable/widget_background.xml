@@ -1,8 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets' translucent panel: dark enough to read on any wallpaper, the wallpaper still showing through. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#0B0B0D" />
-    <corners android:radius="16dp" />
+    <solid android:color="#A308080A" />
+    <corners android:radius="24dp" />
     <stroke
         android:width="1dp"
-        android:color="#1A1A1F" />
+        android:color="#14FFFFFF" />
 </shape>

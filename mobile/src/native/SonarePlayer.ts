@@ -75,8 +75,47 @@ export interface HeadsetActions {
   triple: HeadsetAction;
 }
 
-/** Remote commands JS carries out: next / previous move the queue, like hearts the current song. */
-export type RemoteCommand = 'next' | 'previous' | 'like';
+/**
+ * Remote commands JS carries out: next / previous move the queue, like hearts the current song.
+ * The player widget also sends rewind / forward (by the seek step), shuffle, repeat, and playAt
+ * for a queue row it shows.
+ */
+export type RemoteCommand = 'next' | 'previous' | 'like' | 'rewind' | 'forward' | 'shuffle' | 'repeat' | 'playAt';
+
+export interface RemoteEvent {
+  command: RemoteCommand;
+  /** playAt: the row's queue position when the widget drew it. */
+  index?: number;
+  /** playAt: the row's song, in case the queue changed since. */
+  id?: string;
+}
+
+/** One song the player widget lists. */
+export interface WidgetQueueItem {
+  id: string;
+  title: string;
+  artist: string;
+  durationMs: number;
+}
+
+/** What the player widget's queue shows: a window of the queue from one song before the playing one. */
+export interface WidgetQueue {
+  items: WidgetQueueItem[];
+  /** Queue position of items[0]. */
+  offset: number;
+  /** Queue position of the playing song. */
+  index: number;
+  /** Songs in the whole queue. */
+  total: number;
+  /** "3 h 40 min left", or empty at the end of the queue. */
+  timeLeft: string;
+  /** Gold (offline queue / a song on the phone) instead of green. */
+  gold: boolean;
+  shuffle: boolean;
+  repeat: 'off' | 'all' | 'one';
+  /** Seconds rewind / fast-forward jump; 0 hides them. */
+  seekStep: number;
+}
 
 interface NativeSonarePlayer {
   load(options: LoadOptions): Promise<void>;
@@ -94,6 +133,7 @@ interface NativeSonarePlayer {
   setFades(enabled: boolean): void;
   setHeadsetActions(actions: HeadsetActions): void;
   setLiked(liked: boolean): void;
+  setWidgetQueue(queue: WidgetQueue): void;
   mediaVolume(): Promise<number>;
   raiseVolume(): void;
   setAudioEffects(options: AudioEffects): void;
@@ -142,6 +182,8 @@ export const SonarePlayer = {
   setHeadsetActions: (actions: HeadsetActions) => native?.setHeadsetActions?.(actions),
   /** Whether the current song is liked: the widget's and the notification's hearts show it. */
   setLiked: (liked: boolean) => native?.setLiked?.(liked),
+  /** The queue the home-screen player widget lists, and its shuffle / repeat / seek buttons. */
+  setWidgetQueue: (queue: WidgetQueue) => native?.setWidgetQueue?.(queue),
   /** The phone's media volume; 0 is silent. Unknown (an older build) reads as audible. */
   mediaVolume: (): Promise<number> => native?.mediaVolume?.() ?? Promise.resolve(1),
   /** Media volume up to a third, with the system volume panel shown. */
@@ -156,7 +198,7 @@ export const SonarePlayer = {
    * Next / previous pressed on the lock screen, notification, a headset or the widget; like
    * from a headset press or the heart on the widget, notification or lock screen.
    */
-  onRemote: (handler: (e: { command: RemoteCommand }) => void) => on('remote', handler),
+  onRemote: (handler: (e: RemoteEvent) => void) => on('remote', handler),
   /** The player moved on to the next track by itself; sent before the state change it causes. */
   onAdvance: (handler: (e: { mediaId: string }) => void) => on('advance', handler),
   /** The server refused a stream url (403) while loading; the player retries for a while. */

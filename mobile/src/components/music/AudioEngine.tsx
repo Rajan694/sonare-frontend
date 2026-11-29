@@ -22,6 +22,9 @@ import { loadResumePoints, noteResume, resumeAt, saveResumePoints } from '../../
 import { formatDuration } from '../../lib/format';
 import { useSpatialStore } from '../../store/spatial';
 import { resolveSpatial } from '../../../../shared/spatial';
+import { seekTarget } from '../../../../shared/player/seek';
+import { useModeStore } from '../../store/mode';
+import { widgetQueue, widgetRowIndex } from '../../lib/widgetQueue';
 
 // A play counts once the listener has heard 30s, or half of anything shorter. Asking for
 // a stream url doesn't count, or skipping through a queue would inflate every count.
@@ -289,6 +292,34 @@ const pushLikedState = () => {
   }
 };
 
+let lastWidgetQueue = '';
+
+/** The queue the home-screen player widget lists, sent when it (or what its buttons show) changes. */
+const pushWidgetQueue = () => {
+  const { queue, index, currentTrack, shuffle, repeat } = usePlayerStore.getState();
+  const payload = widgetQueue({
+    queue,
+    index,
+    currentTrack,
+    gold: useModeStore.getState().mode === 'offline' || currentTrack?.source === 'local',
+    shuffle,
+    repeat,
+    seekStep: useDevicePrefsStore.getState().seekStep,
+  });
+  const key = JSON.stringify(payload);
+  if (key === lastWidgetQueue) return;
+  lastWidgetQueue = key;
+  SonarePlayer.setWidgetQueue(payload);
+};
+
+/** The widget's rewind / fast-forward: the same jump as Now Playing's buttons. */
+const seekBySteps = (direction: 1 | -1) => {
+  const step = useDevicePrefsStore.getState().seekStep;
+  const now = usePlayerStore.getState();
+  if (!step || !now.currentTrack) return;
+  now.seekTo(seekTarget(now.positionMs, direction * step * 1000, now.durationMs || now.currentTrack.durationMs || 0));
+};
+
 /** The native player already plays `id` (it moved on by itself): take it over without reloading. */
 const adopt = (id: string) => {
   advancedTo = null;
@@ -462,7 +493,17 @@ const startAudio = () => {
     const player = usePlayerStore.getState();
     if (e.command === 'next') player.playNext();
     else if (e.command === 'previous') player.playPrevious();
-    else if (e.command === 'like') {
+    else if (e.command === 'rewind') seekBySteps(-1);
+    else if (e.command === 'forward') seekBySteps(1);
+    else if (e.command === 'shuffle') player.toggleShuffle();
+    else if (e.command === 'repeat') player.cycleRepeat();
+    else if (e.command === 'playAt') {
+      // A song tapped in the widget's queue: play it, even if the music was paused.
+      const at = widgetRowIndex(player.queue, e.index ?? -1, e.id ?? '');
+      if (at < 0) return;
+      if (at !== player.index) player.playAt(at);
+      usePlayerStore.getState().setIsPlaying(true);
+    } else if (e.command === 'like') {
       const track = player.currentTrack;
       if (!track) return;
       requireAccount('Create a free account to save songs you love.', () => {
@@ -536,6 +577,11 @@ const startAudio = () => {
     if (state.headsetActions !== prev.headsetActions) {
       pushHeadsetSettings();
     }
+    if (state.seekStep !== prev.seekStep) pushWidgetQueue();
+  });
+  pushWidgetQueue();
+  useModeStore.subscribe((state, prev) => {
+    if (state.mode !== prev.mode) pushWidgetQueue();
   });
   pushLikedState();
   useLibraryStore.subscribe((state, prev) => {
@@ -547,6 +593,15 @@ const startAudio = () => {
   // Store -> native.
   usePlayerStore.subscribe((state, prev) => {
     pushLikedState();
+    if (
+      state.queue !== prev.queue ||
+      state.index !== prev.index ||
+      state.currentTrack !== prev.currentTrack ||
+      state.shuffle !== prev.shuffle ||
+      state.repeat !== prev.repeat
+    ) {
+      pushWidgetQueue();
+    }
     if (state.isPlaying && !prev.isPlaying) checkMediaVolume();
     // Another queue entry is current (the same song again counts: it can be in the queue twice).
     if (state.playId !== prev.playId) {

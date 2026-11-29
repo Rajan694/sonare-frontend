@@ -73,7 +73,12 @@ class WidgetStateTest {
     assertTrue(actions.contains(SonareWidgetUpdater.ACTION_NEXT))
     assertTrue(actions.contains(SonareWidgetUpdater.ACTION_PREVIOUS))
     assertTrue(actions.contains(SonareWidgetUpdater.ACTION_LIKE))
-    assertEquals(4, actions.size)
+    assertTrue(actions.contains(SonareWidgetUpdater.ACTION_REWIND))
+    assertTrue(actions.contains(SonareWidgetUpdater.ACTION_FORWARD))
+    assertTrue(actions.contains(SonareWidgetUpdater.ACTION_SHUFFLE))
+    assertTrue(actions.contains(SonareWidgetUpdater.ACTION_REPEAT))
+    assertTrue(actions.contains(SonareWidgetUpdater.ACTION_PLAY_AT))
+    assertEquals(9, actions.size)
 
     assertEquals("com.mobile.widget.PLAY_PAUSE", SonareWidgetUpdater.ACTION_PLAY_PAUSE)
     assertEquals("com.mobile.widget.NEXT", SonareWidgetUpdater.ACTION_NEXT)
