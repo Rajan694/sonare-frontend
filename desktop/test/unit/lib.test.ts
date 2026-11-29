@@ -29,6 +29,7 @@ describe('capabilities and formatting', () => {
       landing: true,
       appUpdates: false,
       songCache: true,
+      getAppReminder: true,
     });
     expect(CLIENT).toBe('web');
   });

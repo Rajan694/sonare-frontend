@@ -103,6 +103,20 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAYOUT-041` | lists saved YouTube playlists after user playlists with cloud badge and owner      |
 | `WEB-LAYOUT-042` | a toast with a button runs it once and closes                                      |
 
+## `test/components/get-app-reminder.test.tsx`
+
+| ID               | Use case                                                                              |
+| :--------------- | :------------------------------------------------------------------------------------ |
+| `WEB-GETAPP-001` | an Android phone is offered the APK a moment after the app opens                      |
+| `WEB-GETAPP-002` | Windows gets the .exe and Linux the AppImage; macOS, iOS and ChromeOS see nothing     |
+| `WEB-GETAPP-003` | "Not now" closes it for this visit; the next visit shows it again                     |
+| `WEB-GETAPP-004` | downloading closes it for this visit only                                             |
+| `WEB-GETAPP-005` | the shell shows it on app pages, but not over the full-screen player or account forms |
+| `WEB-GETAPP-006` | a signed-in account that uses an app never sees it, and that is remembered            |
+| `WEB-GETAPP-007` | signed in without the app, or when the server cannot say, it still shows              |
+| `WEB-GETAPP-008` | signing in to an account that uses an app takes it away                               |
+| `WEB-GETAPP-009` | blocked storage still lets it show and close                                          |
+
 ## `test/components/music.test.tsx`
 
 | ID              | Use case                                                                                     |
@@ -171,7 +185,7 @@ request a test did not mock (`test/helpers/server.ts`).
 
 | ID        | Use case                                                                                                      |
 | :-------- | :------------------------------------------------------------------------------------------------------------ |
-| `DSK-001` | the Linux window has the local library, offline mode and native downloads, but no admin page                  |
+| `DSK-001` | the Linux window has the local library, offline mode and native downloads, but no admin page or app reminder  |
 | `DSK-002` | adding a folder indexes its audio files recursively and ignores other files                                   |
 | `DSK-003` | tags inside the file win over the file name, and site stamps are cleaned                                      |
 | `DSK-004` | the same folder is not added twice                                                                            |

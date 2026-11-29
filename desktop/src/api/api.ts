@@ -390,6 +390,11 @@ export const api = {
     return request<User>('/me');
   },
 
+  /** Whether this account has been used from the Android, Linux or Windows app. */
+  getAppUsage() {
+    return request<{ usesApp: boolean }>('/me/app-usage');
+  },
+
   getLibraryTracks(params?: {
     filter?: 'all' | 'liked';
     sort?: 'addedAt' | 'title' | 'artist' | 'album' | 'durationMs' | 'playCount';

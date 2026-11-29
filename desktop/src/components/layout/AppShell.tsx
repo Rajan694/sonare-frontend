@@ -10,6 +10,7 @@ import MiniPlayer from './MiniPlayer';
 import MobileTabBar from './MobileTabBar';
 import PhoneTopbar from './PhoneTopbar';
 import QueuePanel from './QueuePanel';
+import GetAppReminder from './GetAppReminder';
 import TrackMenu from '../music/TrackMenu';
 import { DialogHost } from '../ui/Dialog';
 import { Toast } from '../ui/Toast';
@@ -22,6 +23,8 @@ import { useLayout } from '../../lib/layout';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { closeQueue, toggleQueue, toggleSidebar } from '../../store/uiSlice';
 import { cn } from '../../lib/cn';
+import { CAPS } from '../../lib/caps';
+import { isQuietPath } from '../../lib/getAppReminder';
 
 const isTyping = (el: EventTarget | null) => {
   return el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -111,6 +114,7 @@ const AppShell = () => {
           }
         />
       ))}
+      {CAPS.getAppReminder && <GetAppReminder hidden={isQuietPath(location.pathname)} />}
     </div>
   );
 

@@ -19,7 +19,7 @@ const MUSIC = '/home/me/Music';
 beforeEach(() => resetFs());
 
 describe('desktop capabilities', () => {
-  it('DSK-001 the Linux window has the local library, offline mode and native downloads, but no admin page', async () => {
+  it('DSK-001 the Linux window has the local library, offline mode and native downloads, but no admin page or app reminder', async () => {
     const { CAPS, CLIENT } = await import('../../src/lib/caps');
     expect(CAPS).toMatchObject({
       localLibrary: true,
@@ -27,6 +27,7 @@ describe('desktop capabilities', () => {
       offlineDownloads: true,
       nativeEq: true,
       admin: false,
+      getAppReminder: false,
     });
     expect(CLIENT).toBe('linux');
   });

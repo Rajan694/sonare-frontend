@@ -1,0 +1,111 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import Button from '../ui/Button';
+import Icon from '../ui/Icon';
+import { useAuth } from '../../api/hooks';
+import { DOWNLOADS, latestDownloadUrl, type DownloadKey } from '../../lib/downloads';
+import {
+  SHOW_AFTER_MS,
+  accountUsesApp,
+  appToOffer,
+  dismissForVisit,
+  isDismissedForVisit,
+  knownAppUser,
+} from '../../lib/getAppReminder';
+
+const DESKTOP_BODY =
+  'The web player streams every song through our server, so songs can be slow to start. The desktop app plays straight from YouTube, plays your own music files and works offline.';
+
+const COPY: Partial<Record<DownloadKey, { button: string; body: string }>> = {
+  apk: {
+    button: DOWNLOADS.apk.label,
+    body: 'The web player streams every song through our server, so songs can be slow to start. The Android app plays straight from YouTube, saves songs for offline and keeps playing with the screen off.',
+  },
+  exe: { button: DOWNLOADS.exe.label, body: DESKTOP_BODY },
+  appimage: { button: 'Download AppImage', body: DESKTOP_BODY },
+};
+
+const downloadBtn =
+  'focus-visible:focusring inline-flex items-center justify-center gap-2 h-8 px-[14px] rounded-full border border-transparent bg-acc text-black text-[13px] font-semibold tracking-[-0.1px] shadow-glow no-underline transition-colors duration-150 hover:bg-acc2';
+
+/**
+ * Web build only: every time the app opens, a card in the notice corner points the visitor at
+ * the app for their system. A signed-in account that already uses an app never sees it.
+ * `hidden` keeps it off pages it shouldn't cover without restarting its timer.
+ */
+export const GetAppReminder = ({ hidden = false }: { hidden?: boolean }) => {
+  const offer = useMemo(() => appToOffer(navigator), []);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const [dismissed, setDismissed] = useState(isDismissedForVisit);
+  const [due, setDue] = useState(false);
+  // The server's answer for the signed-in account (it changes when someone signs in or out).
+  const [answer, setAnswer] = useState<{ userId: string; usesApp: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!offer || dismissed) return;
+    const timer = setTimeout(() => setDue(true), SHOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [offer, dismissed]);
+
+  useEffect(() => {
+    if (!offer || dismissed || !userId || knownAppUser(userId)) return;
+    let live = true;
+    void accountUsesApp(userId).then((usesApp) => {
+      if (live) setAnswer({ userId, usesApp });
+    });
+    return () => {
+      live = false;
+    };
+  }, [offer, dismissed, userId]);
+
+  // Guests always get it; an account only once the server has said it has no app.
+  const hasApp = !userId ? false : knownAppUser(userId) ? true : answer?.userId === userId ? answer.usesApp : null;
+
+  const close = () => {
+    dismissForVisit();
+    setDismissed(true);
+  };
+
+  const copy = offer ? COPY[offer] : undefined;
+
+  return (
+    <AnimatePresence>
+      {due && !dismissed && !hidden && hasApp === false && offer && copy && (
+        <motion.section
+          key="get-app"
+          aria-label="Get the Sonare app"
+          initial={{ opacity: 0, y: 16, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 8, scale: 0.97 }}
+          transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+          className="flex flex-col gap-3 p-4 w-[360px] max-w-[calc(100vw-32px)] rounded-lg border bg-s2 border-ln2 text-t1 shadow-e3"
+        >
+          <div className="flex gap-3">
+            <span
+              className="flex-none w-9 h-9 rounded-full flex items-center justify-center text-acc bg-accbg"
+              aria-hidden="true"
+            >
+              <Icon name={offer === 'apk' ? 'smartphone' : 'monitor'} size={18} />
+            </span>
+            <div className="flex flex-col gap-1 min-w-0">
+              <h2 className="text-body-m font-semibold">Sonare is better in the app</h2>
+              <p className="text-body-s text-t3">{copy.body}</p>
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={close}>
+              Not now
+            </Button>
+            <a className={downloadBtn} href={latestDownloadUrl(DOWNLOADS[offer].file)} download onClick={close}>
+              <Icon name="download" size={15} />
+              {copy.button}
+            </a>
+          </div>
+        </motion.section>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default GetAppReminder;

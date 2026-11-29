@@ -25,6 +25,8 @@ export const CAPS = {
   appUpdates: native,
   /** Songs played in the browser are kept by a service worker (the window has its stream cache). */
   songCache: !native,
+  /** The web player streams through the server, so it suggests the app (lib/getAppReminder.ts). */
+  getAppReminder: !native,
 } as const;
 
 /** Which app this is, sent as X-Sonare-Client for the admin analytics. */
