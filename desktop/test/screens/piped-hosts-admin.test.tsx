@@ -185,6 +185,14 @@ describe('admin: Piped hosts', () => {
     expect(screen.queryByText('In use')).not.toBeInTheDocument();
   });
 
+  it('WEB-PHADM-009 a phones-only server with no phone says Piped is down', async () => {
+    list = { hosts: [], current: 'none', epoch: 3 };
+    render(<PipedHosts />);
+    expect(
+      await screen.findByText('No phone is available, so Piped is down. Connect a phone to bring it back.'),
+    ).toBeInTheDocument();
+  });
+
   it('WEB-PHADM-003 opening a phone shows its live status, and keeps polling it while open', async () => {
     list = { hosts: [host({})], current: { uuid: A, name: 'realme-x2' }, epoch: 1 };
     let reads = 0;

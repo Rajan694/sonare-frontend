@@ -95,9 +95,11 @@ const CurrentBanner = ({ current, phones, epoch }: { current: PipedHostCurrent; 
           ? `Traffic is on ${current.name}.`
           : current === 'pin'
             ? 'Traffic is pinned to the Piped URL saved in Settings, so no phone is used. Clear it there to use the phones.'
-            : phones > 0
-              ? 'No phone is serving: traffic is on the fallback, the server’s PIPED_API_URL.'
-              : 'Traffic is on the server’s PIPED_API_URL: no phone has registered yet.'}
+            : current === 'none'
+              ? 'No phone is available, so Piped is down. Connect a phone to bring it back.'
+              : phones > 0
+                ? 'No phone is serving: traffic is on the fallback, the server’s PIPED_API_URL.'
+                : 'Traffic is on the server’s PIPED_API_URL: no phone has registered yet.'}
       </span>
       {epoch > 0 && <span className="text-label-m opacity-80">Epoch {epoch}</span>}
     </div>

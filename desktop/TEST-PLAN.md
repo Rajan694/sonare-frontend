@@ -1242,6 +1242,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PHADM-006` | a check run shows the failing steps; while it runs the phone buttons wait                                       |
 | `WEB-PHADM-007` | Make active, Make standby, priority, health check and remove (after a confirm) change the registry              |
 | `WEB-PHADM-008` | a list that fails to load says so                                                                               |
+| `WEB-PHADM-009` | a phones-only server with no phone says Piped is down                                                           |
 
 ## `test/screens/admin-analytics.test.tsx`
 

@@ -307,7 +307,8 @@ export interface AdminPipedHost {
 }
 
 /** Where Piped traffic goes now: a phone, the URL pinned in Settings, or env PIPED_API_URL. */
-export type PipedHostCurrent = { uuid: string; name: string } | 'pin' | 'env';
+/** `none`: the server runs phones only (PIPED_API_URL off) and no phone is registered. */
+export type PipedHostCurrent = { uuid: string; name: string } | 'pin' | 'env' | 'none';
 
 export interface AdminPipedHosts {
   hosts: AdminPipedHost[];
