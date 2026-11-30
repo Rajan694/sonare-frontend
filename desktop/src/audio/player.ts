@@ -123,7 +123,8 @@ const status = (): PlaybackStatus => {
     playing: !!m && !m.paused && !m.ended,
     loading: loading || (active.decoded instanceof StreamPlayback && active.decoded.waiting),
     positionMs: m ? Math.floor(m.currentTime * 1000) : 0,
-    durationMs: m && Number.isFinite(m.duration) ? Math.floor(m.duration * 1000) : 0,
+    // Not the length of a song still playing out while the next one loads.
+    durationMs: !loading && m && Number.isFinite(m.duration) ? Math.floor(m.duration * 1000) : 0,
     muxed: active.muxed,
     error,
     volume,
@@ -663,10 +664,26 @@ const loadInto = async (slot: Slot, trackId: string, force: boolean): Promise<vo
       return releaseSlot(slot);
     }
     loading = false;
-    error = e instanceof Error ? e.message : 'Could not load stream';
+    error = loadFailure(e);
+    // The element still holds the song being left: unless it is emptied, that song plays on
+    // under the new one's title (and its position is saved as the new song's).
+    emptyElement(a);
     emit();
     throw e;
   }
+};
+
+/** Why a song couldn't load, in the listener's words rather than the browser's ("Failed to fetch"). */
+const loadFailure = (e: unknown): string => {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return CAPS.offlineDownloads
+      ? "You're offline, and this song isn't downloaded"
+      : "You're offline. This song needs internet to play";
+  }
+  if (e instanceof TypeError || (e instanceof Error && /failed to fetch|networkerror|load failed/i.test(e.message))) {
+    return "Couldn't reach Sonare. Check your connection and try again";
+  }
+  return e instanceof Error && e.message ? e.message : 'Could not load this song';
 };
 
 /** The standby becomes the active slot; the old active one is emptied (or left to fade out). */

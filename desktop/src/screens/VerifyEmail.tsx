@@ -28,7 +28,7 @@ const VerifyEmail = () => {
   return (
     <div className="flex items-center justify-center h-full p-8">
       <div className="surf flex flex-col gap-4 p-8 w-full max-w-[400px]">
-        <span className="text-h1 text-t1">Verify email</span>
+        <h1 className="text-h1 text-t1">Verify email</h1>
         {status === 'checking' && <span className="text-body-m text-t2">Checking the link…</span>}
         {status === 'verified' && (
           <span className="text-body-m text-t2" role="status">

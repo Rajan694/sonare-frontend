@@ -206,7 +206,7 @@ const PlaylistDetail = () => {
           <span className="text-overline text-t3 uppercase font-semibold">
             PLAYLIST {info.kind === 'local' ? '· ON THIS DEVICE' : ''}
           </span>
-          <span className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{displayName}</span>
+          <h1 className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{displayName}</h1>
           <span className="text-body-m text-t2 truncate">
             {isOwn ? 'Made by you' : 'Curated playlist'}
             {` · ${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`}
@@ -222,7 +222,7 @@ const PlaylistDetail = () => {
             {info.kind === 'local' && (
               <span className="badge bg-local inline-flex items-center gap-1">
                 <Icon name="smartphone" size={9} />
-                <span>On device</span>
+                <span>On this device</span>
               </span>
             )}
             {info.kind === 'synced' && (

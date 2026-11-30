@@ -71,7 +71,7 @@ const Playlists = () => {
         transition={transition.normal}
       >
         <div className="flex flex-col gap-1">
-          <span className="text-display-m text-t1 font-semibold">Playlists</span>
+          <h1 className="text-display-m text-t1 font-semibold">Playlists</h1>
           <span className="text-body-m text-t2">
             {countLabel} {isOffline ? 'available offline' : 'in your collection'}
           </span>

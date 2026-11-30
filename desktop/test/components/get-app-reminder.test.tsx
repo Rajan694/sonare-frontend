@@ -15,6 +15,12 @@ vi.mock('../../src/lib/getAppReminder', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../src/lib/getAppReminder')>()),
   SHOW_AFTER_MS: 30,
 }));
+// The card waits for the first song of the visit; these tests start with one playing unless told not to.
+const playback = vi.hoisted(() => ({ playing: true }));
+vi.mock('../../src/store/playerContext', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/store/playerContext')>();
+  return { ...actual, usePlayerStore: () => ({ ...actual.usePlayerStore(), isPlaying: playback.playing }) };
+});
 vi.mock('../../src/storage/downloads', () => ({
   downloads: { enqueue: vi.fn(), pause: vi.fn(), resume: vi.fn(), remove: vi.fn(), removeMany: vi.fn() },
   useDownloads: () => ({ ready: true, items: [], byId: new Map(), activeCount: 0 }),
@@ -62,6 +68,7 @@ const appUsage = (usesApp: boolean | 'error') => {
 
 beforeEach(() => {
   Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
+  playback.playing = true;
 });
 afterEach(() => {
   clearSession();
@@ -69,7 +76,18 @@ afterEach(() => {
 });
 
 describe('get-the-app reminder', () => {
-  it('WEB-GETAPP-001 an Android phone is offered the APK a moment after the app opens', async () => {
+  it('WEB-GETAPP-010 nothing is offered before the first song of the visit starts', async () => {
+    visitAs(UA.android);
+    playback.playing = false;
+    const view = render(<GetAppReminder />);
+    await pause();
+    noCard();
+    playback.playing = true;
+    view.rerender(<GetAppReminder />);
+    expect(await card()).toBeInTheDocument();
+  });
+
+  it('WEB-GETAPP-001 an Android phone is offered the APK a moment after the first song starts', async () => {
     visitAs(UA.android);
     render(<GetAppReminder />);
     noCard();

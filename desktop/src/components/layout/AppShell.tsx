@@ -11,6 +11,7 @@ import MobileTabBar from './MobileTabBar';
 import PhoneTopbar from './PhoneTopbar';
 import QueuePanel from './QueuePanel';
 import GetAppReminder from './GetAppReminder';
+import ConnectionBanner from './ConnectionBanner';
 import TrackMenu from '../music/TrackMenu';
 import { DialogHost } from '../ui/Dialog';
 import { Toast } from '../ui/Toast';
@@ -145,7 +146,8 @@ const AppShell = () => {
           <div className="flex flex-col grow overflow-hidden min-w-0">
             {!immersive && <Topbar />}
             <div className="flex grow overflow-hidden relative">
-              <div className="flex flex-col grow overflow-hidden relative min-w-0">
+              <main className="flex flex-col grow overflow-hidden relative min-w-0">
+                {!immersive && <ConnectionBanner />}
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={location.pathname}
@@ -161,7 +163,7 @@ const AppShell = () => {
                     </Suspense>
                   </motion.div>
                 </AnimatePresence>
-              </div>
+              </main>
               {!immersive && sideQueuePanel}
             </div>
           </div>
@@ -183,7 +185,8 @@ const AppShell = () => {
         <div className="flex grow overflow-hidden min-w-0">
           {!immersive && <IconRail />}
           <div className="flex grow overflow-hidden min-w-0 relative">
-            <div className="flex flex-col grow overflow-hidden min-w-0 relative">
+            <main className="flex flex-col grow overflow-hidden min-w-0 relative">
+              {!immersive && <ConnectionBanner />}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={location.pathname}
@@ -199,7 +202,7 @@ const AppShell = () => {
                   </Suspense>
                 </motion.div>
               </AnimatePresence>
-            </div>
+            </main>
             {!immersive && sideQueuePanel}
           </div>
         </div>
@@ -219,7 +222,8 @@ const AppShell = () => {
       className="flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-screen overflow-hidden min-w-0 relative"
     >
       {!immersive && <PhoneTopbar />}
-      <div className="flex flex-col grow overflow-hidden min-w-0 relative">
+      <main className="flex flex-col grow overflow-hidden min-w-0 relative">
+        {!immersive && <ConnectionBanner />}
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
@@ -235,7 +239,7 @@ const AppShell = () => {
             </Suspense>
           </motion.div>
         </AnimatePresence>
-      </div>
+      </main>
       {!immersive && (
         <>
           <MiniPlayer />

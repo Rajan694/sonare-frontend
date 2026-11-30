@@ -23,7 +23,8 @@ const OFFSET_STEP_MS = 250;
 const OFFSET_SAVE_DELAY_MS = 600;
 const AUTOSCROLL_KEY = 'sonare_lyrics_autoscroll';
 
-const PROVIDERS: Record<string, string> = { lrclib: 'LRCLIB', tags: 'File tags' };
+// Named only when the listener can act on it (their own files); catalog lyrics need no source name.
+const PROVIDERS: Record<string, string> = { tags: 'File tags' };
 
 const readAutoScroll = (): boolean => {
   try {
@@ -378,7 +379,7 @@ const Lyrics = () => {
                 <span className="text-body-s text-t3">
                   {isLocal
                     ? 'Put an .lrc file with the same name next to the song to see its lyrics here.'
-                    : 'LRCLIB, where lyrics come from, has none for this song yet.'}
+                    : 'There are no lyrics for this song yet.'}
                 </span>
               </div>
             )}

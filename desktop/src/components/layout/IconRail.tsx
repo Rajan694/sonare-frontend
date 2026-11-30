@@ -24,7 +24,10 @@ const IconRail = () => {
   };
 
   return (
-    <aside className="flex flex-col items-center justify-center flex-none w-[76px] h-full border-r border-ln py-3.5 px-2.5 gap-1.5 bg-s0">
+    <nav
+      aria-label="Main"
+      className="flex flex-col items-center justify-center flex-none w-[76px] h-full border-r border-ln py-3.5 px-2.5 gap-1.5 bg-s0"
+    >
       {RAIL_ITEMS.map((item) => {
         const active = isActive(item.to);
         return (
@@ -41,7 +44,7 @@ const IconRail = () => {
           </Link>
         );
       })}
-    </aside>
+    </nav>
   );
 };
 export default IconRail;

@@ -37,7 +37,7 @@ const ResetPassword = () => {
   return (
     <div className="flex items-center justify-center h-full p-8">
       <form onSubmit={submit} className="surf flex flex-col gap-4 p-8 w-full max-w-[400px]">
-        <span className="text-h1 text-t1">Set a new password</span>
+        <h1 className="text-h1 text-t1">Set a new password</h1>
         {!token ? (
           <span className="text-body-m text-t2" role="alert">
             This link is incomplete. Open the link from the email again, or ask for a new one.

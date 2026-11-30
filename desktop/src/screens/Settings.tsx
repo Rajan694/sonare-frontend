@@ -139,7 +139,7 @@ const Row = ({
       </span>
       <span className="flex flex-col grow min-w-0 gap-0.5">
         <span className="text-body-m text-t1 font-medium">{label}</span>
-        {desc && <span className="text-body-s text-t3 truncate">{desc}</span>}
+        {desc && <span className="text-body-s text-t3">{desc}</span>}
       </span>
       {children}
     </div>
@@ -292,13 +292,13 @@ const Settings = () => {
 
   const renderAccount = () => (
     <div className="flex flex-col gap-6">
-      <div className="surf flex items-center gap-4 p-5 rounded-2xl">
+      <div className="surf flex flex-wrap items-center gap-4 p-5 rounded-2xl">
         {user ? (
           <>
             <span className="flex items-center justify-center flex-none w-12 h-12 rounded-full bg-acc text-black text-title-l font-semibold">
               {user.displayName.charAt(0).toUpperCase() || 'U'}
             </span>
-            <span className="flex flex-col grow min-w-0">
+            <span className="flex flex-col grow basis-40 min-w-0">
               <span className="text-title-l text-t1 truncate">{user.displayName || 'Signed in'}</span>
               <span className="text-body-s text-t3 truncate">{user.email}</span>
             </span>
@@ -311,18 +311,20 @@ const Settings = () => {
             <span className="flex items-center justify-center flex-none w-12 h-12 rounded-full bg-s4 text-t2">
               <Icon name="user" size={22} />
             </span>
-            <span className="flex flex-col grow min-w-0">
+            <span className="flex flex-col grow basis-40 min-w-0">
               <span className="text-title-l text-t1">Listening as a guest</span>
               <span className="text-body-s text-t3">
                 Create a free account to sync playlists, favourites and history.
               </span>
             </span>
-            <Button variant="acc" onClick={() => navigate('/signin', { state: { mode: 'signup' } })}>
-              Create account
-            </Button>
-            <Button variant="out" onClick={() => navigate('/signin', { state: { mode: 'signin' } })}>
-              Sign in
-            </Button>
+            <span className="flex flex-wrap gap-2">
+              <Button variant="acc" onClick={() => navigate('/signin', { state: { mode: 'signup' } })}>
+                Create account
+              </Button>
+              <Button variant="out" onClick={() => navigate('/signin', { state: { mode: 'signin' } })}>
+                Sign in
+              </Button>
+            </span>
           </>
         )}
       </div>
@@ -350,7 +352,7 @@ const Settings = () => {
         </span>
         <span className="flex flex-col grow min-w-0 gap-0.5">
           <span className="text-body-m text-t1 font-medium">Streaming quality</span>
-          <span className="text-body-s text-t3 truncate">Applies from the next track</span>
+          <span className="text-body-s text-t3">Applies from the next track</span>
         </span>
         <Select
           align="end"
@@ -437,7 +439,7 @@ const Settings = () => {
           </span>
           <span className="flex flex-col grow min-w-0 gap-0.5">
             <span className="text-body-m text-t1 font-medium">Download quality</span>
-            <span className="text-body-s text-t3 truncate">Applies to new downloads</span>
+            <span className="text-body-s text-t3">Applies to new downloads</span>
           </span>
           <Select
             align="end"
@@ -536,7 +538,9 @@ const Settings = () => {
           <div className="flex flex-col gap-1">
             <span className="text-title-l text-t1 font-semibold">Current mode</span>
             <span className="text-body-s text-t3">
-              {mode === 'offline' ? 'Offline · nothing fetched from server' : 'Online · streaming from Sonare server'}
+              {mode === 'offline'
+                ? 'Offline · only music on this device plays'
+                : 'Online · songs stream from the internet'}
             </span>
           </div>
           <Segmented
@@ -634,13 +638,13 @@ const Settings = () => {
           chips that jump to each section. The chips sit outside the scrolling list, so nothing
           scrolls behind them. */}
       <div className="flex @[480px]:hidden flex-col h-full min-h-0">
-        <span className="phone-shell-hide text-title-l text-t1 font-semibold px-4 pt-4">Settings</span>
+        <h1 className="phone-shell-hide text-title-l text-t1 font-semibold px-4 pt-4">Settings</h1>
 
         <div
           ref={chipRowRef}
           role="tablist"
           aria-label="Settings sections"
-          className="flex-none flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-[10px] border-b border-ln"
+          className="flex-none flex items-center gap-2 overflow-x-auto no-scrollbar pl-4 pr-10 py-[10px] border-b border-ln [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] [-webkit-mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)]"
         >
           {activeSections.map((sec) => {
             const isSelected = activePhoneSection === sec.id;
@@ -693,7 +697,7 @@ const Settings = () => {
       <div className="hidden @[480px]:flex flex-row grow overflow-hidden h-full">
         {/* Left Sub-nav */}
         <div className="flex flex-col flex-none w-56 border-r border-ln p-6 gap-1 overflow-y-auto">
-          <span className="text-overline text-t3 px-3 pb-3">Settings</span>
+          <h1 className="text-overline text-t3 px-3 pb-3">Settings</h1>
           {activeSections.map((sec) => {
             const on = sec.id === currentSection.id;
             return (

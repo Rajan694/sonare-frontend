@@ -150,7 +150,9 @@ describe('song row', () => {
     expect(screen.getByText('Radiohead')).toBeInTheDocument();
     expect(screen.getAllByText('In Rainbows').length).toBeGreaterThan(0);
     expect(screen.getByText('4:50')).toBeInTheDocument();
-    expect(screen.getByText('Server')).toBeInTheDocument();
+    // Only songs on this device are marked; one that streams has no badge.
+    expect(screen.queryByText('Server')).not.toBeInTheDocument();
+    expect(screen.queryByText('On this device')).not.toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
   });
 
@@ -204,14 +206,15 @@ describe('song row', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('WEB-MUSIC-009 shows download progress, then "On device" once saved locally', () => {
+  it('WEB-MUSIC-009 shows download progress, then "On this device" once saved locally', () => {
     dl.set('yt:reck', { status: 'downloading', totalBytes: 1000, receivedBytes: 420 });
     row();
     expect(screen.getByText('42%')).toBeInTheDocument();
     act(() => dl.set('yt:reck', null));
-    expect(screen.getByText('Server')).toBeInTheDocument();
+    expect(screen.queryByText('42%')).not.toBeInTheDocument();
+    expect(screen.queryByText('On this device')).not.toBeInTheDocument();
     renderWithProviders(<SongRow track={makeTrack({ id: 'local:x', source: 'local' })} index={1} />);
-    expect(screen.getByText('On device')).toBeInTheDocument();
+    expect(screen.getByText('On this device')).toBeInTheDocument();
   });
 
   it('WEB-MUSIC-010 remove and add-to-playlist buttons act without playing the song', async () => {

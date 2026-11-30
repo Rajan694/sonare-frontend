@@ -35,8 +35,8 @@ export type Tab = (typeof TABS)[number];
 
 const SOURCE_FILTERS: { value: 'all' | 'local' | 'server'; label: string }[] = [
   { value: 'all', label: 'All sources' },
-  { value: 'local', label: 'On device' },
-  { value: 'server', label: 'Server' },
+  { value: 'local', label: 'On this device' },
+  { value: 'server', label: 'Needs internet' },
 ];
 
 type SortKey = 'addedAt' | 'title' | 'artist' | 'album' | 'durationMs' | 'playCount';
@@ -496,7 +496,7 @@ const Library = () => {
               />
             )}
             <div className="flex flex-col gap-1 min-w-0">
-              <span className="text-display-m text-t1 font-semibold truncate">{heading}</span>
+              <h1 className="text-display-m text-t1 font-semibold truncate">{heading}</h1>
               <span className="text-body-m text-t2 truncate">
                 {isTrackTab ? countSubtitle : TAB_SUBTITLES[activeTab]}
               </span>

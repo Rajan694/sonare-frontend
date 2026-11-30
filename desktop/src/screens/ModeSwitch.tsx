@@ -45,7 +45,7 @@ const ModeSwitch = () => {
             onChange={() => {}}
             color="gold"
           />
-          <span className="text-h1 text-t1 font-bold">Switch to Offline Mode?</span>
+          <h1 className="text-h1 text-t1 font-bold">Switch to Offline Mode?</h1>
           <p className="text-body-m text-t2 max-w-[440px]">
             Sonare will use only the music stored on this device. Nothing will be requested from the server until you
             switch back.

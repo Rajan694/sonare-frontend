@@ -120,7 +120,7 @@ const Artist = () => {
           <span className="text-overline text-t3 uppercase font-semibold">
             ARTIST {isLocalArtist ? '· ON THIS DEVICE' : ''}
           </span>
-          <span className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{artist.name}</span>
+          <h1 className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{artist.name}</h1>
           <span className="text-body-m text-t2 truncate">
             {artist.albumCount ? `${artist.albumCount} albums` : ''}
             {artist.localTrackCount ? `${artist.albumCount ? ' · ' : ''}${artist.localTrackCount} local songs` : ''}

@@ -171,9 +171,9 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
       <div className="flex flex-col @[600px]:flex-row @[600px]:items-center justify-between gap-4">
         <div className="flex flex-col gap-1 min-w-0">
           {!embedded && (
-            <span className="phone-shell-hide text-display-s @[600px]:text-display-m text-t1 font-bold tracking-tight">
+            <h1 className="phone-shell-hide text-display-s @[600px]:text-display-m text-t1 font-bold tracking-tight">
               Downloads
-            </span>
+            </h1>
           )}
           <span className="text-body-m text-t2 truncate" title={location.label}>
             {done.length} {done.length === 1 ? 'song' : 'songs'}

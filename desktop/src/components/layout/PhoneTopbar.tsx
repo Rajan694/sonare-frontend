@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { CAPS } from '../../lib/caps';
 import { cn } from '../../lib/cn';
 import { useModeStore } from '../../store/modeContext';
+import { useNetworkUp } from '../../lib/network';
 import { useAuth } from '../../api/hooks';
 import { BrandMark } from '../ui/BrandMark';
 import { Segmented } from '../ui/Segmented';
@@ -38,7 +39,9 @@ const BackButton = () => {
 
 const ModeChip = () => {
   const { mode } = useModeStore();
-  const offline = mode === 'offline';
+  const networkUp = useNetworkUp();
+  // Gold either way: Offline Mode chosen, or Online with no network to stream from.
+  const offline = mode === 'offline' || !networkUp;
   return (
     <span
       className={cn(
@@ -47,7 +50,7 @@ const ModeChip = () => {
       )}
     >
       <span className={cn('dot', offline ? 'dot-gold' : 'dot-acc')} />
-      {offline ? 'OFFLINE' : 'ONLINE'}
+      {mode === 'offline' ? 'OFFLINE' : networkUp ? 'ONLINE' : 'NO INTERNET'}
     </span>
   );
 };

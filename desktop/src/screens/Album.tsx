@@ -125,7 +125,7 @@ const Album = () => {
           <span className="text-overline text-t3 uppercase font-semibold">
             ALBUM {isLocalAlbum ? '· ON THIS DEVICE' : ''}
           </span>
-          <span className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{album.title}</span>
+          <h1 className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{album.title}</h1>
           <span className="text-body-m text-t2 truncate">
             {album.artistId ? (
               <Link to={`/artist/${album.artistId}`} className="text-t2 no-underline hover:text-t1 hover:underline">
@@ -147,12 +147,12 @@ const Album = () => {
             {isLocalAlbum ? (
               <span className="badge bg-local inline-flex items-center gap-1">
                 <Icon name="smartphone" size={9} />
-                <span>On device</span>
+                <span>On this device</span>
               </span>
             ) : (
               <span className="badge bg-cloud inline-flex items-center gap-1">
                 <Icon name="cloud" size={9} />
-                <span>Server</span>
+                <span>Needs internet</span>
               </span>
             )}
             {album.genre && <span className="badge bg-neutral">{album.genre}</span>}

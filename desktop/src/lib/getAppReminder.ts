@@ -7,7 +7,7 @@ import { detectOs, featuredDownload, type DownloadKey } from './downloads';
  * app, except to a signed-in account that already uses one.
  */
 
-/** Shown a moment after the app opens, not over the first paint. */
+/** Shown this long after the first song of the visit starts playing. */
 export const SHOW_AFTER_MS = 5000;
 
 /** "Not now" lasts for this visit (the browser tab), so the next one asks again. */

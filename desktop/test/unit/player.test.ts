@@ -139,6 +139,35 @@ describe('loading and playing a track', () => {
     expect(player.getStatus()).toMatchObject({ loading: false, error: 'No audio stream for this video' });
   });
 
+  it("WEB-PLAYER-026 a song that can't load stops the one being left and says why in plain words", async () => {
+    streamEndpoint();
+    const player = await freshPlayer();
+    await player.playTrackId('yt:first');
+    const el = audio();
+    el.duration = 262;
+    el.currentTime = 133;
+    expect(el.getAttribute('src')).toBeTruthy();
+    expect(el.paused).toBe(false);
+
+    // Offline: the next song's stream can't be fetched.
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    server.use(http.get(`${API}/tracks/:id/stream`, () => HttpResponse.error()));
+    await expect(player.playTrackId('yt:next')).rejects.toBeTruthy();
+    expect(el.paused).toBe(true);
+    expect(el.getAttribute('src')).toBeNull();
+    expect(player.getStatus()).toMatchObject({
+      trackId: 'yt:next',
+      playing: false,
+      loading: false,
+      error: "You're offline. This song needs internet to play",
+    });
+
+    // Online, but Sonare can't be reached: also in plain words, not "Failed to fetch".
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    await expect(player.playTrackId('yt:third')).rejects.toBeTruthy();
+    expect(player.getStatus().error).toBe("Couldn't reach Sonare. Check your connection and try again");
+  });
+
   it('WEB-PLAYER-006 reports buffering between waiting and playing', async () => {
     streamEndpoint();
     const player = await freshPlayer();

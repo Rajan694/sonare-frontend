@@ -59,7 +59,8 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
   const upcoming = rows.filter((r) => r.index > state.index);
   // What's listed: offline, only the songs on this device.
   const upcomingTime = listMs(upcoming.map((r) => r.track));
-  const serverCount = rows.filter((r) => r.track.source === 'server').length;
+  // Only the exception is counted: songs that would still play with no internet.
+  const onDeviceCount = rows.filter((r) => playsFrom(r.track, local) === 'local').length;
 
   const virtual = useVirtualRows({ count: upcoming.length, rowHeight: 48, gap: 2, scrollRef: listRef });
 
@@ -140,11 +141,11 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
             )}
           >
             <Icon name={isOffline ? 'smartphone' : 'cloud'} size={12} />
-            {isOffline ? 'OFFLINE QUEUE' : 'ONLINE QUEUE'}
+            {isOffline ? 'OFFLINE MODE' : 'ONLINE'}
           </span>
           <span className="text-body-s text-t3 truncate">
             {rows.length} {rows.length === 1 ? 'song' : 'songs'}
-            {!isOffline ? ` · ${serverCount} from server` : ''}
+            {!isOffline && onDeviceCount > 0 ? ` · ${onDeviceCount} on this device` : ''}
           </span>
         </div>
 

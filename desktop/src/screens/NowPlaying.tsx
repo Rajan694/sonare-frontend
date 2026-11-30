@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useModeStore } from '../store/modeContext';
+import { useNetworkUp } from '../lib/network';
 import { usePlayerStore } from '../store/playerContext';
 import { usePlaybackPosition } from '../store/playbackPosition';
 import { useWaveform } from '../audio/waveform';
@@ -49,6 +50,7 @@ const NowPlaying = () => {
   } = usePlayerStore();
   const positionMs = usePlaybackPosition();
   const isOffline = mode === 'offline';
+  const networkUp = useNetworkUp();
   const local = useLocalLibrary();
 
   const { peaks, real: realPeaks } = useWaveform(currentTrack);
@@ -143,7 +145,7 @@ const NowPlaying = () => {
       <header className="relative z-10 flex items-center justify-between flex-none h-14 @3xl:h-16 landscape-short:h-12 px-4 @3xl:px-7">
         <button
           onClick={exit}
-          className="flex items-center gap-2 text-t2 hover:text-t1 transition-colors text-label-m cursor-pointer group"
+          className="flex items-center gap-2 min-h-11 min-w-11 -ml-2 px-2 text-t2 hover:text-t1 transition-colors text-label-m cursor-pointer group"
           aria-label="Back"
         >
           <Icon name="chevron-down" size={18} className="rotate-90 group-hover:-translate-x-0.5 transition-transform" />
@@ -156,11 +158,11 @@ const NowPlaying = () => {
           <span
             className={cn(
               'inline-flex items-center gap-1.5 h-6.5 px-2.5 rounded-full text-label-s font-semibold',
-              isOffline ? 'bg-goldbg text-gold' : 'bg-accbg text-acc',
+              isOffline || !networkUp ? 'bg-goldbg text-gold' : 'bg-accbg text-acc',
             )}
           >
-            <Icon name={isOffline ? 'smartphone' : 'cloud'} size={12} />
-            <span className="tracking-wide">{isOffline ? 'OFFLINE' : 'ONLINE'}</span>
+            <Icon name={isOffline ? 'smartphone' : networkUp ? 'cloud' : 'wifi-off'} size={12} />
+            <span className="tracking-wide">{isOffline ? 'OFFLINE' : networkUp ? 'ONLINE' : 'NO INTERNET'}</span>
           </span>
           <button
             onClick={exit}
@@ -239,7 +241,7 @@ const NowPlaying = () => {
                   )}
                 >
                   <Icon name={onDevice ? 'smartphone' : 'cloud'} size={12} />
-                  <span>{onDevice ? 'ON DEVICE' : 'STREAMING'}</span>
+                  <span>{onDevice ? 'ON THIS DEVICE' : 'NEEDS INTERNET'}</span>
                 </span>
                 {metaParts.length > 0 && <span className="text-mono-s text-t3 truncate">{metaParts.join(' · ')}</span>}
               </div>
@@ -388,7 +390,10 @@ const NowPlaying = () => {
               <div className="flex flex-col gap-2.5 mt-2 pt-2 border-t border-ln/60 min-h-0 landscape-short:hidden">
                 <div className="flex items-center justify-between">
                   <span className="text-overline text-t3 uppercase font-semibold tracking-wider">UP NEXT</span>
-                  <Link to="/queue" className="text-label-s text-t2 hover:text-t1 transition-colors">
+                  <Link
+                    to="/queue"
+                    className="inline-flex items-center min-h-11 -my-3 px-2 -mr-2 text-label-s text-t2 hover:text-t1 transition-colors"
+                  >
                     Open queue
                   </Link>
                 </div>

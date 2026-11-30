@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import Home from '../../src/screens/Home';
 import Search from '../../src/screens/Search';
 import { clearSession, setSession } from '../../src/api/auth';
@@ -42,13 +42,17 @@ describe('home', () => {
   it('WEB-HOME-001 a guest gets trending tiles and cards', async () => {
     const player = makePlayer();
     const { user } = renderWithProviders(<Home />, { player });
-    expect(screen.getByText('Welcome back')).toBeInTheDocument();
+    // A guest may be new: not "Welcome back". No server jargon under it.
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to Sonare' })).toBeInTheDocument();
+    expect(screen.queryByText(/Connected to Sonare API/)).not.toBeInTheDocument();
     expect(screen.getByText("You're listening as a guest")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/signin');
     // No history: the first six songs are quick tiles, the shelf picks up from the seventh.
     expect(await screen.findAllByRole('button', { name: 'Play Hit 0' })).toHaveLength(1);
     expect(await screen.findByRole('button', { name: 'Play Hit 6' })).toBeInTheDocument();
-    expect(screen.getByText('Trending locally this week')).toBeInTheDocument();
+    // The tiles say where they come from.
+    expect(screen.getByRole('heading', { name: 'Popular right now' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Trending locally this week' })).toBeInTheDocument();
     // "Most played" is a signed-in table; a guest gets no table at all.
     expect(screen.queryByText('Most played')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Play trending' }));
@@ -256,7 +260,7 @@ describe('search', () => {
     search('android');
     expect(await screen.findByText('Top result')).toBeInTheDocument();
     expect(screen.getByText('Song · Radiohead · OK Computer')).toBeInTheDocument();
-    expect(screen.getByText('Server + device · 2 results')).toBeInTheDocument();
+    expect(screen.getByText('2 results')).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(2);
     // Track-shaped hits never masquerade as a second kind, so those sections stay away.
     expect(screen.queryByText('Artists', { selector: '.text-overline' })).not.toBeInTheDocument();
@@ -317,10 +321,40 @@ describe('search', () => {
       ),
     );
     const { user } = search('android');
-    expect(await screen.findByText('Search error: Piped is down')).toBeInTheDocument();
+    expect(await screen.findByText('Piped is down')).toBeInTheDocument();
     fail = false;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Top result')).toBeInTheDocument();
+  });
+
+  it('WEB-SEARCH-016 while searching it says so instead of "0 results"', async () => {
+    // Every search request waits until the test answers them all.
+    const waiting: (() => void)[] = [];
+    let held = true;
+    server.use(
+      http.get(`${API}/search`, () =>
+        held
+          ? new Promise<Response>((resolve) => waiting.push(() => resolve(HttpResponse.json(page(results)))))
+          : HttpResponse.json(page(results)),
+      ),
+    );
+    search('android');
+    expect(await screen.findByText('Searching…')).toBeInTheDocument();
+    expect(screen.queryByText(/^0 results/)).not.toBeInTheDocument();
+    expect(screen.getByTestId('search-skeleton')).toBeInTheDocument();
+    await waitFor(() => expect(waiting.length).toBeGreaterThan(0));
+    held = false;
+    act(() => waiting.forEach((answer) => answer()));
+    await waitFor(() => expect(screen.queryByText('Searching…')).not.toBeInTheDocument());
+    expect(screen.getByText(/^\d+ results?$/)).toBeInTheDocument();
+  });
+
+  it('WEB-SEARCH-017 offline, a failed search says so in plain words', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    server.use(http.get(`${API}/search`, () => HttpResponse.error()));
+    search('android');
+    expect(await screen.findByText("You're offline. Search needs internet.")).toBeInTheDocument();
+    expect(screen.queryByText(/Failed to fetch/)).not.toBeInTheDocument();
   });
 
   it('WEB-SEARCH-007 a shared ?q= link fills the search box and is removed from the address', async () => {

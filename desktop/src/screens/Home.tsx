@@ -91,6 +91,9 @@ const Home = () => {
     track: t,
   }));
 
+  // Says where the tiles come from: your own plays, else what's popular (or, offline, this device).
+  const tilesTitle = tileSource === recentTracks ? 'Jump back in' : isOnline ? 'Popular right now' : 'On this device';
+
   // The shelves skip the songs already shown as tiles above.
   const recentShelf = tileSource === recentTracks ? recentTracks.slice(tiles.length) : recentTracks;
   const tiledIds = new Set(tiles.map((tile) => tile.track.id));
@@ -110,7 +113,8 @@ const Home = () => {
 
   // Greeting based on real user or generic
   const userName = user?.displayName || user?.email?.split('@')[0] || '';
-  const greeting = isOnline ? (userName ? `Welcome back, ${userName}` : 'Welcome back') : 'Your device library';
+  // A guest may be here for the first time; only an account is greeted as returning.
+  const greeting = isOnline ? (userName ? `Welcome back, ${userName}` : 'Welcome to Sonare') : 'Your device library';
 
   // Phones get the M01 / M02 composition rather than the desktop one squeezed down.
   if (layout === 'phone') {
@@ -145,15 +149,13 @@ const Home = () => {
         transition={transition.normal}
       >
         <div className="flex flex-col gap-1">
-          {isOnline ? (
-            <span className="text-body-s text-t3">Online mode · Connected to Sonare API</span>
-          ) : (
+          {!isOnline && (
             <span className="inline-flex items-center gap-2 text-label-s text-gold font-semibold uppercase">
               <span className="w-2 h-2 rounded-full bg-gold" />
               <span>OFFLINE MODE</span>
             </span>
           )}
-          <span className="text-display-m text-t1 font-semibold">{greeting}</span>
+          <h1 className="text-display-m text-t1 font-semibold">{greeting}</h1>
           {!isOnline && local.tracks.length > 0 && (
             <span className="text-body-m text-t2">{local.tracks.length.toLocaleString()} songs on this device</span>
           )}
@@ -162,7 +164,7 @@ const Home = () => {
           {!isOnline && CAPS.localLibrary && (
             <Link to="/settings?section=connection" className="btn btn-out">
               <Icon name="folder" size={16} />
-              <span>Scan folders</span>
+              <span>Music folders</span>
             </Link>
           )}
           {currentTrack ? (
@@ -225,26 +227,25 @@ const Home = () => {
 
       {/* Quick Access Tiles: 2 cols on phone/web/tablet, 3 cols at desktop (@[960px]:) */}
       {(tiles.length > 0 || (isOnline && trendingLoading)) && (
-        <motion.div
-          className="grid gap-3 grid-cols-1 @[480px]:grid-cols-2 @[960px]:grid-cols-3"
-          variants={staggerItem}
-          transition={transition.normal}
-        >
-          {isOnline && trendingLoading && tiles.length === 0
-            ? Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="tile animate-pulse opacity-50 h-14 bg-s2/40" />
-              ))
-            : tiles.map((tile, i) => (
-                <Tile
-                  key={i}
-                  title={tile.title}
-                  subtitle={tile.subtitle}
-                  artVariant={tile.artVariant}
-                  to={tile.to}
-                  thumbnail={trackArtwork(tile.track, 64)}
-                  onPlay={() => handlePlay(tile.track, tileSource)}
-                />
-              ))}
+        <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
+          <h2 className="text-h2 text-t1 font-semibold">{tilesTitle}</h2>
+          <div className="grid gap-3 grid-cols-1 @[480px]:grid-cols-2 @[960px]:grid-cols-3">
+            {isOnline && trendingLoading && tiles.length === 0
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="tile animate-pulse opacity-50 h-14 bg-s2/40" />
+                ))
+              : tiles.map((tile, i) => (
+                  <Tile
+                    key={i}
+                    title={tile.title}
+                    subtitle={tile.subtitle}
+                    artVariant={tile.artVariant}
+                    to={tile.to}
+                    thumbnail={trackArtwork(tile.track, 64)}
+                    onPlay={() => handlePlay(tile.track, tileSource)}
+                  />
+                ))}
+          </div>
         </motion.div>
       )}
 
@@ -252,7 +253,7 @@ const Home = () => {
       {(recentShelf.length > 0 || recentFailed) && (
         <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <span className="text-h2 text-t1 font-semibold">{!isOnline ? 'Jump back in' : 'Recently played'}</span>
+            <h2 className="text-h2 text-t1 font-semibold">Recently played</h2>
             {recentShelf.length > 8 && (
               <button
                 className="text-label-l text-t3 bg-transparent border-0 cursor-pointer hover:text-t1 inline-flex items-center gap-1"
@@ -295,7 +296,7 @@ const Home = () => {
       {isOnline && notPlayedTracks.length > 0 && (
         <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <span className="text-h2 text-t1 font-semibold">Haven't played in a while</span>
+            <h2 className="text-h2 text-t1 font-semibold">Haven't played in a while</h2>
           </div>
           <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
             {notPlayedTracks.map((track, i) => (
@@ -316,7 +317,7 @@ const Home = () => {
       {isOnline && (
         <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <span className="text-h2 text-t1 font-semibold">Trending locally this week</span>
+            <h2 className="text-h2 text-t1 font-semibold">Trending locally this week</h2>
             {trendingShelf.length > 10 && (
               <button
                 className="text-label-l text-t3 bg-transparent border-0 cursor-pointer hover:text-t1 inline-flex items-center gap-1"
@@ -362,7 +363,7 @@ const Home = () => {
         mostPlayed.length > 0 && (
           <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
             <div className="shead">
-              <span className="text-h2 text-t1 font-semibold">Most played</span>
+              <h2 className="text-h2 text-t1 font-semibold">Most played</h2>
             </div>
             <div className="flex flex-col gap-0.5">
               <SongTableHeader showPlays />
@@ -382,20 +383,42 @@ const Home = () => {
       ) : (
         <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <span className="text-h2 text-t1 font-semibold">Songs on device</span>
+            <h2 className="text-h2 text-t1 font-semibold">Songs on device</h2>
           </div>
-          <div className="flex flex-col gap-0.5">
-            <SongTableHeader />
-            {trendingTracks.slice(0, 10).map((track, i) => (
-              <SongRow
-                key={track.id}
-                track={track}
-                index={i + 1}
-                isActive={currentTrack?.id === track.id}
-                onClick={() => handlePlay(track, trendingTracks)}
-              />
-            ))}
-          </div>
+          {trendingTracks.length === 0 ? (
+            <EmptyState
+              icon="folder"
+              title="No music on this device yet"
+              description="Add a folder of music files, or go online and download songs to keep them here."
+              action={
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {CAPS.localLibrary && (
+                    <Link to="/settings?section=connection" className="btn btn-gold">
+                      <Icon name="folder" size={16} />
+                      <span>Add music folder</span>
+                    </Link>
+                  )}
+                  <button className="btn btn-out" onClick={() => setMode('online')}>
+                    <Icon name="cloud" size={16} />
+                    <span>Go online</span>
+                  </button>
+                </div>
+              }
+            />
+          ) : (
+            <div className="flex flex-col gap-0.5">
+              <SongTableHeader />
+              {trendingTracks.slice(0, 10).map((track, i) => (
+                <SongRow
+                  key={track.id}
+                  track={track}
+                  index={i + 1}
+                  isActive={currentTrack?.id === track.id}
+                  onClick={() => handlePlay(track, trendingTracks)}
+                />
+              ))}
+            </div>
+          )}
         </motion.div>
       )}
     </motion.div>
@@ -456,9 +479,9 @@ const PhoneHome = ({
       {isOnline ? (
         <motion.div className="flex flex-col gap-0.5" variants={staggerItem} transition={transition.normal}>
           <span className="text-body-s text-t3">{dayPart()}</span>
-          <span className="text-h1 text-t1 font-semibold">
+          <h1 className="text-h1 text-t1 font-semibold">
             {userName ? `Welcome back, ${userName}` : 'Welcome to Sonare'}
-          </span>
+          </h1>
         </motion.div>
       ) : (
         <motion.div className="offstrip gap-2.5" variants={staggerItem} transition={transition.normal}>
@@ -485,7 +508,7 @@ const PhoneHome = ({
           <Artwork src={trackArtwork(resume, 140)} size={68} radius="sm" rings alt="" />
           <span className="flex flex-col gap-1.5 grow min-w-0">
             <span className="text-overline text-t3 uppercase">
-              {isOnline ? 'Continue listening' : 'Resume · On device'}
+              {isOnline ? 'Continue listening' : 'Resume · On this device'}
             </span>
             <span className="text-title-m text-t1 truncate">{resume.title}</span>
             <span className="flex items-center gap-2">
@@ -507,7 +530,7 @@ const PhoneHome = ({
       {jumpBackIn.length > 1 && (
         <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <span className="text-h2 text-t1 font-semibold">Jump back in</span>
+            <h2 className="text-h2 text-t1 font-semibold">Jump back in</h2>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             {jumpBackIn.map((t) => (
@@ -531,7 +554,7 @@ const PhoneHome = ({
       {isOnline && shelf.length > 0 && (
         <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <span className="text-h2 text-t1 font-semibold">Recently played</span>
+            <h2 className="text-h2 text-t1 font-semibold">Recently played</h2>
           </div>
           <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5">
             {shelf.map((t, i) => (
@@ -554,7 +577,7 @@ const PhoneHome = ({
       {isOnline && notPlayed.length > 0 && (
         <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <span className="text-h2 text-t1 font-semibold">Haven't played in a while</span>
+            <h2 className="text-h2 text-t1 font-semibold">Haven't played in a while</h2>
           </div>
           <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5">
             {notPlayed.map((t, i) => (
@@ -574,7 +597,7 @@ const PhoneHome = ({
 
       <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
         <div className="shead">
-          <span className="text-h2 text-t1 font-semibold">{isOnline ? 'Trending now' : 'On this device'}</span>
+          <h2 className="text-h2 text-t1 font-semibold">{isOnline ? 'Trending now' : 'On this device'}</h2>
         </div>
         {trendingFailed ? (
           <EmptyState

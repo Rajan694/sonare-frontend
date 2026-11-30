@@ -83,7 +83,7 @@ describe('now playing', () => {
     expect(screen.getByText('Playing from Album')).toBeInTheDocument();
     expect(screen.getByText('In Rainbows')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Radiohead' })).toHaveAttribute('href', '/artist/yt:rh');
-    expect(screen.getByText('STREAMING')).toBeInTheDocument();
+    expect(screen.getByText('NEEDS INTERNET')).toBeInTheDocument();
     expect(screen.getByText('opus · 160 kbps')).toBeInTheDocument();
     expect(screen.getByText('0:50')).toBeInTheDocument();
     expect(screen.getByText('-2:30')).toBeInTheDocument();
@@ -207,12 +207,12 @@ describe('lyrics', () => {
   });
   const active = () => screen.getAllByRole('button').find((b) => b.getAttribute('aria-current') === 'true');
 
-  it('WEB-LYRICS-001 highlights the line at the current position, with its source', async () => {
+  it('WEB-LYRICS-001 highlights the line at the current position, without naming the catalog source', async () => {
     lyricsEndpoint();
     open(12_000);
     expect(await screen.findByText('Second line')).toBeInTheDocument();
     expect(active()).toHaveTextContent('Second line');
-    expect(screen.getByText('LRCLIB')).toBeInTheDocument();
+    expect(screen.queryByText('LRCLIB')).not.toBeInTheDocument();
     expect(screen.getByText('Synced', { selector: '.badge' })).toBeInTheDocument();
   });
 
@@ -331,7 +331,7 @@ describe('lyrics', () => {
     );
     open();
     expect(await screen.findByText(/Verse one\s+Verse two/)).toBeInTheDocument();
-    expect(screen.getByText('LRCLIB')).toBeInTheDocument();
+    expect(screen.getByText('Plain text', { selector: '.badge' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Show lyrics later' })).not.toBeInTheDocument();
     expect(screen.queryByRole('switch', { name: 'Toggle auto-scroll' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Synced' })).toBeDisabled();

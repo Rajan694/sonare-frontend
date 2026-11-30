@@ -22,7 +22,10 @@ const MobileTabBar = () => {
   };
 
   return (
-    <nav className="flex items-stretch h-16 bg-[#060607]/95 border-t border-ln flex-none pb-[env(safe-area-inset-bottom)] z-20">
+    <nav
+      aria-label="Main"
+      className="flex items-stretch h-16 bg-[#060607]/95 border-t border-ln flex-none pb-[env(safe-area-inset-bottom)] z-20"
+    >
       {MOBILE_TABS.map((tab) => {
         const active = isActive(tab.to);
         return (

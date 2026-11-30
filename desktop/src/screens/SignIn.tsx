@@ -84,7 +84,7 @@ const SignIn = () => {
       <div className="flex items-center justify-center h-full p-8">
         <div className="surf flex flex-col gap-4 p-8 w-full max-w-[400px]">
           <div className="flex flex-col gap-1">
-            <span className="text-h1 text-t1">Verify your email</span>
+            <h1 className="text-h1 text-t1">Verify your email</h1>
             <span className="text-body-m text-t2">
               We sent a 6-digit code to {verifying}. Enter it here, or open the link in that email.
             </span>
@@ -108,7 +108,7 @@ const SignIn = () => {
       <div className="flex items-center justify-center h-full p-8">
         <div className="surf flex flex-col gap-4 p-8 w-full max-w-[400px]">
           <div className="flex flex-col gap-1">
-            <span className="text-h1 text-t1">{TITLES.forgot}</span>
+            <h1 className="text-h1 text-t1">{TITLES.forgot}</h1>
             <span className="text-body-m text-t2">{subtitle}</span>
           </div>
           <ForgotPassword
@@ -136,7 +136,7 @@ const SignIn = () => {
     <div className="flex items-center justify-center h-full p-8">
       <form onSubmit={submit} className="surf flex flex-col gap-4 p-8 w-full max-w-[400px]">
         <div className="flex flex-col gap-1">
-          <span className="text-h1 text-t1">{TITLES[mode]}</span>
+          <h1 className="text-h1 text-t1">{TITLES[mode]}</h1>
           <span className="text-body-m text-t2">{subtitle}</span>
         </div>
         {mode === 'signup' && (

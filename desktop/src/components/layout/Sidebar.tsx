@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import { CAPS } from '../../lib/caps';
 import { useModeStore } from '../../store/modeContext';
+import { useNetworkUp } from '../../lib/network';
 import { useMyPlaylists, useSavedPlaylists, useAuth } from '../../api/hooks';
 import { requireAccount } from '../../api/accountGate';
 import { createPlaylistWithPrompt } from '../../api/newPlaylist';
@@ -65,6 +66,8 @@ const Sidebar = () => {
   const tip = (label: string) =>
     collapsed ? { 'data-tip': label, 'data-tip-side': 'right', 'aria-label': label } : {};
   const online = !CAPS.offlineMode || mode === 'online';
+  // Online mode with no network says so, instead of a cheerful "Online" over failing requests.
+  const networkUp = useNetworkUp();
   const sync = useSyncStatus();
   const { activeCount: downloading } = useDownloads();
   const syncLabel = sync.syncing ? 'Syncing' : sync.pending ? 'Sync pending' : 'Synced';
@@ -115,7 +118,7 @@ const Sidebar = () => {
       {/* Nav, library links and playlists scroll as one, so a short window still reaches
       every playlist instead of squeezing that list to a sliver. */}
       <div className="flex flex-col grow min-h-0 overflow-y-auto overflow-x-hidden">
-        <div className="flex flex-col flex-none py-3 px-2.5 gap-0.5">
+        <nav aria-label="Main" className="flex flex-col flex-none py-3 px-2.5 gap-0.5">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.to}
@@ -127,7 +130,7 @@ const Sidebar = () => {
               {!collapsed && item.label}
             </Link>
           ))}
-        </div>
+        </nav>
 
         <hr className="hr mx-4 my-1" />
 
@@ -201,20 +204,7 @@ const Sidebar = () => {
               Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="sitem h-11 animate-pulse bg-s2/30 rounded" />
               ))
-            ) : !user ? (
-              collapsed ? null : (
-                <Link
-                  to="/signin"
-                  state={{
-                    mode: 'signup',
-                    reason: 'Create a free account to make playlists and sync them across devices.',
-                  }}
-                  className="text-body-s text-t3 px-3 py-2 no-underline hover:text-t1"
-                >
-                  Sign in to make playlists
-                </Link>
-              )
-            ) : playlists.length === 0 && savedPlaylists.length === 0 ? (
+            ) : !user ? null : playlists.length === 0 && savedPlaylists.length === 0 ? (
               !collapsed && <span className="text-body-s text-t3 px-3 py-2">No playlists created</span>
             ) : (
               <>
@@ -288,25 +278,34 @@ const Sidebar = () => {
       </div>
 
       <div className={cn('flex flex-col flex-none border-t border-ln', collapsed ? 'items-center py-4' : 'p-3')}>
-        {online && !user ? (
-          <Link
-            to="/signin"
-            state={{ mode: 'signin' }}
-            className={cn('no-underline', collapsed ? 'flex p-2' : 'onstrip')}
-            {...tip('Online · Guest — sign in to sync')}
-          >
+        {online && !networkUp ? (
+          <div className={cn(collapsed ? 'flex p-2' : 'offstrip')} {...tip('No internet connection')}>
+            <span className="dot dot-gold" />
+            {!collapsed && (
+              <span className="flex flex-col grow gap-px">
+                <span className="text-label-s font-medium tracking-[0.4px] text-gold">
+                  {user ? 'NO INTERNET' : 'NO INTERNET · GUEST'}
+                </span>
+                <span className="text-label-s text-t3">
+                  {CAPS.offlineMode ? 'Music on this device still plays' : 'Songs need internet to play'}
+                </span>
+              </span>
+            )}
+          </div>
+        ) : online && !user ? (
+          <div className={cn(collapsed ? 'flex p-2' : 'onstrip')} {...tip('Online · Guest')}>
             <span className="dot dot-acc" />
             {!collapsed && (
               <span className="flex flex-col grow gap-px">
                 <span className="text-label-s font-medium tracking-[0.4px] text-acc">ONLINE · GUEST</span>
-                <span className="text-label-s text-t3">Sign in to sync</span>
+                <span className="text-label-s text-t3">Listening without an account</span>
               </span>
             )}
-          </Link>
+          </div>
         ) : (
           <div
             className={cn(collapsed ? 'flex p-2' : 'onstrip', !collapsed && !online && 'offstrip')}
-            {...tip(online ? `Online · ${syncLabel}` : 'Offline Mode · local files only')}
+            {...tip(online ? `Online · ${syncLabel}` : 'Offline Mode · music on this device')}
           >
             <span className={cn('dot', online ? 'dot-acc' : 'dot-gold')} />
             {!collapsed && (
@@ -316,10 +315,10 @@ const Sidebar = () => {
                 </span>
                 <span className="text-label-s text-t3">
                   {!online
-                    ? 'Local files only'
+                    ? 'Music on this device only'
                     : sync.pending
                       ? `${sync.pending} ${sync.pending === 1 ? 'play' : 'plays'} waiting to sync`
-                      : 'Connected to Sonare'}
+                      : 'Connected'}
                 </span>
               </span>
             )}

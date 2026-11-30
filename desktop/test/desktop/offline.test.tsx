@@ -73,6 +73,7 @@ import App from '../../src/App';
 import ModeSwitch from '../../src/screens/ModeSwitch';
 import MusicFolders from '../../src/components/library/MusicFolders';
 import Settings from '../../src/screens/Settings';
+import Home from '../../src/screens/Home';
 import { localLibrary, getLocalSnapshot } from '../../src/storage/local';
 import { getSettings, updateSettings } from '../../src/storage/settings';
 import { APP_VERSION } from '../../src/lib/buildInfo';
@@ -121,6 +122,31 @@ describe('offline mode at launch', () => {
     expect(h.toast).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Switched to Offline Mode' }));
   });
 
+  it('DSK-101 when the connection returns, Offline Mode goes back online with Undo, unless "stay offline" is on', async () => {
+    h.online = false;
+    render(<App />);
+    await waitFor(() => expect(mode()).toBe('offline'));
+    h.online = true;
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await waitFor(() => expect(mode()).toBe('online'));
+    const back = h.toast.mock.calls.at(-1)![0];
+    expect(back).toMatchObject({ title: 'Back online', action: { label: 'Undo' } });
+    act(() => back.action.onClick());
+    expect(mode()).toBe('offline');
+
+    // Asked to stay offline: the connection coming back changes nothing.
+    act(() => updateSettings({ stayOffline: true }));
+    h.toast.mockClear();
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(mode()).toBe('offline');
+    expect(h.toast).not.toHaveBeenCalled();
+  });
+
   it('DSK-029 offline, the queue skips songs that are not on this device', async () => {
     writeFile(`${MUSIC}/one.mp3`, new Uint8Array(8));
     writeFile(`${MUSIC}/two.mp3`, new Uint8Array(8));
@@ -163,7 +189,7 @@ describe('switching to Offline Mode', () => {
     });
     const wide = within(container.firstElementChild!.children[1] as HTMLElement);
     expect(wide.queryByRole('button', { name: 'Library & scanning' })).not.toBeInTheDocument();
-    expect(wide.getByText('Online · streaming from Sonare server')).toBeInTheDocument();
+    expect(wide.getByText('Online · songs stream from the internet')).toBeInTheDocument();
     await user.click(wide.getByRole('button', { name: 'Offline' }));
     expect(location()).toBe('/mode-switch');
   });
@@ -278,6 +304,21 @@ describe('switching to Offline Mode', () => {
 });
 
 describe('music folders', () => {
+  it('DSK-102 an empty device library says so and offers a music folder or going online', async () => {
+    const setMode = vi.fn();
+    const { user } = renderWithProviders(<Home />, { mode: 'offline', setMode });
+    expect(await screen.findByText('No music on this device yet')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add music folder' })).toHaveAttribute(
+      'href',
+      '/settings?section=connection',
+    );
+    // The header button is named for where it goes.
+    expect(screen.getByRole('link', { name: 'Music folders' })).toHaveAttribute('href', '/settings?section=connection');
+    expect(screen.queryByText('Scan folders')).not.toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'Go online' }).at(-1)!);
+    expect(setMode).toHaveBeenCalledWith('online');
+  });
+
   it('DSK-032 with no folders it invites the user to add one, using the folder picker', async () => {
     writeFile('/home/me/Picked/x.flac', new Uint8Array(8));
     const { user } = renderWithProviders(<MusicFolders />);

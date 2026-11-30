@@ -111,7 +111,7 @@ describe('create account', () => {
       }),
     );
     const { user, location } = open({ mode: 'signup' });
-    expect(screen.getByText('Create account', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Create account' })).toBeInTheDocument();
     await user.type(email(), 'nova@sonare.test');
     await user.type(password(), 'longpass1');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
@@ -203,7 +203,7 @@ describe('forgot password', () => {
     );
     const { user } = open();
     await user.click(screen.getByRole('button', { name: 'Forgot password?' }));
-    expect(screen.getByText('Reset password', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Reset password' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
     await user.type(email(), ' Listener@Sonare.test ');
     await user.click(screen.getByRole('button', { name: 'Send code' }));

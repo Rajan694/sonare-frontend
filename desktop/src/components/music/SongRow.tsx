@@ -205,7 +205,7 @@ const SongRow = ({
         {track.album || track.artist}
       </div>
 
-      {/* Source badge column: visible on >= 480px */}
+      {/* Source column (>= 480px): only songs on this device are marked; the rest stream. */}
       <div className="hidden @[480px]:flex items-center">
         {progress !== undefined ? (
           <span className="badge bg-local inline-flex items-center gap-1">
@@ -215,14 +215,9 @@ const SongRow = ({
         ) : isLocal ? (
           <span className="badge bg-local inline-flex items-center gap-1">
             <Icon name="smartphone" size={9} />
-            <span>On device</span>
+            <span>On this device</span>
           </span>
-        ) : (
-          <span className="badge bg-cloud inline-flex items-center gap-1">
-            <Icon name="cloud" size={9} />
-            <span>Server</span>
-          </span>
-        )}
+        ) : null}
       </div>
 
       {/* Plays column: your own play count, >= 720px */}

@@ -141,14 +141,14 @@ describe('library', () => {
     rec.stop();
   });
 
-  it('WEB-LIBRARY-004 filtering to "On device" on the web leaves nothing, and says so', async () => {
+  it('WEB-LIBRARY-004 filtering to "On this device" on the web leaves nothing, and says so', async () => {
     setSession('a', 'r', testUser);
     const { user } = renderWithProviders(<Library />);
     await screen.findByText('3 songs in your library');
-    await chooseOption(user, 'Filter source', 'On device');
+    await chooseOption(user, 'Filter source', 'On this device');
     expect(await screen.findByText('No songs found')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Play all' })).toBeDisabled();
-    await chooseOption(user, 'Filter source', 'Server');
+    await chooseOption(user, 'Filter source', 'Needs internet');
     expect(await screen.findAllByRole('row')).toHaveLength(3);
   });
 

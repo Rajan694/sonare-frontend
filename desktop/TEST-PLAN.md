@@ -58,56 +58,58 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/components/layout.test.tsx`
 
-| ID               | Use case                                                                           |
-| :--------------- | :--------------------------------------------------------------------------------- |
-| `WEB-LAYOUT-001` | takes no space until a song is chosen, then shows it with play/pause               |
-| `WEB-LAYOUT-002` | play is disabled while loading and reads "Pause" while playing                     |
-| `WEB-LAYOUT-003` | transport buttons drive the queue and show shuffle / repeat state                  |
-| `WEB-LAYOUT-004` | shows position and duration, and seeks from the waveform                           |
-| `WEB-LAYOUT-005` | a playback error replaces the artist line and offers a retry                       |
-| `WEB-LAYOUT-006` | mute, unmute and the volume slider                                                 |
-| `WEB-LAYOUT-007` | opens the queue panel and links to lyrics, equalizer and the full-screen player    |
-| `WEB-LAYOUT-008` | the mini player opens now-playing from its body, but not from its buttons          |
-| `WEB-LAYOUT-009` | the phone tab bar and tablet rail highlight the section you are in                 |
-| `WEB-LAYOUT-010` | typing stores the query and jumps to the search page; clearing empties it          |
-| `WEB-LAYOUT-011` | spaces alone do not leave the page; Enter does                                     |
-| `WEB-LAYOUT-012` | "/" and Ctrl+K focus the search, but not while typing elsewhere                    |
-| `WEB-LAYOUT-013` | a guest is invited to sign in, and "New playlist" asks for an account              |
-| `WEB-LAYOUT-014` | lists the signed-in user's playlists with kind and size                            |
-| `WEB-LAYOUT-015` | with no playlists yet it says so                                                   |
-| `WEB-LAYOUT-016` | creating a playlist names it, opens it, and reports a failure                      |
-| `WEB-LAYOUT-017` | collapses to an icon rail with tooltips, and counts running downloads              |
-| `WEB-LAYOUT-018` | shows how many plays are waiting to sync                                           |
-| `WEB-LAYOUT-019` | summarises the queue, shows the current song, played songs and what comes next     |
-| `WEB-LAYOUT-020` | clicking an upcoming song plays it; its X removes it without playing               |
-| `WEB-LAYOUT-021` | dragging a row onto another moves it                                               |
-| `WEB-LAYOUT-022` | Clear drops upcoming songs; with none left it says so                              |
-| `WEB-LAYOUT-023` | saves the queue as the next "Queue N" playlist and opens it                        |
-| `WEB-LAYOUT-024` | a guest is asked to sign in first; an empty queue cannot be saved                  |
-| `WEB-LAYOUT-025` | the phone sheet has its own play button and a close button                         |
-| `WEB-LAYOUT-026` | Space plays or pauses from anywhere, but not while typing                          |
-| `WEB-LAYOUT-027` | a clicked button does not swallow Space; a Tab-focused one keeps it                |
-| `WEB-LAYOUT-028` | arrows seek 5 seconds; a quick double press changes song                           |
-| `WEB-LAYOUT-029` | up and down change the volume by 5%; modified keys are left alone                  |
-| `WEB-LAYOUT-030` | with nothing playing the arrows do not seek                                        |
-| `WEB-LAYOUT-031` | a guest sees Sign in; a signed-in user sees their initial; both reach settings     |
-| `WEB-LAYOUT-032` | picks the desktop, tablet or phone shell by width, and drops chrome on now-playing |
-| `WEB-LAYOUT-033` | Ctrl+Q toggles the queue, Escape closes it, Ctrl+B collapses the sidebar           |
-| `WEB-LAYOUT-034` | Escape leaves a full-screen page, going home when there is no history              |
-| `WEB-LAYOUT-035` | shows toasts and lets them be dismissed                                            |
-| `WEB-LAYOUT-036` | "Add to playlist" opens the playlist picker for the playing song                   |
-| `WEB-LAYOUT-037` | a guest pressing "Add to playlist" is asked to create an account first             |
-| `WEB-LAYOUT-038` | there is no output button: Sonare plays on the system output                       |
-| `WEB-LAYOUT-039` | suggestions show once typing pauses; arrows and Enter or a click pick one          |
-| `WEB-LAYOUT-040` | upcoming list keeps a minimum usable height and content scrolls                    |
-| `WEB-LAYOUT-041` | lists saved YouTube playlists after user playlists with cloud badge and owner      |
-| `WEB-LAYOUT-042` | a toast with a button runs it once and closes                                      |
+| ID               | Use case                                                                                     |
+| :--------------- | :------------------------------------------------------------------------------------------- |
+| `WEB-LAYOUT-001` | takes no space until a song is chosen, then shows it with play/pause                         |
+| `WEB-LAYOUT-002` | play is disabled while loading and reads "Pause" while playing                               |
+| `WEB-LAYOUT-003` | transport buttons drive the queue and show shuffle / repeat state                            |
+| `WEB-LAYOUT-004` | shows position and duration, and seeks from the waveform                                     |
+| `WEB-LAYOUT-005` | a playback error replaces the artist line and offers a retry                                 |
+| `WEB-LAYOUT-006` | mute, unmute and the volume slider                                                           |
+| `WEB-LAYOUT-007` | opens the queue panel and links to lyrics, equalizer and the full-screen player              |
+| `WEB-LAYOUT-008` | the mini player opens now-playing from its body, but not from its buttons                    |
+| `WEB-LAYOUT-009` | the phone tab bar and tablet rail highlight the section you are in                           |
+| `WEB-LAYOUT-010` | typing stores the query and jumps to the search page; clearing empties it                    |
+| `WEB-LAYOUT-011` | spaces alone do not leave the page; Enter does                                               |
+| `WEB-LAYOUT-012` | "/" and Ctrl+K focus the search, but not while typing elsewhere                              |
+| `WEB-LAYOUT-013` | a guest gets no extra sign-in prompts in the sidebar, and "New playlist" asks for an account |
+| `WEB-LAYOUT-014` | lists the signed-in user's playlists with kind and size                                      |
+| `WEB-LAYOUT-015` | with no playlists yet it says so                                                             |
+| `WEB-LAYOUT-016` | creating a playlist names it, opens it, and reports a failure                                |
+| `WEB-LAYOUT-017` | collapses to an icon rail with tooltips, and counts running downloads                        |
+| `WEB-LAYOUT-018` | shows how many plays are waiting to sync                                                     |
+| `WEB-LAYOUT-019` | summarises the queue, shows the current song, played songs and what comes next               |
+| `WEB-LAYOUT-020` | clicking an upcoming song plays it; its X removes it without playing                         |
+| `WEB-LAYOUT-021` | dragging a row onto another moves it                                                         |
+| `WEB-LAYOUT-022` | Clear drops upcoming songs; with none left it says so                                        |
+| `WEB-LAYOUT-023` | saves the queue as the next "Queue N" playlist and opens it                                  |
+| `WEB-LAYOUT-024` | a guest is asked to sign in first; an empty queue cannot be saved                            |
+| `WEB-LAYOUT-025` | the phone sheet has its own play button and a close button                                   |
+| `WEB-LAYOUT-026` | Space plays or pauses from anywhere, but not while typing                                    |
+| `WEB-LAYOUT-027` | a clicked button does not swallow Space; a Tab-focused one keeps it                          |
+| `WEB-LAYOUT-028` | arrows seek 5 seconds; a quick double press changes song                                     |
+| `WEB-LAYOUT-029` | up and down change the volume by 5%; modified keys are left alone                            |
+| `WEB-LAYOUT-030` | with nothing playing the arrows do not seek                                                  |
+| `WEB-LAYOUT-031` | a guest sees Sign in; a signed-in user sees their initial; both reach settings               |
+| `WEB-LAYOUT-032` | picks the desktop, tablet or phone shell by width, and drops chrome on now-playing           |
+| `WEB-LAYOUT-033` | Ctrl+Q toggles the queue, Escape closes it, Ctrl+B collapses the sidebar                     |
+| `WEB-LAYOUT-034` | Escape leaves a full-screen page, going home when there is no history                        |
+| `WEB-LAYOUT-035` | shows toasts and lets them be dismissed                                                      |
+| `WEB-LAYOUT-036` | "Add to playlist" opens the playlist picker for the playing song                             |
+| `WEB-LAYOUT-037` | a guest pressing "Add to playlist" is asked to create an account first                       |
+| `WEB-LAYOUT-038` | there is no output button: Sonare plays on the system output                                 |
+| `WEB-LAYOUT-039` | suggestions show once typing pauses; arrows and Enter or a click pick one                    |
+| `WEB-LAYOUT-040` | upcoming list keeps a minimum usable height and content scrolls                              |
+| `WEB-LAYOUT-041` | lists saved YouTube playlists after user playlists with cloud badge and owner                |
+| `WEB-LAYOUT-042` | a toast with a button runs it once and closes                                                |
+| `WEB-LAYOUT-043` | with no network the status says "No internet" and a banner says what still works             |
+| `WEB-LAYOUT-044` | the offline banner shows over every screen until the connection returns                      |
 
 ## `test/components/get-app-reminder.test.tsx`
 
 | ID               | Use case                                                                              |
 | :--------------- | :------------------------------------------------------------------------------------ |
-| `WEB-GETAPP-001` | an Android phone is offered the APK a moment after the app opens                      |
+| `WEB-GETAPP-001` | an Android phone is offered the APK a moment after the first song starts              |
 | `WEB-GETAPP-002` | Windows gets the .exe and Linux the AppImage; macOS, iOS and ChromeOS see nothing     |
 | `WEB-GETAPP-003` | "Not now" closes it for this visit; the next visit shows it again                     |
 | `WEB-GETAPP-004` | downloading closes it for this visit only                                             |
@@ -116,6 +118,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-GETAPP-007` | signed in without the app, or when the server cannot say, it still shows              |
 | `WEB-GETAPP-008` | signing in to an account that uses an app takes it away                               |
 | `WEB-GETAPP-009` | blocked storage still lets it show and close                                          |
+| `WEB-GETAPP-010` | nothing is offered before the first song of the visit starts                          |
 
 ## `test/components/music.test.tsx`
 
@@ -129,7 +132,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-MUSIC-006` | one click anywhere on the row plays it; a double-click plays it once                         |
 | `WEB-MUSIC-007` | the current song is marked, and its bars follow play/pause                                   |
 | `WEB-MUSIC-008` | the heart saves a favourite without playing the song                                         |
-| `WEB-MUSIC-009` | shows download progress, then "On device" once saved locally                                 |
+| `WEB-MUSIC-009` | shows download progress, then "On this device" once saved locally                            |
 | `WEB-MUSIC-010` | remove and add-to-playlist buttons act without playing the song                              |
 | `WEB-MUSIC-011` | play next and add to queue go to the player and close the menu                               |
 | `WEB-MUSIC-012` | go to album and go to artist open those pages                                                |
@@ -216,6 +219,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `DSK-098` | rescanning retains existing cached artwork without re-reading files, and tracks without art keep placeholders |
 | `DSK-099` | local track with cached file:// artwork is preserved in MPRIS and resolveArtworkUrl                           |
 | `DSK-100` | a local cover shows through a blob URL read once from disk, and a missing one shows nothing                   |
+| `DSK-101` | when the connection returns, Offline Mode goes back online with Undo, unless "stay offline" is on             |
+| `DSK-102` | an empty device library says so and offers a music folder or going online                                     |
 
 ## `test/desktop/offline.test.tsx`
 
@@ -285,6 +290,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-SEARCH-013` | pasting a playlist link renders the card and links to /playlist/:id                          |
 | `WEB-SEARCH-014` | pasting an invalid or missing link shows an error with retry                                 |
 | `WEB-SEARCH-015` | pasting a playlist link with owner displays "Playlist · <owner>" and thumbnail               |
+| `WEB-SEARCH-016` | while searching it says so instead of "0 results"                                            |
+| `WEB-SEARCH-017` | offline, a failed search says so in plain words                                              |
 
 ## `test/screens/home-offline.test.tsx`
 
@@ -299,7 +306,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LIBRARY-001` | lists the saved songs with a count; Play all plays them in order                          |
 | `WEB-LIBRARY-002` | shuffle plays every saved song in some order                                              |
 | `WEB-LIBRARY-003` | sorts by title (case-insensitive), then reverses on a second click; sorts by duration     |
-| `WEB-LIBRARY-004` | filtering to "On device" on the web leaves nothing, and says so                           |
+| `WEB-LIBRARY-004` | filtering to "On this device" on the web leaves nothing, and says so                      |
 | `WEB-LIBRARY-005` | grid view shows the songs as cards that play in the list                                  |
 | `WEB-LIBRARY-006` | tabs are reflected in the address, and the address opens a tab                            |
 | `WEB-LIBRARY-007` | followed artists link to their pages; empty albums and artists say so                     |
@@ -353,7 +360,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-NP-004`     | transport, shuffle, repeat and seek go to the player                                   |
 | `WEB-NP-005`     | a playback error is shown with a retry                                                 |
 | `WEB-NP-006`     | leaving goes home on a direct visit                                                    |
-| `WEB-LYRICS-001` | highlights the line at the current position, with its source                           |
+| `WEB-LYRICS-001` | highlights the line at the current position, without naming the catalog source         |
 | `WEB-LYRICS-002` | clicking a line seeks there                                                            |
 | `WEB-LYRICS-003` | a signed-in user nudges the timing: it moves at once and is saved once, after the taps |
 | `WEB-LYRICS-004` | a guest fixing the timing is asked to create an account                                |
@@ -909,6 +916,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PLAYER-023` | a prepared song that is no longer next is dropped; one that fails loads at its turn           |
 | `WEB-PLAYER-024` | nothing of the next song is fetched until 15 s before this one ends                           |
 | `WEB-PLAYER-025` | a saved song plays from the song cache without a stream lookup; others are tagged to be saved |
+| `WEB-PLAYER-026` | a song that can't load stops the one being left and says why in plain words                   |
 
 ## `test/unit/streamPlayback.test.ts`
 

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { CAPS } from '../lib/caps';
+import { networkUp } from '../lib/network';
 import { useModeStore } from '../store/modeContext';
 import { usePlayerStore } from '../store/playerContext';
 import { useAsync, useDebounce, useGenres, usePlaylist, useSearch, notifyPlaylistsChanged } from '../api/hooks';
@@ -82,6 +83,13 @@ const playlistMenu = (pl: Playlist) => (e: React.MouseEvent) => {
   const artist = 'artist' in pl && typeof pl.artist === 'string' ? pl.artist : undefined;
   const raw: Playlist = { ...pl, name: playlistTitle(pl), owner: pl.owner || artist };
   openCollectionMenu({ kind: 'playlist', id: pl.id, title: raw.name, raw }, e);
+};
+
+/** A failed search in the listener's words, not the browser's ("Failed to fetch"). */
+const searchErrorText = (message: string): string => {
+  if (!networkUp()) return "You're offline. Search needs internet.";
+  if (/failed to fetch|networkerror|load failed/i.test(message)) return "Can't reach the Sonare server.";
+  return message;
 };
 
 const Search = () => {
@@ -246,6 +254,7 @@ const Search = () => {
 
   return (
     <div className="@container flex flex-col overflow-hidden h-full">
+      <h1 className="sr-only">Search</h1>
       {addTo && (
         <div className="onstrip mx-8 mt-6 gap-3 flex-none">
           <span className="flex flex-col grow gap-px">
@@ -284,7 +293,12 @@ const Search = () => {
             {isOnline ? (
               <>
                 <Icon name="cloud" size={15} />
-                <span>Server + device · {totalResultsCount.toLocaleString()} results</span>
+                {/* No count until the answer is in: "0 results" mid-search reads as "not found". */}
+                <span aria-live="polite">
+                  {searchLoading
+                    ? 'Searching…'
+                    : `${totalResultsCount.toLocaleString()} ${totalResultsCount === 1 ? 'result' : 'results'}`}
+                </span>
               </>
             ) : (
               <>
@@ -385,14 +399,15 @@ const Search = () => {
                     />
                   )}
                   {searchLoading || extrasLoading ? (
-                    <div className="flex flex-col gap-2 animate-pulse pt-2">
+                    <div className="flex flex-col gap-2 animate-pulse pt-2" aria-hidden data-testid="search-skeleton">
+                      {/* Plain boxes: the .srow class paints its own (black) background over this one. */}
                       {Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className="srow h-14 bg-s2/30 rounded" />
+                        <div key={i} className="h-14 rounded-[10px] bg-s4" />
                       ))}
                     </div>
                   ) : searchError ? (
                     <div className="flex flex-col items-center gap-3 p-4 text-center">
-                      <span className="text-red">Search error: {searchError}</span>
+                      <span className="text-red">{searchErrorText(searchError)}</span>
                       <Button
                         variant="out"
                         size="sm"
@@ -439,12 +454,12 @@ const Search = () => {
                                     {topSong.source === 'local' || local.downloads.has(topSong.id) ? (
                                       <span className="badge bg-local inline-flex items-center gap-1">
                                         <Icon name="smartphone" size={9} />
-                                        <span>On device</span>
+                                        <span>On this device</span>
                                       </span>
                                     ) : (
                                       <span className="badge bg-cloud inline-flex items-center gap-1">
                                         <Icon name="cloud" size={9} />
-                                        <span>Server</span>
+                                        <span>Needs internet</span>
                                       </span>
                                     )}
                                   </div>

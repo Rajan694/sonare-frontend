@@ -4,6 +4,7 @@ import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import { useAuth } from '../../api/hooks';
 import { DOWNLOADS, latestDownloadUrl, type DownloadKey } from '../../lib/downloads';
+import { usePlayerStore } from '../../store/playerContext';
 import {
   SHOW_AFTER_MS,
   accountUsesApp,
@@ -29,8 +30,8 @@ const downloadBtn =
   'focus-visible:focusring inline-flex items-center justify-center gap-2 h-8 px-[14px] rounded-full border border-transparent bg-acc text-black text-[13px] font-semibold tracking-[-0.1px] shadow-glow no-underline transition-colors duration-150 hover:bg-acc2';
 
 /**
- * Web build only: every time the app opens, a card in the notice corner points the visitor at
- * the app for their system. A signed-in account that already uses an app never sees it.
+ * Web build only: every visit, a few seconds after the first song starts, a card in the notice
+ * corner points the visitor at the app for their system. A signed-in account that already uses an app never sees it.
  * `hidden` keeps it off pages it shouldn't cover without restarting its timer.
  */
 export const GetAppReminder = ({ hidden = false }: { hidden?: boolean }) => {
@@ -39,14 +40,21 @@ export const GetAppReminder = ({ hidden = false }: { hidden?: boolean }) => {
   const userId = user?.id ?? null;
   const [dismissed, setDismissed] = useState(isDismissedForVisit);
   const [due, setDue] = useState(false);
+  // Offered once a song has started (the slow start it's about has been seen), never over the
+  // first look at the page.
+  const { isPlaying } = usePlayerStore();
+  const [played, setPlayed] = useState(false);
+  useEffect(() => {
+    if (isPlaying) setPlayed(true);
+  }, [isPlaying]);
   // The server's answer for the signed-in account (it changes when someone signs in or out).
   const [answer, setAnswer] = useState<{ userId: string; usesApp: boolean } | null>(null);
 
   useEffect(() => {
-    if (!offer || dismissed) return;
+    if (!offer || dismissed || !played) return;
     const timer = setTimeout(() => setDue(true), SHOW_AFTER_MS);
     return () => clearTimeout(timer);
-  }, [offer, dismissed]);
+  }, [offer, dismissed, played]);
 
   useEffect(() => {
     if (!offer || dismissed || !userId || knownAppUser(userId)) return;

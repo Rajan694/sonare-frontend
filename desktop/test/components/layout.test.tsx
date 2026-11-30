@@ -200,7 +200,9 @@ describe('mini player and navigation bars', () => {
       </>,
       { route: '/playlist/sonare:1' },
     );
-    const tabs = screen.getByRole('navigation');
+    // Both are labelled "Main" navigation; the phone tab bar is rendered first here.
+    const [tabs, rail] = screen.getAllByRole('navigation', { name: 'Main' });
+    expect(rail).toContainElement(screen.getByRole('link', { name: 'Lists' }));
     expect(within(tabs).getByRole('link', { name: 'Playlists' })).toHaveClass('text-acc');
     expect(within(tabs).getByRole('link', { name: 'Home' })).not.toHaveClass('text-acc');
     expect(screen.getByRole('link', { name: 'Lists' })).toHaveClass('text-acc');
@@ -277,12 +279,51 @@ describe('search field', () => {
 });
 
 describe('sidebar', () => {
-  it('WEB-LAYOUT-013 a guest is invited to sign in, and "New playlist" asks for an account', async () => {
+  it('WEB-LAYOUT-043 with no network the status says "No internet" and a banner says what still works', () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    renderWithProviders(<Sidebar />, { route: '/home' });
+    expect(screen.getByText('NO INTERNET · GUEST')).toBeInTheDocument();
+    expect(screen.getByText('Songs need internet to play')).toBeInTheDocument();
+    expect(screen.queryByText('ONLINE · GUEST')).not.toBeInTheDocument();
+    // The connection comes back: the status follows at once.
+    onLine.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(screen.getByText('ONLINE · GUEST')).toBeInTheDocument();
+  });
+
+  it('WEB-LAYOUT-044 the offline banner shows over every screen until the connection returns', () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    renderWithProviders(
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route path="/home" element={<span>Home page</span>} />
+        </Route>
+      </Routes>,
+      { route: '/home' },
+    );
+    const banner = screen.getByTestId('connection-banner');
+    expect(banner).toHaveTextContent("You're offline");
+    expect(banner).toHaveTextContent('Songs, search and lyrics need internet');
+    expect(screen.getByRole('main')).toContainElement(banner);
+    onLine.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(screen.queryByTestId('connection-banner')).not.toBeInTheDocument();
+  });
+
+  it('WEB-LAYOUT-013 a guest gets no extra sign-in prompts in the sidebar, and "New playlist" asks for an account', async () => {
     const navigate = vi.fn();
     bindAccountGateNavigator(navigate);
     const { user } = renderWithProviders(<Sidebar />, { route: '/home' });
-    expect(screen.getByRole('link', { name: 'Sign in to make playlists' })).toHaveAttribute('href', '/signin');
+    // Home's guest banner and the header button are the sign-in prompts; the sidebar adds none.
+    expect(screen.queryByText('Sign in to make playlists')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sign in to sync')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /sign in/i })).not.toBeInTheDocument();
     expect(screen.getByText('ONLINE · GUEST')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('on');
     expect(screen.getByRole('link', { name: 'Songs' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Albums' })).toBeInTheDocument();
@@ -428,8 +469,8 @@ describe('queue panel', () => {
 
   it('WEB-LAYOUT-019 summarises the queue, shows the current song, played songs and what comes next', () => {
     panel();
-    expect(screen.getByText('4 songs · 4 from server')).toBeInTheDocument();
-    expect(screen.getByText('ONLINE QUEUE')).toBeInTheDocument();
+    expect(screen.getByText('4 songs')).toBeInTheDocument();
+    expect(screen.getByText('ONLINE')).toBeInTheDocument();
     expect(screen.getByText('-3:10')).toBeInTheDocument();
     expect(screen.getByText('Next One')).toBeInTheDocument();
     expect(screen.getByText('Last One')).toBeInTheDocument();

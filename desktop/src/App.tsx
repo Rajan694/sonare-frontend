@@ -158,6 +158,27 @@ const App = () => {
       });
     });
   }, []);
+  // The connection came back while in Offline Mode: unless the listener chose "Stay offline until
+  // I switch back", go Online again, as the Offline Mode dialog promises. Undo puts it back.
+  useEffect(() => {
+    if (!CAPS.offlineMode) return;
+    const onOnline = () => {
+      void hasInternet().then((online) => {
+        if (!online || modeRef.current !== 'offline' || stayOfflineRef.current) return;
+        setModeRaw('online');
+        showToast({
+          title: 'Back online',
+          description: 'Your connection returned, so Sonare is online again',
+          icon: 'cloud',
+          variant: 'acc',
+          action: { label: 'Undo', onClick: () => setModeRaw('offline') },
+        });
+      });
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, []);
+
   const [playerState, setPlayerState] = useState<PlayerState>(defaultPlayerState);
   const currentTrack: Track | null = playerState.queue[playerState.index] ?? null;
 
@@ -293,16 +314,21 @@ const App = () => {
   // only when something other than the position changed.
   useEffect(() => {
     return player.onPlaybackChange((s) => {
+      // While the next song loads, the element can still be playing the one being left: its
+      // position isn't the new song's, so it isn't shown, saved or counted as a listen.
+      const ownPosition = !s.loading;
       // A restored queue shows its saved position until it plays.
-      if (!resume.current) setPlaybackPosition(s.positionMs);
-      showPositionInMediaSession(s.positionMs, s.durationMs);
-      showPositionInMpris(s.positionMs, s.durationMs);
-      if (s.playing && Date.now() - lastPositionSave.current >= 5000) {
+      if (!resume.current && ownPosition) setPlaybackPosition(s.positionMs);
+      if (ownPosition) {
+        showPositionInMediaSession(s.positionMs, s.durationMs);
+        showPositionInMpris(s.positionMs, s.durationMs);
+      }
+      if (s.playing && ownPosition && Date.now() - lastPositionSave.current >= 5000) {
         lastPositionSave.current = Date.now();
         queueChanged();
       }
       // A long track carries on from here next time it's played.
-      if (s.playing && s.trackId) {
+      if (s.playing && ownPosition && s.trackId) {
         const heard = currentTrackRef.current;
         noteResume(s.trackId, s.positionMs, s.durationMs || (heard?.id === s.trackId ? heard.durationMs : 0) || 0);
       }
@@ -320,7 +346,7 @@ const App = () => {
       setPlayback((prev) => (samePlayback(prev, s) ? prev : withoutPosition(s)));
       // Count the play once enough of the track has actually been heard.
       const track = currentTrackRef.current;
-      if (track && s.playing) {
+      if (track && s.playing && ownPosition) {
         maybeRecordPlay(track, playStartedAt.current, s.positionMs, s.durationMs || track.durationMs || 0);
       }
     });
@@ -333,6 +359,8 @@ const App = () => {
     if (resume.current?.playId === playerState.playId) return;
     resume.current = null;
     playedThisLaunch.current = true;
+    // The new song starts at 0 on screen, not at the last song's position.
+    setPlaybackPosition(0);
     const startedAt = Date.now();
     playStartedAt.current = startedAt;
     resetPlay(currentTrack.id, startedAt);

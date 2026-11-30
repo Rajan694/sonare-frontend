@@ -48,9 +48,9 @@ describe('home offline', () => {
     rememberRecentPlay({ id: 'local:two' });
     renderWithProviders(<Home />, { mode: 'offline' });
 
-    // Two plays fit in the tiles, so no "Jump back in" shelf repeats them.
+    // The tiles are titled for what they are; two plays fit in them, so no shelf repeats them.
     expect((await screen.findAllByRole('button', { name: 'Play Two' })).length).toBeGreaterThan(0);
-    expect(screen.queryByText('Jump back in')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Jump back in' })).toBeInTheDocument();
     expect(screen.queryByText('Recently played')).not.toBeInTheDocument();
     // Newest first, and the downloaded song is followed back to the file on the device.
     const played = screen.getAllByRole('button', { name: /^Play (One|Two)$/ });
