@@ -109,23 +109,27 @@ const SongRow = ({
   return (
     <motion.div
       className={cn(
-        'group cursor-default select-none transition-colors duration-150 rounded-[10px] shrink-0',
+        'group cursor-pointer select-none transition-colors duration-150 rounded-[10px] shrink-0',
         'flex items-center gap-3 p-2 min-h-[60px]',
         '@[480px]:grid @[480px]:grid-cols-[30px_44px_minmax(0,1fr)_116px_58px_74px] @[480px]:gap-4 @[480px]:px-3 @[480px]:py-[7px] @[480px]:min-h-[54px]',
         showPlays ? WIDE_COLS_PLAYS : WIDE_COLS,
-        selected ? 'bg-s2 shadow-[inset_0_0_0_1px_var(--color-ln2)]' : isActive ? 'srow-on' : 'hover:bg-s1',
+        selected
+          ? 'bg-s2 shadow-[inset_0_0_0_1px_var(--color-ln2)]'
+          : isActive
+            ? 'srow-on'
+            : 'hover:bg-s1 active:bg-s2',
       )}
       variants={staggerItem}
       transition={transition.normal}
       role="row"
       aria-selected={inSelectionMode ? selected : isActive}
       onClick={(e) => {
-        if (inSelectionMode) {
-          onToggleSelect(e);
-        }
+        if (inSelectionMode) onToggleSelect(e);
+        // One click or tap anywhere on the row plays it. The second click of a double-click
+        // (detail 2) is ignored, so a double-click doesn't start the song twice.
+        else if (e.detail <= 1) onClick?.();
       }}
       onContextMenu={onContextMenu ?? ((e) => openTrackMenu(track, e))}
-      onDoubleClick={inSelectionMode ? undefined : onClick}
     >
       {/* Index column / Checkbox: hidden on phone (< 480px) unless selection mode */}
       <span
@@ -167,13 +171,12 @@ const SongRow = ({
       {/* Title & Artist */}
       <div className="flex flex-col gap-0.5 min-w-0 grow @[480px]:grow-0 pr-1">
         <div className="flex items-center gap-1.5 min-w-0">
+          {/* The keyboard's way to play the row: its click (Enter, Space) reaches the row's handler. */}
           <button
             className={cn(
-              'text-title-m font-medium truncate text-left bg-transparent border-0 p-0 cursor-default hover:underline',
+              'text-title-m font-medium truncate text-left bg-transparent border-0 p-0 cursor-pointer hover:underline',
               isActive ? 'text-acc' : 'text-t1',
             )}
-            onClick={inSelectionMode ? undefined : onClick}
-            onDoubleClick={(e) => e.stopPropagation()}
             aria-label={`Play ${track.title}`}
           >
             {track.title}
@@ -250,7 +253,6 @@ const SongRow = ({
             e.stopPropagation();
             toggleFavourite();
           }}
-          onDoubleClick={(e) => e.stopPropagation()}
         />
         <IconButton
           icon="more"
@@ -258,7 +260,6 @@ const SongRow = ({
           size={28}
           className="opacity-80 @[480px]:opacity-0 group-hover:opacity-100 transition-opacity"
           onClick={(e) => openTrackMenu(track, e)}
-          onDoubleClick={(e) => e.stopPropagation()}
         />
         {onRemove && (
           <IconButton
@@ -271,7 +272,6 @@ const SongRow = ({
               e.stopPropagation();
               onRemove();
             }}
-            onDoubleClick={(e) => e.stopPropagation()}
           />
         )}
         {onAdd && (
@@ -287,7 +287,6 @@ const SongRow = ({
               e.stopPropagation();
               onAdd();
             }}
-            onDoubleClick={(e) => e.stopPropagation()}
           />
         )}
       </div>

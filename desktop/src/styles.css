@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* A phone held sideways, or any wide-but-short window: too short to stack a screen's parts. */
+@custom-variant landscape-short (@media (orientation: landscape) and (min-width: 640px) and (max-height: 600px));
+
 /* The design's faces, bundled so the app looks the same offline (both SIL OFL 1.1):
    Geist from the `geist` package (one variable file, 100-900), JetBrains Mono's Latin subset. */
 @font-face {

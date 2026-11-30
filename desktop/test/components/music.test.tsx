@@ -154,12 +154,34 @@ describe('song row', () => {
     expect(screen.getByText('3')).toBeInTheDocument();
   });
 
-  it('WEB-MUSIC-006 clicking the title or double-clicking the row plays it', () => {
+  it('WEB-MUSIC-006 one click anywhere on the row plays it; a double-click plays it once', () => {
     const onClick = vi.fn();
     row({ onClick });
+    // The title is the keyboard's way in (Enter/Space click it); the artist line is plain text.
     fireEvent.click(screen.getByRole('button', { name: 'Play Reckoner' }));
-    fireEvent.doubleClick(screen.getByRole('row'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('Radiohead'));
     expect(onClick).toHaveBeenCalledTimes(2);
+    // A double-click is two clicks (the second with detail 2) and a dblclick: one more play.
+    const r = screen.getByRole('row');
+    fireEvent.click(r, { detail: 1 });
+    fireEvent.click(r, { detail: 2 });
+    fireEvent.doubleClick(r);
+    expect(onClick).toHaveBeenCalledTimes(3);
+  });
+
+  it("WEB-MUSIC-036 the row's buttons (favourite, more options, remove, add) don't play the song", () => {
+    const onClick = vi.fn();
+    const onRemove = vi.fn();
+    const onAdd = vi.fn();
+    row({ onClick, onRemove, onAdd });
+    fireEvent.click(screen.getByRole('button', { name: 'Add to favourites' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Reckoner' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add Reckoner to playlist' }));
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it('WEB-MUSIC-007 the current song is marked, and its bars follow play/pause', () => {

@@ -115,6 +115,31 @@ describe('now playing', () => {
     expect(vi.mocked(p.seekRatio).mock.calls[0][0]).toBeCloseTo(0.225);
   });
 
+  it('WEB-NP-010 the transport is one unwrapped row with Play in the middle; song actions get their own', () => {
+    open();
+    const transport = screen.getByTestId('np-transport');
+    expect(transport.className).toContain('flex-nowrap');
+    expect(transport.className).not.toMatch(/\bflex-wrap\b/);
+    const labels = within(transport)
+      .getAllByRole('button')
+      .map((b) => b.getAttribute('aria-label'));
+    expect(labels).toEqual([
+      'Shuffle off',
+      'Previous track',
+      'Back 10 seconds',
+      'Play',
+      'Forward 10 seconds',
+      'Next track',
+      'Repeat off',
+    ]);
+    const actions = screen.getByTestId('np-actions');
+    expect(within(actions).getByRole('button', { name: 'Add to favourites' })).toBeInTheDocument();
+    expect(within(actions).getByRole('button', { name: 'Add to playlist' })).toBeInTheDocument();
+    expect(within(actions).getByRole('link', { name: 'Equalizer' })).toBeInTheDocument();
+    expect(within(actions).getByRole('slider', { name: 'Volume' })).toBeInTheDocument();
+    expect(within(actions).queryByRole('button', { name: 'Play' })).not.toBeInTheDocument();
+  });
+
   it('WEB-NP-005 a playback error is shown with a retry', async () => {
     const { user } = open({ playbackError: 'Playback failed' });
     expect(screen.getByRole('alert')).toHaveTextContent('Playback failed');

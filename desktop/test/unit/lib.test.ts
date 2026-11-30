@@ -215,6 +215,24 @@ describe('layout', () => {
     });
     expect(result.current).toBe('web');
   });
+
+  it('WEB-LIB-017 a wide window shorter than 640 px gets the tablet shell, so its player bar stays on screen', () => {
+    const setHeight = (h: number) => Object.defineProperty(window, 'innerHeight', { value: h, configurable: true });
+    const height = window.innerHeight;
+    try {
+      setWidth(1280);
+      setHeight(560);
+      const { result } = renderHook(() => useLayout());
+      expect(result.current).toBe('tablet');
+      act(() => {
+        setHeight(800);
+        window.dispatchEvent(new Event('resize'));
+      });
+      expect(result.current).toBe('web');
+    } finally {
+      setHeight(height);
+    }
+  });
 });
 
 describe('release notes', () => {

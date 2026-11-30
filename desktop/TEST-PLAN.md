@@ -126,7 +126,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-MUSIC-003` | the equalizer bars say whether audio is playing                                              |
 | `WEB-MUSIC-004` | a genre card links to its page, or acts as a button, with a cycling colour                   |
 | `WEB-MUSIC-005` | shows title, artist, album, duration and where it plays from                                 |
-| `WEB-MUSIC-006` | clicking the title or double-clicking the row plays it                                       |
+| `WEB-MUSIC-006` | one click anywhere on the row plays it; a double-click plays it once                         |
 | `WEB-MUSIC-007` | the current song is marked, and its bars follow play/pause                                   |
 | `WEB-MUSIC-008` | the heart saves a favourite without playing the song                                         |
 | `WEB-MUSIC-009` | shows download progress, then "On device" once saved locally                                 |
@@ -156,6 +156,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-MUSIC-032` | a guest who signs in from "Add to playlist" gets the playlist picker for that song           |
 | `WEB-MUSIC-033` | the menu adds and removes a single song as a favourite                                       |
 | `WEB-MUSIC-034` | the favourite heart is shown at every width                                                  |
+| `WEB-MUSIC-036` | the row's buttons (favourite, more options, remove, add) don't play the song                 |
 
 ## `test/components/ui.test.tsx`
 
@@ -384,6 +385,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-NP-007`     | "Add to playlist" opens the playlist picker for the song                               |
 | `WEB-NP-008`     | a guest is asked to sign up first, and gets the picker once signed in                  |
 | `WEB-NP-009`     | there is no output picker: Sonare plays on the system output                           |
+| `WEB-NP-010`     | the transport is one unwrapped row with Play in the middle; song actions get their own |
 | `WEB-LYRICS-011` | asks for lyrics in the preferred script, and asks again when it changes                |
 | `WEB-LYRICS-012` | a song whose lyrics can't be found gets a disabled Lyrics button with a tooltip        |
 | `WEB-LYRICS-013` | a guest who signs in to fix the timing gets that change saved                          |
@@ -864,6 +866,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LIB-014` | catches uncaught errors and unhandled rejections, but not failed image loads                                       |
 | `WEB-LIB-015` | picks web, tablet or phone by width and follows resizes                                                            |
 | `WEB-LIB-016` | turns GitHub's generated notes into headings and items without links or authors                                    |
+| `WEB-LIB-017` | a wide window shorter than 640 px gets the tablet shell, so its player bar stays on screen                         |
 
 ## `test/unit/installId.test.ts`
 

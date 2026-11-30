@@ -12,7 +12,9 @@ const getLayout = (): Layout => {
     return 'web';
   }
   const width = window.innerWidth;
-  if (width >= 1100) return 'web';
+  // The desktop shell is laid out at least 640 px tall, so a shorter window lost its player bar
+  // below the edge. Wide but short windows get the tablet shell, whose player always shows.
+  if (width >= 1100 && window.innerHeight >= 640) return 'web';
   if (width >= 768) return 'tablet';
   return 'phone';
 };
