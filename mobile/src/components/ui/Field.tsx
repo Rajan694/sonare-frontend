@@ -29,6 +29,7 @@ export const Field = ({ icon, clearButton, onClear, className, ...props }: Field
           onPress={onClear}
           accessibilityRole="button"
           accessibilityLabel="Clear search"
+          hitSlop={10}
           className="w-7 h-7 rounded-full items-center justify-center"
         >
           <Icon name="close" size={14} color="#9A9AA8" />

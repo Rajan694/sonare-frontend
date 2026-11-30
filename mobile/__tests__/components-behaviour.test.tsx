@@ -1,4 +1,5 @@
 import React from 'react';
+import { IconButton } from '../src/components/ui/IconButton';
 import { Alert, Text } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { BrandMark } from '../src/components/ui/BrandMark';
@@ -104,12 +105,20 @@ describe('small pieces', () => {
       );
   });
 
-  it('MOB-COMP-023 SourceGlyph shows a gold phone for local files and a green cloud for the server', () => {
-    const local = render(<SourceGlyph source="local" />);
+  it('MOB-COMP-048 small icon buttons keep their look but take taps over 48 dp', () => {
+    const small = render(<IconButton icon={null} onPress={() => {}} accessibilityLabel="Small" size={32} />);
+    expect(small.getByLabelText('Small').props.hitSlop).toBe(8);
+    const big = render(<IconButton icon={null} onPress={() => {}} accessibilityLabel="Big" size={44} />);
+    expect(big.getByLabelText('Big').props.hitSlop).toBe(2);
+  });
+
+  it('MOB-COMP-023 SourceGlyph marks songs on this device with a gold phone; songs that stream get no mark', () => {
+    const local = render(<SourceGlyph source="local" size={20} />);
     expect(JSON.stringify(local.toJSON())).toMatch(/icon-smartphone.*#FFC24D/);
-    const server = render(<SourceGlyph source="server" size={20} />);
-    expect(JSON.stringify(server.toJSON())).toMatch(/icon-cloud.*#00E28A/);
-    expect(JSON.stringify(server.toJSON())).toContain('"width":12');
+    expect(JSON.stringify(local.toJSON())).toContain('"width":12');
+    expect(local.getByLabelText('On this device')).toBeTruthy();
+    const server = render(<SourceGlyph source="server" />);
+    expect(server.toJSON()).toBeNull();
   });
 
   it('MOB-COMP-013 Toast shows its message and detail, and fades out when hidden without catching taps', () => {

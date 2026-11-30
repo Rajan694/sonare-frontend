@@ -14,6 +14,11 @@ import { useRowDrag } from '../hooks/useRowDrag';
 import { IconButton } from '../components/ui/IconButton';
 import { Button } from '../components/ui/Button';
 import { useModeStore } from '../store/mode';
+import { localUriFor } from '../store/downloads';
+import { isAutoplayAdded } from '../store/autoplay';
+import { useDevicePrefsStore } from '../store/devicePrefs';
+import { showSnackbar } from '../store/snackbar';
+import { Switch } from '../components/ui/Switch';
 import { usePlayerStore } from '../store/player';
 import { useLibraryStore } from '../store/library';
 import { api } from '../data/api';
@@ -44,6 +49,8 @@ export const QueueScreen = () => {
   const isPlaying = usePlayerStore((state) => state.isPlaying);
   const setIsPlaying = usePlayerStore((state) => state.setIsPlaying);
   const insets = useSafeAreaInsets();
+  const autoplayOn = useDevicePrefsStore((st) => st.autoplaySimilar);
+  const setAutoplayOn = useDevicePrefsStore((st) => st.setAutoplaySimilar);
   const [saved, setSaved] = useState<string | null>(null);
   // A drag on a row turns the list's own scrolling off, so the drag can't scroll it.
   const [dragging, setDragging] = useState(false);
@@ -91,7 +98,8 @@ export const QueueScreen = () => {
   const playedQueue = queue.slice(playedStart, currentIndex);
   const upcomingQueue = queue.slice(currentIndex + 1);
   const upcomingTime = upcomingMs(queue, currentIndex);
-  const serverCount = queue.filter((t) => t.source === 'server').length;
+  // Only the exception is counted: songs that would still play with no internet.
+  const onPhoneCount = queue.filter((t) => t.source !== 'server' || !!localUriFor(t.id)).length;
 
   const accent = isGold ? '#FFC24D' : '#00E28A';
   const footerHeight = 72 + insets.bottom;
@@ -147,12 +155,12 @@ export const QueueScreen = () => {
               >
                 <Icon name={isGold ? 'smartphone' : 'cloud'} size={13} color={accent} />
                 <Text className={cn('text-ls font-semibold uppercase', isGold ? 'text-gold' : 'text-acc')}>
-                  {isGold ? 'OFFLINE QUEUE' : 'ONLINE QUEUE'}
+                  {mode === 'offline' ? 'OFFLINE MODE' : isGold ? 'ON THIS DEVICE' : 'ONLINE'}
                 </Text>
               </View>
               <Text className="text-t3 text-bs flex-1 ml-2.5" numberOfLines={1}>
                 {songCount(queue.length)}
-                {serverCount > 0 ? ` · ${serverCount} from server` : ''}
+                {onPhoneCount > 0 ? ` · ${onPhoneCount} on this phone` : ''}
                 {saved ? ` · ${saved}` : ''}
               </Text>
               <View className="flex-row items-center gap-1">
@@ -202,7 +210,7 @@ export const QueueScreen = () => {
                   <Text className={cn('text-tm shrink', isGold ? 'text-gold' : 'text-acc')} numberOfLines={1}>
                     {currentTrack.title}
                   </Text>
-                  <SourceGlyph source={currentTrack.source} />
+                  <SourceGlyph source={sourceOf(currentTrack)} />
                 </View>
                 <NowPlayingProgress track={currentTrack} gold={isGold} />
               </View>
@@ -213,6 +221,17 @@ export const QueueScreen = () => {
                 accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
               />
             </View>
+
+            {/* Songs Autoplay added are labelled in the list; this says why, and turns it off. */}
+            {upcomingQueue.some(isAutoplayAdded) && (
+              <View className="flex-row items-center gap-3 mb-3 p-3 rounded-md bg-s1 border border-ln">
+                <View className="flex-1 gap-0.5">
+                  <Text className="text-ll font-semibold text-t1">Autoplay</Text>
+                  <Text className="text-bs text-t3">Adds similar songs when the queue runs low</Text>
+                </View>
+                <Switch value={autoplayOn} onValueChange={setAutoplayOn} accessibilityLabel="Autoplay" />
+              </View>
+            )}
 
             {/* Next in queue, and how long it runs */}
             <View className="flex-row justify-between items-center mb-2">
@@ -226,7 +245,11 @@ export const QueueScreen = () => {
                 )}
               </View>
               {upcomingQueue.length > 0 && (
-                <Pressable onPress={() => setQueue([currentTrack], 0)} accessibilityRole="button" hitSlop={8}>
+                <Pressable
+                  onPress={() => changeQueueWithUndo([currentTrack], 'Queue cleared')}
+                  accessibilityRole="button"
+                  hitSlop={12}
+                >
                   <Text className={cn('text-ll', isGold ? 'text-gold' : 'text-acc')}>Clear queue</Text>
                 </Pressable>
               )}
@@ -241,9 +264,9 @@ export const QueueScreen = () => {
                 track={item}
                 onPress={() => playAt(at)}
                 onRemove={() =>
-                  setQueue(
+                  changeQueueWithUndo(
                     queue.filter((_, j) => j !== at),
-                    currentIndex,
+                    `Removed "${item.title}"`,
                   )
                 }
                 onMove={(by) => move(at, by)}
@@ -305,6 +328,31 @@ const NowPlayingProgress = ({ track, gold }: { track: Track; gold: boolean }) =>
   );
 };
 
+/** Downloads and phone files play without internet: they get the "on this device" mark. */
+const sourceOf = (track: Track): 'local' | 'server' =>
+  track.source !== 'server' || localUriFor(track.id) ? 'local' : 'server';
+
+/**
+ * Changes the queue with an Undo, which only applies while the same entry is still playing
+ * (once another song started, the old queue is history).
+ */
+const changeQueueWithUndo = (next: Track[], title: string) => {
+  const before = usePlayerStore.getState();
+  const { queue, index, playId } = before;
+  before.setQueue(next, index);
+  showSnackbar({
+    title,
+    icon: 'queue',
+    action: {
+      label: 'Undo',
+      onPress: () => {
+        const now = usePlayerStore.getState();
+        if (now.playId === playId) now.setQueue(queue, index);
+      },
+    },
+  });
+};
+
 const ROW_HEIGHT = 60;
 const PLAYED_COUNT = 2;
 
@@ -343,9 +391,10 @@ const QueueRow = ({
             <Text className="text-tm text-t1 shrink" numberOfLines={1}>
               {track.title}
             </Text>
-            <SourceGlyph source={track.source} />
+            <SourceGlyph source={sourceOf(track)} />
           </View>
           <Text className="text-bs text-t2" numberOfLines={1}>
+            {isAutoplayAdded(track) && <Text className="text-bs text-t3">Autoplay · </Text>}
             {track.album ? `${track.artist} · ${track.album}` : track.artist}
           </Text>
         </View>
@@ -379,7 +428,7 @@ const PlayedRow = ({ track, onPress }: { track: Track; onPress: () => void }) =>
           <Text className="text-tm text-t1 shrink" numberOfLines={1}>
             {track.title}
           </Text>
-          <SourceGlyph source={track.source} />
+          <SourceGlyph source={sourceOf(track)} />
         </View>
         <Text className="text-bs text-t2" numberOfLines={1}>
           {track.album ? `${track.artist} · ${track.album}` : track.artist}

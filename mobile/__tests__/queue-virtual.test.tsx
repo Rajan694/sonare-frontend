@@ -63,5 +63,5 @@ it('MOB-QVIRT-001 a 2,000-song queue mounts a screenful of rows, not 2,000', () 
   // Only the first screenful is mounted, and the header is not repeated per row.
   const rows = getAllByLabelText(/^Remove .* from the queue$/);
   expect(rows.length).toBe(10);
-  expect(getByText('ONLINE QUEUE')).toBeTruthy();
+  expect(getByText('ONLINE')).toBeTruthy();
 });

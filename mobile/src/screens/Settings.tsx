@@ -11,6 +11,7 @@ import { Switch } from '../components/ui/Switch';
 import { Chip } from '../components/ui/Chip';
 import { useSectionJump } from '../hooks/useSectionJump';
 import { useModeStore } from '../store/mode';
+import { useNetworkStore } from '../store/network';
 import { useAuthStore } from '../data/auth';
 import { useSyncStatus } from '../data/sync';
 import { useSettingsStore, type AudioQuality, type DownloadFormat } from '../data/settings';
@@ -76,6 +77,7 @@ export const SettingsScreen = () => {
     );
 
   const isGold = mode === 'offline';
+  const connected = useNetworkStore((s) => s.connected);
   const showSheet = usePlayerSheets((st) => st.show);
   const lyricsScript = useDevicePrefsStore((st) => st.lyricsScript);
   const autoplaySimilar = useDevicePrefsStore((st) => st.autoplaySimilar);
@@ -194,12 +196,12 @@ export const SettingsScreen = () => {
           <View
             className={cn(
               'h-[26px] px-2.5 rounded-full flex-row items-center gap-1.5',
-              isGold ? 'bg-goldbg' : 'bg-accbg',
+              isGold || !connected ? 'bg-goldbg' : 'bg-accbg',
             )}
           >
-            <View className={cn('w-1.5 h-1.5 rounded-full', isGold ? 'bg-gold' : 'bg-acc')} />
-            <Text className={cn('text-ls font-semibold uppercase', isGold ? 'text-gold' : 'text-acc')}>
-              {isGold ? 'OFFLINE' : 'ONLINE'}
+            <View className={cn('w-1.5 h-1.5 rounded-full', isGold || !connected ? 'bg-gold' : 'bg-acc')} />
+            <Text className={cn('text-ls font-semibold uppercase', isGold || !connected ? 'text-gold' : 'text-acc')}>
+              {isGold ? 'OFFLINE' : connected ? 'ONLINE' : 'NO INTERNET'}
             </Text>
           </View>
         </View>
@@ -273,7 +275,7 @@ export const SettingsScreen = () => {
               <Text className="text-bs text-t2 flex-1">
                 {sync.pending
                   ? `Offline mode active · ${plays(sync.pending)} will sync when you're back online`
-                  : 'Offline mode active · nothing fetched from server'}
+                  : 'Offline mode · only music on this phone plays'}
               </Text>
             </View>
           ) : (

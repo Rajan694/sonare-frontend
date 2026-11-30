@@ -241,7 +241,7 @@ export const NowPlayingScreen = () => {
           >
             <Icon name={onDevice ? 'smartphone' : 'cloud'} size={13} color={onDevice ? '#FFC24D' : '#00E28A'} />
             <Text className={cn('text-ls', onDevice ? 'text-gold' : 'text-acc')}>
-              {onDevice ? 'ON THIS DEVICE' : 'STREAMING'}
+              {onDevice ? 'ON THIS DEVICE' : 'NEEDS INTERNET'}
             </Text>
           </View>
           {currentTrack.codec && (

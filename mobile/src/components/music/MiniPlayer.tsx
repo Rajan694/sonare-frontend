@@ -8,6 +8,7 @@ import { usePlayerStore } from '../../store/player';
 import { useLibraryStore } from '../../store/library';
 import { Artwork } from './Artwork';
 import { SourceGlyph } from './SourceGlyph';
+import { RAIL_WIDTH, useWideLayout } from '../../lib/wideLayout';
 import { useTrackArtwork } from '../../store/deviceArt';
 import { IconButton } from '../ui/IconButton';
 import Icon from '../ui/Icon';
@@ -38,6 +39,7 @@ export const MiniPlayer = () => {
 
   const translateY = useSharedValue(0);
   const insets = useSafeAreaInsets();
+  const wide = useWideLayout();
 
   const handleGestureEnd = (event: PanGestureHandlerGestureEvent) => {
     const { translationY, velocityY } = event.nativeEvent;
@@ -77,7 +79,15 @@ export const MiniPlayer = () => {
       <AnimatedViewComponent
         style={[
           animatedStyle,
-          { bottom: 64 + insets.bottom, paddingLeft: 10 + insets.left, paddingRight: 10 + insets.right },
+          // Phones: above the bottom tab bar. Tablets: at the bottom, beside the navigation rail.
+          wide
+            ? {
+                bottom: insets.bottom,
+                left: RAIL_WIDTH + insets.left,
+                paddingLeft: 10,
+                paddingRight: 10 + insets.right,
+              }
+            : { bottom: 64 + insets.bottom, paddingLeft: 10 + insets.left, paddingRight: 10 + insets.right },
         ]}
         className="absolute inset-x-0 h-[64px] bg-[#111114] flex-row items-center px-2.5 border-t border-ln2 z-50"
       >

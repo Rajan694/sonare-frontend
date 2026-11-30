@@ -7,6 +7,7 @@ import { HomeScreen } from '../screens/Home';
 import { MiniPlayer } from '../components/music/MiniPlayer';
 import { useModeStore } from '../store/mode';
 import Icon from '../components/ui/Icon';
+import { CONTENT_MAX_WIDTH, RAIL_WIDTH, useWideLayout } from '../lib/wideLayout';
 
 const Tab = createBottomTabNavigator<Record<string, undefined>, undefined>();
 const Stack = createNativeStackNavigator<Record<string, object | undefined>, undefined>();
@@ -24,18 +25,26 @@ const Stack = createNativeStackNavigator<Record<string, object | undefined>, und
 const tabStack = (rootName: string, getRoot: () => React.ComponentType<any>) => {
   return function TabStack() {
     return (
-      <Stack.Navigator id={undefined} screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
-        <Stack.Screen name={rootName} getComponent={getRoot} />
-        <Stack.Screen name="Album" getComponent={() => require('../screens/Album').AlbumScreen} />
-        <Stack.Screen name="Artist" getComponent={() => require('../screens/Artist').ArtistScreen} />
-        <Stack.Screen name="Playlist" getComponent={() => require('../screens/PlaylistDetail').PlaylistDetailScreen} />
-        <Stack.Screen name="Settings" getComponent={() => require('../screens/Settings').SettingsScreen} />
-        <Stack.Screen name="Folders" getComponent={() => require('../screens/Folders').FoldersScreen} />
-        <Stack.Screen name="Downloads" getComponent={() => require('../screens/Downloads').DownloadsScreen} />
-        <Stack.Screen name="TrackList" getComponent={() => require('../screens/TrackList').TrackListScreen} />
-        <Stack.Screen name="Equalizer" getComponent={() => require('../screens/Equalizer').EqualizerScreen} />
-        <Stack.Screen name="Account" getComponent={() => require('../screens/Account').AccountScreen} />
-      </Stack.Navigator>
+      // On a tablet the screen keeps a readable width in the middle (no effect on phones).
+      <View className="flex-1 bg-bg items-center">
+        <View className="flex-1 w-full" style={{ maxWidth: CONTENT_MAX_WIDTH }}>
+          <Stack.Navigator id={undefined} screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+            <Stack.Screen name={rootName} getComponent={getRoot} />
+            <Stack.Screen name="Album" getComponent={() => require('../screens/Album').AlbumScreen} />
+            <Stack.Screen name="Artist" getComponent={() => require('../screens/Artist').ArtistScreen} />
+            <Stack.Screen
+              name="Playlist"
+              getComponent={() => require('../screens/PlaylistDetail').PlaylistDetailScreen}
+            />
+            <Stack.Screen name="Settings" getComponent={() => require('../screens/Settings').SettingsScreen} />
+            <Stack.Screen name="Folders" getComponent={() => require('../screens/Folders').FoldersScreen} />
+            <Stack.Screen name="Downloads" getComponent={() => require('../screens/Downloads').DownloadsScreen} />
+            <Stack.Screen name="TrackList" getComponent={() => require('../screens/TrackList').TrackListScreen} />
+            <Stack.Screen name="Equalizer" getComponent={() => require('../screens/Equalizer').EqualizerScreen} />
+            <Stack.Screen name="Account" getComponent={() => require('../screens/Account').AccountScreen} />
+          </Stack.Navigator>
+        </View>
+      </View>
     );
   };
 };
@@ -50,6 +59,8 @@ export const TabNavigator = () => {
   const hideToast = useModeStore((state) => state.hideToast);
   // Clear the Android gesture bar / iOS home indicator; a fixed height alone puts labels under it.
   const insets = useSafeAreaInsets();
+  // Tablets get a navigation rail on the left; phones keep the tab bar at the bottom.
+  const wide = useWideLayout();
 
   // The mode toast itself is ModeToast in RootNavigator (one toast per switch).
   React.useEffect(() => {
@@ -65,23 +76,37 @@ export const TabNavigator = () => {
         id={undefined}
         screenOptions={{
           headerShown: false,
-          tabBarStyle: {
-            height: 64 + insets.bottom,
-            paddingBottom: insets.bottom,
-            paddingLeft: insets.left,
-            paddingRight: insets.right,
-            backgroundColor: '#060607',
-            borderTopColor: '#1A1A1F',
-            borderTopWidth: 1,
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            elevation: 0,
-          },
-          tabBarItemStyle: {
-            paddingTop: 8,
-          },
+          tabBarPosition: wide ? 'left' : 'bottom',
+          tabBarVariant: wide ? 'material' : 'uikit',
+          // Labels under the icons keep the rail narrow (beside them, the sidebar takes a third of the screen).
+          ...(wide && { tabBarLabelPosition: 'below-icon' as const }),
+          tabBarStyle: wide
+            ? {
+                width: RAIL_WIDTH + insets.left,
+                paddingTop: insets.top + 16,
+                paddingBottom: insets.bottom,
+                paddingLeft: insets.left,
+                backgroundColor: '#060607',
+                borderRightColor: '#1A1A1F',
+                borderRightWidth: 1,
+                elevation: 0,
+              }
+            : {
+                height: 64 + insets.bottom,
+                paddingBottom: insets.bottom,
+                paddingLeft: insets.left,
+                paddingRight: insets.right,
+                backgroundColor: '#060607',
+                borderTopColor: '#1A1A1F',
+                borderTopWidth: 1,
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                elevation: 0,
+              },
+          // On the rail each item spans it, so "Playlists" fits under its icon.
+          tabBarItemStyle: wide ? { height: 72, width: RAIL_WIDTH - 8, alignSelf: 'center' } : { paddingTop: 8 },
           tabBarLabelStyle: {
             fontFamily: 'Geist',
             fontSize: 10,

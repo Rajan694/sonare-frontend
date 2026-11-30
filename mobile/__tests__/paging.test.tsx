@@ -146,7 +146,7 @@ describe('Search paging', () => {
     const { getByLabelText, getByText, queryByText, findByText } = render(<SearchScreen />);
     fireEvent.changeText(getByLabelText(searchField), 'six');
 
-    expect(await findByText(/· 6 results/)).toBeTruthy();
+    expect(await findByText('6 results')).toBeTruthy();
     expect(getByText('Echo')).toBeTruthy();
     // The sixth song of the page is not drawn, and there is no button to ask for more.
     expect(queryByText('Foxtrot')).toBeNull();

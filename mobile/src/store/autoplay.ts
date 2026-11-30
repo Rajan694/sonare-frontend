@@ -6,11 +6,21 @@ import { useDevicePrefsStore } from './devicePrefs';
 import { useModeStore } from './mode';
 import { usePlayerStore } from './player';
 
+/**
+ * The queue entries autoplay added (by object, so the same song picked later by the listener
+ * isn't mistaken for one), for the queue's "Autoplay" labels. Not kept across restarts.
+ */
+const added = new WeakSet<Track>();
+export const isAutoplayAdded = (track: Track): boolean => added.has(track);
+
 /** Similar songs when the queue runs low (audit I11), keeping at least 10 songs ahead. */
 export const autoplay = createAutoplay<Track>({
   fetchRelated: (id) => api.relatedTracks(id),
   getState: () => usePlayerStore.getState(),
-  append: (tracks) => usePlayerStore.setState(append(usePlayerStore.getState(), tracks)),
+  append: (tracks) => {
+    for (const t of tracks) added.add(t);
+    usePlayerStore.setState(append(usePlayerStore.getState(), tracks));
+  },
   enabled: () => useDevicePrefsStore.getState().autoplaySimilar && useModeStore.getState().mode === 'online',
 });
 

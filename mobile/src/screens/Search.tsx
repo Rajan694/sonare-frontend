@@ -389,10 +389,15 @@ export const SearchScreen = () => {
           />
         }
         right={
-          online ? (
+          online && connected ? (
             <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-accbg">
               <View className="w-1.5 h-1.5 rounded-full bg-acc" />
               <Text className="text-ls font-semibold text-acc">ONLINE</Text>
+            </View>
+          ) : online ? (
+            <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-goldbg">
+              <View className="w-1.5 h-1.5 rounded-full bg-gold" />
+              <Text className="text-ls font-semibold text-gold">NO INTERNET</Text>
             </View>
           ) : (
             <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-goldbg">
@@ -514,7 +519,9 @@ export const SearchScreen = () => {
               <View className="flex-row items-center gap-2">
                 <Icon name="cloud" size={14} color="#7E7E8C" />
                 <Text className="text-t3 text-bs">
-                  Searching Sonare library · {items.length ? `${items.length} results` : 'searching...'}
+                  {results.loading && items.length === 0
+                    ? 'Searching…'
+                    : `${items.length} ${items.length === 1 ? 'result' : 'results'}`}
                 </Text>
               </View>
             )}
@@ -635,7 +642,11 @@ export const SearchScreen = () => {
                         </Text>
                         <View className="flex-row items-center gap-1.5 mt-0.5">
                           <Badge
-                            label={'source' in topResult && topResult.source === 'local' ? 'On device' : 'Server'}
+                            label={
+                              'source' in topResult && topResult.source === 'local'
+                                ? 'On this device'
+                                : 'Needs internet'
+                            }
                             variant={'source' in topResult && topResult.source === 'local' ? 'local' : 'cloud'}
                             icon={
                               <Icon

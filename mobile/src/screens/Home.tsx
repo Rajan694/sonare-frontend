@@ -11,6 +11,7 @@ import { Artwork } from '../components/music/Artwork';
 import { StateView } from '../components/ui/StateView';
 import { Button } from '../components/ui/Button';
 import { useModeStore } from '../store/mode';
+import { useNetworkStore } from '../store/network';
 import { usePlayerStore } from '../store/player';
 import { useAuthStore } from '../data/auth';
 import { useLibraryStore } from '../store/library';
@@ -51,6 +52,7 @@ export const HomeScreen = () => {
   const setIsPlaying = usePlayerStore((state) => state.setIsPlaying);
 
   const online = mode === 'online';
+  const connected = useNetworkStore((s) => s.connected);
   const offlineTracks = usePhoneTracks();
   // History and favourites belong to an account; guests just get the catalog.
   const recent = useAsync(() => api.recentlyPlayed(12), [user?.id], {
@@ -136,6 +138,7 @@ export const HomeScreen = () => {
               onPress={() => navigation.navigate('Settings')}
               accessibilityRole="button"
               accessibilityLabel="Profile and settings"
+              hitSlop={9}
               className={cn(
                 'w-[30px] h-[30px] rounded-full items-center justify-center ml-1',
                 firstName ? 'bg-acc' : 'bg-s3',
@@ -161,6 +164,29 @@ export const HomeScreen = () => {
         <View className="px-5 pt-1 pb-6 gap-[22px]">
           {online ? (
             <>
+              {/* Online Mode with no connection: say so now, with what still plays. */}
+              {!connected && (
+                <View
+                  className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-[rgba(255,194,77,0.22)] rounded-md"
+                  accessibilityRole="alert"
+                >
+                  <Icon name="wifi-off" size={18} color="#FFC24D" />
+                  <View className="flex-1 gap-0.5">
+                    <Text className="text-ll font-semibold text-gold">You're offline</Text>
+                    <Text className="text-t2 text-bs">
+                      {offlineTracks.length
+                        ? `${offlineTracks.length} ${offlineTracks.length === 1 ? 'song' : 'songs'} on this phone can still play`
+                        : 'Songs need internet until you reconnect'}
+                    </Text>
+                  </View>
+                  {offlineTracks.length > 0 && (
+                    <Button variant="outline" size="sm" onPress={() => setMode('offline')}>
+                      Switch to Offline
+                    </Button>
+                  )}
+                </View>
+              )}
+
               <View className="gap-0.5">
                 <Text className="text-t3 text-bs">{greeting()}</Text>
                 <Text className="text-h1 font-semibold text-t1">
@@ -395,7 +421,7 @@ export const HomeScreen = () => {
                 >
                   <Artwork uri={artworkUrl(currentTrack, 140)} size={68} rings className="rounded-sm" />
                   <View className="flex-1 gap-1.5 justify-center min-w-0">
-                    <Text className="text-t3 text-ov uppercase">Resume · On device</Text>
+                    <Text className="text-t3 text-ov uppercase">Resume · On this device</Text>
                     <Text className="text-t1 text-tm font-medium" numberOfLines={1}>
                       {currentTrack.title}
                     </Text>

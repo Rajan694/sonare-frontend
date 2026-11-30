@@ -258,7 +258,7 @@ export const PlaylistDetailScreen = () => {
                   )}
                   {own && info?.downloadedCount ? (
                     <Badge
-                      label="On device"
+                      label="On this device"
                       variant="local"
                       icon={<Icon name="smartphone" size={10} color="#FFC24D" />}
                     />

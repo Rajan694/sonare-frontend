@@ -16,6 +16,8 @@ import { EQ_PRESET_GAINS, useSettingsStore } from '../src/data/settings';
 import { useAudioStore } from '../src/store/audio';
 import { useModeStore } from '../src/store/mode';
 import { usePlayerStore } from '../src/store/player';
+import { useSnackbarStore } from '../src/store/snackbar';
+import { autoplay } from '../src/store/autoplay';
 import { useDownloadsStore } from '../src/store/downloads';
 import { useLibraryStore } from '../src/store/library';
 import { useTrackMenuStore } from '../src/store/trackMenu';
@@ -90,7 +92,7 @@ describe('Now Playing', () => {
     const { getByText } = render(<NowPlayingScreen />);
     expect(getByText('Nude')).toBeTruthy();
     expect(getByText('In Rainbows')).toBeTruthy();
-    expect(getByText('STREAMING')).toBeTruthy();
+    expect(getByText('NEEDS INTERNET')).toBeTruthy();
     expect(getByText(/160 kbps/)).toBeTruthy();
     expect(getByText('1:00')).toBeTruthy();
     expect(getByText('-3:00')).toBeTruthy();
@@ -215,12 +217,45 @@ describe('Now Playing', () => {
 });
 
 describe('Queue', () => {
-  it('MOB-Q-001 shows what is next, counts server songs, and plays a tapped song', () => {
-    const { getByText, getByLabelText } = render(<QueueScreen />);
-    expect(getByText('ONLINE QUEUE')).toBeTruthy();
-    expect(getByText(/· 2 from server/)).toBeTruthy();
+  it('MOB-Q-001 shows what is next, counts only songs on this phone, and plays a tapped song', () => {
+    const { getByText, getByLabelText, queryByText } = render(<QueueScreen />);
+    expect(getByText('ONLINE')).toBeTruthy();
+    // "Next two" is a phone file: only songs on the phone are counted, not the ones that stream.
+    expect(getByText(/· 1 on this phone/)).toBeTruthy();
+    expect(queryByText(/from server/)).toBeNull();
     fireEvent.press(getByLabelText(`Next two by ${next2.artist}`));
     expect(usePlayerStore.getState().currentTrack?.id).toBe(next2.id);
+  });
+
+  it('MOB-Q-010 clearing the queue or removing a song can be undone', () => {
+    const { getByText, getByLabelText } = render(<QueueScreen />);
+    const before = usePlayerStore.getState().queue.map((t) => t.id);
+    fireEvent.press(getByLabelText(`Remove ${next1.title} from the queue`));
+    expect(usePlayerStore.getState().queue.map((t) => t.id)).not.toContain(next1.id);
+    let snack = useSnackbarStore.getState().current!;
+    expect(snack).toMatchObject({ title: `Removed "${next1.title}"`, action: { label: 'Undo' } });
+    act(() => snack.action!.onPress());
+    expect(usePlayerStore.getState().queue.map((t) => t.id)).toEqual(before);
+
+    fireEvent.press(getByText('Clear queue'));
+    snack = useSnackbarStore.getState().current!;
+    expect(snack.title).toBe('Queue cleared');
+    act(() => snack.action!.onPress());
+    expect(usePlayerStore.getState().queue.map((t) => t.id)).toEqual(before);
+  });
+
+  it('MOB-Q-011 songs Autoplay added are labelled, with a switch to turn Autoplay off', async () => {
+    const similar = makeTrack({ id: 'yt:similar', title: 'Similar song', artist: 'Someone' });
+    jest.spyOn(api, 'relatedTracks').mockResolvedValue([similar]);
+    useDevicePrefsStore.setState({ autoplaySimilar: true });
+    await act(async () => {
+      await autoplay.check();
+    });
+    const { getByText, getByLabelText } = render(<QueueScreen />);
+    expect(getByText(/Autoplay · /)).toBeTruthy();
+    expect(getByText('Adds similar songs when the queue runs low')).toBeTruthy();
+    fireEvent(getByLabelText('Autoplay'), 'valueChange', false);
+    expect(useDevicePrefsStore.getState().autoplaySimilar).toBe(false);
   });
 
   it('MOB-Q-002 "Clear queue" keeps only the current song; then it says the queue has ended', () => {

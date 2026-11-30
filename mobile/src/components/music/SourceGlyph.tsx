@@ -7,24 +7,21 @@ interface SourceGlyphProps {
   size?: 18 | 20;
 }
 
+/**
+ * Marks a song that is on this phone (a download or a music-folder file). Songs that need
+ * internet get no mark: in a list only the exception is worth the eye's attention, and Now
+ * Playing spells out "Needs internet" for the one that is playing.
+ */
 export const SourceGlyph = ({ source, size = 18 }: SourceGlyphProps) => {
-  const iconSize = size - 8;
-  const color = source === 'local' ? '#FFC24D' : '#00E28A';
-
+  if (source !== 'local') return null;
   return (
     <View
       className="items-center justify-center rounded-sm"
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: source === 'local' ? 'rgba(255, 194, 77, 0.15)' : 'rgba(0, 226, 138, 0.15)',
-      }}
+      accessible
+      accessibilityLabel="On this device"
+      style={{ width: size, height: size, backgroundColor: 'rgba(255, 194, 77, 0.15)' }}
     >
-      {source === 'local' ? (
-        <Icon name="smartphone" size={iconSize} color={color} />
-      ) : (
-        <Icon name="cloud" size={iconSize} color={color} />
-      )}
+      <Icon name="smartphone" size={size - 8} color="#FFC24D" />
     </View>
   );
 };

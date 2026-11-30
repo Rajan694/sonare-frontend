@@ -5,6 +5,8 @@ export interface ModeToastInfo {
   mode: Mode;
   title?: string;
   description?: string;
+  /** Announced some other way (a snackbar with Undo): no mode toast. */
+  silent?: boolean;
 }
 
 interface ModeStore {

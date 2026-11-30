@@ -109,7 +109,7 @@ export const AlbumScreen = () => {
             {/* Badges row */}
             <View className="flex-row items-center gap-2 mb-4">
               <Badge
-                label={info?.source === 'local' ? 'On device' : 'Server'}
+                label={info?.source === 'local' ? 'On this device' : 'Needs internet'}
                 variant={info?.source === 'local' ? 'local' : 'cloud'}
                 icon={
                   <Icon

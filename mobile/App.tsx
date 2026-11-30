@@ -8,6 +8,7 @@ import { useModeStore } from './src/store/mode';
 import { startBackgroundSync } from './src/data/sync';
 import { startAppConfigPolling } from './src/youtube/appConfig';
 import { startAutoplay } from './src/store/autoplay';
+import { startNetworkWatch } from './src/store/network';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, onAiUnavailable } from './src/data/api';
 import { useAiStore } from './src/store/ai';
@@ -20,6 +21,8 @@ const TITLE_FIXES_KEY = 'sonare.aiTitleFixes';
 const App = () => {
   useEffect(() => {
     startBackgroundSync();
+    // Online/offline status, and back to Online when the connection returns (store/network).
+    startNetworkWatch();
     const stopAutoplay = startAutoplay();
     // What the admin set for in-app YouTube; checked now, every 5 min and on returning to the app.
     const stopPolling = startAppConfigPolling();

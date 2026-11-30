@@ -41,6 +41,7 @@ const ModeToast = () => {
     if (mode !== prevMode.current) {
       prevMode.current = mode;
       const toastInfo = useModeStore.getState().toastInfo;
+      if (toastInfo?.silent) return;
       setToast({
         mode,
         title: toastInfo?.title,

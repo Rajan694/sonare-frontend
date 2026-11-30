@@ -11,6 +11,7 @@ import { ArtistScreen } from '../src/screens/Artist';
 import { api, ApiError } from '../src/data/api';
 import { useAuthStore } from '../src/data/auth';
 import { useModeStore } from '../src/store/mode';
+import { useNetworkStore } from '../src/store/network';
 import { usePlayerStore } from '../src/store/player';
 import { useDownloadsStore } from '../src/store/downloads';
 import { useLibraryStore } from '../src/store/library';
@@ -105,6 +106,23 @@ describe('Home', () => {
     expect(recentSpy).not.toHaveBeenCalled();
     expect(favSpy).not.toHaveBeenCalled();
     expect(notPlayedSpy).not.toHaveBeenCalled();
+  });
+
+  it('MOB-HOME-009 online with no connection, Home says so at once and offers Offline Mode', async () => {
+    stub('trending', async () => page([]));
+    useNetworkStore.setState({ connected: false });
+    try {
+      const { getByText, queryByText, rerender } = render(<HomeScreen />);
+      expect(getByText("You're offline")).toBeTruthy();
+      expect(getByText('Songs need internet until you reconnect')).toBeTruthy();
+      // Nothing on the phone: no Offline Mode to offer.
+      expect(queryByText('Switch to Offline')).toBeNull();
+      act(() => useNetworkStore.setState({ connected: true }));
+      rerender(<HomeScreen />);
+      expect(queryByText("You're offline")).toBeNull();
+    } finally {
+      useNetworkStore.setState({ connected: true });
+    }
   });
 
   it('MOB-HOME-004 trending plays within the chart; when the music service is down it says so and retries', async () => {
@@ -250,7 +268,7 @@ describe('Search', () => {
     expect(getByText('Browse categories')).toBeTruthy();
     fireEvent.changeText(getByLabelText('Search all music'), 'para');
     fireEvent.changeText(getByLabelText('Search all music'), '  paranoid ');
-    expect(await findByText(/· 1 results/)).toBeTruthy();
+    expect(await findByText('1 result')).toBeTruthy();
     expect(search).toHaveBeenCalledTimes(1);
     expect(search).toHaveBeenCalledWith('paranoid', 'all', undefined);
     // Shown as the top result and again in the song list.

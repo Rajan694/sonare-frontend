@@ -12,7 +12,12 @@ interface IconButtonProps {
   variant?: 'default' | 'active' | 'bordered';
   disabled?: boolean;
   className?: string;
+  /** Extra touch area on each side; by default enough to reach 48 dp, the Android minimum. */
+  hitSlop?: number;
 }
+
+/** Android's minimum touch target; smaller buttons keep their look and get a bigger touch area. */
+const MIN_TARGET = 48;
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable) as any;
 
@@ -24,6 +29,7 @@ export const IconButton = ({
   variant = 'default',
   disabled = false,
   className,
+  hitSlop = Math.max(0, (MIN_TARGET - size) / 2),
 }: IconButtonProps) => {
   const scale = useSharedValue(1);
 
@@ -37,6 +43,7 @@ export const IconButton = ({
       onPressIn={() => (scale.value = withSpring(0.94, springs.press))}
       onPressOut={() => (scale.value = withSpring(1, springs.press))}
       disabled={disabled}
+      hitSlop={hitSlop}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}

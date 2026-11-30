@@ -11,7 +11,7 @@ navigation mock live in `test-utils/`.
 | `MOB-COMP-002` | BrandMark is decorative and drawn at the requested size                                                         |
 | `MOB-COMP-007` | Icon draws the mapped glyph at its size and colour, and nothing for an unknown name                             |
 | `MOB-COMP-022` | EqualizerBars draws three bars in the given colour                                                              |
-| `MOB-COMP-023` | SourceGlyph shows a gold phone for local files and a green cloud for the server                                 |
+| `MOB-COMP-023` | SourceGlyph marks songs on this device with a gold phone; songs that stream get no mark                         |
 | `MOB-COMP-013` | Toast shows its message and detail, and fades out when hidden without catching taps                             |
 | `MOB-COMP-017` | shows the image, falls back to the second url, then to a plain tile                                             |
 | `MOB-COMP-036` | without an image, a gradient is drawn, with rings when asked                                                    |
@@ -33,6 +33,7 @@ navigation mock live in `test-utils/`.
 | `MOB-COMP-025` | one song: download, pause while running, resume, delete once saved; nothing for local files                     |
 | `MOB-COMP-024` | a whole album: download the server songs, show progress, offer delete when all are saved                        |
 | `MOB-COMP-047` | downloading from the track menu, TrackDownloadButton, or DownloadAllButton does not prompt for music permission |
+| `MOB-COMP-048` | small icon buttons keep their look but take taps over 48 dp                                                     |
 
 ## `__tests__/components.test.tsx`
 
@@ -189,6 +190,7 @@ navigation mock live in `test-utils/`.
 | `MOB-HOME-006`   | offline, it lists the downloaded songs and asks the server for nothing                 |
 | `MOB-HOME-007`   | shows "Haven't played in a while" shelf and plays with the shelf queued                |
 | `MOB-HOME-008`   | "Haven't played in a while" shelf is hidden when empty, guest, offline, or on error    |
+| `MOB-HOME-009`   | online with no connection, Home says so at once and offers Offline Mode                |
 | `MOB-SEARCH-001` | typing searches once the user pauses, and shows a top result and songs                 |
 | `MOB-SEARCH-002` | tapping a song plays it with the other results queued                                  |
 | `MOB-SEARCH-003` | album and artist results open their pages; filters change the search type              |
@@ -249,7 +251,7 @@ navigation mock live in `test-utils/`.
 | `MOB-NP-010`     | the Up next "Open queue" link opens the Queue screen                                               |
 | `MOB-NP-011`     | a song whose lyrics cannot be found shows a disabled Lyrics button; while unknown it is enabled    |
 | `MOB-NP-012`     | rewind and fast-forward jump by the step set in Settings, inside the song, and hide when it is Off |
-| `MOB-Q-001`      | shows what is next, counts server songs, and plays a tapped song                                   |
+| `MOB-Q-001`      | shows what is next, counts only songs on this phone, and plays a tapped song                       |
 | `MOB-Q-002`      | "Clear queue" keeps only the current song; then it says the queue has ended                        |
 | `MOB-Q-003`      | a song's × removes it from the queue                                                               |
 | `MOB-Q-004`      | saving the queue creates a playlist with every queued song, named "Queue 1"                        |
@@ -258,6 +260,8 @@ navigation mock live in `test-utils/`.
 | `MOB-Q-007`      | a queued song moves with its handle (screen readers: increment / decrement)                        |
 | `MOB-Q-008`      | saving the queue names it one past the highest "Queue N" already used                              |
 | `MOB-Q-009`      | 10 or more upcoming songs all render in the queue list                                             |
+| `MOB-Q-010`      | clearing the queue or removing a song can be undone                                                |
+| `MOB-Q-011`      | songs Autoplay added are labelled, with a switch to turn Autoplay off                              |
 | `MOB-LYR-001`    | highlights the line being sung and taps jump to a line                                             |
 | `MOB-LYR-002`    | the offset shifts which line is current and where taps land                                        |
 | `MOB-LYR-003`    | plain text view shows the words without timing                                                     |
@@ -806,3 +810,12 @@ navigation mock live in `test-utils/`.
 | `MOB-DLART-005` | tracksInFolder still matches downloads correctly                                 |
 | `MOB-DLART-006` | useDeviceArt re-renders when device songs or download status change              |
 | `MOB-DLART-007` | the song with the download's own uri wins over another with the same file name   |
+
+## `__tests__/network.test.tsx`
+
+| ID            | Behaviour                                                                         |
+| ------------- | --------------------------------------------------------------------------------- |
+| `MOB-NET-001` | only a definite "no internet" counts as offline                                   |
+| `MOB-NET-002` | the connection returning in Offline Mode goes back online, with Undo              |
+| `MOB-NET-003` | "Stay offline until I switch back" keeps Offline Mode when the connection returns |
+| `MOB-NET-004` | staying connected, or Online Mode, changes nothing                                |
