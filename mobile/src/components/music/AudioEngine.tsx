@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
+import NetInfo from '@react-native-community/netinfo';
 import { api } from '../../data/api';
+import { NetworkError } from '../../data/http';
 import { absoluteUrl, artworkUrl } from '../../data/config';
 import { useAuthStore } from '../../data/auth';
 import { requireAccount } from '../../data/accountGate';
@@ -362,6 +364,29 @@ const resumePoint = (track: Track): number => {
   return at;
 };
 
+/** Why a song couldn't load, in the listener's words rather than the network library's. */
+const loadFailureMessage = async (e: unknown): Promise<string> => {
+  const net = await NetInfo.fetch().catch(() => null);
+  if (net && (net.isConnected === false || net.isInternetReachable === false)) {
+    return "You're offline, and this song isn't downloaded";
+  }
+  const message = e instanceof Error ? e.message : '';
+  if (e instanceof NetworkError || /network request failed/i.test(message)) {
+    return "Couldn't reach Sonare. Check your connection and try again";
+  }
+  return message || 'Could not load this track';
+};
+
+/**
+ * Nothing new is loaded yet, so the native player still holds the song being left. Unless it
+ * is stopped, that song plays on while the app, mini-player and lock screen disagree about
+ * what is playing (and the app offers no way to pause it). The notification goes with it.
+ */
+const stopLeftSong = () => {
+  SonarePlayer.stop();
+  usePlayerStore.getState().setBuffering(false);
+};
+
 const loadCurrent = async () => {
   const token = ++loadToken;
   loadedId = null;
@@ -374,6 +399,7 @@ const loadCurrent = async () => {
     return;
   }
   if (track.source !== 'server' && !onPhone(track.id)) {
+    stopLeftSong();
     player.setError('This track is only on another device');
     return;
   }
@@ -401,8 +427,11 @@ const loadCurrent = async () => {
     prepareNext();
     // Paused while the stream was loading: nothing applied it yet, so apply it now.
     if (!usePlayerStore.getState().isPlaying) SonarePlayer.pause();
-  } catch (e: any) {
-    if (token === loadToken) usePlayerStore.getState().setError(e?.message || 'Could not load this track');
+  } catch (e: unknown) {
+    if (token !== loadToken) return;
+    stopLeftSong();
+    const message = await loadFailureMessage(e);
+    if (token === loadToken) usePlayerStore.getState().setError(message);
   }
 };
 

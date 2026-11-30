@@ -353,6 +353,7 @@ navigation mock live in `test-utils/`.
 | `MOB-AUD-011`          | a url refused mid-song is swapped for a fresh one of the same file, without reloading the song           |
 | `MOB-AUD-012`          | a streamed song is cached under its id and format, since its url changes every time                      |
 | `MOB-AUDIO-RESUME-001` | a restored queue loads paused, at the saved position; the next load starts at 0                          |
+| `MOB-AUD-013`          | a song that can't load stops the one being left and says why in plain words                              |
 
 ## `__tests__/playback-extras.test.ts`
 

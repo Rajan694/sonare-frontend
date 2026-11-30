@@ -205,6 +205,38 @@ describe('AudioEngine and the native player', () => {
     await playFrom(c, [c]);
     expect(native.load.mock.calls.at(-1)![0]).not.toHaveProperty('startMs');
   });
+
+  it("MOB-AUD-013 a song that can't load stops the one being left and says why in plain words", async () => {
+    const NetInfo = require('@react-native-community/netinfo');
+    const stream = jest.mocked(api.stream);
+    const offline = makeTrack({ title: 'Offline' });
+    const later = makeTrack({ title: 'Later' });
+    const other = makeTrack({ title: 'Other' });
+
+    // No connection: the song being left is stopped, not left playing under a stopped screen.
+    await playFrom(a, [a, offline, later]);
+    native.stop.mockClear();
+    NetInfo.fetch.mockResolvedValueOnce({ isConnected: false, isInternetReachable: false });
+    stream.mockRejectedValueOnce(new Error('Network request failed'));
+    act(() => usePlayerStore.getState().playNext());
+    await waitFor(() => expect(usePlayerStore.getState().error).toBe("You're offline, and this song isn't downloaded"));
+    expect(native.stop).toHaveBeenCalledTimes(1);
+    expect(usePlayerStore.getState().isPlaying).toBe(false);
+    expect(usePlayerStore.getState().buffering).toBe(false);
+    expect(native.load).not.toHaveBeenCalledWith(expect.objectContaining({ id: offline.id }));
+
+    // Connected, but Sonare can't be reached.
+    stream.mockRejectedValueOnce(new Error('Network request failed'));
+    act(() => usePlayerStore.getState().playNext());
+    await waitFor(() =>
+      expect(usePlayerStore.getState().error).toBe("Couldn't reach Sonare. Check your connection and try again"),
+    );
+
+    // Anything else keeps its own message.
+    stream.mockRejectedValueOnce(new Error('This video is private'));
+    act(() => usePlayerStore.getState().playTrack(other, [other]));
+    await waitFor(() => expect(usePlayerStore.getState().error).toBe('This video is private'));
+  });
 });
 
 describe('streaming ahead', () => {
