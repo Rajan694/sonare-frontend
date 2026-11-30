@@ -186,6 +186,25 @@ describe('song row', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it('WEB-MUSIC-037 a large cover asks for the largest thumbnail, and falls back to the small one if that fails', () => {
+    const small = 'https://i.ytimg.com/vi/abc123def45/hqdefault.jpg';
+    const { container, rerender } = renderWithProviders(<Artwork src={small} alt="Song" resolution={640} />);
+    const img = () => container.querySelector('img');
+    // The server's 640 route finds the video's largest thumbnail (maxresdefault where it exists).
+    expect(img()!.getAttribute('src')).toMatch(/\/tracks\/yt:abc123def45\/artwork\?size=640$/);
+    fireEvent.error(img()!);
+    expect(img()!.getAttribute('src')).toBe(small);
+    fireEvent.error(img()!);
+    expect(img()).toBeNull();
+    // A Google-hosted cover takes its size in the URL; a fixed-size box keeps asking for its own size.
+    rerender(<Artwork src="https://lh3.googleusercontent.com/abc=w120-h120-l90-rj" alt="Song" resolution={640} />);
+    expect(img()!.getAttribute('src')).toContain('=w640-h640');
+    rerender(
+      <Artwork src="https://lh3.googleusercontent.com/abc=w120-h120-l90-rj" alt="Song" size={44} resolution={640} />,
+    );
+    expect(img()!.getAttribute('src')).toContain('=w64-h64');
+  });
+
   it('WEB-MUSIC-007 the current song is marked, and its bars follow play/pause', () => {
     row({ isActive: true }, makePlayer({ isPlaying: true }));
     expect(screen.getByRole('row')).toHaveAttribute('aria-selected', 'true');
@@ -389,6 +408,8 @@ describe('track menu', () => {
     bindAccountGateNavigator(navigate);
     const { user, menu } = open();
     await user.click(within(menu()).getByRole('button', { name: 'Add to playlist…' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', {
       state: { reason: 'Create a free account to make playlists.', mode: 'signup' },
     });
@@ -492,6 +513,8 @@ describe('track menu', () => {
     server.use(http.get(`${API}/me/playlists`, () => HttpResponse.json(page([makePlaylist({ name: 'Gym' })]))));
     const { user, menu } = open();
     await user.click(within(menu()).getByRole('button', { name: 'Add to playlist…' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     setSession('a', 'r', testUser);
     act(() => void takePendingAction()?.());

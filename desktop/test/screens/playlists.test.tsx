@@ -9,7 +9,7 @@ import { clearSession, setSession } from '../../src/api/auth';
 import { makePlayer, renderWithProviders } from '../helpers/render';
 import { API, apiError, http, HttpResponse, server, useMockServer } from '../helpers/server';
 import { makePlaylist, makeSavedPlaylist, makeTrack, page, testUser } from '../helpers/fixtures';
-import { answerPrompt } from '../helpers/dialogs';
+import { answerPrompt, answerConfirm } from '../helpers/dialogs';
 
 const toast = vi.hoisted(() => vi.fn());
 vi.mock('../../src/store/toasts', () => ({ showToast: toast, dismissToast: () => {}, useToasts: () => [] }));
@@ -43,6 +43,8 @@ describe('playlists page', () => {
     expect(screen.getByRole('link', { name: /Liked Songs/ })).toHaveAttribute('href', '/library?view=favourites');
     expect(screen.getByText('Create and sync playlists')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'New playlist' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', {
       state: { reason: 'Create a free account to make playlists.', mode: 'signup' },
     });
@@ -359,6 +361,8 @@ describe('playlist page', () => {
     bindAccountGateNavigator(navigate);
     const guest = openPlaylist('yt:PL1');
     await guest.user.click(await screen.findByRole('button', { name: 'Save to your library' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(guest.user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', {
       state: { reason: 'Create a free account to save playlists you love.', mode: 'signup' },
     });
@@ -375,6 +379,7 @@ describe('playlist page', () => {
       }),
     );
     const { user } = openPlaylist('yt:PL1');
+    // Signed in: no question, it saves at once.
     await user.click(await screen.findByRole('button', { name: 'Save to your library' }));
     await waitFor(() =>
       expect(saved).toEqual({

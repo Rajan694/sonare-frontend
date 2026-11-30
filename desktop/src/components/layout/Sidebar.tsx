@@ -17,10 +17,11 @@ import type { Playlist } from '../../types';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { toggleSidebar } from '../../store/uiSlice';
 
+// Every layout names and orders its sections the same: Home, Search, Library, Playlists.
+// Here Library is the section below, and Playlists heads the list of playlists after it.
 const NAV_ITEMS = [
   { to: '/home', icon: 'home' as const, label: 'Home' },
   { to: '/search', icon: 'search' as const, label: 'Search' },
-  { to: '/playlists', icon: 'playlist' as const, label: 'Playlists' },
 ] as const;
 
 const LIBRARY_ITEMS = [
@@ -164,8 +165,15 @@ const Sidebar = () => {
         <hr className="hr mx-4 my-1" />
 
         <div className="flex flex-col flex-none py-3 px-2.5 gap-0.5">
-          <div className={cn('flex items-center pb-2', collapsed ? 'justify-center' : 'justify-between px-3')}>
-            {!collapsed && <span className="text-overline text-t3">Playlists</span>}
+          <div className={cn('flex items-center gap-1 pb-1', collapsed ? 'flex-col' : 'pr-1')}>
+            <Link
+              to="/playlists"
+              className={cn('sitem grow', collapsed && 'justify-center px-0', isActive('/playlists') && 'on')}
+              {...tip('Playlists')}
+            >
+              <Icon name="playlist" size={18} />
+              {!collapsed && 'Playlists'}
+            </Link>
             <IconButton
               icon="plus"
               label="New playlist"

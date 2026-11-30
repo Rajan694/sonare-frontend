@@ -4,10 +4,11 @@ import { cn } from '../../lib/cn';
 import Icon from '../ui/Icon';
 
 const MOBILE_TABS = [
+  // The same order as every other layout: Home, Search, Library, Playlists.
   { to: '/home', icon: 'home' as const, label: 'Home' },
+  { to: '/search', icon: 'search' as const, label: 'Search' },
   { to: '/library', icon: 'library' as const, label: 'Library' },
   { to: '/playlists', icon: 'playlist' as const, label: 'Playlists' },
-  { to: '/search', icon: 'search' as const, label: 'Search' },
 ] as const;
 
 const MobileTabBar = () => {

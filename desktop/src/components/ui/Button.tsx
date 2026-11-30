@@ -28,7 +28,8 @@ const Button = ({ variant = 'solid', size = 'md', icon, children, className, ...
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-sans font-semibold tracking-[-0.1px] border border-transparent cursor-pointer no-underline transition-colors duration-150',
+        // A label never wraps inside its pill (at tablet width "Create account" broke onto two lines).
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap flex-none rounded-full font-sans font-semibold tracking-[-0.1px] border border-transparent cursor-pointer no-underline transition-colors duration-150',
         sizeClasses[size],
         variantClasses[variant],
         className,

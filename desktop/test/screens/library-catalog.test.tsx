@@ -909,6 +909,8 @@ describe('album', () => {
     );
     const { user } = openAlbum();
     await user.click(await screen.findByRole('button', { name: 'Favourite album' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', {
       state: { reason: 'Create a free account to save albums you love.', mode: 'signup' },
     });

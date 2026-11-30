@@ -186,6 +186,7 @@ const NowPlaying = () => {
             <motion.div layoutId="now-playing-artwork" className="relative flex items-center justify-center">
               <Artwork
                 src={trackArtwork(currentTrack, 640)}
+                resolution={640}
                 alt={currentTrack.title}
                 variant="a1"
                 radius="xl"

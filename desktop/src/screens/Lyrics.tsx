@@ -213,6 +213,7 @@ const Lyrics = () => {
           <div className="flex @3xl:flex-col items-center @3xl:items-start gap-4">
             <Artwork
               src={trackArtwork(currentTrack, 640)}
+              resolution={640}
               alt={currentTrack.title}
               variant="a1"
               radius="lg"

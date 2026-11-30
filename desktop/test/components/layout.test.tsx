@@ -20,7 +20,7 @@ import * as player from '../../src/audio/player';
 import { makePlayer, makeStore, renderWithProviders } from '../helpers/render';
 import { API, apiError, http, HttpResponse, server, useMockServer } from '../helpers/server';
 import { makePlaylist, makeSavedPlaylist, makeTrack, page, testUser } from '../helpers/fixtures';
-import { answerPrompt } from '../helpers/dialogs';
+import { answerPrompt, answerConfirm } from '../helpers/dialogs';
 
 const dl = vi.hoisted(() => ({ active: 0 }));
 vi.mock('../../src/storage/downloads', () => ({
@@ -165,6 +165,8 @@ describe('bottom player', () => {
     bindAccountGateNavigator(navigate);
     const { user } = renderWithProviders(<BottomPlayer />, { player: makePlayer({ queue: [song], index: 0 }) });
     await user.click(screen.getByRole('button', { name: 'Add to playlist' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', {
       state: { reason: 'Create a free account to make playlists.', mode: 'signup' },
     });
@@ -192,7 +194,7 @@ describe('mini player and navigation bars', () => {
     expect(location()).toBe('/now-playing');
   });
 
-  it('WEB-LAYOUT-009 the phone tab bar and tablet rail highlight the section you are in', () => {
+  it('WEB-LAYOUT-009 the phone tab bar and tablet rail use one order and names, and highlight the section you are in', () => {
     renderWithProviders(
       <>
         <MobileTabBar />
@@ -202,11 +204,18 @@ describe('mini player and navigation bars', () => {
     );
     // Both are labelled "Main" navigation; the phone tab bar is rendered first here.
     const [tabs, rail] = screen.getAllByRole('navigation', { name: 'Main' });
-    expect(rail).toContainElement(screen.getByRole('link', { name: 'Lists' }));
+    const names = (nav: HTMLElement) =>
+      within(nav)
+        .getAllByRole('link')
+        .map((a) => a.textContent);
+    // The same sections, in the same order, under the same names (no "Lists").
+    expect(names(tabs)).toEqual(['Home', 'Search', 'Library', 'Playlists']);
+    expect(names(rail)).toEqual(['Home', 'Search', 'Library', 'Playlists']);
     expect(within(tabs).getByRole('link', { name: 'Playlists' })).toHaveClass('text-acc');
     expect(within(tabs).getByRole('link', { name: 'Home' })).not.toHaveClass('text-acc');
-    expect(screen.getByRole('link', { name: 'Lists' })).toHaveClass('text-acc');
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+    expect(within(rail).getByRole('link', { name: 'Playlists' })).toHaveClass('text-acc');
+    // Settings is behind the profile button on every layout, not in the rail.
+    expect(within(rail).queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
   });
 });
 
@@ -293,6 +302,16 @@ describe('sidebar', () => {
     expect(screen.getByText('ONLINE · GUEST')).toBeInTheDocument();
   });
 
+  it('WEB-LAYOUT-045 the sidebar orders its sections Home, Search, Library, Playlists', () => {
+    renderWithProviders(<Sidebar />, { route: '/playlists' });
+    const links = screen.getAllByRole('link').map((a) => a.textContent?.trim() ?? '');
+    const at = (name: string) => links.findIndex((t) => t.startsWith(name));
+    expect(at('Home')).toBeLessThan(at('Search'));
+    expect(at('Search')).toBeLessThan(at('Songs'));
+    expect(at('Downloads')).toBeLessThan(at('Playlists'));
+    expect(screen.getByRole('link', { name: 'Playlists' })).toHaveClass('on');
+  });
+
   it('WEB-LAYOUT-044 the offline banner shows over every screen until the connection returns', () => {
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     renderWithProviders(
@@ -330,6 +349,8 @@ describe('sidebar', () => {
     expect(screen.getByRole('link', { name: 'Artists' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Folders' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'New playlist' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', expect.anything());
   });
 
@@ -548,6 +569,8 @@ describe('queue panel', () => {
     bindAccountGateNavigator(navigate);
     const { user } = panel();
     await user.click(screen.getByRole('button', { name: 'Save as playlist' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', expect.anything());
     panel({ queue: [], index: 0 });
     expect(screen.getAllByRole('button', { name: 'Save as playlist' })[1]).toBeDisabled();
@@ -673,7 +696,11 @@ describe('app shell', () => {
 
     setWidth(900);
     const tablet = shell('/home');
-    expect(screen.getByRole('link', { name: 'Lists' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Playlists' }),
+    ).toBeInTheDocument();
+    // A guest reaches Settings from the profile button, as on the phone and desktop layouts.
+    expect(screen.getByRole('button', { name: 'Profile and settings' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Collapse sidebar' })).not.toBeInTheDocument();
     tablet.unmount();
 

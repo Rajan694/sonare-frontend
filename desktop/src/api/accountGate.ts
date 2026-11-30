@@ -1,9 +1,11 @@
 import { isAuthenticated } from './auth';
+import { confirmDialog } from '../store/dialogs';
 
 /**
  * Guests can browse and listen; anything saved to the server needs an account. This runs
- * such an action straight away when signed in, and otherwise sends the guest to /signin
- * with the reason, finishing the action once they've signed in (see SignIn.tsx).
+ * such an action straight away when signed in. A guest is asked first, over the page they are
+ * on ("Not now" leaves them there); "Create account" goes to /signin with the reason and
+ * finishes the action once they've signed in (see SignIn.tsx).
  */
 
 type Navigate = (to: string, options?: { state?: unknown }) => void;
@@ -21,8 +23,16 @@ export const requireAccount = (reason: string, action: () => unknown): void => {
     action();
     return;
   }
-  pending = action;
-  navigate?.('/signin', { state: { reason, mode: 'signup' } });
+  void confirmDialog({
+    title: 'Create a free account',
+    description: reason,
+    confirmLabel: 'Create account',
+    cancelLabel: 'Not now',
+  }).then((createAccount) => {
+    if (!createAccount) return;
+    pending = action;
+    navigate?.('/signin', { state: { reason, mode: 'signup' } });
+  });
 };
 
 /** What the guest was doing when asked to sign in; taking it clears it. */

@@ -22,6 +22,16 @@ const TITLES: Record<Mode, string> = {
  * then `reason` says why, and what they were doing finishes once they're in. Uses the existing
  * surface / field / button primitives only; the design system has no login screen yet.
  */
+/** A field's name above it, still there while typing (a placeholder alone disappears). */
+const FieldLabel = ({ id, label, children }: { id: string; label: string; children: React.ReactNode }) => (
+  <div className="flex flex-col gap-1.5">
+    <label htmlFor={id} className="text-label-m text-t2">
+      {label}
+    </label>
+    {children}
+  </div>
+);
+
 const SignIn = () => {
   const navigate = useNavigate();
   const state = useLocation().state as { reason?: string; mode?: 'signin' | 'signup' } | null;
@@ -140,36 +150,42 @@ const SignIn = () => {
           <span className="text-body-m text-t2">{subtitle}</span>
         </div>
         {mode === 'signup' && (
-          <Field
-            icon="info"
-            placeholder="Display name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            aria-label="Display name"
-            autoComplete="nickname"
-          />
+          <FieldLabel id="signin-name" label="Display name">
+            <Field
+              id="signin-name"
+              icon="user"
+              placeholder="What should we call you?"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="nickname"
+            />
+          </FieldLabel>
         )}
-        <Field
-          icon="info"
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          aria-label="Email"
-          autoComplete="email"
-          required
-        />
-        <Field
-          icon="settings"
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          aria-label="Password"
-          autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-          minLength={mode === 'signup' ? 8 : undefined}
-          required
-        />
+        <FieldLabel id="signin-email" label="Email">
+          <Field
+            id="signin-email"
+            icon="mail"
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
+        </FieldLabel>
+        <FieldLabel id="signin-password" label="Password">
+          <Field
+            id="signin-password"
+            icon="lock"
+            type="password"
+            placeholder={mode === 'signup' ? 'At least 8 characters' : ''}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+            minLength={mode === 'signup' ? 8 : undefined}
+            required
+          />
+        </FieldLabel>
         {error && (
           <span className="text-body-s text-red" role="alert">
             {error}

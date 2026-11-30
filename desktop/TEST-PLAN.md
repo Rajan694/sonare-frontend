@@ -58,52 +58,53 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/components/layout.test.tsx`
 
-| ID               | Use case                                                                                     |
-| :--------------- | :------------------------------------------------------------------------------------------- |
-| `WEB-LAYOUT-001` | takes no space until a song is chosen, then shows it with play/pause                         |
-| `WEB-LAYOUT-002` | play is disabled while loading and reads "Pause" while playing                               |
-| `WEB-LAYOUT-003` | transport buttons drive the queue and show shuffle / repeat state                            |
-| `WEB-LAYOUT-004` | shows position and duration, and seeks from the waveform                                     |
-| `WEB-LAYOUT-005` | a playback error replaces the artist line and offers a retry                                 |
-| `WEB-LAYOUT-006` | mute, unmute and the volume slider                                                           |
-| `WEB-LAYOUT-007` | opens the queue panel and links to lyrics, equalizer and the full-screen player              |
-| `WEB-LAYOUT-008` | the mini player opens now-playing from its body, but not from its buttons                    |
-| `WEB-LAYOUT-009` | the phone tab bar and tablet rail highlight the section you are in                           |
-| `WEB-LAYOUT-010` | typing stores the query and jumps to the search page; clearing empties it                    |
-| `WEB-LAYOUT-011` | spaces alone do not leave the page; Enter does                                               |
-| `WEB-LAYOUT-012` | "/" and Ctrl+K focus the search, but not while typing elsewhere                              |
-| `WEB-LAYOUT-013` | a guest gets no extra sign-in prompts in the sidebar, and "New playlist" asks for an account |
-| `WEB-LAYOUT-014` | lists the signed-in user's playlists with kind and size                                      |
-| `WEB-LAYOUT-015` | with no playlists yet it says so                                                             |
-| `WEB-LAYOUT-016` | creating a playlist names it, opens it, and reports a failure                                |
-| `WEB-LAYOUT-017` | collapses to an icon rail with tooltips, and counts running downloads                        |
-| `WEB-LAYOUT-018` | shows how many plays are waiting to sync                                                     |
-| `WEB-LAYOUT-019` | summarises the queue, shows the current song, played songs and what comes next               |
-| `WEB-LAYOUT-020` | clicking an upcoming song plays it; its X removes it without playing                         |
-| `WEB-LAYOUT-021` | dragging a row onto another moves it                                                         |
-| `WEB-LAYOUT-022` | Clear drops upcoming songs; with none left it says so                                        |
-| `WEB-LAYOUT-023` | saves the queue as the next "Queue N" playlist and opens it                                  |
-| `WEB-LAYOUT-024` | a guest is asked to sign in first; an empty queue cannot be saved                            |
-| `WEB-LAYOUT-025` | the phone sheet has its own play button and a close button                                   |
-| `WEB-LAYOUT-026` | Space plays or pauses from anywhere, but not while typing                                    |
-| `WEB-LAYOUT-027` | a clicked button does not swallow Space; a Tab-focused one keeps it                          |
-| `WEB-LAYOUT-028` | arrows seek 5 seconds; a quick double press changes song                                     |
-| `WEB-LAYOUT-029` | up and down change the volume by 5%; modified keys are left alone                            |
-| `WEB-LAYOUT-030` | with nothing playing the arrows do not seek                                                  |
-| `WEB-LAYOUT-031` | a guest sees Sign in; a signed-in user sees their initial; both reach settings               |
-| `WEB-LAYOUT-032` | picks the desktop, tablet or phone shell by width, and drops chrome on now-playing           |
-| `WEB-LAYOUT-033` | Ctrl+Q toggles the queue, Escape closes it, Ctrl+B collapses the sidebar                     |
-| `WEB-LAYOUT-034` | Escape leaves a full-screen page, going home when there is no history                        |
-| `WEB-LAYOUT-035` | shows toasts and lets them be dismissed                                                      |
-| `WEB-LAYOUT-036` | "Add to playlist" opens the playlist picker for the playing song                             |
-| `WEB-LAYOUT-037` | a guest pressing "Add to playlist" is asked to create an account first                       |
-| `WEB-LAYOUT-038` | there is no output button: Sonare plays on the system output                                 |
-| `WEB-LAYOUT-039` | suggestions show once typing pauses; arrows and Enter or a click pick one                    |
-| `WEB-LAYOUT-040` | upcoming list keeps a minimum usable height and content scrolls                              |
-| `WEB-LAYOUT-041` | lists saved YouTube playlists after user playlists with cloud badge and owner                |
-| `WEB-LAYOUT-042` | a toast with a button runs it once and closes                                                |
-| `WEB-LAYOUT-043` | with no network the status says "No internet" and a banner says what still works             |
-| `WEB-LAYOUT-044` | the offline banner shows over every screen until the connection returns                      |
+| ID               | Use case                                                                                        |
+| :--------------- | :---------------------------------------------------------------------------------------------- |
+| `WEB-LAYOUT-001` | takes no space until a song is chosen, then shows it with play/pause                            |
+| `WEB-LAYOUT-002` | play is disabled while loading and reads "Pause" while playing                                  |
+| `WEB-LAYOUT-003` | transport buttons drive the queue and show shuffle / repeat state                               |
+| `WEB-LAYOUT-004` | shows position and duration, and seeks from the waveform                                        |
+| `WEB-LAYOUT-005` | a playback error replaces the artist line and offers a retry                                    |
+| `WEB-LAYOUT-006` | mute, unmute and the volume slider                                                              |
+| `WEB-LAYOUT-007` | opens the queue panel and links to lyrics, equalizer and the full-screen player                 |
+| `WEB-LAYOUT-008` | the mini player opens now-playing from its body, but not from its buttons                       |
+| `WEB-LAYOUT-009` | the phone tab bar and tablet rail use one order and names, and highlight the section you are in |
+| `WEB-LAYOUT-010` | typing stores the query and jumps to the search page; clearing empties it                       |
+| `WEB-LAYOUT-011` | spaces alone do not leave the page; Enter does                                                  |
+| `WEB-LAYOUT-012` | "/" and Ctrl+K focus the search, but not while typing elsewhere                                 |
+| `WEB-LAYOUT-013` | a guest gets no extra sign-in prompts in the sidebar, and "New playlist" asks for an account    |
+| `WEB-LAYOUT-014` | lists the signed-in user's playlists with kind and size                                         |
+| `WEB-LAYOUT-015` | with no playlists yet it says so                                                                |
+| `WEB-LAYOUT-016` | creating a playlist names it, opens it, and reports a failure                                   |
+| `WEB-LAYOUT-017` | collapses to an icon rail with tooltips, and counts running downloads                           |
+| `WEB-LAYOUT-018` | shows how many plays are waiting to sync                                                        |
+| `WEB-LAYOUT-019` | summarises the queue, shows the current song, played songs and what comes next                  |
+| `WEB-LAYOUT-020` | clicking an upcoming song plays it; its X removes it without playing                            |
+| `WEB-LAYOUT-021` | dragging a row onto another moves it                                                            |
+| `WEB-LAYOUT-022` | Clear drops upcoming songs; with none left it says so                                           |
+| `WEB-LAYOUT-023` | saves the queue as the next "Queue N" playlist and opens it                                     |
+| `WEB-LAYOUT-024` | a guest is asked to sign in first; an empty queue cannot be saved                               |
+| `WEB-LAYOUT-025` | the phone sheet has its own play button and a close button                                      |
+| `WEB-LAYOUT-026` | Space plays or pauses from anywhere, but not while typing                                       |
+| `WEB-LAYOUT-027` | a clicked button does not swallow Space; a Tab-focused one keeps it                             |
+| `WEB-LAYOUT-028` | arrows seek 5 seconds; a quick double press changes song                                        |
+| `WEB-LAYOUT-029` | up and down change the volume by 5%; modified keys are left alone                               |
+| `WEB-LAYOUT-030` | with nothing playing the arrows do not seek                                                     |
+| `WEB-LAYOUT-031` | a guest sees Sign in; a signed-in user sees their initial; both reach settings                  |
+| `WEB-LAYOUT-032` | picks the desktop, tablet or phone shell by width, and drops chrome on now-playing              |
+| `WEB-LAYOUT-033` | Ctrl+Q toggles the queue, Escape closes it, Ctrl+B collapses the sidebar                        |
+| `WEB-LAYOUT-034` | Escape leaves a full-screen page, going home when there is no history                           |
+| `WEB-LAYOUT-035` | shows toasts and lets them be dismissed                                                         |
+| `WEB-LAYOUT-036` | "Add to playlist" opens the playlist picker for the playing song                                |
+| `WEB-LAYOUT-037` | a guest pressing "Add to playlist" is asked to create an account first                          |
+| `WEB-LAYOUT-038` | there is no output button: Sonare plays on the system output                                    |
+| `WEB-LAYOUT-039` | suggestions show once typing pauses; arrows and Enter or a click pick one                       |
+| `WEB-LAYOUT-040` | upcoming list keeps a minimum usable height and content scrolls                                 |
+| `WEB-LAYOUT-041` | lists saved YouTube playlists after user playlists with cloud badge and owner                   |
+| `WEB-LAYOUT-042` | a toast with a button runs it once and closes                                                   |
+| `WEB-LAYOUT-043` | with no network the status says "No internet" and a banner says what still works                |
+| `WEB-LAYOUT-044` | the offline banner shows over every screen until the connection returns                         |
+| `WEB-LAYOUT-045` | the sidebar orders its sections Home, Search, Library, Playlists                                |
 
 ## `test/components/get-app-reminder.test.tsx`
 
@@ -160,6 +161,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-MUSIC-033` | the menu adds and removes a single song as a favourite                                       |
 | `WEB-MUSIC-034` | the favourite heart is shown at every width                                                  |
 | `WEB-MUSIC-036` | the row's buttons (favourite, more options, remove, add) don't play the song                 |
+| `WEB-MUSIC-037` | a large cover asks for the largest thumbnail, and falls back to the small one if that fails  |
 
 ## `test/components/ui.test.tsx`
 
@@ -521,6 +523,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-SIGNIN-010` | a wrong code or a rate limit shows why, and "Back to sign in" returns to the form       |
 | `WEB-SIGNIN-011` | after signing up, the emailed code can be entered before going on, or skipped           |
 | `WEB-SIGNIN-012` | "Skip for now" goes on unverified                                                       |
+| `WEB-SIGNIN-013` | each field has a label above it that stays while typing                                 |
 
 ## `test/screens/landing.test.tsx`
 
@@ -608,34 +611,34 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/unit/auth.test.ts`
 
-| ID             | Use case                                                                      |
-| :------------- | :---------------------------------------------------------------------------- |
-| `WEB-AUTH-001` | signing in stores the session, tells listeners and clears the signed-out flag |
-| `WEB-AUTH-002` | a rejected sign-in throws the server message and leaves the user signed out   |
-| `WEB-AUTH-003` | a sign-in failure without a message reports the status                        |
-| `WEB-AUTH-004` | signing up sends the display name and starts a session                        |
-| `WEB-AUTH-005` | signing up with a taken email throws the conflict message                     |
-| `WEB-AUTH-006` | signing out revokes the refresh token on the server and forgets the session   |
-| `WEB-AUTH-007` | signing out still clears the session when the server is unreachable           |
-| `WEB-AUTH-008` | a guest signing out makes no request                                          |
-| `WEB-AUTH-009` | an unsubscribed listener is not told about later changes                      |
-| `WEB-AUTH-010` | restores a saved session on start-up                                          |
-| `WEB-AUTH-011` | ignores a corrupt saved user instead of crashing                              |
-| `WEB-AUTH-012` | refreshing without a refresh token signs out and returns null                 |
-| `WEB-AUTH-013` | a refresh that fails for any reason but a refused token keeps the session     |
-| `WEB-AUTH-014` | without dev credentials, auth is ready immediately                            |
-| `WEB-AUTH-015` | holds auth-ready until the dev account has signed in                          |
-| `WEB-AUTH-016` | registers the dev account when it does not exist yet                          |
-| `WEB-AUTH-017` | retries sign-in once when registration races an existing account              |
-| `WEB-AUTH-018` | settles as a guest when every dev login attempt fails                         |
-| `WEB-AUTH-019` | does not sign straight back in after the user signed out                      |
-| `WEB-AUTH-020` | sends a guest to sign-up with the reason and holds the action until then      |
-| `WEB-AUTH-021` | runs the action straight away for a signed-in user                            |
-| `WEB-AUTH-022` | keeps only the latest pending action, and cancelling drops it                 |
-| `WEB-AUTH-023` | a refused refresh token signs out                                             |
-| `WEB-AUTH-024` | tokens another tab renewed are used instead of spending the old refresh token |
-| `WEB-AUTH-025` | losing the refresh race to another tab keeps the session the other tab saved  |
-| `WEB-AUTH-026` | signing out or in another tab applies here                                    |
+| ID             | Use case                                                                                          |
+| :------------- | :------------------------------------------------------------------------------------------------ |
+| `WEB-AUTH-001` | signing in stores the session, tells listeners and clears the signed-out flag                     |
+| `WEB-AUTH-002` | a rejected sign-in throws the server message and leaves the user signed out                       |
+| `WEB-AUTH-003` | a sign-in failure without a message reports the status                                            |
+| `WEB-AUTH-004` | signing up sends the display name and starts a session                                            |
+| `WEB-AUTH-005` | signing up with a taken email throws the conflict message                                         |
+| `WEB-AUTH-006` | signing out revokes the refresh token on the server and forgets the session                       |
+| `WEB-AUTH-007` | signing out still clears the session when the server is unreachable                               |
+| `WEB-AUTH-008` | a guest signing out makes no request                                                              |
+| `WEB-AUTH-009` | an unsubscribed listener is not told about later changes                                          |
+| `WEB-AUTH-010` | restores a saved session on start-up                                                              |
+| `WEB-AUTH-011` | ignores a corrupt saved user instead of crashing                                                  |
+| `WEB-AUTH-012` | refreshing without a refresh token signs out and returns null                                     |
+| `WEB-AUTH-013` | a refresh that fails for any reason but a refused token keeps the session                         |
+| `WEB-AUTH-014` | without dev credentials, auth is ready immediately                                                |
+| `WEB-AUTH-015` | holds auth-ready until the dev account has signed in                                              |
+| `WEB-AUTH-016` | registers the dev account when it does not exist yet                                              |
+| `WEB-AUTH-017` | retries sign-in once when registration races an existing account                                  |
+| `WEB-AUTH-018` | settles as a guest when every dev login attempt fails                                             |
+| `WEB-AUTH-019` | does not sign straight back in after the user signed out                                          |
+| `WEB-AUTH-020` | asks a guest in place, then sends them to sign-up with the reason and holds the action until then |
+| `WEB-AUTH-021` | runs the action straight away for a signed-in user                                                |
+| `WEB-AUTH-022` | keeps only the latest pending action, and cancelling drops it                                     |
+| `WEB-AUTH-023` | a refused refresh token signs out                                                                 |
+| `WEB-AUTH-024` | tokens another tab renewed are used instead of spending the old refresh token                     |
+| `WEB-AUTH-025` | losing the refresh race to another tab keeps the session the other tab saved                      |
+| `WEB-AUTH-026` | signing out or in another tab applies here                                                        |
 
 ## `test/unit/downloadTargets.test.ts`
 
@@ -1028,6 +1031,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-DIALOG-005` | opening a dialog cancels the one already open; cancelOpenDialog closes it                     |
 | `WEB-DIALOG-006` | the playlist picker adds the songs to a playlist and says so                                  |
 | `WEB-DIALOG-007` | the picker creates a playlist by name and adds to it; failures keep it open                   |
+| `WEB-DIALOG-008` | a closed dialog gives focus back to the control that opened it                                |
 | `WEB-SELECT-001` | shows the chosen option; the list marks it and picking another changes it                     |
 | `WEB-SELECT-002` | picking the current option changes nothing                                                    |
 | `WEB-SELECT-003` | works from the keyboard: arrows open and move, Enter picks, Escape closes back to the trigger |

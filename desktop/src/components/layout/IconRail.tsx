@@ -7,8 +7,7 @@ const RAIL_ITEMS = [
   { to: '/home', icon: 'home' as const, label: 'Home' },
   { to: '/search', icon: 'search' as const, label: 'Search' },
   { to: '/library', icon: 'library' as const, label: 'Library' },
-  { to: '/playlists', icon: 'playlist' as const, label: 'Lists' },
-  { to: '/settings', icon: 'settings' as const, label: 'Settings' },
+  { to: '/playlists', icon: 'playlist' as const, label: 'Playlists' },
 ] as const;
 
 const IconRail = () => {
@@ -19,14 +18,13 @@ const IconRail = () => {
     if (to === '/search') return location.pathname.startsWith('/search');
     if (to === '/library') return location.pathname.startsWith('/library');
     if (to === '/playlists') return location.pathname.startsWith('/playlist');
-    if (to === '/settings') return location.pathname.startsWith('/settings');
     return false;
   };
 
   return (
     <nav
       aria-label="Main"
-      className="flex flex-col items-center justify-center flex-none w-[76px] h-full border-r border-ln py-3.5 px-2.5 gap-1.5 bg-s0"
+      className="flex flex-col items-center justify-center flex-none w-[76px] h-full border-r border-ln py-3.5 px-1.5 gap-1.5 bg-s0"
     >
       {RAIL_ITEMS.map((item) => {
         const active = isActive(item.to);
@@ -35,7 +33,7 @@ const IconRail = () => {
             key={item.to}
             to={item.to}
             className={cn(
-              'flex flex-col items-center justify-center w-14 h-14 rounded-[14px] gap-1 no-underline transition-colors',
+              'flex flex-col items-center justify-center w-16 h-14 rounded-[14px] gap-1 no-underline transition-colors',
               active ? 'bg-s3 text-acc shadow-sm' : 'text-t3 hover:text-t1 hover:bg-s2/60',
             )}
           >

@@ -16,6 +16,16 @@ import { API, apiError, http, HttpResponse, recordRequests, server, useMockServe
 import { testUser } from '../helpers/fixtures';
 import type { Track } from '../../src/types';
 
+// A guest is asked in place first (store/dialogs); these answer "Create account" unless told otherwise.
+const accountPrompt = vi.hoisted(() => ({ answer: true, asked: [] as string[] }));
+vi.mock('../../src/store/dialogs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/store/dialogs')>()),
+  confirmDialog: vi.fn(async (o: { description?: string }) => {
+    accountPrompt.asked.push(o.description ?? '');
+    return accountPrompt.answer;
+  }),
+}));
+
 // Signing in loads the account's liked ids; none unless a test says otherwise.
 useMockServer(http.get(`${API}/me/favourites/ids`, () => HttpResponse.json({ ids: [] })));
 
@@ -157,9 +167,11 @@ describe('useFavourite', () => {
     server.use(http.put(`${API}/me/favourites/tracks/:id`, () => HttpResponse.json({ ok: true })));
     render(<Heart id="yt:guest1" server={false} />);
     await userEvent.click(screen.getByRole('button'));
-    expect(navigate).toHaveBeenCalledWith(
-      '/signin',
-      expect.objectContaining({ state: expect.objectContaining({ mode: 'signup' }) }),
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(
+        '/signin',
+        expect.objectContaining({ state: expect.objectContaining({ mode: 'signup' }) }),
+      ),
     );
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
     expect(rec.seen).toHaveLength(0);

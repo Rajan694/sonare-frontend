@@ -194,6 +194,22 @@ const Controlled = ({ onChange, onOpen }: { onChange?: (v: number) => void; onOp
   );
 };
 
+describe('dialog focus', () => {
+  it('WEB-DIALOG-008 a closed dialog gives focus back to the control that opened it', async () => {
+    const { user } = renderWithProviders(
+      <button onClick={() => void confirmDialog({ title: 'Create a free account', confirmLabel: 'Create account' })}>
+        Like
+      </button>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Like' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(screen.getByRole('button', { name: 'Like' })).not.toHaveFocus();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await dialogGone();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Like' })).toHaveFocus());
+  });
+});
+
 describe('select', () => {
   it('WEB-SELECT-001 shows the chosen option; the list marks it and picking another changes it', async () => {
     const onChange = vi.fn();

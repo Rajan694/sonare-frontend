@@ -5,6 +5,7 @@ import { CAPS } from '../../lib/caps';
 import { useModeStore } from '../../store/modeContext';
 import { BrandMark } from '../ui/BrandMark';
 import Button from '../ui/Button';
+import Icon from '../ui/Icon';
 import SearchField from './SearchField';
 import { useAuth } from '../../api/hooks';
 import type { Mode } from '../../types';
@@ -48,9 +49,22 @@ const TabletTopbar = () => {
 
       <div className="flex items-center gap-1 flex-none">
         {!user ? (
-          <Button variant="acc" size="sm" onClick={() => navigate('/signin', { state: { mode: 'signin' } })}>
-            Sign in
-          </Button>
+          <>
+            <Button variant="acc" size="sm" onClick={() => navigate('/signin', { state: { mode: 'signin' } })}>
+              Sign in
+            </Button>
+            {/* Settings lives behind the profile button on every layout, for guests too. */}
+            <button
+              className="ib ib-32 flex-none p-0 ml-1"
+              aria-label="Profile and settings"
+              data-tip="Settings"
+              onClick={() => navigate('/settings')}
+            >
+              <span className="flex items-center justify-center w-[26px] h-[26px] rounded-full bg-s3">
+                <Icon name="user" size={14} className="text-t2" />
+              </span>
+            </button>
+          </>
         ) : (
           <button
             className="ib ib-32 flex-none p-0"

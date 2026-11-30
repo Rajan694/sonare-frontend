@@ -2,6 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { API, apiError, http, HttpResponse, recordRequests, server, useMockServer } from '../helpers/server';
 import { testUser } from '../helpers/fixtures';
 
+// A guest is asked in place first (store/dialogs); these answer "Create account" unless told otherwise.
+const accountPrompt = vi.hoisted(() => ({ answer: true, asked: [] as string[] }));
+vi.mock('../../src/store/dialogs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/store/dialogs')>()),
+  confirmDialog: vi.fn(async (o: { description?: string }) => {
+    accountPrompt.asked.push(o.description ?? '');
+    return accountPrompt.answer;
+  }),
+}));
+
 useMockServer();
 
 /** auth.ts reads localStorage and the env when it loads, so each test gets a fresh copy. */
@@ -306,16 +316,25 @@ describe('dev auto-login', () => {
 });
 
 describe('account gate', () => {
-  it('WEB-AUTH-020 sends a guest to sign-up with the reason and holds the action until then', async () => {
+  it('WEB-AUTH-020 asks a guest in place, then sends them to sign-up with the reason and holds the action until then', async () => {
     const { requireAccount, bindAccountGateNavigator, takePendingAction } = await freshAuth();
     const navigate = vi.fn();
     bindAccountGateNavigator(navigate);
     const action = vi.fn();
+    accountPrompt.answer = false;
     requireAccount('Create a free account to save songs you love.', action);
+    // Asked first, with the reason; "Not now" leaves the guest where they are.
+    await vi.waitFor(() => expect(accountPrompt.asked.at(-1)).toBe('Create a free account to save songs you love.'));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(takePendingAction()).toBeNull();
+    accountPrompt.answer = true;
+    requireAccount('Create a free account to save songs you love.', action);
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith('/signin', {
+        state: { reason: 'Create a free account to save songs you love.', mode: 'signup' },
+      }),
+    );
     expect(action).not.toHaveBeenCalled();
-    expect(navigate).toHaveBeenCalledWith('/signin', {
-      state: { reason: 'Create a free account to save songs you love.', mode: 'signup' },
-    });
     expect(takePendingAction()).toBe(action);
     // Taking it clears it, so it can only run once.
     expect(takePendingAction()).toBeNull();
@@ -338,9 +357,13 @@ describe('account gate', () => {
     const first = vi.fn();
     const second = vi.fn();
     requireAccount('one', first);
+    await vi.waitFor(() => expect(takePendingAction()).toBe(first));
+    requireAccount('one', first);
     requireAccount('two', second);
+    await new Promise((r) => setTimeout(r, 0));
     expect(takePendingAction()).toBe(second);
     requireAccount('three', first);
+    await new Promise((r) => setTimeout(r, 0));
     clearPendingAction();
     expect(takePendingAction()).toBeNull();
   });

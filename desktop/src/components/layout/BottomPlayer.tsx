@@ -109,16 +109,17 @@ const BottomPlayer = () => {
             size={32}
             active={favourite}
             onClick={toggleFavourite}
-            className="hidden sm:inline-flex"
+            className="hidden min-[900px]:inline-flex"
           />
           <IconButton
             icon="playlist-add"
             label="Add to playlist"
             size={32}
             onClick={() => addCurrentToPlaylist(currentTrack)}
-            className="hidden sm:inline-flex"
+            className="hidden min-[900px]:inline-flex"
           />
-          <TrackDownloadButton track={currentTrack} size={32} />
+          {/* Under 900 px these wait in Now Playing, so the song's title keeps room to be read. */}
+          <TrackDownloadButton track={currentTrack} size={32} className="hidden min-[900px]:inline-flex" />
         </span>
       </div>
 
@@ -173,7 +174,7 @@ const BottomPlayer = () => {
       </div>
 
       <div className="flex items-center gap-0.5 sm:gap-1 flex-1 basis-0 min-w-max justify-end">
-        <LyricsButton track={currentTrack} className="ib ib-32" iconSize={16} />
+        <LyricsButton track={currentTrack} className="ib ib-32 hidden min-[900px]:inline-flex" iconSize={16} />
         <button
           className={cn('ib ib-32', queueOpen && 'text-acc bg-accbg')}
           aria-label="Queue"
@@ -183,7 +184,12 @@ const BottomPlayer = () => {
         >
           <Icon name="list" size={16} />
         </button>
-        <Link to="/equalizer" className="ib ib-32 hidden md:inline-flex" aria-label="Equalizer" data-tip="Equalizer">
+        <Link
+          to="/equalizer"
+          className="ib ib-32 hidden min-[900px]:inline-flex"
+          aria-label="Equalizer"
+          data-tip="Equalizer"
+        >
           <Icon name="sliders" size={16} />
         </Link>
         <div className="hidden lg:flex items-center gap-1.5 flex-none w-24 xl:w-28">

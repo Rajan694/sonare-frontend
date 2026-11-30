@@ -36,9 +36,23 @@ let current: OpenDialog | null = null;
 let nextId = 1;
 const listeners = new Set<() => void>();
 
+/** What had focus when a dialog opened: it gets focus back when the dialog closes. */
+let returnFocus: HTMLElement | null = null;
+
 const set = (next: OpenDialog | null) => {
+  if (!current && next && typeof document !== 'undefined') {
+    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
   current = next;
   for (const l of listeners) l();
+  if (!next && returnFocus) {
+    const el = returnFocus;
+    returnFocus = null;
+    // After the dialog's own focus handling; skipped when that control is gone (the page changed).
+    setTimeout(() => {
+      if (el.isConnected) el.focus();
+    }, 0);
+  }
 };
 
 /** Close whatever is open as cancelled, so its caller doesn't wait forever. */

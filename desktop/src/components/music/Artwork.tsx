@@ -3,7 +3,7 @@ import { cn } from '../../lib/cn';
 import { API_BASE } from '../../api/auth';
 import { isInAppYoutubeAllowed } from '../../youtube/inApp';
 import { getDownloadCover, localArtUrl } from '../../storage/local';
-import { sizedImageUrl, trackThumbUrl } from '../../../../shared/catalog/images';
+import { directImageUrl, sizedImageUrl, trackThumbUrl } from '../../../../shared/catalog/images';
 
 type ArtVariant = 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7' | 'a8' | 'a9' | 'a10' | 'a11' | 'a12';
 
@@ -12,6 +12,11 @@ export interface ArtworkProps {
   alt?: string;
   variant?: ArtVariant;
   size?: number;
+  /**
+   * The image size to ask for when the box is sized by CSS (no `size`): Now Playing's cover
+   * is drawn up to 440 px, so a 120 px search thumbnail would be stretched four times.
+   */
+  resolution?: 64 | 140 | 300 | 640;
   radius?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'circ';
   rings?: boolean;
   className?: string;
@@ -54,6 +59,13 @@ export const resolveArtworkUrl = (url?: string | null, targetSize?: number): str
   }
 
   const sizeParam = targetSize && (targetSize <= 64 ? 64 : targetSize <= 140 ? 140 : targetSize <= 300 ? 300 : 640);
+  // A large cover of a YouTube video: the backend's 640 route picks the largest thumbnail the
+  // video has (maxresdefault where there is one), which the CDN URL alone can't know.
+  // (Piped-proxied thumbnails name the CDN in `host=`; directImageUrl reads it back.)
+  const video =
+    sizeParam === 640 &&
+    /^https:\/\/i\d?\.ytimg\.com\/vi\/([\w-]{6,})\/[a-z]*default\.jpg/.exec(directImageUrl(resolved));
+  if (video) return `${API_BASE}/tracks/yt:${video[1]}/artwork?size=640`;
   // In-app items carry YouTube CDN urls, which take their size in the url itself.
   if (sizeParam && /^https:\/\/[^/]*(ytimg\.com|googleusercontent\.com|ggpht\.com)\//.test(resolved)) {
     return sizedImageUrl(resolved, sizeParam);
@@ -68,9 +80,20 @@ export const resolveArtworkUrl = (url?: string | null, targetSize?: number): str
   return resolved;
 };
 
-const Artwork = ({ src, alt = '', variant = 'a1', size, radius = 'md', rings = false, className }: ArtworkProps) => {
+const Artwork = ({
+  src,
+  alt = '',
+  variant = 'a1',
+  size,
+  resolution,
+  radius = 'md',
+  rings = false,
+  className,
+}: ArtworkProps) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
+  // The larger image failed (offline, or the server can't be reached): show the original instead.
+  const [useOriginal, setUseOriginal] = useState(false);
 
   // A local file's own cover (desktop window) is read from disk into a blob URL first.
   const fileSrc = src?.startsWith('file://') ? src : undefined;
@@ -84,7 +107,19 @@ const Artwork = ({ src, alt = '', variant = 'a1', size, radius = 'md', rings = f
     };
   }, [fileSrc]);
 
-  const resolvedSrc = fileSrc ? (blobSrc?.file === fileSrc ? blobSrc.url : undefined) : resolveArtworkUrl(src, size);
+  const original = resolveArtworkUrl(src, size);
+  const larger = resolution && !size ? resolveArtworkUrl(src, resolution) : original;
+  const resolvedSrc = fileSrc
+    ? blobSrc?.file === fileSrc
+      ? blobSrc.url
+      : undefined
+    : useOriginal || larger === original
+      ? original
+      : larger;
+  useEffect(() => {
+    setUseOriginal(false);
+    setError(false);
+  }, [src]);
 
   return (
     <span
@@ -104,7 +139,7 @@ const Artwork = ({ src, alt = '', variant = 'a1', size, radius = 'md', rings = f
           alt={alt}
           loading="lazy"
           onLoad={() => setLoaded(true)}
-          onError={() => setError(true)}
+          onError={() => (resolvedSrc !== original ? setUseOriginal(true) : setError(true))}
           className={cn(
             'absolute inset-0 w-full h-full object-cover transition-opacity duration-300',
             loaded ? 'opacity-100' : 'opacity-0',

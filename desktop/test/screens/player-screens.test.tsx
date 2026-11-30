@@ -15,7 +15,7 @@ import * as player from '../../src/audio/player';
 import { makePlayer, makeStore, renderWithProviders } from '../helpers/render';
 import { API, apiError, http, HttpResponse, recordRequests, server, useMockServer } from '../helpers/server';
 import { makePlaylist, makeTrack, page, testUser } from '../helpers/fixtures';
-import { chooseOption } from '../helpers/dialogs';
+import { chooseOption, answerConfirm } from '../helpers/dialogs';
 import { resetLyricsCache } from '../../src/api/lyricsAvailability';
 import BottomPlayer from '../../src/components/layout/BottomPlayer';
 
@@ -173,6 +173,8 @@ describe('now playing', () => {
     server.use(http.get(`${API}/me/playlists`, () => HttpResponse.json(page([]))));
     const { user } = open();
     await user.click(screen.getByRole('button', { name: 'Add to playlist' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', {
       state: { reason: 'Create a free account to make playlists.', mode: 'signup' },
     });
@@ -258,6 +260,8 @@ describe('lyrics', () => {
     const { user } = open();
     await screen.findByText('Second line');
     await user.click(screen.getByRole('button', { name: 'Show lyrics later' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     await new Promise((r) => setTimeout(r, 700));
     rec.stop();
     expect(navigate).toHaveBeenCalledTimes(1);
@@ -404,6 +408,8 @@ describe('lyrics', () => {
     const first = open();
     await screen.findByText('Second line');
     await first.user.click(screen.getByRole('button', { name: 'Show lyrics later' }));
+    // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    expect(await answerConfirm(first.user, true)).toBe('Create a free account');
     expect(offsets).toEqual([]);
     first.unmount();
     setSession('a', 'r', testUser);

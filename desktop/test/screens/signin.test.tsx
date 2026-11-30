@@ -1,4 +1,5 @@
 import React from 'react';
+import { answerConfirm } from '../helpers/dialogs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import SignIn from '../../src/screens/SignIn';
@@ -144,6 +145,16 @@ describe('verifying a new account', () => {
     expect(getCurrentUser()?.emailVerified).toBe(true);
   });
 
+  it('WEB-SIGNIN-013 each field has a label above it that stays while typing', async () => {
+    const { user } = open({ mode: 'signup' });
+    for (const name of ['Display name', 'Email', 'Password']) {
+      expect(screen.getByText(name, { selector: 'label' })).toBeInTheDocument();
+    }
+    await user.type(email(), 'nova@sonare.test');
+    expect(screen.getByText('Email', { selector: 'label' })).toBeVisible();
+    expect(screen.getByLabelText('Display name')).toHaveAttribute('id', 'signin-name');
+  });
+
   it('WEB-SIGNIN-012 "Skip for now" goes on unverified', async () => {
     server.use(
       http.post(`${API}/auth/register`, () =>
@@ -166,6 +177,8 @@ describe('arriving from the account gate', () => {
     const liked = vi.fn();
     requireAccount('Create a free account to save songs you love.', liked);
     const { user } = open({ reason: 'Create a free account to save songs you love.', mode: 'signup' });
+    // The gate asked first, in place; "Create account" brings the guest here with the reason.
+    expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(screen.getByText('Create a free account to save songs you love.')).toBeInTheDocument();
     await user.type(screen.getByRole('textbox', { name: 'Display name' }), 'Nova');
     await user.type(email(), 'nova@sonare.test');
