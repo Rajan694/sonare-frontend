@@ -127,6 +127,7 @@ navigation mock live in `test-utils/`.
 | `MOB-DATA-063` | stored id is kept across simulated restart even if request happens before read resolves |
 | `MOB-DATA-064` | X-Sonare-Install is sent on backend requests and absent on external ones                |
 | `MOB-DATA-065` | nothing is written to storage before the read finishes                                  |
+| `MOB-DATA-066` | a guest is asked in place; "Not now" stays put and keeps nothing pending                |
 
 ## `__tests__/lib.test.tsx`
 
@@ -168,15 +169,15 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/navigation.test.tsx`
 
-| ID            | Use case                                                                         |
-| :------------ | :------------------------------------------------------------------------------- |
-| `MOB-NAV-001` | navigates to target screen within active tab                                     |
-| `MOB-NAV-002` | defaults to Home tab if root state has no active tab                             |
-| `MOB-NAV-003` | shows only a spinner while the saved session is being read                       |
-| `MOB-NAV-004` | signing in loads the library, then finishes what the guest was doing             |
-| `MOB-NAV-005` | a mode change shows a toast that goes away after a few seconds                   |
-| `MOB-NAV-006` | shows Home, Library, Playlists and Search, starts on Home, and switches on press |
-| `MOB-NAV-007` | the active tab is green in both modes (M01 / M02: navigation is not a source)    |
+| ID            | Use case                                                                                                     |
+| :------------ | :----------------------------------------------------------------------------------------------------------- |
+| `MOB-NAV-001` | navigates to target screen within active tab                                                                 |
+| `MOB-NAV-002` | defaults to Home tab if root state has no active tab                                                         |
+| `MOB-NAV-003` | shows only a spinner while the saved session is being read                                                   |
+| `MOB-NAV-004` | signing in loads the library, then finishes what the guest was doing                                         |
+| `MOB-NAV-005` | a mode change shows a toast that goes away after a few seconds                                               |
+| `MOB-NAV-006` | shows Home, Search, Library and Playlists (the order of every layout), starts on Home, and switches on press |
+| `MOB-NAV-007` | the active tab is green in both modes (M01 / M02: navigation is not a source)                                |
 
 ## `__tests__/screens-browse.test.tsx`
 

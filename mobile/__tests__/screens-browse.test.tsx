@@ -20,7 +20,18 @@ import { useOfflinePlaylistsStore } from '../src/store/offlinePlaylists';
 import { useRecentSearchesStore } from '../src/store/recentSearches';
 import { navigationRef } from '../src/data/accountGate';
 import * as NetInfo from '@react-native-community/netinfo';
-import { alice, makeAlbum, makeArtist, makeDownload, makePlaylist, makeTrack, nav, page, route } from '../test-utils';
+import {
+  alice,
+  makeAlbum,
+  makeArtist,
+  makeDownload,
+  makePlaylist,
+  makeTrack,
+  nav,
+  page,
+  route,
+  answerAccountPrompt,
+} from '../test-utils';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
 
@@ -725,6 +736,7 @@ describe('Playlists', () => {
     const { getByText, getByLabelText } = render(<PlaylistsScreen />);
     expect(getByText('Make playlists with an account')).toBeTruthy();
     fireEvent.press(getByLabelText('New playlist'));
+    answerAccountPrompt();
     expect(navigate).toHaveBeenCalledWith('SignIn', {
       reason: 'Create a free account to make playlists.',
     });

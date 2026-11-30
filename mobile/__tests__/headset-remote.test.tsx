@@ -17,7 +17,7 @@ import { useAuthStore } from '../src/data/auth';
 import { navigationRef } from '../src/data/accountGate';
 import { useSnackbarStore } from '../src/store/snackbar';
 import { api } from '../src/data/api';
-import { alice, makeTrack } from '../test-utils';
+import { alice, makeTrack, answerAccountPrompt } from '../test-utils';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
 
@@ -236,6 +236,7 @@ describe('Headset buttons, remote commands and liked state sync (Phase M2)', () 
     });
 
     expect(useLibraryStore.getState().favouriteIds[track1.id]).toBeUndefined();
+    answerAccountPrompt();
     expect(navigateSpy).toHaveBeenCalledWith('SignIn', {
       reason: 'Create a free account to save songs you love.',
     });

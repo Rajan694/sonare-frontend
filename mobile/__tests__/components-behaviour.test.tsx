@@ -23,7 +23,7 @@ import { useDownloadsStore } from '../src/store/downloads';
 import { useLibraryStore } from '../src/store/library';
 import { useTrackMenuStore } from '../src/store/trackMenu';
 import { useLocalMusicStore } from '../src/store/localMusic';
-import { alice, makeDownload, makePlaylist, makeTrack, nav } from '../test-utils';
+import { alice, makeDownload, makePlaylist, makeTrack, nav, answerAccountPrompt } from '../test-utils';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
 
@@ -238,6 +238,7 @@ describe('mini player', () => {
     const toggle = jest.spyOn(useLibraryStore.getState(), 'toggleFavourite').mockResolvedValue();
     const { getByLabelText } = render(<MiniPlayer />);
     fireEvent.press(getByLabelText('Add to favourites'));
+    answerAccountPrompt();
     expect(navigate).toHaveBeenCalledWith('SignIn', { reason: 'Create a free account to save songs you love.' });
     expect(toggle).not.toHaveBeenCalled();
     useAuthStore.setState({ status: 'signedIn', user: alice } as never);
@@ -308,11 +309,13 @@ describe('song menu', () => {
     jest.spyOn(navigationRef, 'isReady').mockReturnValue(true);
     const { getByLabelText } = open();
     fireEvent.press(getByLabelText('Add to favourites'));
+    answerAccountPrompt();
     expect(navigate).toHaveBeenLastCalledWith('SignIn', {
       reason: 'Create a free account to save songs you love.',
     });
     act(() => useTrackMenuStore.getState().open(song));
     fireEvent.press(getByLabelText('Add to playlist'));
+    answerAccountPrompt();
     expect(navigate).toHaveBeenLastCalledWith('SignIn', {
       reason: 'Create a free account to make playlists.',
     });

@@ -1,4 +1,5 @@
 import React from 'react';
+import { answerAccountPrompt } from '../test-utils';
 import { render, act, fireEvent } from '@testing-library/react-native';
 import { openInCurrentTab } from '../src/navigation/openInCurrentTab';
 import { RootNavigator } from '../src/navigation/RootNavigator';
@@ -154,6 +155,7 @@ describe('Navigation Layer', () => {
       useAuthStore.setState({ status: 'guest', user: null } as never);
       const liked = jest.fn();
       requireAccount('Create a free account to save songs you love.', liked);
+      answerAccountPrompt();
       const { getByRole } = render(<RootNavigator />);
       expect(getByRole('tab', { name: 'Home' })).toBeTruthy();
       expect(reset).toHaveBeenCalled();
@@ -200,10 +202,10 @@ describe('Navigation Layer', () => {
       );
     const tabs = (r: ReturnType<typeof renderTabs>) => r.getAllByRole('tab').map((t) => t.props.accessibilityLabel);
 
-    it('MOB-NAV-006 shows Home, Library, Playlists and Search, starts on Home, and switches on press', () => {
+    it('MOB-NAV-006 shows Home, Search, Library and Playlists (the order of every layout), starts on Home, and switches on press', () => {
       useAuthStore.setState({ status: 'guest', user: null } as never);
       const r = renderTabs();
-      expect(tabs(r)).toEqual(['Home', 'Library', 'Playlists', 'Search']);
+      expect(tabs(r)).toEqual(['Home', 'Search', 'Library', 'Playlists']);
       expect(r.getByText('Welcome to Sonare')).toBeTruthy();
       fireEvent.press(r.getByRole('tab', { name: 'Library' }));
       expect(r.getByRole('tab', { name: 'Library' }).props.accessibilityState.selected).toBe(true);

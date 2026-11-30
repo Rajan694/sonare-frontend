@@ -24,7 +24,7 @@ import { useTrackMenuStore } from '../src/store/trackMenu';
 import { useLyricsAvailabilityStore } from '../src/store/lyricsAvailability';
 import { useDevicePrefsStore } from '../src/store/devicePrefs';
 import { navigationRef } from '../src/data/accountGate';
-import { alice, makeDownload, makePlaylist, makeTrack, nav, route } from '../test-utils';
+import { alice, makeDownload, makePlaylist, makeTrack, nav, route, answerAccountPrompt } from '../test-utils';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
 
@@ -152,6 +152,7 @@ describe('Now Playing', () => {
     const toggle = jest.spyOn(useLibraryStore.getState(), 'toggleFavourite').mockResolvedValue();
     const { getByLabelText } = render(<NowPlayingScreen />);
     fireEvent.press(getByLabelText('Add to favourites'));
+    answerAccountPrompt();
     expect(navigate).toHaveBeenCalledWith('SignIn', {
       reason: 'Create a free account to save songs you love.',
     });

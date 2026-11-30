@@ -122,3 +122,17 @@ export const alice = {
   displayName: 'Alice Walker',
   role: 'user',
 };
+
+/**
+ * A guest is asked in place before signing in (data/accountGate shows an Alert). Presses its
+ * "Create account" button, or "Not now" with `create = false`; returns the reason it showed.
+ */
+export const answerAccountPrompt = (create = true): string => {
+  const { Alert } = require('react-native');
+  const calls = (Alert.alert as jest.Mock).mock.calls.filter((c: unknown[]) => c[0] === 'Create a free account');
+  const last = calls[calls.length - 1];
+  if (!last) throw new Error('No account prompt was shown');
+  const buttons = last[2] as { text: string; onPress?: () => void }[];
+  buttons.find((b) => b.text === (create ? 'Create account' : 'Not now'))?.onPress?.();
+  return last[1] as string;
+};

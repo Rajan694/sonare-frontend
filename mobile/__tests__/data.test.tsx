@@ -1,3 +1,4 @@
+import { answerAccountPrompt } from '../test-utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Keychain from 'react-native-keychain';
 import NetInfo from '@react-native-community/netinfo';
@@ -1220,6 +1221,7 @@ describe('Data Layer', () => {
 
       requireAccount('favourite track', action);
       expect(action).not.toHaveBeenCalled();
+      answerAccountPrompt();
       expect(navSpy).toHaveBeenCalledWith('SignIn', {
         reason: 'favourite track',
       });
@@ -1230,10 +1232,23 @@ describe('Data Layer', () => {
       const action = jest.fn();
       jest.spyOn(navigationRef, 'isReady').mockReturnValue(false);
       requireAccount('test', action);
+      answerAccountPrompt();
 
       const pending = takePendingAction();
       expect(pending).toBe(action);
       expect(takePendingAction()).toBeNull();
+    });
+
+    it('MOB-DATA-066 a guest is asked in place; "Not now" stays put and keeps nothing pending', () => {
+      useAuthStore.setState({ status: 'guest' });
+      const navSpy = jest.spyOn(navigationRef, 'navigate').mockImplementation(() => {});
+      jest.spyOn(navigationRef, 'isReady').mockReturnValue(true);
+      const action = jest.fn();
+      requireAccount('Create a free account to make playlists.', action);
+      expect(answerAccountPrompt(false)).toBe('Create a free account to make playlists.');
+      expect(navSpy).not.toHaveBeenCalled();
+      expect(takePendingAction()).toBeNull();
+      expect(action).not.toHaveBeenCalled();
     });
 
     it('MOB-DATA-044 clearPendingAction clears pending action without executing', () => {
@@ -1241,6 +1256,7 @@ describe('Data Layer', () => {
       const action = jest.fn();
       jest.spyOn(navigationRef, 'isReady').mockReturnValue(false);
       requireAccount('test', action);
+      answerAccountPrompt();
 
       clearPendingAction();
       expect(takePendingAction()).toBeNull();

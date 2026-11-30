@@ -126,6 +126,14 @@ export const TabNavigator = () => {
             tabBarIcon: ({ color }) => <Icon name="home" size={21} color={color} />,
           }}
         />
+        {/* Every layout and app orders its sections the same: Home, Search, Library, Playlists. */}
+        <Tab.Screen
+          name="Search"
+          component={SearchStack}
+          options={{
+            tabBarIcon: ({ color }) => <Icon name="search" size={21} color={color} />,
+          }}
+        />
         <Tab.Screen
           name="Library"
           component={LibraryStack}
@@ -138,13 +146,6 @@ export const TabNavigator = () => {
           component={PlaylistsStack}
           options={{
             tabBarIcon: ({ color }) => <Icon name="playlist" size={21} color={color} />,
-          }}
-        />
-        <Tab.Screen
-          name="Search"
-          component={SearchStack}
-          options={{
-            tabBarIcon: ({ color }) => <Icon name="search" size={21} color={color} />,
           }}
         />
       </Tab.Navigator>

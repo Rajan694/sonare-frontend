@@ -12,7 +12,7 @@ import { useAuthStore } from '../src/data/auth';
 import { useLibraryStore } from '../src/store/library';
 import { api } from '../src/data/api';
 import { takePendingAction } from '../src/data/accountGate';
-import { makeTrack, makePlaylist, makeAlbum, page, route, alice } from '../test-utils';
+import { makeTrack, makePlaylist, makeAlbum, page, route, alice, answerAccountPrompt } from '../test-utils';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
 
@@ -285,6 +285,7 @@ describe('Search & Collections Menu (M3)', () => {
     const { getByLabelText } = render(<CollectionMenuHost />);
 
     fireEvent.press(getByLabelText('Add to playlist'));
+    answerAccountPrompt();
 
     // Menu sheet closed so SignIn is not hidden under sheet
     expect(useCollectionMenuStore.getState().target).toBeNull();

@@ -14,7 +14,17 @@ import { useDownloadsStore } from '../src/store/downloads';
 import { useLibraryStore } from '../src/store/library';
 import { useTrackMenuStore } from '../src/store/trackMenu';
 import { useDevicePrefsStore } from '../src/store/devicePrefs';
-import { alice, makeAlbum, makeArtist, makeDownload, makeTrack, nav, page, route } from '../test-utils';
+import {
+  alice,
+  makeAlbum,
+  makeArtist,
+  makeDownload,
+  makeTrack,
+  nav,
+  page,
+  route,
+  answerAccountPrompt,
+} from '../test-utils';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
 
@@ -74,6 +84,7 @@ describe('Now Playing extras', () => {
     jest.spyOn(navigationRef, 'isReady').mockReturnValue(true);
     const { getByLabelText } = render(<NowPlayingScreen />);
     fireEvent.press(getByLabelText('Add to playlist'));
+    answerAccountPrompt();
     expect(navigate).toHaveBeenCalledWith('SignIn', { reason: 'Create a free account to make playlists.' });
     expect(useTrackMenuStore.getState().track).toBeNull();
 

@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { useAuthStore } from './auth';
 
@@ -8,16 +9,26 @@ let pending: (() => unknown) | null = null;
 
 /**
  * Guests can listen, but anything that saves to the server needs an account. Runs `action`
- * straight away when signed in; otherwise opens sign-in with `reason` and runs `action`
- * once the user has signed in or created an account (see RootNavigator).
+ * straight away when signed in; otherwise asks first, over the current screen, and on "Create
+ * account" opens sign-in with `reason` and runs `action` once the user has signed in or created
+ * an account (see RootNavigator).
  */
 export const requireAccount = (reason: string, action: () => unknown): void => {
   if (useAuthStore.getState().status === 'signedIn') {
     action();
     return;
   }
-  pending = action;
-  if (navigationRef.isReady()) navigationRef.navigate('SignIn', { reason });
+  // Asked in place first: "Not now" leaves the guest where they were.
+  Alert.alert('Create a free account', reason, [
+    { text: 'Not now', style: 'cancel' },
+    {
+      text: 'Create account',
+      onPress: () => {
+        pending = action;
+        if (navigationRef.isReady()) navigationRef.navigate('SignIn', { reason });
+      },
+    },
+  ]);
 };
 
 /** The action a guest was attempting when asked to sign in; taking it clears it. */
