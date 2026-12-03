@@ -7,6 +7,7 @@ import { addRecent, setQuery } from '../../store/searchSlice';
 import { useModeStore } from '../../store/modeContext';
 import { useSearchSuggestions } from '../../api/hooks';
 import { cn } from '../../lib/cn';
+import { SEARCH_MAX_LENGTH } from '../../../../shared/search/recentSearches';
 
 const isTyping = (el: EventTarget | null) => {
   return el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -107,6 +108,7 @@ const SearchField = ({
         onKeyDown={handleSearchKey}
         onBlur={() => setSuggesting(false)}
         placeholder="Search songs, albums, artists"
+        maxLength={SEARCH_MAX_LENGTH}
         className={cn('w-full h-[38px]', className)}
         aria-label="Search"
         role="combobox"

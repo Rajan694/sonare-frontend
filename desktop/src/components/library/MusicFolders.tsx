@@ -90,7 +90,7 @@ export const MusicFolders = () => {
       {!ready ? (
         <div className="flex flex-col gap-3 animate-pulse">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="surf2 h-20 rounded-xl bg-s2/40" />
+            <div key={i} className="surf2 h-20 rounded-xl bg-s4" />
           ))}
         </div>
       ) : folders.length > 0 ? (

@@ -229,9 +229,11 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
           </span>
           {upcoming.length > 0 && (
             <button
+              type="button"
               onClick={clearUpcoming}
               className={cn(
-                'text-label-l font-medium bg-transparent border-0 cursor-pointer p-0',
+                // A 40 px tall target around the small word, without moving the header.
+                'text-label-l font-medium bg-transparent border-0 cursor-pointer px-3 py-3 -mx-3 -my-3 rounded-md',
                 isOffline ? 'text-gold hover:underline' : 'text-acc hover:underline',
               )}
             >

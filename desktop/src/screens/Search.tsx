@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { CAPS } from '../lib/caps';
-import { networkUp } from '../lib/network';
+import { useNetworkUp } from '../lib/network';
 import { useModeStore } from '../store/modeContext';
 import { usePlayerStore } from '../store/playerContext';
 import { useAsync, useDebounce, useGenres, usePlaylist, useSearch, notifyPlaylistsChanged } from '../api/hooks';
@@ -87,7 +87,6 @@ const playlistMenu = (pl: Playlist) => (e: React.MouseEvent) => {
 
 /** A failed search in the listener's words, not the browser's ("Failed to fetch"). */
 const searchErrorText = (message: string): string => {
-  if (!networkUp()) return "You're offline. Search needs internet.";
   if (/failed to fetch|networkerror|load failed/i.test(message)) return "Can't reach the Sonare server.";
   return message;
 };
@@ -131,6 +130,7 @@ const Search = () => {
   };
 
   const isOnline = mode === 'online';
+  const networkIsUp = useNetworkUp();
   const hasQuery = query.trim().length > 0;
   const allActive = activeChip === 'all';
 
@@ -162,17 +162,21 @@ const Search = () => {
   );
 
   useEffect(() => {
-    if (isOnline && debouncedQuery && !parsedLink) {
+    if (isOnline && networkIsUp && debouncedQuery && !parsedLink) {
       dispatch(runSearch({ query: debouncedQuery, type: querySearchType }));
     }
-  }, [isOnline, debouncedQuery, querySearchType, parsedLink]);
+  }, [dispatch, isOnline, networkIsUp, debouncedQuery, querySearchType, parsedLink]);
 
   const local = useLocalLibrary();
   const key = searchKey(debouncedQuery, querySearchType);
   const current = resultsFor === key;
   const failed = requested === key && status === 'error';
-  const searchLoading = isOnline && !current && !failed;
-  const searchError = isOnline && failed ? error : null;
+  // No network: the banner above every screen already says search needs internet, so the page
+  // adds no message of its own (it used to stack a red error and "0 results" under it) and
+  // searches again when the connection returns.
+  const waitingForNetwork = isOnline && !networkIsUp && !current;
+  const searchLoading = isOnline && !current && !failed && !waitingForNetwork;
+  const searchError = isOnline && failed && !waitingForNetwork ? error : null;
   const needle = query.trim().toLowerCase();
 
   const localMatches = needle
@@ -183,7 +187,7 @@ const Search = () => {
 
   // All shows each kind from its own search, like the Android app. The extra searches only
   // run while All is the active chip.
-  const extrasOn = isOnline && allActive && hasQuery && !parsedLink;
+  const extrasOn = isOnline && networkIsUp && allActive && hasQuery && !parsedLink;
   const linkItem = linkResult.data;
   const artistsSearch = useSearch(debouncedQuery, 'artists', undefined, extrasOn);
   const albumsSearch = useSearch(debouncedQuery, 'albums', undefined, extrasOn);
@@ -290,7 +294,7 @@ const Search = () => {
           </div>
 
           <div className="flex items-center gap-2 text-body-s text-t3">
-            {isOnline ? (
+            {waitingForNetwork || searchError ? null : isOnline ? (
               <>
                 <Icon name="cloud" size={15} />
                 {/* No count until the answer is in: "0 results" mid-search reads as "not found". */}
@@ -344,7 +348,7 @@ const Search = () => {
                 linkResult.loading ? (
                   <div className="flex flex-col gap-2 animate-pulse pt-2">
                     {Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="srow h-14 bg-s2/30 rounded" />
+                      <div key={i} className="h-14 rounded-[10px] bg-s4" />
                     ))}
                   </div>
                 ) : linkResult.error || !linkItem ? (
@@ -391,14 +395,14 @@ const Search = () => {
               ) : (
                 <>
                   {/* On demand: the AI turns the query into a few searches (components/ai) */}
-                  {isOnline && (allActive || activeChip === 'songs') && (
+                  {isOnline && !waitingForNetwork && (allActive || activeChip === 'songs') && (
                     <AiSearchPicks
                       query={debouncedQuery}
                       currentTrackId={currentTrack?.id}
                       onPlay={(track, queue) => playTrack(track, queue, { kind: 'Search', name: 'AI picks' })}
                     />
                   )}
-                  {searchLoading || extrasLoading ? (
+                  {waitingForNetwork ? null : searchLoading || extrasLoading ? (
                     <div className="flex flex-col gap-2 animate-pulse pt-2" aria-hidden data-testid="search-skeleton">
                       {/* Plain boxes: the .srow class paints its own (black) background over this one. */}
                       {Array.from({ length: 6 }).map((_, i) => (

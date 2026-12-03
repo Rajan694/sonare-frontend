@@ -9,7 +9,7 @@ import { createPlaylistWithPrompt } from '../../api/newPlaylist';
 import Icon from '../ui/Icon';
 import { BrandMark } from '../ui/BrandMark';
 import { IconButton } from '../ui/Button';
-import Artwork from '../music/Artwork';
+import Artwork, { playlistArtwork } from '../music/Artwork';
 import { openPlaylistMenu } from '../music/TrackMenu';
 import { useSyncStatus } from '../../api/sync';
 import { useDownloads } from '../../storage/downloads';
@@ -210,7 +210,7 @@ const Sidebar = () => {
             ))}
             {playlistsLoading ? (
               Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="sitem h-11 animate-pulse bg-s2/30 rounded" />
+                <div key={i} className="sitem h-11 animate-pulse bg-s4 rounded" />
               ))
             ) : !user ? null : playlists.length === 0 && savedPlaylists.length === 0 ? (
               !collapsed && <span className="text-body-s text-t3 px-3 py-2">No playlists created</span>
@@ -227,7 +227,7 @@ const Sidebar = () => {
                       {...tip(pl.name)}
                     >
                       <Artwork
-                        src={pl.thumbnail || `/api/v1/playlists/${pl.id}/artwork?size=64`}
+                        src={playlistArtwork(pl, 64)}
                         alt={pl.name}
                         variant={artVariants[i % artVariants.length]}
                         size={30}
@@ -257,7 +257,7 @@ const Sidebar = () => {
                     {...tip(pl.name)}
                   >
                     <Artwork
-                      src={pl.thumbnail || `/api/v1/playlists/${pl.id}/artwork?size=64`}
+                      src={playlistArtwork(pl, 64)}
                       alt={pl.name}
                       variant={artVariants[(playlists.length + i) % artVariants.length]}
                       size={30}

@@ -16,7 +16,7 @@ import { useLibraryStore } from '../../store/library';
 import { useTrackMenuStore } from '../../store/trackMenu';
 import { useDownloadsStore } from '../../store/downloads';
 import { useModeStore } from '../../store/mode';
-import { showSnackbar, songsSubtitle } from '../../store/snackbar';
+import { showQueuedSnackbar, showSnackbar, songsSubtitle } from '../../store/snackbar';
 import { confirmRemoveDownloads } from '../../lib/confirmRemoveDownloads';
 import type { Track } from '../../data/types';
 
@@ -91,6 +91,7 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
           className="flex-1"
           placeholder="New playlist name"
           value={newName}
+          maxLength={100}
           onChangeText={setNewName}
           onSubmitEditing={(e) => createAndAdd(e.nativeEvent.text)}
           returnKeyType="done"
@@ -153,16 +154,15 @@ const Menu = ({ track }: { track: Track }) => {
         icon="play"
         label="Play next"
         onPress={run(() => {
-          usePlayerStore.getState().playNextInQueue(track);
-          showSnackbar({ title: 'Playing next', subtitle: track.title, icon: 'list' });
+          const queued = usePlayerStore.getState().playNextInQueue(track);
+          showSnackbar({ title: queued ? 'Playing next' : 'Already playing', subtitle: track.title, icon: 'list' });
         })}
       />
       <MenuItem
         icon="playlist"
         label="Add to queue"
         onPress={run(() => {
-          usePlayerStore.getState().addToQueue(track);
-          showSnackbar({ title: 'Added to queue', subtitle: track.title, icon: 'list' });
+          showQueuedSnackbar([track], usePlayerStore.getState().addToQueue(track));
         })}
       />
       <MenuItem

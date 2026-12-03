@@ -5,12 +5,46 @@ import {
   dropsQueue,
   insertNext,
   positionOf,
+  type QueueState,
   shuffledFrom,
   shuffleItems,
   stepIndex,
   upcomingIndex,
 } from '../../../shared/player/queue';
 import { showSnackbar } from './snackbar';
+
+/**
+ * Whether a song can play right now. AudioEngine sets it: offline, only songs on the phone
+ * can. Next, Previous and the end of a song walk past the rest, as the desktop app does.
+ */
+let playable: (track: Track) => boolean = () => true;
+export const setPlayableCheck = (check: (track: Track) => boolean): void => {
+  playable = check;
+};
+
+type Stepping = QueueState<Track>;
+
+/** The next entry in `delta`'s direction that can play, at most once round the queue; -1 if none. */
+const playableIndex = (state: Stepping, delta: 1 | -1): number => {
+  let { index } = state;
+  for (let n = 0; n < state.queue.length; n++) {
+    const at = stepIndex({ ...state, index }, delta);
+    if (at < 0 || at === state.index) return -1;
+    if (playable(state.queue[at])) return at;
+    index = at;
+  }
+  return -1;
+};
+
+/** Songs lie ahead, but none of them can play: say so rather than skip into an error. */
+const nothingPlayableAhead = (state: Stepping): boolean => stepIndex(state, 1) >= 0 && playableIndex(state, 1) < 0;
+
+const sayNothingPlayable = () =>
+  showSnackbar({
+    title: 'No downloaded songs left in the queue',
+    subtitle: 'The rest need internet to play',
+    icon: 'download',
+  });
 
 /** Where the queue came from, for Now Playing's "Playing from …" eyebrow. */
 export interface PlayingFrom {
@@ -76,9 +110,13 @@ interface PlayerStore {
   setError: (error: string | null) => void;
   /** Load the current track again after a playback error, from where it stopped. */
   retry: () => void;
+  /** Clear a load error and load the song again, paused: Play then starts it at once. */
+  reloadPaused: () => void;
   seekTo: (ms: number) => void;
-  playNextInQueue: (track: Track) => void;
-  addToQueue: (track: Track | Track[]) => void;
+  /** False when `track` is the song playing now, which stays where it is. */
+  playNextInQueue: (track: Track) => boolean;
+  /** The songs that really went in: ones already queued are skipped. */
+  addToQueue: (track: Track | Track[]) => Track[];
   toggleShuffle: () => void;
   cycleRepeat: () => void;
   playNext: () => void;
@@ -255,18 +293,35 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     if (!currentTrack) return;
     set({ error: null, isPlaying: true, startAtMs: positionMs > 0 ? positionMs : null, playId: playId + 1 });
   },
+  reloadPaused: () => {
+    const { currentTrack, positionMs, playId } = get();
+    if (!currentTrack) return;
+    set({ error: null, isPlaying: false, startAtMs: positionMs > 0 ? positionMs : null, playId: playId + 1 });
+  },
   seekTo: (ms) => set({ positionMs: ms, seekRequest: { ms, nonce: Date.now() } }),
 
   playNextInQueue: (track) => {
-    if (!get().currentTrack) return get().playTrack(track);
+    const { currentTrack } = get();
+    if (!currentTrack) {
+      get().playTrack(track);
+      return true;
+    }
+    if (currentTrack.id === track.id) return false;
     set(insertNext(get(), [track]));
+    return true;
   },
 
   addToQueue: (track) => {
     const tracks = Array.isArray(track) ? track : [track];
-    if (tracks.length === 0) return;
-    if (!get().currentTrack) return get().playTrack(tracks[0], tracks);
-    set(append(get(), tracks));
+    if (tracks.length === 0) return [];
+    if (!get().currentTrack) {
+      get().playTrack(tracks[0], tracks);
+      return tracks;
+    }
+    const before = get().queue.length;
+    const next = append(get(), tracks);
+    set(next);
+    return next.queue.slice(before);
   },
 
   // Shuffling reorders the queue itself: the playing song first, the rest at random. Turning
@@ -286,7 +341,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
 
   playNext: () => {
     if (!get().currentTrack) return;
-    const at = stepIndex(get(), 1);
+    if (nothingPlayableAhead(get())) return sayNothingPlayable();
+    const at = playableIndex(get(), 1);
     if (at >= 0) get().playAt(at);
   },
 
@@ -299,7 +355,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       return;
     }
 
-    const prevIndex = get().index - 1;
+    let prevIndex = get().index - 1;
+    while (prevIndex >= 0 && !playable(queue[prevIndex])) prevIndex--;
     if (prevIndex < 0) {
       get().seekTo(0);
       return;
@@ -308,7 +365,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     get().playAt(prevIndex);
   },
 
-  upcomingIndex: () => (get().currentTrack ? upcomingIndex(get()) : -1),
+  upcomingIndex: () => {
+    if (!get().currentTrack || upcomingIndex(get()) < 0) return -1;
+    return playableIndex(get(), 1);
+  },
 
   upcomingTrack: () => {
     const at = get().upcomingIndex();
@@ -319,7 +379,9 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     const { repeat, queue, currentTrack, index } = get();
     if (repeat === 'one') return get().seekTo(0);
     const isLast = !currentTrack || index >= queue.length - 1;
-    if (isLast && repeat === 'off') {
+    const stuck = !!currentTrack && nothingPlayableAhead(get());
+    if ((isLast && repeat === 'off') || stuck) {
+      if (stuck) sayNothingPlayable();
       set({ isPlaying: false });
       get().seekTo(0);
       return;

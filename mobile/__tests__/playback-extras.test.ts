@@ -165,12 +165,19 @@ describe('bringing the queue back', () => {
     expect(player.usePlayerStore.getState()).toMatchObject({ positionMs: 7000, playingFrom: { name: 'desktop' } });
   });
 
-  it('MOB-RESTORE-005 signed in, the queue is also saved to the account', async () => {
+  it('MOB-RESTORE-005 signed in, the queue is also saved to the account, once its song is heard', async () => {
     const { player, persist, api, auth } = fresh();
     const save = jest.spyOn(api.api, 'savePlayerState').mockResolvedValue({ ok: true });
     act(() => auth.useAuthStore.setState({ status: 'signedIn' } as never));
     persist.watchPlayerPersistence();
     act(() => player.usePlayerStore.getState().playTrack(a, [a, b], { kind: 'Search', name: '“a”' }));
+    // Nothing is saved until the song is heard: a play that fails mustn't replace the resume point.
+    await act(async () => {
+      jest.advanceTimersByTime(15_000);
+    });
+    expect(save).not.toHaveBeenCalled();
+    act(() => player.usePlayerStore.setState({ isPlaying: true, buffering: false, positionMs: 1 }));
+    act(() => player.usePlayerStore.setState({ positionMs: 2 }));
     await act(async () => {
       jest.advanceTimersByTime(1500);
     });
@@ -181,7 +188,7 @@ describe('bringing the queue back', () => {
     });
     expect(save).toHaveBeenCalledWith({
       trackRef: { kind: 'server', id: a.id },
-      positionMs: 0,
+      positionMs: 2,
       queue: [{ v: 1, playingFrom: { kind: 'Search', name: '“a”' } }, a, b],
       index: 0,
       shuffle: false,

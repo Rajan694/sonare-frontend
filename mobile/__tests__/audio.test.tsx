@@ -237,6 +237,41 @@ describe('AudioEngine and the native player', () => {
     act(() => usePlayerStore.getState().playTrack(other, [other]));
     await waitFor(() => expect(usePlayerStore.getState().error).toBe('This video is private'));
   });
+
+  it('MOB-AUD-014 when the connection returns, a song that failed for want of it loads again, paused', async () => {
+    const NetInfo = require('@react-native-community/netinfo');
+    const stream = jest.mocked(api.stream);
+    const song = makeTrack({ title: 'Comes back' });
+    // Every listener NetInfo was given, as the real one tells them all.
+    const broadcast = (connected: boolean) =>
+      act(() =>
+        NetInfo.addEventListener.mock.calls.forEach(([listener]: [(s: object) => void]) =>
+          listener({ isConnected: connected, isInternetReachable: connected }),
+        ),
+      );
+
+    NetInfo.fetch.mockResolvedValueOnce({ isConnected: false, isInternetReachable: false });
+    stream.mockRejectedValueOnce(new Error('Network request failed'));
+    broadcast(false);
+    act(() => usePlayerStore.getState().playTrack(song, [song]));
+    await waitFor(() => expect(usePlayerStore.getState().error).toBe("You're offline, and this song isn't downloaded"));
+    native.load.mockClear();
+
+    broadcast(true);
+    await waitFor(() => expect(native.load).toHaveBeenLastCalledWith(expect.objectContaining({ id: song.id })));
+    expect(usePlayerStore.getState().error).toBeNull();
+    expect(usePlayerStore.getState().isPlaying).toBe(false);
+
+    // Any other failure keeps its message: a reconnect doesn't fix it.
+    stream.mockRejectedValueOnce(new Error('This video is private'));
+    act(() => usePlayerStore.getState().retry());
+    await waitFor(() => expect(usePlayerStore.getState().error).toBe('This video is private'));
+    native.load.mockClear();
+    broadcast(false);
+    broadcast(true);
+    expect(usePlayerStore.getState().error).toBe('This video is private');
+    expect(native.load).not.toHaveBeenCalled();
+  });
 });
 
 describe('streaming ahead', () => {

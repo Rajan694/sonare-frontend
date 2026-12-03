@@ -319,10 +319,10 @@ const Lyrics = () => {
           <div className="flex flex-col grow overflow-y-auto pr-2 @3xl:pr-6 pb-12">
             {loading ? (
               <div className="flex flex-col gap-6 animate-pulse pt-4">
-                <div className="h-8 bg-s2/40 rounded w-3/4" />
-                <div className="h-8 bg-s2/40 rounded w-1/2" />
-                <div className="h-8 bg-s2/40 rounded w-2/3" />
-                <div className="h-8 bg-s2/40 rounded w-3/5" />
+                <div className="h-8 bg-s4 rounded w-3/4" />
+                <div className="h-8 bg-s4 rounded w-1/2" />
+                <div className="h-8 bg-s4 rounded w-2/3" />
+                <div className="h-8 bg-s4 rounded w-3/5" />
               </div>
             ) : loadError ? (
               <div className="flex flex-col items-center justify-center gap-3 grow text-center py-16" role="alert">

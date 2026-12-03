@@ -79,6 +79,11 @@ export const HomeScreen = () => {
   const notPlayedTracks = signedIn && online && !notPlayed.error ? playable(notPlayed.data?.items) : [];
   const trendingTracks = trending.data?.items ?? [];
   const resume = currentTrack ?? (online ? recentTracks[0] : null);
+  // Continue listening already shows `resume`: Jump back in starts with the next song.
+  const jumpBackIn = recentTracks.filter((t) => t.id !== resume?.id).slice(0, 4);
+  // History still on its way (a cold start on a slow connection): its sections keep their place,
+  // so Trending doesn't jump down the screen when it lands.
+  const recentPending = online && signedIn && recent.loading && !recent.data;
 
   const refresh = () => {
     if (online) {
@@ -194,6 +199,10 @@ export const HomeScreen = () => {
                 </Text>
               </View>
 
+              {!resume && recentPending && (
+                <View className="bg-s1 border border-ln rounded-lg h-[94px] opacity-60" accessibilityLabel="Loading" />
+              )}
+
               {resume && (
                 <Pressable
                   onPress={onResume}
@@ -246,11 +255,21 @@ export const HomeScreen = () => {
               )}
 
               {/* Jump back in (2x2 grid) */}
-              {recentTracks.length > 1 && (
+              {recentPending && (
                 <View className="gap-3">
                   <Text className="text-h2 font-semibold text-t1">Jump back in</Text>
                   <View className="flex-row flex-wrap justify-between" style={{ rowGap: 10 }}>
-                    {recentTracks.slice(0, 4).map((t, i) => (
+                    {[0, 1, 2, 3].map((i) => (
+                      <View key={i} className="w-[48.5%] h-[58px] bg-s2 border border-ln rounded-sm opacity-60" />
+                    ))}
+                  </View>
+                </View>
+              )}
+              {jumpBackIn.length > 0 && (
+                <View className="gap-3">
+                  <Text className="text-h2 font-semibold text-t1">Jump back in</Text>
+                  <View className="flex-row flex-wrap justify-between" style={{ rowGap: 10 }}>
+                    {jumpBackIn.map((t, i) => (
                       <Animated.View key={t.id} entering={FadeIn.delay(i * 30)} className="w-[48.5%]">
                         <Pressable
                           onPress={() => playTrack(t, recentTracks, { kind: 'Recently played', name: 'Jump back in' })}

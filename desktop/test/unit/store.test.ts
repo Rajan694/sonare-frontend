@@ -63,7 +63,10 @@ describe('search slice', () => {
     const store = makeStore();
     const rec = recordRequests();
     await store.dispatch(runSearch({ query: 'x', type: 'songs' }));
-    expect(store.getState().search).toMatchObject({ status: 'error', error: 'Piped down' });
+    expect(store.getState().search).toMatchObject({
+      status: 'error',
+      error: expect.stringMatching(/music service isn't responding/),
+    });
     fail = false;
     await store.dispatch(runSearch({ query: 'x', type: 'songs' }));
     await store.dispatch(runSearch({ query: 'x', type: 'songs' }));

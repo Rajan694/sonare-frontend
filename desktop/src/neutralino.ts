@@ -91,6 +91,22 @@ const onWindowClose = (): void => {
   void app.exit();
 };
 
+/** Text fields keep WebKit's menu, for Cut, Copy, Paste and spelling. */
+const isEditable = (target: EventTarget | null): boolean =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.closest('input, textarea, [contenteditable="true"]') !== null);
+
+/**
+ * WebKitGTK's own right-click menu offers Back, Forward, Stop and Reload, none of which
+ * belong in an app window, and its Reload left the release window blank white (the
+ * server then had no SPA fallback). Menus the app draws itself, such as a track row's,
+ * call preventDefault first. Dev keeps the menu for Inspect Element.
+ */
+const onContextMenu = (event: MouseEvent): void => {
+  if (event.defaultPrevented || isEditable(event.target)) return;
+  event.preventDefault();
+};
+
 /** Safe to call more than once; React StrictMode double-invokes in dev. */
 export const initNeutralino = (): void => {
   if (initialised) {
@@ -115,6 +131,7 @@ export const initNeutralino = (): void => {
 
   void events.on('trayMenuItemClicked', onTrayMenuItemClicked as (ev: CustomEvent) => void);
   void events.on('windowClose', onWindowClose);
+  if (!import.meta.env.DEV) document.addEventListener('contextmenu', onContextMenu);
 
   setTray();
 };

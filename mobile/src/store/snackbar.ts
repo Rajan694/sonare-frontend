@@ -65,3 +65,11 @@ export const hideSnackbar = (): void => {
 /** The song's title for one song, "N songs" for more. */
 export const songsSubtitle = (tracks: Pick<Track, 'title'>[]): string =>
   tracks.length === 1 ? tracks[0].title : `${tracks.length} songs`;
+
+/** After Add to queue: counts only the songs that really went in, and says when none did. */
+export const showQueuedSnackbar = (requested: Pick<Track, 'title'>[], added: Pick<Track, 'title'>[]): void =>
+  showSnackbar(
+    added.length
+      ? { title: 'Added to queue', subtitle: songsSubtitle(added), icon: 'list' }
+      : { title: 'Already in queue', subtitle: songsSubtitle(requested), icon: 'list' },
+  );

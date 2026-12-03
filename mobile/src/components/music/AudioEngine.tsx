@@ -11,7 +11,7 @@ import { API_QUALITY, useSettingsStore } from '../../data/settings';
 import type { StreamInfo, Track } from '../../data/types';
 import { SonarePlayer, type LoadOptions } from '../../native/SonarePlayer';
 import { currentGains, useAudioStore } from '../../store/audio';
-import { canUndoReplace, usePlayerStore } from '../../store/player';
+import { canUndoReplace, setPlayableCheck, usePlayerStore } from '../../store/player';
 import { useLibraryStore } from '../../store/library';
 import { useDevicePrefsStore } from '../../store/devicePrefs';
 import { showSnackbar } from '../../store/snackbar';
@@ -26,6 +26,7 @@ import { useSpatialStore } from '../../store/spatial';
 import { resolveSpatial } from '../../../../shared/spatial';
 import { seekTarget } from '../../../../shared/player/seek';
 import { useModeStore } from '../../store/mode';
+import { useNetworkStore } from '../../store/network';
 import { widgetQueue, widgetRowIndex } from '../../lib/widgetQueue';
 
 // A play counts once the listener has heard 30s, or half of anything shorter. Asking for
@@ -106,6 +107,11 @@ const fetchStream = (track: Track): Promise<StreamInfo> => {
 
 /** Songs on the phone (downloads, music folders) play from it, online or not; everything else streams. */
 const onPhone = (trackId: string): string | null => localUriFor(trackId) ?? deviceUriFor(trackId);
+
+// Offline (by choice or for want of a connection), Next and the end of a song skip what isn't on the phone.
+setPlayableCheck(
+  (track) => (useModeStore.getState().mode === 'online' && useNetworkStore.getState().connected) || !!onPhone(track.id),
+);
 
 const streamUrl = async (track: Track): Promise<string> => {
   const local = onPhone(track.id);
@@ -364,15 +370,18 @@ const resumePoint = (track: Track): number => {
   return at;
 };
 
+const OFFLINE_LOAD_ERROR = "You're offline, and this song isn't downloaded";
+const NETWORK_LOAD_ERROR = "Couldn't reach Sonare. Check your connection and try again";
+
 /** Why a song couldn't load, in the listener's words rather than the network library's. */
 const loadFailureMessage = async (e: unknown): Promise<string> => {
   const net = await NetInfo.fetch().catch(() => null);
   if (net && (net.isConnected === false || net.isInternetReachable === false)) {
-    return "You're offline, and this song isn't downloaded";
+    return OFFLINE_LOAD_ERROR;
   }
   const message = e instanceof Error ? e.message : '';
   if (e instanceof NetworkError || /network request failed/i.test(message)) {
-    return "Couldn't reach Sonare. Check your connection and try again";
+    return NETWORK_LOAD_ERROR;
   }
   return message || 'Could not load this track';
 };
@@ -565,6 +574,18 @@ const startAudio = () => {
     }
     advancedTo = mediaId;
     player.playAt(at);
+  });
+
+  // The connection came back after a song failed for want of it: load it again, paused, so the
+  // mini player offers Play instead of a red retry that stayed until tapped.
+  let connectedBefore: boolean | null = null;
+  NetInfo.addEventListener((net) => {
+    const connected = !!net.isConnected && net.isInternetReachable !== false;
+    const { error, reloadPaused } = usePlayerStore.getState();
+    if (connected && connectedBefore === false && (error === OFFLINE_LOAD_ERROR || error === NETWORK_LOAD_ERROR)) {
+      reloadPaused();
+    }
+    connectedBefore = connected;
   });
 
   // Partial waveforms are written every few seconds; write the latest before Android may stop the app.

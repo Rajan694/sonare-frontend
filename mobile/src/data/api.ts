@@ -1,6 +1,7 @@
 import { apiBase } from './config';
 import { accessTokenExpired, useAuthStore } from './auth';
 import { httpRequest } from './http';
+import { REQUEST_TIMEOUT_MS } from '../../../shared/net/serverWake';
 import { isInAppYoutubeEnabled } from '../youtube/appConfig';
 import { getInAppCatalog, type InAppCatalog } from '../youtube/inApp';
 import { useLibraryStore } from '../store/library';
@@ -332,15 +333,17 @@ export const api = {
     }),
 
   // AI (forReference/ai-briefs/CONTRACT.md in the root repo). The AI names songs; songSearch finds them.
-  aiYouMayLike: () => request<AiYouMayLike>('/me/ai/you-may-like'),
-  aiSearchPlan: (q: string) => request<AiSearchPlan>('/ai/search', { params: { q } }),
+  // A model can take a while to answer, so these keep the long limit.
+  aiYouMayLike: () => request<AiYouMayLike>('/me/ai/you-may-like', { timeoutMs: REQUEST_TIMEOUT_MS }),
+  aiSearchPlan: (q: string) => request<AiSearchPlan>('/ai/search', { params: { q }, timeoutMs: REQUEST_TIMEOUT_MS }),
   aiPlaylistDraft: (body: { prompt: string; count: number }) =>
-    request<AiPlaylistDraft>('/me/ai/playlist', { method: 'POST', body }),
+    request<AiPlaylistDraft>('/me/ai/playlist', { method: 'POST', body, timeoutMs: REQUEST_TIMEOUT_MS }),
   /** Signed in or not; the token goes along when there is one. */
   aiTitles: (items: PendingTitle[], options: { wait?: boolean } = {}) =>
     request<AiTitleFixes>('/ai/titles', {
       method: 'POST',
       body: { items, ...(options.wait ? { wait: true } : {}) },
+      timeoutMs: REQUEST_TIMEOUT_MS,
     }),
   /** The songs on the first page of a song search (in-app YouTube first, like any search). */
   songSearch: async (q: string): Promise<Track[]> => {

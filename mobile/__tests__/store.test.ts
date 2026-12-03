@@ -1,6 +1,7 @@
 import { PermissionsAndroid } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { usePlayerStore } from '../src/store/player';
+import { setPlayableCheck, usePlayerStore } from '../src/store/player';
+import { useSnackbarStore } from '../src/store/snackbar';
 import { useAudioStore } from '../src/store/audio';
 import {
   useDownloadsStore,
@@ -239,6 +240,36 @@ describe('Store Layer', () => {
       });
       usePlayerStore.getState().onTrackEnded();
       expect(usePlayerStore.getState().currentTrack?.id).toBe(mockTrack1.id);
+    });
+
+    it('MOB-STORE-034 offline, Next and the end of a song skip songs that cannot play', () => {
+      const onPhone = new Set([mockTrack1.id, mockTrack3.id]);
+      setPlayableCheck((t) => onPhone.has(t.id));
+      try {
+        usePlayerStore.setState({ repeat: 'off' });
+        usePlayerStore.getState().playTrack(mockTrack1, [mockTrack1, mockTrack2, mockTrack3]);
+        expect(usePlayerStore.getState().upcomingTrack()?.id).toBe(mockTrack3.id);
+        usePlayerStore.getState().playNext();
+        expect(usePlayerStore.getState().currentTrack?.id).toBe(mockTrack3.id);
+        // Previous walks back past the same song.
+        usePlayerStore.setState({ positionMs: 0 });
+        usePlayerStore.getState().playPrevious();
+        expect(usePlayerStore.getState().currentTrack?.id).toBe(mockTrack1.id);
+
+        // Nothing ahead can play: Next stays put and says so; a song ending stops.
+        onPhone.delete(mockTrack3.id);
+        useSnackbarStore.setState({ current: null, visible: false });
+        usePlayerStore.getState().playNext();
+        expect(usePlayerStore.getState().currentTrack?.id).toBe(mockTrack1.id);
+        expect(useSnackbarStore.getState().current?.title).toBe('No downloaded songs left in the queue');
+        expect(usePlayerStore.getState().upcomingIndex()).toBe(-1);
+        usePlayerStore.setState({ isPlaying: true });
+        usePlayerStore.getState().onTrackEnded();
+        expect(usePlayerStore.getState().isPlaying).toBe(false);
+        expect(usePlayerStore.getState().currentTrack?.id).toBe(mockTrack1.id);
+      } finally {
+        setPlayableCheck(() => true);
+      }
     });
   });
 

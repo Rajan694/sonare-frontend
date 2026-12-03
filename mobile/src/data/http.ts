@@ -15,7 +15,7 @@ export interface HttpResponse {
 
 import { apiOrigin } from './config';
 import { getInstallId } from './installId';
-import { REQUEST_TIMEOUT_MS, trackServerRequest } from '../../../shared/net/serverWake';
+import { requestTimeoutMs, trackServerRequest } from '../../../shared/net/serverWake';
 
 export class NetworkError extends Error {
   constructor(message = 'Network request failed') {
@@ -35,8 +35,9 @@ export const httpRequest = (
     headers?: Record<string, string>;
     body?: string;
     /**
-     * 0 waits forever. Backend requests default to REQUEST_TIMEOUT_MS (long enough for the server
-     * to wake up), others to 0; without one, a request sent as the network comes back can hang.
+     * 0 waits forever. Backend requests default to requestTimeoutMs() (long enough for the server
+     * to wake up while it may be asleep), others to 0; without one, a request sent as the network
+     * comes back can hang.
      */
     timeoutMs?: number;
   } = {},
@@ -46,7 +47,7 @@ export const httpRequest = (
     new Promise<HttpResponse>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open(method, url);
-      xhr.timeout = timeoutMs ?? (toBackend ? REQUEST_TIMEOUT_MS : 0);
+      xhr.timeout = timeoutMs ?? (toBackend ? requestTimeoutMs() : 0);
       // Tells the backend's admin analytics which app the request came from.
       if (toBackend) xhr.setRequestHeader('X-Sonare-Client', 'mobile');
       // Anonymous install id (random, not linked to the user) so the backend can count distinct installs.

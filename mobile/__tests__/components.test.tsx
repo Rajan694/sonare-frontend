@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
+import * as NetInfo from '@react-native-community/netinfo';
 import { Text } from 'react-native';
 import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
@@ -126,6 +127,21 @@ describe('Components Layer', () => {
 
       rerender(<StateView empty="No data found" />);
       expect(getByText('No data found')).toBeTruthy();
+    });
+
+    it('MOB-COMP-049 StateView blames the phone, not the server, when there is no network', () => {
+      const failed = new Error('Network request failed');
+      const { getByText, queryByText, rerender } = render(<StateView error={failed} />);
+      expect(getByText("Can't reach the Sonare server.")).toBeTruthy();
+
+      (NetInfo.useNetInfo as jest.Mock).mockReturnValue({ isConnected: false, isInternetReachable: false });
+      try {
+        rerender(<StateView error={new Error('Network request failed')} />);
+        expect(getByText(/You're offline\. This loads again when you reconnect/)).toBeTruthy();
+        expect(queryByText("Can't reach the Sonare server.")).toBeNull();
+      } finally {
+        (NetInfo.useNetInfo as jest.Mock).mockReturnValue({ isConnected: true, isInternetReachable: true });
+      }
     });
 
     it('MOB-COMP-012 Switch renders toggle switch and handles onValueChange', () => {

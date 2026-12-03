@@ -17,44 +17,45 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/app/queue.test.tsx`
 
-| ID              | Use case                                                                                             |
-| :-------------- | :--------------------------------------------------------------------------------------------------- |
-| `WEB-QUEUE-001` | playing a song from a list queues the list and starts that song                                      |
-| `WEB-QUEUE-002` | playing a single song jumps to it if queued, otherwise puts it first                                 |
-| `WEB-QUEUE-003` | counts a play from the live playback position                                                        |
-| `WEB-QUEUE-004` | the web app always syncs in Online Mode                                                              |
-| `WEB-QUEUE-005` | next walks forward and stops at the end when repeat is off                                           |
-| `WEB-QUEUE-006` | repeat all wraps from the last song to the first                                                     |
-| `WEB-QUEUE-007` | repeat cycles off → all → one → off                                                                  |
-| `WEB-QUEUE-008` | previous restarts the song after 3 seconds, and goes back before that                                |
-| `WEB-QUEUE-009` | skip-to-previous always changes song, however far in                                                 |
-| `WEB-QUEUE-010` | a finished song advances to the next one                                                             |
-| `WEB-QUEUE-011` | with repeat one, a finished song plays again from the start                                          |
-| `WEB-QUEUE-012` | seeking by fraction clamps to the track and uses the live duration                                   |
-| `WEB-QUEUE-013` | shuffle reorders the queue: the current song first, then every other song once                       |
-| `WEB-QUEUE-014` | turning shuffle off keeps the shuffled order and carries on from the current song                    |
-| `WEB-QUEUE-015` | play next puts a song right after the current one                                                    |
-| `WEB-QUEUE-016` | play next moves a song that is already queued instead of duplicating it                              |
-| `WEB-QUEUE-017` | add to queue appends new songs and skips ones already there                                          |
-| `WEB-QUEUE-018` | removing a song before the current one keeps the same song playing                                   |
-| `WEB-QUEUE-019` | removing the playing song hands over to the one after it                                             |
-| `WEB-QUEUE-020` | removing the playing last song falls back to the new last song                                       |
-| `WEB-QUEUE-021` | reordering keeps the playing song playing and ignores invalid moves                                  |
-| `WEB-QUEUE-022` | clear upcoming keeps everything up to the current song                                               |
-| `WEB-QUEUE-023` | play next on an empty queue makes it the only song                                                   |
-| `WEB-QUEUE-024` | an album or playlist Shuffle button turns shuffle on and starts the list shuffled                    |
-| `WEB-QUEUE-025` | the same song twice in a list plays twice, from the start each time                                  |
-| `WEB-QUEUE-026` | the engine is told what plays next by itself, and that nothing does on repeat one                    |
-| `WEB-QUEUE-027` | when the engine moves on by itself, the queue follows without loading the song again                 |
-| `WEB-QUEUE-028` | the last song asks once for similar songs, adds the new ones, and they play next                     |
-| `WEB-QUEUE-029` | nothing is asked for with Autoplay off, on repeat all (until it is off), or for a song on the device |
-| `WEB-QUEUE-030` | an answer that arrives after another song was picked is dropped                                      |
-| `WEB-QUEUE-031` | the "Added to queue" toast counts only songs that really went in, and says when none did             |
-| `WEB-QUEUE-032` | starting another list offers Undo, which brings the old queue back at its song and position          |
-| `WEB-QUEUE-033` | no Undo for another song of the same list, and none once another song has started                    |
-| `WEB-QUEUE-034` | a long track played again starts where it was left and says so; Start over goes back to 0:00         |
-| `WEB-QUEUE-035` | ordinary songs always start from 0, and a long next song is not prepared for a gapless start         |
-| `WEB-QUEUE-036` | starting playback with Sonare muted says so; Unmute turns it back up; not again for a while          |
+| ID              | Use case                                                                                                       |
+| :-------------- | :------------------------------------------------------------------------------------------------------------- |
+| `WEB-QUEUE-001` | playing a song from a list queues the list and starts that song                                                |
+| `WEB-QUEUE-002` | playing a single song jumps to it if queued, otherwise puts it first                                           |
+| `WEB-QUEUE-003` | counts a play from the live playback position                                                                  |
+| `WEB-QUEUE-004` | the web app always syncs in Online Mode                                                                        |
+| `WEB-QUEUE-005` | next walks forward and stops at the end when repeat is off                                                     |
+| `WEB-QUEUE-006` | repeat all wraps from the last song to the first                                                               |
+| `WEB-QUEUE-007` | repeat cycles off → all → one → off                                                                            |
+| `WEB-QUEUE-008` | previous restarts the song after 3 seconds, and goes back before that                                          |
+| `WEB-QUEUE-009` | skip-to-previous always changes song, however far in                                                           |
+| `WEB-QUEUE-010` | a finished song advances to the next one                                                                       |
+| `WEB-QUEUE-011` | with repeat one, a finished song plays again from the start                                                    |
+| `WEB-QUEUE-012` | seeking by fraction clamps to the track and uses the live duration                                             |
+| `WEB-QUEUE-013` | shuffle reorders the queue: the current song first, then every other song once                                 |
+| `WEB-QUEUE-014` | turning shuffle off keeps the shuffled order and carries on from the current song                              |
+| `WEB-QUEUE-015` | play next puts a song right after the current one                                                              |
+| `WEB-QUEUE-016` | play next moves a song that is already queued instead of duplicating it; the playing song says Already playing |
+| `WEB-QUEUE-017` | add to queue appends new songs and skips ones already there                                                    |
+| `WEB-QUEUE-018` | removing a song before the current one keeps the same song playing                                             |
+| `WEB-QUEUE-019` | removing the playing song hands over to the one after it                                                       |
+| `WEB-QUEUE-020` | removing the playing last song falls back to the new last song                                                 |
+| `WEB-QUEUE-021` | reordering keeps the playing song playing and ignores invalid moves                                            |
+| `WEB-QUEUE-022` | clear upcoming keeps everything up to the current song                                                         |
+| `WEB-QUEUE-023` | play next on an empty queue makes it the only song                                                             |
+| `WEB-QUEUE-024` | an album or playlist Shuffle button turns shuffle on and starts the list shuffled                              |
+| `WEB-QUEUE-025` | the same song twice in a list plays twice, from the start each time                                            |
+| `WEB-QUEUE-026` | the engine is told what plays next by itself, and that nothing does on repeat one                              |
+| `WEB-QUEUE-027` | when the engine moves on by itself, the queue follows without loading the song again                           |
+| `WEB-QUEUE-028` | the last song asks once for similar songs, adds the new ones, and they play next                               |
+| `WEB-QUEUE-029` | nothing is asked for with Autoplay off, on repeat all (until it is off), or for a song on the device           |
+| `WEB-QUEUE-030` | an answer that arrives after another song was picked is dropped                                                |
+| `WEB-QUEUE-031` | the "Added to queue" toast counts only songs that really went in, and says when none did                       |
+| `WEB-QUEUE-032` | starting another list offers Undo, which brings the old queue back at its song and position                    |
+| `WEB-QUEUE-033` | no Undo for another song of the same list, and none once another song has started                              |
+| `WEB-QUEUE-034` | a long track played again starts where it was left and says so; Start over goes back to 0:00                   |
+| `WEB-QUEUE-035` | ordinary songs always start from 0, and a long next song is not prepared for a gapless start                   |
+| `WEB-QUEUE-036` | starting playback with Sonare muted says so; Unmute turns it back up; not again for a while                    |
+| `WEB-QUEUE-037` | Clear says how many songs went, and Undo puts them back after the playing song                                 |
 
 ## `test/components/layout.test.tsx`
 
@@ -75,7 +76,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAYOUT-013` | a guest gets no extra sign-in prompts in the sidebar, and "New playlist" asks for an account    |
 | `WEB-LAYOUT-014` | lists the signed-in user's playlists with kind and size                                         |
 | `WEB-LAYOUT-015` | with no playlists yet it says so                                                                |
-| `WEB-LAYOUT-016` | creating a playlist names it, opens it, and reports a failure                                   |
+| `WEB-LAYOUT-016` | creating a playlist names it and opens it; a failure stays in the dialog to fix or try again    |
 | `WEB-LAYOUT-017` | collapses to an icon rail with tooltips, and counts running downloads                           |
 | `WEB-LAYOUT-018` | shows how many plays are waiting to sync                                                        |
 | `WEB-LAYOUT-019` | summarises the queue, shows the current song, played songs and what comes next                  |
@@ -293,7 +294,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-SEARCH-014` | pasting an invalid or missing link shows an error with retry                                 |
 | `WEB-SEARCH-015` | pasting a playlist link with owner displays "Playlist · <owner>" and thumbnail               |
 | `WEB-SEARCH-016` | while searching it says so instead of "0 results"                                            |
-| `WEB-SEARCH-017` | offline, a failed search says so in plain words                                              |
+| `WEB-SEARCH-017` | offline, search waits for the connection without stacking messages                           |
+| `WEB-SEARCH-018` | a failed search says the music service is down, without the internal host                    |
 
 ## `test/screens/home-offline.test.tsx`
 
@@ -406,9 +408,10 @@ request a test did not mock (`test/helpers/server.ts`).
 | :------------------ | :----------------------------------------------------------------------------------------------------- |
 | `WEB-PLAYLISTS-001` | a guest sees Liked Songs, an invitation, and is asked to sign up to create one                         |
 | `WEB-PLAYLISTS-002` | lists the user's playlists with size and where they live                                               |
-| `WEB-PLAYLISTS-003` | creating a playlist opens it; a failure is reported                                                    |
+| `WEB-PLAYLISTS-003` | creating a playlist opens it; a failure stays in the dialog with the name kept                         |
 | `WEB-PLAYLISTS-004` | in Offline Mode the stored own playlists are shown with device counts; no server call                  |
 | `WEB-PLAYLISTS-005` | Playlists screen pins Liked Songs first and Most played second (online user only)                      |
+| `WEB-PLAYLISTS-006` | until the lists arrive the header says loading, not a count of the pinned cards                        |
 | `WEB-PLAYLIST-001`  | the user's own playlist shows "Made by you", its length, and an Add songs link                         |
 | `WEB-PLAYLIST-002`  | a public playlist cannot be edited                                                                     |
 | `WEB-PLAYLIST-003`  | play and shuffle play the playlist                                                                     |
@@ -417,10 +420,11 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PLAYLIST-006`  | dragging reorders at once and saves the move; a failed save restores the order                         |
 | `WEB-PLAYLIST-007`  | an empty playlist says so, cannot play, but can still be deleted from its menu                         |
 | `WEB-PLAYLIST-008`  | someone else's own-playlist link shows "Playlist not found" to a guest                                 |
-| `WEB-PLAYLIST-009`  | an own playlist is renamed from its menu; the page shows the new name, a failure says so               |
+| `WEB-PLAYLIST-009`  | an own playlist is renamed from its menu; the page shows the new name, a failure stays in the dialog   |
 | `WEB-PLAYLIST-010`  | a YouTube playlist is saved to the library like an album; a guest is asked to sign in                  |
 | `WEB-PLAYLIST-011`  | saved YouTube playlists appear in Saved from YouTube section on Playlists screen                       |
 | `WEB-PLAYLIST-012`  | PlaylistDetail reads saved state from saved playlists, unsaves via DELETE, and fires playlists-changed |
+| `WEB-PLAYLIST-013`  | while its songs load, a playlist shows visible placeholders and its own song count                     |
 
 ## `test/screens/offline-playlists.test.tsx`
 
@@ -608,6 +612,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-DEMUX-011` | packetAt finds the packet playing at a time                                                         |
 | `WEB-DEMUX-012` | formats it does not handle return null                                                              |
 | `WEB-DEMUX-013` | a file still downloading gives only whole packets, more as it grows, and the length from its header |
+| `WEB-DEMUX-014` | a seek index maps times to clusters, and a stretch from one of them demuxes on its own              |
 
 ## `test/unit/auth.test.ts`
 
@@ -923,12 +928,14 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/unit/streamPlayback.test.ts`
 
-| ID               | Use case                                                                                   |
-| :--------------- | :----------------------------------------------------------------------------------------- |
-| `WEB-STREAM-001` | a start position past the downloaded part waits for it, then plays from there              |
-| `WEB-STREAM-002` | a seek by the user still lands just before the downloaded end, and cancels a waiting start |
-| `WEB-STREAM-003` | a paused wait starts nothing; the finished download releases it at the right place         |
-| `WEB-STREAM-004` | a whole file never waits, even for a position past its end                                 |
+| ID               | Use case                                                                                                 |
+| :--------------- | :------------------------------------------------------------------------------------------------------- |
+| `WEB-STREAM-001` | a start position past the downloaded part waits for it, then plays from there                            |
+| `WEB-STREAM-002` | a seek by the user still lands just before the downloaded end, and cancels a waiting start               |
+| `WEB-STREAM-003` | a paused wait starts nothing; the finished download releases it at the right place                       |
+| `WEB-STREAM-004` | a whole file never waits, even for a position past its end                                               |
+| `WEB-STREAM-005` | a seek far ahead plays from a stretch fetched for it; a seek back to before it waits for the start again |
+| `WEB-STREAM-006` | paused, a replaced stretch keeps the position and stays paused; one to the end plays out                 |
 
 ## `test/unit/plays-sync.test.ts`
 
@@ -1022,21 +1029,21 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/components/dialogs-select.test.tsx`
 
-| ID               | Use case                                                                                      |
-| ---------------- | --------------------------------------------------------------------------------------------- |
-| `WEB-DIALOG-001` | a prompt suggests a name, submits the trimmed text with Enter, and closes                     |
-| `WEB-DIALOG-002` | a blank name cannot be submitted; Cancel, Escape and the backdrop all cancel                  |
-| `WEB-DIALOG-003` | Escape on a dialog does not reach the shortcuts underneath                                    |
-| `WEB-DIALOG-004` | a confirm shows its text, focuses the action, and answers true or false                       |
-| `WEB-DIALOG-005` | opening a dialog cancels the one already open; cancelOpenDialog closes it                     |
-| `WEB-DIALOG-006` | the playlist picker adds the songs to a playlist and says so                                  |
-| `WEB-DIALOG-007` | the picker creates a playlist by name and adds to it; failures keep it open                   |
-| `WEB-DIALOG-008` | a closed dialog gives focus back to the control that opened it                                |
-| `WEB-SELECT-001` | shows the chosen option; the list marks it and picking another changes it                     |
-| `WEB-SELECT-002` | picking the current option changes nothing                                                    |
-| `WEB-SELECT-003` | works from the keyboard: arrows open and move, Enter picks, Escape closes back to the trigger |
-| `WEB-SELECT-004` | Space in the list picks instead of reaching the player shortcuts; a click outside closes it   |
-| `WEB-SELECT-005` | a custom trigger and options with details and icons                                           |
+| ID               | Use case                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `WEB-DIALOG-001` | a prompt suggests a name, submits the trimmed text with Enter, and closes                      |
+| `WEB-DIALOG-002` | a blank name cannot be submitted; Cancel, Escape and the backdrop all cancel                   |
+| `WEB-DIALOG-003` | Escape on a dialog does not reach the shortcuts underneath                                     |
+| `WEB-DIALOG-004` | a confirm shows its text, focuses Cancel when it destroys something, and answers true or false |
+| `WEB-DIALOG-005` | opening a dialog cancels the one already open; cancelOpenDialog closes it                      |
+| `WEB-DIALOG-006` | the playlist picker adds the songs to a playlist and says so                                   |
+| `WEB-DIALOG-007` | the picker creates a playlist by name and adds to it; failures keep it open                    |
+| `WEB-DIALOG-008` | a closed dialog gives focus back to the control that opened it                                 |
+| `WEB-SELECT-001` | shows the chosen option; the list marks it and picking another changes it                      |
+| `WEB-SELECT-002` | picking the current option changes nothing                                                     |
+| `WEB-SELECT-003` | works from the keyboard: arrows open and move, Enter picks, Escape closes back to the trigger  |
+| `WEB-SELECT-004` | Space in the list picks instead of reaching the player shortcuts; a click outside closes it    |
+| `WEB-SELECT-005` | a custom trigger and options with details and icons                                            |
 
 ## `test/components/queue-history.test.tsx`
 
@@ -1298,25 +1305,27 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/desktop/inAppYoutube.test.ts`
 
-| ID        | Use case                                                                                                     |
-| :-------- | :----------------------------------------------------------------------------------------------------------- |
-| `DSK-055` | curlFetch writes url, headers, and body to a -K config file with escaping and cleans up temp files           |
-| `DSK-056` | curlFetch parses status code, multi-hop headers, and binary body from curl output                            |
-| `DSK-057` | curlFetch throws on non-zero curl exit code and supports abort signals                                       |
-| `DSK-058` | isInAppYoutubeAllowed returns true only in Neutralino window mode and respects admin kill-switch             |
-| `DSK-059` | loadCachedConfig and setAppConfig sync config with Neutralino storage and re-create catalog on client change |
-| `DSK-060` | streamCache downloads stream via curl with Range: bytes=0- into .part file and renames on success            |
-| `DSK-061` | streamCache deduplicates concurrent in-flight downloads for the same video and itag                          |
-| `DSK-062` | streamCache evicts oldest accessed files when total size exceeds 300 MB limit                                |
-| `DSK-063` | streamCache detects deleted files on disk and removes them from the cached index                             |
-| `DSK-078` | streamCache reports how much it holds, and clear empties it from disk                                        |
-| `DSK-079` | on Linux an in-app song starts from the first part of its download and grows to the whole file               |
-| `DSK-080` | runCommand gathers output and exit code, also from events sent before spawnProcess answers                   |
-| `DSK-081` | curlFetch asks for compression when curl has zlib and drops the decoded body's encoding headers              |
-| `DSK-064` | player downloads direct YouTube stream into streamCache and decodes via Web Audio on Linux                   |
-| `DSK-065` | player falls back to backend stream relay when direct YouTube stream download fails                          |
-| `DSK-066` | downloads manager routes YouTube stream chunk requests through curlFetch with Range headers                  |
-| `DSK-067` | api catalog methods query inApp catalog first and fall back to backend endpoints on failure                  |
+| ID        | Use case                                                                                                              |
+| :-------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `DSK-055` | curlFetch writes url, headers, and body to a -K config file with escaping and cleans up temp files                    |
+| `DSK-056` | curlFetch parses status code, multi-hop headers, and binary body from curl output                                     |
+| `DSK-057` | curlFetch throws on non-zero curl exit code and supports abort signals                                                |
+| `DSK-058` | isInAppYoutubeAllowed returns true only in Neutralino window mode and respects admin kill-switch                      |
+| `DSK-059` | loadCachedConfig and setAppConfig sync config with Neutralino storage and re-create catalog on client change          |
+| `DSK-060` | streamCache downloads stream via curl with Range: bytes=0- into .part file and renames on success                     |
+| `DSK-061` | streamCache deduplicates concurrent in-flight downloads for the same video and itag                                   |
+| `DSK-062` | streamCache evicts oldest accessed files when total size exceeds 300 MB limit                                         |
+| `DSK-063` | streamCache detects deleted files on disk and removes them from the cached index                                      |
+| `DSK-078` | streamCache reports how much it holds, and clear empties it from disk                                                 |
+| `DSK-079` | on Linux an in-app song starts from the first part of its download and grows to the whole file                        |
+| `DSK-080` | runCommand gathers output and exit code, also from events sent before spawnProcess answers                            |
+| `DSK-081` | curlFetch asks for compression when curl has zlib and drops the decoded body's encoding headers                       |
+| `DSK-064` | player downloads direct YouTube stream into streamCache and decodes via Web Audio on Linux                            |
+| `DSK-065` | player falls back to backend stream relay when direct YouTube stream download fails                                   |
+| `DSK-066` | downloads manager routes YouTube stream chunk requests through curlFetch with Range headers                           |
+| `DSK-067` | api catalog methods query inApp catalog first and fall back to backend endpoints on failure                           |
+| `DSK-103` | a long stream comes in bounded 10 MB ranges (open-ended ones get throttled) and is appended whole                     |
+| `DSK-104` | a seek far ahead fetches just the bytes it needs; a server that ignores the range is an error, and no temp files stay |
 
 ## `test/desktop/tray.test.ts`
 
@@ -1342,7 +1351,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | :---------------- | :--------------------------------------------------------------------------- |
 | `WEB-RESTORE-001` | a saved queue comes back paused at its song and position; Play resumes there |
 | `WEB-RESTORE-002` | seeking a restored song before Play moves where it resumes                   |
-| `WEB-RESTORE-003` | the queue, its song and the modes are saved on the device as they change     |
+| `WEB-RESTORE-003` | a new queue is saved on the device once its song is heard, not before        |
 | `WEB-RESTORE-004` | signed in, a newer queue from another device replaces this one's             |
 | `WEB-RESTORE-005` | a queue from the account arriving after something was played changes nothing |
 | `WEB-RESTORE-006` | an account queue older than the device's changes nothing                     |
@@ -1356,6 +1365,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-WAKE-002` | a slow request to an awake server says nothing; after a long quiet spell it does again       |
 | `WEB-WAKE-003` | a backend request that never answers gives up with a clear error; a caller's abort passes on |
 | `WEB-WAKE-004` | the notice shows while the server wakes up and goes away after                               |
+| `WEB-WAKE-005` | once the server answered, a stalled request gives up after the shorter limit                 |
 
 ## `test/screens/account.test.tsx`
 

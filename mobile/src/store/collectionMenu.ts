@@ -3,7 +3,7 @@ import type { Album, Playlist, SearchItem, Track } from '../data/types';
 import { fetchAllPages } from '../../../shared/api/pages';
 import { api, isOwnPlaylist } from '../data/api';
 import { usePlayerStore } from './player';
-import { showSnackbar, songsSubtitle } from './snackbar';
+import { showQueuedSnackbar, showSnackbar } from './snackbar';
 
 export type CollectionAlbumItem = Album | Extract<SearchItem, { kind: 'album' }>;
 export type CollectionPlaylistItem = Playlist | Extract<SearchItem, { kind: 'playlist' }>;
@@ -37,8 +37,7 @@ export const queueCollection = async (target: CollectionTarget, loaded: Track[],
       return;
     }
   }
-  usePlayerStore.getState().addToQueue(tracks);
-  showSnackbar({ title: 'Added to queue', subtitle: songsSubtitle(tracks), icon: 'list' });
+  showQueuedSnackbar(tracks, usePlayerStore.getState().addToQueue(tracks));
 };
 
 interface CollectionMenuStore {

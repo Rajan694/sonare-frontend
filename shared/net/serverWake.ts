@@ -3,10 +3,15 @@
  * that takes 30–60 s. Both apps send every backend request through `trackServerRequest`, which
  * notices when a request is slow while the server may be asleep, so the app can say it is waking
  * up instead of looking stuck. Requests give up after REQUEST_TIMEOUT_MS, a little longer than
- * the slowest wake-up.
+ * the slowest wake-up, or after AWAKE_REQUEST_TIMEOUT_MS once the server is known to be awake.
  */
 
 export const REQUEST_TIMEOUT_MS = 75_000;
+/**
+ * Once the server answered recently it is awake, and a request this slow has stalled (a
+ * connection that went quiet): give up sooner, so the screen can offer Try again.
+ */
+export const AWAKE_REQUEST_TIMEOUT_MS = 30_000;
 /** A request this slow while the server may be asleep shows the waking-up notice. */
 export const SLOW_REQUEST_MS = 4_000;
 /** Render sleeps after 15 minutes without a request; a minute earlier to be safe. */
@@ -21,6 +26,13 @@ export class ServerTimeoutError extends Error {
 
 let lastAnswerAt = 0;
 let slowRequests = 0;
+
+/** Nothing answered yet this session, or not for ASLEEP_AFTER_MS. */
+const mayBeAsleep = (at: number): boolean => lastAnswerAt === 0 || at - lastAnswerAt > ASLEEP_AFTER_MS;
+
+/** How long a backend request may take: room to wake the server only while it may be asleep. */
+export const requestTimeoutMs = (now: () => number = Date.now): number =>
+  mayBeAsleep(now()) ? REQUEST_TIMEOUT_MS : AWAKE_REQUEST_TIMEOUT_MS;
 const listeners = new Set<() => void>();
 
 const notify = () => {
@@ -44,9 +56,8 @@ export const subscribeServerWaking = (listener: () => void): (() => void) => {
  * on an awake server doesn't claim it was asleep.
  */
 export const trackServerRequest = <T>(run: () => Promise<T>, now: () => number = Date.now): Promise<T> => {
-  const mayBeAsleep = lastAnswerAt === 0 || now() - lastAnswerAt > ASLEEP_AFTER_MS;
   let counted = false;
-  const timer = mayBeAsleep
+  const timer = mayBeAsleep(now())
     ? setTimeout(() => {
         counted = true;
         slowRequests += 1;

@@ -37,6 +37,7 @@ import { requireAccount } from '../data/accountGate';
 import { useCollectionMenuStore, queueCollection } from '../store/collectionMenu';
 import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
+import { listMs, roughDuration } from '../../../shared/player/queueTime';
 
 export const PlaylistDetailScreen = () => {
   const navigation = useNavigation<any>();
@@ -100,8 +101,8 @@ export const PlaylistDetailScreen = () => {
   // Offline the phone's own copies play; a stream needs the server.
   const tracks = offlineOwn ? allTracks : allTracks.filter((t) => t.source === 'server');
 
-  const totalDurationMs = tracks.reduce((sum, t) => sum + (t.durationMs || 0), 0);
-  const durationMinutes = Math.round(totalDurationMs / 60000);
+  // The same "3 h 9 min" as the queue and the desktop app.
+  const totalDurationMs = listMs(tracks);
 
   /** Drops the row straight away; a failure puts it back and says why. */
   const removeAt = async (index: number) => {
@@ -249,7 +250,7 @@ export const PlaylistDetailScreen = () => {
                 <Text className="text-t2 text-bs">
                   {/* Offline, the songs that play here, as the duration is theirs too. */}
                   {songCount(offlineOwn ? tracks.length : (info?.trackCount ?? tracks.length))}
-                  {durationMinutes ? ` · ${durationMinutes} min` : ''}
+                  {totalDurationMs > 0 ? ` · ${roughDuration(totalDurationMs)}` : ''}
                 </Text>
                 <Text className="text-t3 text-bs">{own ? 'Made by you' : 'Online playlist'}</Text>
                 <View className="flex-row items-center gap-1.5 flex-wrap mt-0.5">
@@ -431,6 +432,7 @@ export const PlaylistDetailScreen = () => {
             placeholder="Playlist name"
             value={name}
             onChangeText={setName}
+            maxLength={100}
             autoFocus
             returnKeyType="done"
             onSubmitEditing={() => saveRename()}

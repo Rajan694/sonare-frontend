@@ -507,8 +507,10 @@ describe('Search', () => {
     const song = makeTrack({ title: 'On the phone', artist: 'Local Artist' });
     useDownloadsStore.setState({ items: { [song.id]: makeDownload(song) } });
     const search = jest.spyOn(api, 'search');
-    const { getByLabelText, getByText, findByLabelText } = render(<SearchScreen />);
-    expect(getByText('OFFLINE')).toBeTruthy();
+    const { getByLabelText, getByText, findByLabelText, queryByText } = render(<SearchScreen />);
+    // Online mode with no network says so, rather than OFFLINE beside an "Online" toggle.
+    expect(getByText('NO INTERNET')).toBeTruthy();
+    expect(queryByText('OFFLINE')).toBeNull();
     fireEvent.changeText(getByLabelText('Search music on this device'), 'on the phone');
     expect(await findByLabelText(`On the phone by Local Artist`)).toBeTruthy();
     expect(search).not.toHaveBeenCalled();
@@ -773,6 +775,26 @@ describe('Playlists', () => {
     });
     expect(create).toHaveBeenCalledWith('Road trip');
     expect(nav.navigate).toHaveBeenCalledWith('Playlist', { id: 'sonare:new' });
+  });
+
+  it('MOB-PLS-007 a failed create is said in the sheet, which keeps the name; the page is left alone', async () => {
+    signIn();
+    const gym = makePlaylist({ id: 'sonare:gym', name: 'Gym' });
+    useLibraryStore.setState({ playlists: [gym] });
+    jest.spyOn(useLibraryStore.getState(), 'reloadPlaylists').mockResolvedValue();
+    jest
+      .spyOn(useLibraryStore.getState(), 'createPlaylist')
+      .mockRejectedValue(new Error('Name must be at most 100 characters'));
+    const { getByLabelText, findByLabelText, findByText, getByText } = render(<PlaylistsScreen />);
+    fireEvent.press(getByLabelText('New playlist'));
+    fireEvent.changeText(await findByLabelText('Playlist name'), 'Road trip');
+    await act(async () => {
+      fireEvent(getByLabelText('Playlist name'), 'submitEditing', { nativeEvent: { text: 'Road trip' } });
+    });
+    expect(await findByText('Name must be at most 100 characters')).toBeTruthy();
+    expect(getByLabelText('Playlist name').props.value).toBe('Road trip');
+    expect(getByText('Gym')).toBeTruthy();
+    expect(nav.navigate).not.toHaveBeenCalledWith('Playlist', expect.anything());
   });
 
   it("MOB-PLS-004 deleting from a playlist's options asks first", async () => {

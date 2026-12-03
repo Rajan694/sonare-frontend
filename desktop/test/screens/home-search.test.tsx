@@ -321,7 +321,7 @@ describe('search', () => {
       ),
     );
     const { user } = search('android');
-    expect(await screen.findByText('Piped is down')).toBeInTheDocument();
+    expect(await screen.findByText(/music service isn't responding/)).toBeInTheDocument();
     fail = false;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Top result')).toBeInTheDocument();
@@ -349,12 +349,39 @@ describe('search', () => {
     expect(screen.getByText(/^\d+ results?$/)).toBeInTheDocument();
   });
 
-  it('WEB-SEARCH-017 offline, a failed search says so in plain words', async () => {
-    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    server.use(http.get(`${API}/search`, () => HttpResponse.error()));
+  it('WEB-SEARCH-017 offline, search waits for the connection without stacking messages', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    let requests = 0;
+    server.use(
+      http.get(`${API}/search`, () => {
+        requests += 1;
+        return HttpResponse.json(page(results));
+      }),
+    );
     search('android');
-    expect(await screen.findByText("You're offline. Search needs internet.")).toBeInTheDocument();
-    expect(screen.queryByText(/Failed to fetch/)).not.toBeInTheDocument();
+    // The app-wide banner says search needs internet; the page adds no error, count or empty state.
+    await new Promise((r) => setTimeout(r, 450));
+    expect(requests).toBe(0);
+    expect(screen.queryByText(/^\d+ results?$/)).not.toBeInTheDocument();
+    expect(screen.queryByText('No results found')).not.toBeInTheDocument();
+    expect(screen.queryByText(/offline|Failed to fetch|Can't reach/i)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('search-skeleton')).not.toBeInTheDocument();
+
+    online.mockReturnValue(true);
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(await screen.findByText(/^\d+ results?$/)).toBeInTheDocument();
+    expect(requests).toBeGreaterThan(0);
+  });
+
+  it('WEB-SEARCH-018 a failed search says the music service is down, without the internal host', async () => {
+    server.use(
+      http.get(`${API}/search`, () =>
+        apiError(502, 'UPSTREAM_UNAVAILABLE', 'Piped is unreachable at https://piped.internal.example (ENOTFOUND)'),
+      ),
+    );
+    search('android');
+    expect(await screen.findByText(/music service isn't responding/)).toBeInTheDocument();
+    expect(screen.queryByText(/Piped|internal\.example|ENOTFOUND/)).not.toBeInTheDocument();
   });
 
   it('WEB-SEARCH-007 a shared ?q= link fills the search box and is removed from the address', async () => {

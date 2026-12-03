@@ -232,7 +232,7 @@ const Home = () => {
           <div className="grid gap-3 grid-cols-1 @[480px]:grid-cols-2 @[960px]:grid-cols-3">
             {isOnline && trendingLoading && tiles.length === 0
               ? Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="tile animate-pulse opacity-50 h-14 bg-s2/40" />
+                  <div key={i} className="tile animate-pulse opacity-50 h-14 bg-s4" />
                 ))
               : tiles.map((tile, i) => (
                   <Tile
@@ -242,7 +242,10 @@ const Home = () => {
                     artVariant={tile.artVariant}
                     to={tile.to}
                     thumbnail={trackArtwork(tile.track, 64)}
-                    onPlay={() => handlePlay(tile.track, tileSource)}
+                    playing={isPlaying && currentTrack?.id === tile.track.id}
+                    onPlay={() =>
+                      currentTrack?.id === tile.track.id ? togglePlay() : handlePlay(tile.track, tileSource)
+                    }
                   />
                 ))}
           </div>
@@ -339,7 +342,7 @@ const Home = () => {
             <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
               {trendingLoading && trendingCards.length === 0
                 ? Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="acard w-[160px] h-[210px] animate-pulse bg-s2/40 rounded-md flex-none" />
+                    <div key={i} className="acard w-[160px] h-[210px] animate-pulse bg-s4 rounded-md flex-none" />
                   ))
                 : trendingCards.map((card) => (
                     <Card
@@ -466,8 +469,10 @@ const PhoneHome = ({
   const resume = currentTrack ?? recent[0] ?? null;
   const progress = currentTrack && durationMs ? Math.min(1, position / durationMs) : 0;
   const gold = !isOnline || resume?.source === 'local';
-  const jumpBackIn = recent.slice(0, 4);
-  const shelf = recent.slice(4, 14);
+  // Continue listening already shows `resume`: the sections below start with the next song.
+  const rest = resume ? recent.filter((t) => t.id !== resume.id) : recent;
+  const jumpBackIn = rest.slice(0, 4);
+  const shelf = rest.slice(4, 14);
 
   return (
     <motion.div
@@ -527,7 +532,7 @@ const PhoneHome = ({
         </motion.button>
       )}
 
-      {jumpBackIn.length > 1 && (
+      {jumpBackIn.length > 0 && (
         <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
             <h2 className="text-h2 text-t1 font-semibold">Jump back in</h2>
@@ -607,7 +612,7 @@ const PhoneHome = ({
             action={retry}
           />
         ) : trendingLoading && trending.length === 0 ? (
-          Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-14 rounded-md bg-s2/40 animate-pulse" />)
+          Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-14 rounded-md bg-s4 animate-pulse" />)
         ) : (
           <div className="flex flex-col gap-0.5 -mx-2.5">
             {trending.slice(0, isOnline ? 10 : 50).map((track, i) => (

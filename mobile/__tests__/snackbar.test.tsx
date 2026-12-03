@@ -98,7 +98,7 @@ describe('Snackbar (M2)', () => {
     expect(getByText('Sub details')).toBeTruthy();
   });
 
-  it('MOB-SNACK-005 TrackMenu Play next and Add to queue trigger snackbar', () => {
+  it('MOB-SNACK-005 TrackMenu Play next and Add to queue say what happened, including when nothing changed', () => {
     const t = makeTrack({ id: 'yt:snack_1', title: 'Bohemian Rhapsody' });
     useTrackMenuStore.getState().open(t);
 
@@ -112,16 +112,36 @@ describe('Snackbar (M2)', () => {
       icon: 'list',
     });
 
-    // Add to queue
+    // It is playing now, so nothing changes, and the snackbar says so.
+    act(() => {
+      useTrackMenuStore.getState().open(t);
+    });
+    fireEvent.press(getByLabelText('Play next'));
+    expect(useSnackbarStore.getState().current).toMatchObject({
+      title: 'Already playing',
+      subtitle: 'Bohemian Rhapsody',
+    });
     act(() => {
       useTrackMenuStore.getState().open(t);
     });
     fireEvent.press(getByLabelText('Add to queue'));
     expect(useSnackbarStore.getState().current).toMatchObject({
-      title: 'Added to queue',
+      title: 'Already in queue',
       subtitle: 'Bohemian Rhapsody',
+    });
+
+    // Add to queue
+    const other = makeTrack({ id: 'yt:snack_2', title: 'Under Pressure' });
+    act(() => {
+      useTrackMenuStore.getState().open(other);
+    });
+    fireEvent.press(getByLabelText('Add to queue'));
+    expect(useSnackbarStore.getState().current).toMatchObject({
+      title: 'Added to queue',
+      subtitle: 'Under Pressure',
       icon: 'list',
     });
+    expect(usePlayerStore.getState().queue.map((q) => q.id)).toEqual(['yt:snack_1', 'yt:snack_2']);
   });
 
   it('MOB-SNACK-006 PlaylistPicker shows "Added to <name>" on success for single song and multiple songs', async () => {

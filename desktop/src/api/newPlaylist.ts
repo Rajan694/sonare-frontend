@@ -4,21 +4,39 @@ import { promptDialog } from '../store/dialogs';
 import { showToast } from '../store/toasts';
 import type { Playlist, Track } from '../types';
 
-/** Asks for a name in the app's own dialog and creates a synced playlist; null when cancelled or failed. */
+const failure = (e: unknown, fallback: string): string => (e instanceof Error && e.message) || fallback;
+
+/**
+ * Asks for a name in the app's own dialog and creates a synced playlist; null when cancelled. A
+ * failed create keeps the dialog open with the error and the name.
+ */
 export const createPlaylistWithPrompt = async (
   options: { title?: string; initialValue?: string; confirmLabel?: string } = {},
 ): Promise<Playlist | null> => {
+  const made: { playlist?: Playlist } = {};
   const name = await promptDialog({
     title: options.title ?? 'New playlist',
     label: 'Name',
     placeholder: 'My playlist',
     initialValue: options.initialValue,
     confirmLabel: options.confirmLabel ?? 'Create',
+    submit: async (text) => {
+      try {
+        made.playlist = await api.createPlaylist({ name: text, kind: 'synced' });
+        notifyPlaylistsChanged();
+        return null;
+      } catch (e) {
+        return failure(e, 'Could not create the playlist. Try again.');
+      }
+    },
   });
-  return name ? createPlaylistNamed(name) : null;
+  return name ? (made.playlist ?? null) : null;
 };
 
-/** Asks for a new name for one of the user's playlists and saves it; the new name, or null. */
+/**
+ * Asks for a new name for one of the user's playlists and saves it; the new name, or null. A
+ * failed save keeps the dialog open with the error and the typed name.
+ */
 export const renamePlaylistWithPrompt = async (playlist: { id: string; name: string }): Promise<string | null> => {
   const name = await promptDialog({
     title: 'Rename playlist',
@@ -27,21 +45,20 @@ export const renamePlaylistWithPrompt = async (playlist: { id: string; name: str
     initialValue: playlist.name,
     confirmLabel: 'Rename',
     maxLength: 100,
+    submit: async (text) => {
+      if (text === playlist.name) return null;
+      try {
+        await api.updatePlaylist(playlist.id, { name: text });
+        notifyPlaylistsChanged();
+        return null;
+      } catch (e) {
+        return failure(e, 'Could not rename the playlist. Try again.');
+      }
+    },
   });
   if (!name || name === playlist.name) return null;
-  try {
-    await api.updatePlaylist(playlist.id, { name });
-    notifyPlaylistsChanged();
-    showToast({ title: 'Playlist renamed', description: name, icon: 'check' });
-    return name;
-  } catch (e) {
-    showToast({
-      title: 'Could not rename playlist',
-      description: e instanceof Error ? e.message : undefined,
-      icon: 'info',
-    });
-    return null;
-  }
+  showToast({ title: 'Playlist renamed', description: name, icon: 'check' });
+  return name;
 };
 
 /** Creates a synced playlist; null (after a toast) when it failed. */

@@ -9,7 +9,7 @@ import { clearSession, setSession } from '../../src/api/auth';
 import { makePlayer, renderWithProviders } from '../helpers/render';
 import { API, apiError, http, HttpResponse, server, useMockServer } from '../helpers/server';
 import { makePlaylist, makeSavedPlaylist, makeTrack, page, testUser } from '../helpers/fixtures';
-import { answerPrompt, answerConfirm } from '../helpers/dialogs';
+import { answerPrompt, answerConfirm, submitPrompt } from '../helpers/dialogs';
 
 const toast = vi.hoisted(() => vi.fn());
 vi.mock('../../src/store/toasts', () => ({ showToast: toast, dismissToast: () => {}, useToasts: () => [] }));
@@ -72,7 +72,7 @@ describe('playlists page', () => {
     expect(screen.queryByText('Create and sync playlists')).not.toBeInTheDocument();
   });
 
-  it('WEB-PLAYLISTS-003 creating a playlist opens it; a failure is reported', async () => {
+  it('WEB-PLAYLISTS-003 creating a playlist opens it; a failure stays in the dialog with the name kept', async () => {
     setSession('a', 'r', testUser);
     let fail = false;
     server.use(
@@ -87,12 +87,11 @@ describe('playlists page', () => {
     await waitFor(() => expect(location()).toBe('/playlist/sonare:run'));
     fail = true;
     await user.click(screen.getByRole('button', { name: 'New playlist' }));
-    await answerPrompt(user, 'Run club');
-    await waitFor(() =>
-      expect(toast).toHaveBeenCalledWith(
-        expect.objectContaining({ title: 'Could not create playlist', description: 'Database down' }),
-      ),
-    );
+    // The dialog stays open with the error and the name, to fix or try again.
+    const dialog = await submitPrompt(user, 'Run club');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Database down');
+    expect(within(dialog).getByRole('textbox')).toHaveValue('Run club');
+    expect(location()).toBe('/playlist/sonare:run');
   });
 
   it('WEB-PLAYLISTS-004 in Offline Mode the stored own playlists are shown with device counts; no server call', async () => {
@@ -126,6 +125,24 @@ describe('playlists page', () => {
     // Playlists with no songs on device are shown dimmed.
     const gymLink = screen.getByRole('link', { name: /Gym/ });
     expect(gymLink).toHaveClass('opacity-60');
+  });
+
+  it('WEB-PLAYLISTS-006 until the lists arrive the header says loading, not a count of the pinned cards', async () => {
+    setSession('a', 'r', testUser);
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    server.use(
+      http.get(`${API}/me/playlists`, async () => {
+        await held;
+        return HttpResponse.json(page([makePlaylist({ id: 'sonare:a', name: 'Gym' })]));
+      }),
+      http.get(`${API}/me/saved-playlists`, () => HttpResponse.json(page([]))),
+    );
+    renderWithProviders(<Playlists />);
+    expect(screen.getByText('Loading playlists…')).toBeInTheDocument();
+    expect(screen.queryByText(/in your collection/)).not.toBeInTheDocument();
+    act(() => release());
+    expect(await screen.findByText('3 playlists in your collection')).toBeInTheDocument();
   });
 
   it('WEB-PLAYLISTS-005 Playlists screen pins Liked Songs first and Most played second (online user only)', async () => {
@@ -200,10 +217,32 @@ describe('playlist page', () => {
   it('WEB-PLAYLIST-001 the user\'s own playlist shows "Made by you", its length, and an Add songs link', async () => {
     own();
     const { user, location } = openPlaylist();
-    expect(await screen.findByText('Made by you · 3 songs · 10:00')).toBeInTheDocument();
+    expect(await screen.findByText('Made by you · 3 songs · 10 min')).toBeInTheDocument();
     expect(screen.getByText('Synced')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Add songs' }));
     expect(location()).toBe('/search?addTo=sonare%3Agym');
+  });
+
+  it('WEB-PLAYLIST-013 while its songs load, a playlist shows visible placeholders and its own song count', async () => {
+    setSession('a', 'r', testUser);
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    server.use(
+      http.get(`${API}/me/playlists/:id`, () =>
+        HttpResponse.json(makePlaylist({ id: 'sonare:gym', name: 'Gym', kind: 'synced', trackCount: 3 })),
+      ),
+      http.get(`${API}/me/playlists/:id/tracks`, async () => {
+        await held;
+        return HttpResponse.json(page(songs));
+      }),
+    );
+    const { container } = openPlaylist();
+    expect(await screen.findByText('Made by you · 3 songs')).toBeInTheDocument();
+    // The placeholders used a 40%-see-through near-black on black, so the page looked empty.
+    expect(container.querySelectorAll('.animate-pulse .bg-s4').length).toBeGreaterThan(0);
+    expect(container.querySelector('[class*="bg-s2/"]')).toBeNull();
+    act(() => release());
+    expect(await screen.findByText('Made by you · 3 songs · 10 min')).toBeInTheDocument();
   });
 
   it('WEB-PLAYLIST-002 a public playlist cannot be edited', async () => {
@@ -214,7 +253,7 @@ describe('playlist page', () => {
       http.get(`${API}/playlists/:id/tracks`, () => HttpResponse.json(page(songs))),
     );
     openPlaylist('yt:PL1');
-    expect(await screen.findByText('Curated playlist · 3 songs · 10:00')).toBeInTheDocument();
+    expect(await screen.findByText('Curated playlist · 3 songs · 10 min')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add songs' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Remove / })).not.toBeInTheDocument();
     expect(document.querySelector('[draggable="true"]')).toBeNull();
@@ -310,7 +349,7 @@ describe('playlist page', () => {
     expect(await screen.findByText('Playlist not found')).toBeInTheDocument();
   });
 
-  it('WEB-PLAYLIST-009 an own playlist is renamed from its menu; the page shows the new name, a failure says so', async () => {
+  it('WEB-PLAYLIST-009 an own playlist is renamed from its menu; the page shows the new name, a failure stays in the dialog', async () => {
     own();
     let name = 'Gym';
     const sent: unknown[] = [];
@@ -339,12 +378,10 @@ describe('playlist page', () => {
     fail = true;
     await user.click(screen.getAllByRole('button', { name: 'More options' })[0]);
     await user.click(within(screen.getByRole('menu')).getByRole('button', { name: 'Rename playlist…' }));
-    await answerPrompt(user, 'Arms');
-    await waitFor(() =>
-      expect(toast).toHaveBeenCalledWith(
-        expect.objectContaining({ title: 'Could not rename playlist', description: 'Database down' }),
-      ),
-    );
+    // The dialog stays open with the error and the typed name, to fix or try again.
+    const dialog = await submitPrompt(user, 'Arms');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Database down');
+    expect(within(dialog).getByRole('textbox')).toHaveValue('Arms');
     expect(screen.getByText('Leg day', { selector: '.text-display-m' })).toBeInTheDocument();
   });
 

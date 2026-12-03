@@ -49,6 +49,17 @@ export const catalogArtwork = (
   return `/api/v1/tracks/${track.id}/artwork${size ? `?size=${size}` : ''}`;
 };
 
+/**
+ * A playlist's cover, which follows its first song. The change date in the URL fetches it again
+ * after an edit: an empty playlist's 404 was never retried once songs were added.
+ */
+export const playlistArtwork = (
+  playlist: { id: string; thumbnail?: string; updatedAt?: number },
+  size: 64 | 140 | 300,
+): string =>
+  playlist.thumbnail ||
+  `/api/v1/playlists/${playlist.id}/artwork?size=${size}${playlist.updatedAt ? `&v=${playlist.updatedAt}` : ''}`;
+
 export const resolveArtworkUrl = (url?: string | null, targetSize?: number): string | undefined => {
   if (!url) return undefined;
   if (url.startsWith('file://')) return url;

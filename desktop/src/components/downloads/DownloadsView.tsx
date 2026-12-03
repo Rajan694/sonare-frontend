@@ -200,7 +200,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
       {!ready ? (
         <div className="flex flex-col gap-3 animate-pulse">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="surf2 h-16 rounded-xl bg-s2/40" />
+            <div key={i} className="surf2 h-16 rounded-xl bg-s4" />
           ))}
         </div>
       ) : items.length === 0 ? (

@@ -407,6 +407,24 @@ svg.ic {
   font-size: 12px;
 }
 
+/* Touch screens: small icon buttons and chips keep their look but take a 44 px tap. An
+   invisible ::after reaches past their edges (never inside: 100% - 44px is clamped at 0). A
+   mouse keeps the exact shapes, so the Linux window and desktop browsers don't change. */
+@media (pointer: coarse) {
+  .ib:not(.absolute, .fixed, .sticky),
+  .chip:not(.absolute, .fixed, .sticky),
+  .btn-sm:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+  .ib::after,
+  .chip::after,
+  .btn-sm::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
 .bg-local {
   background: var(--goldbg2);
   color: var(--gold);

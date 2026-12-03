@@ -21,6 +21,16 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
   // Stays mounted until the close animation settles. Tracked in state because reading
   // translateY.value during render is not reactive (and Reanimated warns about it).
   const [mounted, setMounted] = React.useState(visible);
+  // The latest `visible`, for callbacks that outlive the render that made them.
+  const visibleRef = React.useRef(visible);
+  visibleRef.current = visible;
+
+  // Unmounts once a close ends, whether its spring finished or was interrupted (a drag
+  // still in progress cancels it). Skipped if the sheet was reopened in the meantime.
+  // Waiting for `finished` alone left an invisible Modal that swallowed every touch.
+  const finishClose = React.useCallback(() => {
+    if (!visibleRef.current) setMounted(false);
+  }, []);
 
   React.useEffect(() => {
     if (visible) {
@@ -28,25 +38,26 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
       translateY.value = withSpring(0, SPRING_CONFIG);
       opacity.value = withTiming(0.6, { duration: 250 });
     } else {
-      translateY.value = withSpring(SCREEN_HEIGHT, SPRING_CONFIG, (finished) => {
-        if (finished) runOnJS(setMounted)(false);
+      translateY.value = withSpring(SCREEN_HEIGHT, SPRING_CONFIG, () => {
+        runOnJS(finishClose)();
       });
       opacity.value = withTiming(0, { duration: 250 });
     }
-  }, [visible, translateY, opacity, SCREEN_HEIGHT]);
+  }, [visible, translateY, opacity, SCREEN_HEIGHT, finishClose]);
 
   const onGestureEvent = (event: PanGestureHandlerGestureEvent) => {
+    // Once closing, the close spring owns translateY.
+    if (!visibleRef.current) return;
     if (event.nativeEvent.translationY > 0) {
       translateY.value = event.nativeEvent.translationY;
     }
   };
 
   const onGestureEnd = (event: PanGestureHandlerGestureEvent) => {
+    if (!visibleRef.current) return;
     if (event.nativeEvent.translationY > 100 || event.nativeEvent.velocityY > 500) {
-      translateY.value = withSpring(SCREEN_HEIGHT, SPRING_CONFIG, () => {
-        runOnJS(onClose)();
-      });
-      opacity.value = withTiming(0, { duration: 250 });
+      // The parent flips `visible`, and the effect above animates out and unmounts.
+      onClose();
     } else {
       translateY.value = withSpring(0, SPRING_CONFIG);
     }
@@ -86,7 +97,7 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
           {/* Rises above the keyboard when one of its fields is focused (the Modal draws
               edge-to-edge, so the window doesn't resize for it). */}
           <KeyboardAvoidingView behavior="padding">
-            <PanGestureHandler onGestureEvent={onGestureEvent as any} onEnded={onGestureEnd as any}>
+            <PanGestureHandler enabled={visible} onGestureEvent={onGestureEvent as any} onEnded={onGestureEnd as any}>
               <SheetComponent
                 style={[sheetStyle, { maxHeight: SCREEN_HEIGHT * 0.9 }]}
                 className="bg-s1 rounded-t-3xl pt-2 pb-8 border-t border-ln mt-24"

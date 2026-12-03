@@ -1,4 +1,5 @@
 import { serverFetch } from './serverFetch';
+import { REQUEST_TIMEOUT_MS } from '../../../shared/net/serverWake';
 import { API_BASE, getAccessToken, onAuthChange, refreshAccessToken } from './auth';
 import { CLIENT } from '../lib/caps';
 import { getInstallId } from '../lib/installId';
@@ -81,10 +82,12 @@ export const onAiUnavailable = (listener: () => void): void => {
 interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined | null>;
   skipAuth?: boolean;
+  /** Overrides serverFetch's limit: AI answers can take longer than a stalled request. */
+  timeoutMs?: number;
 }
 
 const request = async <T>(path: string, options: RequestOptions = {}): Promise<T> => {
-  const { params, skipAuth, ...init } = options;
+  const { params, skipAuth, timeoutMs, ...init } = options;
 
   const url = new URL(path.startsWith('http') ? path : `${API_BASE}${path}`);
   if (params) {
@@ -109,20 +112,28 @@ const request = async <T>(path: string, options: RequestOptions = {}): Promise<T
     }
   }
 
-  let res = await serverFetch(url.toString(), {
-    ...init,
-    headers,
-  });
+  let res = await serverFetch(
+    url.toString(),
+    {
+      ...init,
+      headers,
+    },
+    timeoutMs,
+  );
 
   // Handle 401 with one-time token refresh and retry
   if (res.status === 401 && !skipAuth) {
     const newToken = await refreshAccessToken();
     if (newToken) {
       headers.set('Authorization', `Bearer ${newToken}`);
-      res = await serverFetch(url.toString(), {
-        ...init,
-        headers,
-      });
+      res = await serverFetch(
+        url.toString(),
+        {
+          ...init,
+          headers,
+        },
+        timeoutMs,
+      );
     }
   }
 
@@ -498,16 +509,21 @@ export const api = {
   },
 
   // AI (forReference/ai-briefs/CONTRACT.md in the root repo). The AI names songs; songSearch finds them.
+  // A model can take a while to answer, so these keep the long limit.
   aiYouMayLike() {
-    return request<AiYouMayLike>('/me/ai/you-may-like');
+    return request<AiYouMayLike>('/me/ai/you-may-like', { timeoutMs: REQUEST_TIMEOUT_MS });
   },
 
   aiSearchPlan(q: string) {
-    return request<AiSearchPlan>('/ai/search', { params: { q } });
+    return request<AiSearchPlan>('/ai/search', { params: { q }, timeoutMs: REQUEST_TIMEOUT_MS });
   },
 
   aiPlaylistDraft(body: { prompt: string; count: number }) {
-    return request<AiPlaylistDraft>('/me/ai/playlist', { method: 'POST', body: JSON.stringify(body) });
+    return request<AiPlaylistDraft>('/me/ai/playlist', {
+      method: 'POST',
+      body: JSON.stringify(body),
+      timeoutMs: REQUEST_TIMEOUT_MS,
+    });
   },
 
   /** Signed in or not; the token goes along when there is one. */
@@ -515,6 +531,7 @@ export const api = {
     return request<AiTitleFixes>('/ai/titles', {
       method: 'POST',
       body: JSON.stringify({ items, ...(options.wait ? { wait: true } : {}) }),
+      timeoutMs: REQUEST_TIMEOUT_MS,
     });
   },
 

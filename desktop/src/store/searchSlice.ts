@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { api } from '../api/api';
+import { api, loadErrorMessage } from '../api/api';
 import { addRecentSearch, removeRecentSearch } from '../../../shared/search/recentSearches';
 import type { Album, Artist, Playlist, Track } from '../types';
 
@@ -51,10 +51,15 @@ interface SearchPage {
   nextCursor: string | null;
 }
 
+/** A failed search says what went wrong in words a listener can use, not the backend's raw upstream error. */
+const searchFailed = (err: unknown): never => {
+  throw new Error(loadErrorMessage(err));
+};
+
 export const runSearch = createAsyncThunk<SearchPage, { query: string; type: SearchType }>(
   'search/run',
   async ({ query, type }) => {
-    const page = await api.search(query.trim(), type);
+    const page = await api.search(query.trim(), type).catch(searchFailed);
     return { items: page.items, nextCursor: page.meta?.nextCursor ?? null };
   },
   {
@@ -73,7 +78,7 @@ export const loadMoreSearch = createAsyncThunk<SearchPage, { query: string; type
   async ({ query, type }, { getState }) => {
     const { nextCursor } = (getState() as { search: SearchState }).search;
     if (!nextCursor) return { items: [], nextCursor: null };
-    const page = await api.search(query.trim(), type, nextCursor);
+    const page = await api.search(query.trim(), type, nextCursor).catch(searchFailed);
     return { items: page.items, nextCursor: page.meta?.nextCursor ?? null };
   },
 );

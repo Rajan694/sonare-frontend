@@ -4,9 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MotionGlobalConfig } from 'motion/react';
 import {
   ASLEEP_AFTER_MS,
+  AWAKE_REQUEST_TIMEOUT_MS,
+  REQUEST_TIMEOUT_MS,
   SLOW_REQUEST_MS,
   ServerTimeoutError,
   isServerWaking,
+  requestTimeoutMs,
   resetServerWake,
   trackServerRequest,
 } from '../../../shared/net/serverWake';
@@ -88,6 +91,17 @@ describe('server waking up', () => {
     const cancelled = serverFetch('http://localhost/api/v1/genres', { signal: controller.signal });
     controller.abort();
     await expect(cancelled).rejects.toHaveProperty('name', 'AbortError');
+  });
+
+  it('WEB-WAKE-005 once the server answered, a stalled request gives up after the shorter limit', async () => {
+    let now = 1_000_000;
+    const clock = () => now;
+    expect(requestTimeoutMs(clock)).toBe(REQUEST_TIMEOUT_MS);
+    await trackServerRequest(() => Promise.resolve('ok'), clock);
+    expect(requestTimeoutMs(clock)).toBe(AWAKE_REQUEST_TIMEOUT_MS);
+    // Long enough for Render to put it back to sleep: room to wake it again.
+    now += ASLEEP_AFTER_MS + 1;
+    expect(requestTimeoutMs(clock)).toBe(REQUEST_TIMEOUT_MS);
   });
 
   it('WEB-WAKE-004 the notice shows while the server wakes up and goes away after', async () => {

@@ -20,14 +20,14 @@ import { showToast } from '../store/toasts';
 import { openTrackMenu } from '../components/music/TrackMenu';
 import DownloadButton from '../components/music/DownloadButton';
 import SongRow, { SongTableHeader } from '../components/music/SongRow';
-import Artwork from '../components/music/Artwork';
+import Artwork, { playlistArtwork } from '../components/music/Artwork';
 import Button, { IconButton } from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
 import LoadMore from '../components/ui/LoadMore';
 import { EmptyState } from '../components/ui/EmptyState';
 import { staggerContainer } from '../lib/motion';
 import { cn } from '../lib/cn';
-import { formatDuration } from '../lib/format';
+import { listMs, roughDuration } from '../../../shared/player/queueTime';
 import type { Track } from '../types';
 
 const PlaylistDetail = () => {
@@ -160,11 +160,11 @@ const PlaylistDetail = () => {
     return (
       <div className="flex flex-col p-8 gap-6 animate-pulse">
         <div className="flex items-end gap-6 pb-6">
-          <div className="w-[184px] h-[184px] bg-s2/40 rounded-xl" />
+          <div className="w-[184px] h-[184px] bg-s4 rounded-xl" />
           <div className="flex flex-col gap-4 grow">
-            <div className="h-4 bg-s2/40 rounded w-20" />
-            <div className="h-10 bg-s2/40 rounded w-1/2" />
-            <div className="h-4 bg-s2/40 rounded w-1/3" />
+            <div className="h-4 bg-s4 rounded w-20" />
+            <div className="h-10 bg-s4 rounded w-1/2" />
+            <div className="h-4 bg-s4 rounded w-1/3" />
           </div>
         </div>
       </div>
@@ -180,8 +180,11 @@ const PlaylistDetail = () => {
   }
 
   const displayName = info.name;
-  const totalDurationMs = tracks.reduce((acc, t) => acc + (t.durationMs || 0), 0);
-  const durationStr = totalDurationMs > 0 ? formatDuration(totalDurationMs) : null;
+  // The same "3 h 9 min" as the queue and the Android app.
+  const totalDurationMs = listMs(tracks);
+  const durationStr = totalDurationMs > 0 ? roughDuration(totalDurationMs) : null;
+  // While the songs load, the playlist's own count stands in (it said "0 songs" until then).
+  const songCount = tracksLoading && tracks.length === 0 ? info.trackCount : tracks.length;
 
   return (
     <div className="@container flex flex-col overflow-auto h-full relative">
@@ -194,7 +197,11 @@ const PlaylistDetail = () => {
       {/* Hero Header */}
       <div className="relative flex flex-col @[480px]:flex-row @[480px]:items-end gap-6 p-6 @[480px]:p-8 pb-6">
         <Artwork
-          src={info.thumbnail || (id ? `/api/v1/playlists/${id}/artwork?size=300` : undefined)}
+          src={
+            id
+              ? playlistArtwork({ id, thumbnail: info.thumbnail, updatedAt: playlist?.updatedAt }, 300)
+              : info.thumbnail
+          }
           alt={displayName}
           variant="a1"
           size={184}
@@ -209,7 +216,7 @@ const PlaylistDetail = () => {
           <h1 className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{displayName}</h1>
           <span className="text-body-m text-t2 truncate">
             {isOwn ? 'Made by you' : 'Curated playlist'}
-            {` · ${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`}
+            {songCount != null && ` · ${songCount} ${songCount === 1 ? 'song' : 'songs'}`}
             {durationStr ? ` · ${durationStr}` : ''}
           </span>
           {needsInternet > 0 && (
@@ -289,7 +296,7 @@ const PlaylistDetail = () => {
         {tracksLoading ? (
           <div className="flex flex-col gap-2 animate-pulse pt-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="srow h-14 bg-s2/30 rounded" />
+              <div key={i} className="h-14 rounded-[10px] bg-s4" />
             ))}
           </div>
         ) : tracks.length === 0 ? (

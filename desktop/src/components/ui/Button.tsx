@@ -19,7 +19,8 @@ const variantClasses = {
 };
 
 const sizeClasses = {
-  sm: 'h-8 px-[14px] text-[13px]',
+  // btn-sm draws the same pill; it's here for its 44 px touch area (sonare.css, pointer: coarse).
+  sm: 'btn-sm h-8 px-[14px] text-[13px]',
   md: 'h-10 px-[18px] text-[14px]',
   lg: 'h-12 px-[24px] text-[15px]',
 };

@@ -6,6 +6,7 @@
   "port": 47823,
   "documentRoot": "/resources/",
   "url": "/",
+  "singlePageServe": true,
   "enableServer": true,
   "enableNativeAPI": true,
   "tokenSecurity": "one-time",

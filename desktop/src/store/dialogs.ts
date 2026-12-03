@@ -16,6 +16,11 @@ export interface PromptOptions {
   initialValue?: string;
   confirmLabel?: string;
   maxLength?: number;
+  /**
+   * Saves the text while the dialog stays open. A message it returns (or an error it throws) is
+   * shown under the field and the text is kept; null closes the dialog.
+   */
+  submit?: (text: string) => Promise<string | null>;
 }
 
 export interface ConfirmOptions {
@@ -72,11 +77,15 @@ export const cancelOpenDialog = (): void => {
 export const promptDialog = (options: PromptOptions): Promise<string | null> => {
   cancelCurrent();
   return new Promise((resolve) => {
+    let done = false;
     set({
       id: nextId++,
       kind: 'prompt',
       options,
+      // Once only: a save that finishes after the dialog was cancelled mustn't close the next one.
       resolve: (value) => {
+        if (done) return;
+        done = true;
         set(null);
         const text = value?.trim();
         resolve(text ? text : null);

@@ -36,6 +36,9 @@ export const PlaylistsScreen = () => {
   const playlists = useLibraryStore((state) => state.playlists);
   const [error, setError] = useState<Error | null>(null);
   const [creating, setCreating] = useState(false);
+  // A failed create is said in the sheet, which keeps the name: the page's list is still fine.
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const aiEnabled = useAiEnabled();
   const [name, setName] = useState('');
@@ -72,19 +75,31 @@ export const PlaylistsScreen = () => {
       .then(() => setError(null), setError);
     reloadSavedPlaylists();
   }, [reloadSavedPlaylists]);
-  const startCreating = () => requireAccount('Create a free account to make playlists.', () => setCreating(true));
+  const startCreating = () =>
+    requireAccount('Create a free account to make playlists.', () => {
+      setCreateError(null);
+      setCreating(true);
+    });
   useFocusEffect(reload);
 
   // Submitting from the keyboard passes the field's text: state can lag the last keystrokes.
   const create = async (text: string = name) => {
-    if (!text.trim()) return;
+    if (!text.trim() || saving) return;
+    setSaving(true);
+    setCreateError(null);
     try {
       const playlist = await useLibraryStore.getState().createPlaylist(text.trim());
       setCreating(false);
       setName('');
       navigation.navigate('Playlist', { id: playlist.id });
     } catch (e: any) {
-      setError(e);
+      setCreateError(
+        e?.message === 'Network request failed'
+          ? "Can't reach the Sonare server. Try again."
+          : e?.message || 'Could not create the playlist. Try again.',
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -96,7 +111,10 @@ export const PlaylistsScreen = () => {
   const playableCount = (playlist: Playlist) =>
     playablePlaylistTracks(savedTracks[playlist.id] ?? [], phoneTracks).playable.length;
   const lists = online ? playlists : savedPlaylists;
-  const favouriteCount = useLibraryStore((state) => Object.keys(state.favouriteIds).length);
+  const favouriteIds = useLibraryStore((state) => state.favouriteIds);
+  const favouriteCount = Object.keys(favouriteIds).length;
+  // Offline, Liked Songs counts what is on this phone, like every playlist under it.
+  const likedOnPhone = online ? 0 : phoneTracks.filter((t) => favouriteIds[t.id]).length;
   const showLiked = signedIn;
   const showMostPlayed = signedIn && online;
 
@@ -148,7 +166,13 @@ export const PlaylistsScreen = () => {
                     <Text className="text-tm font-medium text-t1 truncate" numberOfLines={1}>
                       Liked Songs
                     </Text>
-                    <Text className="text-bs text-t2">{songCount(favouriteCount)}</Text>
+                    <Text className="text-bs text-t2">
+                      {online
+                        ? songCount(favouriteCount)
+                        : likedOnPhone === 0
+                          ? 'No songs on this phone'
+                          : `${likedOnPhone} of ${favouriteCount} songs on this phone`}
+                    </Text>
                   </View>
                 </Pressable>
               )}
@@ -302,13 +326,22 @@ export const PlaylistsScreen = () => {
           <Field
             placeholder="Playlist name"
             value={name}
-            onChangeText={setName}
+            onChangeText={(v) => {
+              setName(v);
+              setCreateError(null);
+            }}
+            maxLength={100}
             autoFocus
             onSubmitEditing={(e) => create(e.nativeEvent.text)}
             returnKeyType="done"
             accessibilityLabel="Playlist name"
           />
-          <Button variant="accent" onPress={() => create()} disabled={!name.trim()}>
+          {createError && (
+            <Text className="text-red text-bs" accessibilityRole="alert">
+              {createError}
+            </Text>
+          )}
+          <Button variant="accent" onPress={() => create()} disabled={!name.trim() || saving}>
             Create
           </Button>
         </View>

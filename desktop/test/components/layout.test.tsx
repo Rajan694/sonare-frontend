@@ -20,7 +20,7 @@ import * as player from '../../src/audio/player';
 import { makePlayer, makeStore, renderWithProviders } from '../helpers/render';
 import { API, apiError, http, HttpResponse, server, useMockServer } from '../helpers/server';
 import { makePlaylist, makeSavedPlaylist, makeTrack, page, testUser } from '../helpers/fixtures';
-import { answerPrompt, answerConfirm } from '../helpers/dialogs';
+import { answerPrompt, answerConfirm, dialogGone, submitPrompt } from '../helpers/dialogs';
 
 const dl = vi.hoisted(() => ({ active: 0 }));
 vi.mock('../../src/storage/downloads', () => ({
@@ -379,7 +379,7 @@ describe('sidebar', () => {
     expect(await screen.findByText('No playlists created')).toBeInTheDocument();
   });
 
-  it('WEB-LAYOUT-016 creating a playlist names it, opens it, and reports a failure', async () => {
+  it('WEB-LAYOUT-016 creating a playlist names it and opens it; a failure stays in the dialog to fix or try again', async () => {
     setSession('a', 'r', testUser);
     let body: unknown;
     let posts = 0;
@@ -403,12 +403,20 @@ describe('sidebar', () => {
     await waitFor(() => expect(location()).toBe('/playlist/sonare:new'));
     expect(body).toEqual({ name: 'Focus', kind: 'synced' });
 
+    // A failed create keeps the dialog open with the error and the name.
     server.use(http.post(`${API}/me/playlists`, () => apiError(500, 'X', 'Database down')));
     await user.click(screen.getByRole('button', { name: 'New playlist' }));
-    await answerPrompt(user, 'Again');
-    expect(
-      await within(screen.getByRole('list', { name: 'toasts' })).findByText('Could not create playlist'),
-    ).toBeInTheDocument();
+    const failed = await submitPrompt(user, 'Again');
+    expect(await within(failed).findByRole('alert')).toHaveTextContent('Database down');
+    expect(within(failed).getByRole('textbox')).toHaveValue('Again');
+    expect(within(failed).getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+    // Editing the name clears the error; trying again from the same dialog creates it.
+    await user.type(within(failed).getByRole('textbox'), '!');
+    expect(within(failed).queryByRole('alert')).not.toBeInTheDocument();
+    server.use(http.post(`${API}/me/playlists`, () => HttpResponse.json(makePlaylist({ id: 'sonare:again' }))));
+    await user.keyboard('{Enter}');
+    await dialogGone();
+    expect(location()).toBe('/playlist/sonare:again');
 
     // A blank name can't be submitted; cancelling creates nothing.
     await user.click(screen.getByRole('button', { name: 'New playlist' }));

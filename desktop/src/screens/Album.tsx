@@ -15,7 +15,7 @@ import Icon from '../components/ui/Icon';
 import LoadMore from '../components/ui/LoadMore';
 import { EmptyState } from '../components/ui/EmptyState';
 import { staggerContainer } from '../lib/motion';
-import { formatDuration } from '../lib/format';
+import { listMs, roughDuration } from '../../../shared/player/queueTime';
 import type { Track } from '../types';
 
 const Album = () => {
@@ -69,11 +69,11 @@ const Album = () => {
     return (
       <div className="flex flex-col p-8 gap-6 animate-pulse">
         <div className="flex items-end gap-6 pb-6">
-          <div className="w-[200px] h-[200px] bg-s2/40 rounded-xl" />
+          <div className="w-[200px] h-[200px] bg-s4 rounded-xl" />
           <div className="flex flex-col gap-4 grow">
-            <div className="h-4 bg-s2/40 rounded w-20" />
-            <div className="h-10 bg-s2/40 rounded w-1/2" />
-            <div className="h-4 bg-s2/40 rounded w-1/3" />
+            <div className="h-4 bg-s4 rounded w-20" />
+            <div className="h-10 bg-s4 rounded w-1/2" />
+            <div className="h-4 bg-s4 rounded w-1/3" />
           </div>
         </div>
       </div>
@@ -97,8 +97,9 @@ const Album = () => {
     );
   }
 
-  const totalDurationMs = tracks.reduce((acc, t) => acc + (t.durationMs || 0), 0);
-  const durationStr = totalDurationMs > 0 ? formatDuration(totalDurationMs) : null;
+  // The same "3 h 9 min" as the queue and the Android app.
+  const totalDurationMs = listMs(tracks);
+  const durationStr = totalDurationMs > 0 ? roughDuration(totalDurationMs) : null;
 
   const isLocalAlbum = album.source === 'local' || tracks.every((t) => t.source === 'local');
 
@@ -197,7 +198,7 @@ const Album = () => {
         {tracksLoading ? (
           <div className="flex flex-col gap-2 animate-pulse pt-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="srow h-14 bg-s2/30 rounded" />
+              <div key={i} className="h-14 rounded-[10px] bg-s4" />
             ))}
           </div>
         ) : (

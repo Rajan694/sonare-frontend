@@ -20,6 +20,7 @@ import { useLibraryStore } from '../store/library';
 import { DOWNLOADS_FOLDER, musicFolders, useLocalMusicStore, usePhoneTracks } from '../store/localMusic';
 import { useOfflinePlaylistsStore } from '../store/offlinePlaylists';
 import { useRecentSearchesStore } from '../store/recentSearches';
+import { SEARCH_MAX_LENGTH } from '../../../shared/search/recentSearches';
 import { useCollectionMenuStore } from '../store/collectionMenu';
 import { api } from '../data/api';
 import { artworkUrl } from '../data/config';
@@ -389,12 +390,14 @@ export const SearchScreen = () => {
           />
         }
         right={
-          online && connected ? (
+          online ? (
             <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-accbg">
               <View className="w-1.5 h-1.5 rounded-full bg-acc" />
               <Text className="text-ls font-semibold text-acc">ONLINE</Text>
             </View>
-          ) : online ? (
+          ) : modeOnline ? (
+            // Online mode with no connection: the same words as Settings and the web build. It
+            // read OFFLINE here (`online` already includes the connection), beside an "Online" toggle.
             <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-goldbg">
               <View className="w-1.5 h-1.5 rounded-full bg-gold" />
               <Text className="text-ls font-semibold text-gold">NO INTERNET</Text>
@@ -415,6 +418,7 @@ export const SearchScreen = () => {
             icon={<Icon name="search" size={18} color="#7E7E8C" />}
             placeholder={online ? 'Search all music' : 'Search music on this device'}
             value={query}
+            maxLength={SEARCH_MAX_LENGTH}
             onChangeText={(v) => {
               setQuery(v);
               setSuggesting(true);

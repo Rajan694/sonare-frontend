@@ -306,12 +306,16 @@ describe('editing the queue', () => {
     expect(current()).toBe('yt:b');
   });
 
-  it('WEB-QUEUE-016 play next moves a song that is already queued instead of duplicating it', () => {
+  it('WEB-QUEUE-016 play next moves a song that is already queued instead of duplicating it; the playing song says Already playing', () => {
+    const toasts = renderHook(() => useToasts());
     run(() => store().playNext(a));
     expect(ids()).toEqual(['yt:b', 'yt:a', 'yt:c']);
     expect(current()).toBe('yt:b');
+    expect(toasts.result.current.at(-1)).toMatchObject({ title: 'Playing next', description: a.title });
+    // The playing song stays where it is, and the toast doesn't claim otherwise.
     run(() => store().playNext(b));
     expect(ids()).toEqual(['yt:b', 'yt:a', 'yt:c']);
+    expect(toasts.result.current.at(-1)).toMatchObject({ title: 'Already playing', description: b.title });
   });
 
   it('WEB-QUEUE-017 add to queue appends new songs and skips ones already there', () => {
@@ -464,6 +468,27 @@ describe('what the app does by itself, and the way back', () => {
     expect(current()).toBe('yt:a');
     expect(store().state.playingFrom).toEqual({ kind: 'Album', name: 'First' });
     expect(player.playTrackId).toHaveBeenLastCalledWith('yt:a', true, 42_000);
+  });
+
+  it('WEB-QUEUE-037 Clear says how many songs went, and Undo puts them back after the playing song', () => {
+    run(() => store().playTrack(a, [a, b, c]));
+    run(() => store().clearUpcoming());
+    expect(ids()).toEqual(['yt:a']);
+    const toast = lastToast()!;
+    expect(toast).toMatchObject({ title: 'Queue cleared', description: '2 songs removed' });
+    // Something queued since stays, after the songs that come back.
+    run(() => store().enqueue([d]));
+    run(() => toast.action!.onClick());
+    expect(ids()).toEqual(['yt:a', 'yt:b', 'yt:c', 'yt:d']);
+    expect(current()).toBe('yt:a');
+
+    // Once another song has started, Undo leaves the queue alone.
+    run(() => store().clearUpcoming());
+    const late = lastToast()!.action!.onClick;
+    run(() => store().playTrack(b));
+    const now = ids();
+    run(() => late());
+    expect(ids()).toEqual(now);
   });
 
   it('WEB-QUEUE-033 no Undo for another song of the same list, and none once another song has started', () => {

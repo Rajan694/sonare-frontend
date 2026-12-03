@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { cn } from '../../lib/cn';
 import { useModeStore } from '../../store/modeContext';
@@ -32,6 +32,7 @@ export const addCurrentToPlaylist = (track: Track): void => {
 const BottomPlayer = () => {
   const dispatch = useAppDispatch();
   const queueOpen = useAppSelector((s) => s.ui.queueOpen);
+  const { pathname } = useLocation();
   const { mode } = useModeStore();
   const {
     state,
@@ -101,7 +102,7 @@ const BottomPlayer = () => {
         </Link>
         <span className="flex items-center gap-0.5 flex-none">
           {playbackError && (
-            <IconButton icon="sync" label="Retry playback" size={32} onClick={() => void player.retry()} />
+            <IconButton icon="sync" label="Retry playback" size={32} onClick={() => player.retry().catch(() => {})} />
           )}
           <IconButton
             icon="heart"
@@ -111,15 +112,16 @@ const BottomPlayer = () => {
             onClick={toggleFavourite}
             className="hidden min-[900px]:inline-flex"
           />
+          {/* Under 1280 px these wait in Now Playing (the heart under 900 px), so the song's title
+              keeps room to be read: at 1100 px it was down to about 68 px. */}
           <IconButton
             icon="playlist-add"
             label="Add to playlist"
             size={32}
             onClick={() => addCurrentToPlaylist(currentTrack)}
-            className="hidden min-[900px]:inline-flex"
+            className="hidden min-[1280px]:inline-flex"
           />
-          {/* Under 900 px these wait in Now Playing, so the song's title keeps room to be read. */}
-          <TrackDownloadButton track={currentTrack} size={32} className="hidden min-[900px]:inline-flex" />
+          <TrackDownloadButton track={currentTrack} size={32} className="hidden min-[1280px]:inline-flex" />
         </span>
       </div>
 
@@ -142,7 +144,11 @@ const BottomPlayer = () => {
             onClick={togglePlay}
             disabled={isLoading}
           >
-            <Icon name={isPlaying ? 'pause' : 'play'} size={18} />
+            <Icon
+              name={isLoading ? 'loader' : isPlaying ? 'pause' : 'play'}
+              size={18}
+              className={cn(isLoading && 'animate-spin')}
+            />
           </button>
           <SeekButton direction="forward" size={32} />
           <IconButton icon="skip-forward" label="Next track" kbd="→→" size={32} onClick={next} />
@@ -174,7 +180,11 @@ const BottomPlayer = () => {
       </div>
 
       <div className="flex items-center gap-0.5 sm:gap-1 flex-1 basis-0 min-w-max justify-end">
-        <LyricsButton track={currentTrack} className="ib ib-32 hidden min-[900px]:inline-flex" iconSize={16} />
+        <LyricsButton
+          track={currentTrack}
+          className={cn('ib ib-32 hidden min-[900px]:inline-flex', pathname === '/lyrics' && 'text-acc bg-accbg')}
+          iconSize={16}
+        />
         <button
           className={cn('ib ib-32', queueOpen && 'text-acc bg-accbg')}
           aria-label="Queue"
@@ -186,7 +196,7 @@ const BottomPlayer = () => {
         </button>
         <Link
           to="/equalizer"
-          className="ib ib-32 hidden min-[900px]:inline-flex"
+          className={cn('ib ib-32 hidden min-[900px]:inline-flex', pathname === '/equalizer' && 'text-acc bg-accbg')}
           aria-label="Equalizer"
           data-tip="Equalizer"
         >
@@ -205,12 +215,13 @@ const BottomPlayer = () => {
             value={volume * 100}
             variant={isOffline ? 'gold' : 'acc'}
             ariaLabel="Volume"
+            valueText={`${Math.round(volume * 100)}%`}
             onChange={(v) => setVolume(v / 100)}
             className="w-full"
           />
         </div>
         <Link to="/now-playing" className="ib ib-32" aria-label="Full screen player" data-tip="Full screen player">
-          <Icon name="minimize" size={16} />
+          <Icon name="maximize" size={16} />
         </Link>
       </div>
     </footer>

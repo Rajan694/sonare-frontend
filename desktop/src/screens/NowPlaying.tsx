@@ -227,7 +227,7 @@ const NowPlaying = () => {
               {playbackError && (
                 <div className="flex items-center gap-2 mt-1" role="alert">
                   <span className="text-body-m text-red">{playbackError}</span>
-                  <button className="btn btn-out btn-sm" onClick={() => void player.retry()}>
+                  <button className="btn btn-out btn-sm" onClick={() => player.retry().catch(() => {})}>
                     Retry
                   </button>
                 </div>

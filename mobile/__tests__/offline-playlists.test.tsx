@@ -194,8 +194,8 @@ describe('Offline playlists on screen', () => {
     const { getByText, getAllByText, getByLabelText, queryByLabelText } = render(<PlaylistsScreen />);
 
     expect(getByText('1 of 12 songs on this phone')).toBeTruthy();
-    // A playlist with nothing on the phone still shows, dimmed.
-    expect(getByText('No songs on this phone')).toBeTruthy();
+    // A playlist with nothing on the phone still shows, dimmed. Liked Songs counts the same way, and none are liked.
+    expect(getAllByText('No songs on this phone')).toHaveLength(2);
     expect(getByLabelText('Run').props.className).toContain('opacity-60');
     expect(getByLabelText('Gym').props.className).not.toContain('opacity-60');
     // Offline there is nothing to create, rename or delete.

@@ -514,9 +514,12 @@ const playWhileDownloading = async (
     if (!live || live.from > filled) return;
     let chunk: Uint8Array;
     try {
-      chunk = new Uint8Array(await filesystem.readBinaryFile(live.path, { pos: filled - live.from }));
+      const pos = filled - live.from;
+      const liveSize = (await filesystem.getStats(live.path)).size;
+      if (liveSize <= pos) return; // No further than what's been read.
+      chunk = new Uint8Array(await filesystem.readBinaryFile(live.path, { pos, size: liveSize - pos }));
     } catch {
-      return; // Not started yet, or no further than what's been read.
+      return; // Not started yet.
     }
     // Appended (and the file reused for the next range) meanwhile: those bytes come from the file next time.
     if (downloadChunkUnderWay(path)?.gen !== live.gen) return;

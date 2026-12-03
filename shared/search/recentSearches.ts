@@ -1,3 +1,6 @@
+/** The longest search the backend accepts (catalog.routes.ts): the fields stop typing there. */
+export const SEARCH_MAX_LENGTH = 200;
+
 /** How many recent queries each app keeps (Android and desktop share this logic). */
 export const MAX_RECENT_SEARCHES = 10;
 

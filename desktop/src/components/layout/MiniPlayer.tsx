@@ -11,11 +11,12 @@ import { IconButton } from '../ui/Button';
 import { SourceGlyph } from '../ui/SourceGlyph';
 import Artwork, { trackArtwork } from '../music/Artwork';
 import { playsFrom, useLocalLibrary } from '../../storage/local';
+import * as player from '../../audio/player';
 
 const MiniPlayer = () => {
   const navigate = useNavigate();
   const { mode } = useModeStore();
-  const { currentTrack, isPlaying, isLoading, durationMs, togglePlay, next } = usePlayerStore();
+  const { currentTrack, isPlaying, isLoading, playbackError, durationMs, togglePlay, next } = usePlayerStore();
   const positionMs = usePlaybackPosition();
 
   const isOffline = mode === 'offline';
@@ -57,25 +58,39 @@ const MiniPlayer = () => {
             <span className="text-title-m text-t1 truncate">{currentTrack.title}</span>
             <SourceGlyph source={playsFrom(currentTrack, local)} />
           </span>
-          <span className="text-body-s text-t2 truncate">{currentTrack.artist}</span>
+          {playbackError ? (
+            <span className="text-body-s text-red truncate" role="alert">
+              {playbackError}
+            </span>
+          ) : (
+            <span className="text-body-s text-t2 truncate">{currentTrack.artist}</span>
+          )}
         </span>
       </div>
 
       <div className="flex items-center gap-0.5 flex-none" onClick={(e) => e.stopPropagation()}>
-        <IconButton
-          icon="heart"
-          label={favourite ? 'Remove from favourites' : 'Add to favourites'}
-          size={32}
-          active={favourite}
-          onClick={toggleFavourite}
-        />
+        {playbackError ? (
+          <IconButton icon="sync" label="Retry playback" size={32} onClick={() => player.retry().catch(() => {})} />
+        ) : (
+          <IconButton
+            icon="heart"
+            label={favourite ? 'Remove from favourites' : 'Add to favourites'}
+            size={32}
+            active={favourite}
+            onClick={toggleFavourite}
+          />
+        )}
         <button
           className={cn('ib flex-none text-t1')}
-          aria-label={isPlaying ? 'Pause' : 'Play'}
+          aria-label={isLoading ? 'Loading' : isPlaying ? 'Pause' : 'Play'}
           onClick={togglePlay}
           disabled={isLoading}
         >
-          <Icon name={isPlaying ? 'pause' : 'play'} size={20} />
+          <Icon
+            name={isLoading ? 'loader' : isPlaying ? 'pause' : 'play'}
+            size={20}
+            className={cn(isLoading && 'animate-spin')}
+          />
         </button>
         <IconButton icon="skip-forward" label="Next track" size={32} onClick={next} />
       </div>

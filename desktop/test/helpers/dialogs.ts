@@ -29,6 +29,19 @@ export const answerPrompt = async (user: UserEvent, text: string): Promise<void>
   await dialogGone();
 };
 
+/**
+ * Types `text` into the open prompt and submits it without waiting for it to close: for a save
+ * that fails, where the dialog stays open with the error. Returns the dialog.
+ */
+export const submitPrompt = async (user: UserEvent, text: string): Promise<HTMLElement> => {
+  const dialog = await screen.findByRole('dialog');
+  const field = within(dialog).getByRole('textbox');
+  await user.clear(field);
+  await user.type(field, text);
+  await user.keyboard('{Enter}');
+  return dialog;
+};
+
 /** Answers the open confirm dialog: `true` presses its confirm button, `false` Cancel. */
 export const answerConfirm = async (user: UserEvent, ok: boolean): Promise<string> => {
   const dialog = await screen.findByRole('alertdialog');

@@ -6,6 +6,7 @@ import { useLocalLibrary, resolveLocalRefs } from '../storage/local';
 import { useModeStore } from '../store/modeContext';
 import { usePlayerStore } from '../store/playerContext';
 import { useLibrarySongs, useMostPlayed, useLibraryAlbums, useLibraryArtists, useAuth } from '../api/hooks';
+import { loadErrorMessage } from '../api/api';
 import { useFavouriteLookup, unlikeMany } from '../api/favourites';
 import SongRow, { SongTableHeader } from '../components/music/SongRow';
 import { Card } from '../components/ui/Card';
@@ -225,6 +226,8 @@ const Library = () => {
 
   if (isMostPlayedView) {
     tracks = resolveLocalRefs(mostPlayedData?.items || [], local);
+    // The server sends them most played first; the sort menu and column headers reorder them.
+    if (sort) tracks = sortTracks(tracks, sort.key, sort.desc);
     loading = mostLoading;
   } else if (isFavouritesView || isSongsTab) {
     if (isOffline) {
@@ -463,13 +466,22 @@ const Library = () => {
   // Subtitle: prefer meta.total from the server, fall back to counted tracks
   const localOnlyCount = local.tracks.filter((t) => !librarySongs.items.some((s) => s.id === t.id)).length;
   const songsTotal = librarySongs.total !== null ? librarySongs.total + localOnlyCount : tracks.length;
+  // The server's list failed with nothing loaded: say so rather than "0 songs" and "No songs found".
+  const songsFailed =
+    (isSongsTab || isFavouritesView) && !isOffline && !!librarySongs.error && librarySongs.items.length === 0;
+  // No count yet: the device's songs alone would undercount.
+  const songsCounting = (isSongsTab || isFavouritesView) && !isOffline && librarySongs.total === null;
   const countSubtitle = isOffline
     ? `${tracks.length.toLocaleString()} songs on this device`
-    : isLikedView
-      ? `${(librarySongs.total ?? tracks.length).toLocaleString()} liked ${(librarySongs.total ?? tracks.length) === 1 ? 'song' : 'songs'}`
-      : isMostPlayedView
-        ? `${tracks.length.toLocaleString()} ${tracks.length === 1 ? 'song' : 'songs'}`
-        : `${songsTotal.toLocaleString()} ${songsTotal === 1 ? 'song' : 'songs'} in your library`;
+    : songsFailed
+      ? "Couldn't load your library"
+      : songsCounting && librarySongs.loading
+        ? 'Loading…'
+        : isLikedView
+          ? `${(librarySongs.total ?? tracks.length).toLocaleString()} liked ${(librarySongs.total ?? tracks.length) === 1 ? 'song' : 'songs'}`
+          : isMostPlayedView
+            ? `${tracks.length.toLocaleString()} ${tracks.length === 1 ? 'song' : 'songs'}`
+            : `${songsTotal.toLocaleString()} ${songsTotal === 1 ? 'song' : 'songs'} in your library`;
 
   const TAB_SUBTITLES: Partial<Record<Tab, string>> = {
     Albums: 'Albums in your library',
@@ -559,12 +571,13 @@ const Library = () => {
         {/* Filter chips & list/grid toggle row */}
         {isTrackTab && (
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            {/* The padding keeps the chips' larger touch area inside this scroller, which clips. */}
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-[10px] -my-[10px]">
               <Select
                 size="sm"
                 icon="sort"
                 ariaLabel="Sort order"
-                value={sort?.key ?? 'addedAt'}
+                value={sort?.key ?? (isMostPlayedView ? 'playCount' : 'addedAt')}
                 options={SORTS.map((s) => ({ value: s.key, label: s.label }))}
                 onChange={(key) => {
                   const preset = SORTS.find((s) => s.key === key);
@@ -572,8 +585,8 @@ const Library = () => {
                 }}
               />
 
-              {/* Liked chip: on Songs and Liked Songs view */}
-              {(activeTab === 'Songs' || isLikedView) && !isOffline && (
+              {/* Liked chip: on Songs and Liked Songs view (Most played is a page of its own) */}
+              {(isSongsTab || isLikedView) && !isOffline && (
                 <button
                   className={cn('chip chip-sm inline-flex items-center gap-1.5 flex-none', isLikedView && 'chip-on')}
                   // Liked Songs is a page of its own (no tabs, a Back button), so going there is a
@@ -587,7 +600,7 @@ const Library = () => {
               )}
 
               {/* On Songs + Favourites show source filter; Most played is server-only */}
-              {(activeTab === 'Songs' || isLikedView) && (
+              {(isSongsTab || isLikedView) && (
                 <Select
                   size="sm"
                   ariaLabel="Filter source"
@@ -675,7 +688,7 @@ const Library = () => {
             {loading ? (
               <div className="flex flex-col gap-2 animate-pulse">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="srow h-14 bg-s2/30 rounded" />
+                  <div key={i} className="h-14 rounded-[10px] bg-s4" />
                 ))}
               </div>
             ) : guestTab ? (
@@ -720,7 +733,7 @@ const Library = () => {
                 {albumsLoading ? (
                   <div className="flex gap-4 animate-pulse">
                     {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="acard w-[160px] h-[210px] bg-s2/40 rounded-md" />
+                      <div key={i} className="acard w-[160px] h-[210px] bg-s4 rounded-md" />
                     ))}
                   </div>
                 ) : (albumsData?.items || []).length === 0 ? (
@@ -747,7 +760,7 @@ const Library = () => {
                 {artistsLoading ? (
                   <div className="flex gap-4 animate-pulse">
                     {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="w-[160px] h-[160px] bg-s2/40 rounded-full" />
+                      <div key={i} className="w-[160px] h-[160px] bg-s4 rounded-full" />
                     ))}
                   </div>
                 ) : (artistsData?.items || []).length === 0 ? (
@@ -782,6 +795,17 @@ const Library = () => {
                   ))
                 )}
               </div>
+            ) : songsFailed && tracks.length === 0 ? (
+              <EmptyState
+                icon="wifi-off"
+                title="Couldn't load your library"
+                description={loadErrorMessage(librarySongs.error)}
+                action={
+                  <Button variant="out" size="sm" icon="sync" onClick={librarySongs.refetch}>
+                    Try again
+                  </Button>
+                }
+              />
             ) : tracks.length === 0 && !librarySongs.loading ? (
               <EmptyState
                 icon="music"
@@ -833,7 +857,7 @@ const Library = () => {
                   </div>
                 )}
                 {/* Load more: only for server-paged views when not filtered to device-only */}
-                {(activeTab === 'Songs' || isLikedView) &&
+                {(isSongsTab || isLikedView) &&
                   !isOffline &&
                   sourceFilter !== 'local' &&
                   !downloadedOnly &&

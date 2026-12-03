@@ -82,6 +82,12 @@ let playedSinceLaunch = false;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let serverTimer: ReturnType<typeof setTimeout> | undefined;
 let lastPositionSave = 0;
+/**
+ * A song asked to play but not heard yet (its playId). Nothing is saved until it sounds: a
+ * play that fails (offline, a dead stream) would otherwise replace the resume point, and
+ * Continue listening on every device, with a song at 0:00 that never played.
+ */
+let awaitingSound: number | null = null;
 
 const saveSoon = () => {
   clearTimeout(saveTimer);
@@ -181,6 +187,20 @@ export const watchPlayerPersistence = (): void => {
 
   usePlayerStore.subscribe((state, prev) => {
     if (state.isPlaying && !prev.isPlaying) playedSinceLaunch = true;
+    // Paused (a restored queue, Next while paused) there is no sound to wait for.
+    if (state.playId !== prev.playId) awaitingSound = state.isPlaying ? state.playId : null;
+    if (awaitingSound === state.playId) {
+      const heard =
+        state.isPlaying &&
+        !state.buffering &&
+        !state.error &&
+        state.positionMs > 0 &&
+        state.positionMs !== prev.positionMs;
+      if (!heard) return;
+      awaitingSound = null;
+      saveSoon();
+      return;
+    }
     const changed =
       state.playId !== prev.playId ||
       state.index !== prev.index ||

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, BackHandler } from 'react-native';
+import { useNetInfo } from '@react-native-community/netinfo';
 import { api } from '../data/api';
 import { useAsync, usePagedTracks, type LibrarySort } from '../data/hooks';
 import { useAuthStore } from '../data/auth';
@@ -9,7 +10,7 @@ import { useDownloadsStore } from '../store/downloads';
 import { tracksInFolder, useLocalMusicStore, usePhoneTracks } from '../store/localMusic';
 import { usePlayerStore } from '../store/player';
 import { playShuffled } from '../lib/playShuffled';
-import { showSnackbar, songsSubtitle } from '../store/snackbar';
+import { showQueuedSnackbar } from '../store/snackbar';
 import { songCount } from '../lib/format';
 import type { Track } from '../data/types';
 
@@ -30,7 +31,11 @@ const FROM: Record<TrackListKind, { kind: string; name: string }> = {
 
 export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptions) => {
   const mode = useModeStore((state) => state.mode);
-  const online = mode === 'online';
+  const net = useNetInfo();
+  // Online means Online Mode *and* a network, as on Playlists and Search: with either one down
+  // the lists show what this phone has. Songs and Liked used to keep the server's cached list
+  // (songs that couldn't play) while the playlists beside them said "No songs on this phone".
+  const online = mode === 'online' && !!net.isConnected && net.isInternetReachable !== false;
   const userId = useAuthStore((state) => state.user?.id);
   const playTrack = usePlayerStore((state) => state.playTrack);
   const favouriteIds = useLibraryStore((state) => state.favouriteIds);
@@ -210,12 +215,7 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
 
   const onAddToQueue = () => {
     if (selectedList.length === 0) return;
-    usePlayerStore.getState().addToQueue(selectedList);
-    showSnackbar({
-      title: 'Added to queue',
-      subtitle: songsSubtitle(selectedList),
-      icon: 'list',
-    });
+    showQueuedSnackbar(selectedList, usePlayerStore.getState().addToQueue(selectedList));
     onCancelSelection();
   };
 

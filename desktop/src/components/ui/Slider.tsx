@@ -13,6 +13,8 @@ interface SliderProps {
   bipolar?: boolean;
   label?: string;
   ariaLabel?: string;
+  /** What a screen reader says for the value, e.g. "40%"; the bare number otherwise. */
+  valueText?: string;
   className?: string;
   disabled?: boolean;
   onChange?: (val: number) => void;
@@ -32,6 +34,7 @@ export const Slider = ({
   bipolar = false,
   label,
   ariaLabel,
+  valueText,
   className,
   disabled,
   onChange,
@@ -108,6 +111,7 @@ export const Slider = ({
     'aria-valuemin': min,
     'aria-valuemax': max,
     'aria-valuenow': Math.round(value * 100) / 100,
+    'aria-valuetext': valueText,
     'aria-orientation': vertical ? ('vertical' as const) : ('horizontal' as const),
     'aria-disabled': disabled || undefined,
     onPointerDown,

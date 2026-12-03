@@ -773,7 +773,8 @@ describe('library', () => {
 
     // 2. ?view=most-played
     const mp = renderWithProviders(<Library />, { route: '/library?view=most-played' });
-    expect(await screen.findByText('Most played')).toBeInTheDocument();
+    // The sort control says "Most played" too: that is the order this page lists them in.
+    expect(await screen.findByRole('heading', { name: 'Most played' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Songs' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Downloads' })).not.toBeInTheDocument();
     const mpBack = screen.getByRole('button', { name: 'Back' });
@@ -835,7 +836,7 @@ describe('album', () => {
     openAlbum();
     expect(await screen.findByText('In Rainbows')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Radiohead' })).toHaveAttribute('href', '/artist/yt:rh');
-    expect(await screen.findByText(/2007 · 3 songs · 10:00/)).toBeInTheDocument();
+    expect(await screen.findByText(/2007 · 3 songs · 10 min/)).toBeInTheDocument();
     expect(screen.getByText('Alternative')).toBeInTheDocument();
     expect(await screen.findAllByRole('row')).toHaveLength(3);
   });

@@ -77,7 +77,7 @@ describe('dialogs', () => {
     window.removeEventListener('keydown', underneath);
   });
 
-  it('WEB-DIALOG-004 a confirm shows its text, focuses the action, and answers true or false', async () => {
+  it('WEB-DIALOG-004 a confirm shows its text, focuses Cancel when it destroys something, and answers true or false', async () => {
     const { user } = renderWithProviders(<div />);
     let answer!: Promise<boolean>;
     act(() => {
@@ -90,13 +90,22 @@ describe('dialogs', () => {
     });
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete download?' });
     expect(dialog).toHaveTextContent('"Reckoner" is removed from its folder.');
-    expect(within(dialog).getByRole('button', { name: 'Delete' })).toHaveFocus();
+    // Enter right away keeps the download.
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
     await user.keyboard('{Enter}');
+    await expect(answer).resolves.toBe(false);
+    await dialogGone();
+
+    act(() => void (answer = confirmDialog({ title: 'Delete download?', confirmLabel: 'Delete', danger: true })));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
     await expect(answer).resolves.toBe(true);
     await dialogGone();
 
+    // A harmless one starts on its action.
     act(() => void (answer = confirmDialog({ title: 'Again?' })));
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
+    const plain = await screen.findByRole('alertdialog');
+    expect(within(plain).getByRole('button', { name: 'OK' })).toHaveFocus();
+    await user.click(within(plain).getByRole('button', { name: 'Cancel' }));
     await expect(answer).resolves.toBe(false);
   });
 

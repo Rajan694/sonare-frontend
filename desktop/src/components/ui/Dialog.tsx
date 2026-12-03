@@ -89,6 +89,8 @@ const Heading = ({ id, title, description }: { id: string; title: string; descri
 const PromptBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'prompt' }> }) => {
   const { options } = dialog;
   const [value, setValue] = useState(options.initialValue ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   useEscape(dialog);
 
@@ -97,9 +99,25 @@ const PromptBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'prompt' }
     inputRef.current?.select();
   }, []);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (value.trim()) dialog.resolve(value);
+    const text = value.trim();
+    if (!text || saving) return;
+    if (options.submit) {
+      setSaving(true);
+      setError(null);
+      const problem = await options
+        .submit(text)
+        .catch((err: unknown) => (err instanceof Error && err.message) || 'Something went wrong. Try again.');
+      setSaving(false);
+      // Kept open with the text, so a failed save can be fixed or tried again.
+      if (problem) {
+        setError(problem);
+        inputRef.current?.focus();
+        return;
+      }
+    }
+    dialog.resolve(value);
   };
 
   return (
@@ -113,15 +131,25 @@ const PromptBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'prompt' }
           value={value}
           placeholder={options.placeholder}
           maxLength={options.maxLength ?? 100}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setError(null);
+          }}
           aria-label={options.label ?? options.title}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `dialog-${dialog.id}-error` : undefined}
         />
+        {error && (
+          <span id={`dialog-${dialog.id}-error`} role="alert" className="text-body-s text-red">
+            {error}
+          </span>
+        )}
       </label>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => dialog.resolve(null)}>
           Cancel
         </Button>
-        <Button type="submit" variant="acc" disabled={!value.trim()}>
+        <Button type="submit" variant="acc" disabled={!value.trim() || saving}>
           {options.confirmLabel ?? 'Save'}
         </Button>
       </div>
@@ -132,17 +160,19 @@ const PromptBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'prompt' }
 const ConfirmBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'confirm' }> }) => {
   const { options } = dialog;
   const confirmRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   useEscape(dialog);
 
+  // A destructive one starts on Cancel, so an Enter or Space meant for something else can't delete.
   useEffect(() => {
-    confirmRef.current?.focus();
-  }, []);
+    (options.danger ? cancelRef : confirmRef).current?.focus();
+  }, [options.danger]);
 
   return (
     <>
       <Heading id={`dialog-${dialog.id}-title`} title={options.title} description={options.description} />
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => dialog.resolve(false)}>
+        <Button ref={cancelRef} type="button" variant="ghost" onClick={() => dialog.resolve(false)}>
           {options.cancelLabel ?? 'Cancel'}
         </Button>
         <Button

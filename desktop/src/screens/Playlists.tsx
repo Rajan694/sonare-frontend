@@ -45,6 +45,8 @@ const Playlists = () => {
   const showMostPlayed = !isOffline && !!user;
   const totalCount = playlists.length + 1 + (showMostPlayed ? 1 : 0) + savedPlaylists.length;
   const countLabel = `${totalCount.toLocaleString()} ${totalCount === 1 ? 'playlist' : 'playlists'}`;
+  // Until the lists arrive the count would only cover the pinned cards ("2 playlists").
+  const listsLoading = !isOffline && ((playlistsLoading && !playlistsData) || (savedLoading && !savedData));
 
   const handleCreatePlaylist = () => requireAccount('Create a free account to make playlists.', createPlaylist);
   const aiEnabled = useAiEnabled();
@@ -73,7 +75,9 @@ const Playlists = () => {
         <div className="flex flex-col gap-1">
           <h1 className="text-display-m text-t1 font-semibold">Playlists</h1>
           <span className="text-body-m text-t2">
-            {countLabel} {isOffline ? 'available offline' : 'in your collection'}
+            {listsLoading
+              ? 'Loading playlists…'
+              : `${countLabel} ${isOffline ? 'available offline' : 'in your collection'}`}
           </span>
         </div>
         <div className="flex items-center gap-2.5">
@@ -159,9 +163,9 @@ const Playlists = () => {
         {playlistsLoading
           ? Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="surf2 p-3.5 rounded-xl flex flex-col gap-3 animate-pulse w-full">
-                <div className="aspect-square w-full bg-s2/40 rounded-lg" />
-                <div className="h-4 bg-s2/40 rounded w-3/4" />
-                <div className="h-3 bg-s2/40 rounded w-1/2" />
+                <div className="aspect-square w-full bg-s4 rounded-lg" />
+                <div className="h-4 bg-s4 rounded w-3/4" />
+                <div className="h-3 bg-s4 rounded w-1/2" />
               </div>
             ))
           : playlists.map((playlist, i) => {
@@ -236,9 +240,9 @@ const Playlists = () => {
             {savedLoading
               ? Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="surf2 p-3.5 rounded-xl flex flex-col gap-3 animate-pulse w-full">
-                    <div className="aspect-square w-full bg-s2/40 rounded-lg" />
-                    <div className="h-4 bg-s2/40 rounded w-3/4" />
-                    <div className="h-3 bg-s2/40 rounded w-1/2" />
+                    <div className="aspect-square w-full bg-s4 rounded-lg" />
+                    <div className="h-4 bg-s4 rounded w-3/4" />
+                    <div className="h-3 bg-s4 rounded w-1/2" />
                   </div>
                 ))
               : savedPlaylists.map((pl, i) => {

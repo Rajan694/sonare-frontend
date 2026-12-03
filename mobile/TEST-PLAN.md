@@ -34,6 +34,7 @@ navigation mock live in `test-utils/`.
 | `MOB-COMP-024` | a whole album: download the server songs, show progress, offer delete when all are saved                        |
 | `MOB-COMP-047` | downloading from the track menu, TrackDownloadButton, or DownloadAllButton does not prompt for music permission |
 | `MOB-COMP-048` | small icon buttons keep their look but take taps over 48 dp                                                     |
+| `MOB-COMP-049` | StateView blames the phone, not the server, when there is no network                                            |
 
 ## `__tests__/components.test.tsx`
 
@@ -181,60 +182,61 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/screens-browse.test.tsx`
 
-| ID               | Use case                                                                               |
-| :--------------- | :------------------------------------------------------------------------------------- |
-| `MOB-HOME-001`   | a signed-in user is welcomed by first name and can pick up their last song             |
-| `MOB-HOME-002`   | with a song loaded, the continue card pauses and resumes it                            |
-| `MOB-HOME-003`   | a guest is invited to sign in and no account data is requested                         |
-| `MOB-HOME-004`   | trending plays within the chart; when the music service is down it says so and retries |
-| `MOB-HOME-005`   | choosing Offline asks first; the header opens search, and the profile opens settings   |
-| `MOB-HOME-006`   | offline, it lists the downloaded songs and asks the server for nothing                 |
-| `MOB-HOME-007`   | shows "Haven't played in a while" shelf and plays with the shelf queued                |
-| `MOB-HOME-008`   | "Haven't played in a while" shelf is hidden when empty, guest, offline, or on error    |
-| `MOB-HOME-009`   | online with no connection, Home says so at once and offers Offline Mode                |
-| `MOB-SEARCH-001` | typing searches once the user pauses, and shows a top result and songs                 |
-| `MOB-SEARCH-002` | tapping a song plays it with the other results queued                                  |
-| `MOB-SEARCH-003` | album and artist results open their pages; filters change the search type              |
-| `MOB-SEARCH-004` | no results says so; a failed search can be retried                                     |
-| `MOB-SEARCH-005` | offline, the phone's songs are searched and the server is never asked                  |
-| `MOB-SEARCH-006` | the Genres chip shows the categories, and a category searches for its query            |
-| `MOB-SEARCH-007` | a genre opened from the Library arrives as the search                                  |
-| `MOB-SEARCH-008` | suggestions show once typing pauses; picking one searches for it                       |
-| `MOB-SEARCH-009` | the Albums and Playlists chips draw a list that opens its page                         |
-| `MOB-SEARCH-010` | the All tab shows a section per kind, each hidden when empty                           |
-| `MOB-SEARCH-011` | offline, the Albums and Artists chips group the matches                                |
-| `MOB-SEARCH-012` | online with no network, the phone is searched and the server is not                    |
-| `MOB-SEARCH-013` | recent searches fill and search, × removes one, Clear empties the list                 |
-| `MOB-SEARCH-014` | pasting a YouTube song link shows one song row, plays on tap, and skips normal search  |
-| `MOB-SEARCH-015` | pasting a YouTube playlist link shows owner and song count and navigates to Playlist   |
-| `MOB-SEARCH-016` | pasting an invalid YouTube link shows error; plain text still searches                 |
-| `MOB-SEARCH-017` | offline search displays Playlists filter chip and searches offline playlists by title  |
-| `MOB-SEARCH-018` | offline search displays Folders filter chip and searches music folders by folder name  |
-| `MOB-LIB-S-001`  | a guest is invited to create an account instead of seeing a library                    |
-| `MOB-LIB-S-002`  | lists the saved server songs; Play all plays them in order                             |
-| `MOB-LIB-S-003`  | the sort chip opens a sheet of orders; picking one refetches                           |
-| `MOB-LIB-S-004`  | "only on this phone" keeps just the downloaded songs                                   |
-| `MOB-LIB-S-005`  | there is no Folders tab (Settings has music folders); Downloads opens downloads        |
-| `MOB-PLS-001`    | a guest is asked to sign up before creating a playlist                                 |
-| `MOB-PLS-002`    | lists the user's playlists with their kind; tapping one opens it                       |
-| `MOB-PLS-003`    | creating a playlist names it and opens it                                              |
-| `MOB-PLS-004`    | deleting from a playlist's options asks first                                          |
-| `MOB-PLS-005`    | offline, a playlist this phone never saved is not listed                               |
-| `MOB-PLS-006`    | renders "Saved from YouTube" section and navigates to playlist on press                |
-| `MOB-PL-001`     | the user's own playlist shows its length and plays from the start                      |
-| `MOB-PL-002`     | a public playlist has no owner options                                                 |
-| `MOB-PL-003`     | deleting the playlist from its options leaves the page once it is gone                 |
-| `MOB-PL-004`     | the favourite button on a playlist saves it using saved-playlists state                |
-| `MOB-PL-005`     | your own playlist has no favourite button                                              |
-| `MOB-PL-006`     | renaming your own playlist saves it, refreshes the screen and the library              |
-| `MOB-PL-007`     | a refused rename shows the error and leaves the sheet open                             |
-| `MOB-PL-008`     | Unsave on a saved playlist uses savedPlaylists and removes it                          |
-| `MOB-ALB-001`    | an album shows its artist link and year, and shuffle plays it all                      |
-| `MOB-ALB-002`    | "Add to queue" appends the whole album                                                 |
-| `MOB-ALB-003`    | the favourite button on an album saves it                                              |
-| `MOB-ART-001`    | an artist shows their name and albums; album tiles open the album                      |
-| `MOB-ART-002`    | following saves to the account; a failure turns it back                                |
-| `MOB-ART-003`    | an artist with no songs says so                                                        |
+| ID               | Use case                                                                                           |
+| :--------------- | :------------------------------------------------------------------------------------------------- |
+| `MOB-HOME-001`   | a signed-in user is welcomed by first name and can pick up their last song                         |
+| `MOB-HOME-002`   | with a song loaded, the continue card pauses and resumes it                                        |
+| `MOB-HOME-003`   | a guest is invited to sign in and no account data is requested                                     |
+| `MOB-HOME-004`   | trending plays within the chart; when the music service is down it says so and retries             |
+| `MOB-HOME-005`   | choosing Offline asks first; the header opens search, and the profile opens settings               |
+| `MOB-HOME-006`   | offline, it lists the downloaded songs and asks the server for nothing                             |
+| `MOB-HOME-007`   | shows "Haven't played in a while" shelf and plays with the shelf queued                            |
+| `MOB-HOME-008`   | "Haven't played in a while" shelf is hidden when empty, guest, offline, or on error                |
+| `MOB-HOME-009`   | online with no connection, Home says so at once and offers Offline Mode                            |
+| `MOB-SEARCH-001` | typing searches once the user pauses, and shows a top result and songs                             |
+| `MOB-SEARCH-002` | tapping a song plays it with the other results queued                                              |
+| `MOB-SEARCH-003` | album and artist results open their pages; filters change the search type                          |
+| `MOB-SEARCH-004` | no results says so; a failed search can be retried                                                 |
+| `MOB-SEARCH-005` | offline, the phone's songs are searched and the server is never asked                              |
+| `MOB-SEARCH-006` | the Genres chip shows the categories, and a category searches for its query                        |
+| `MOB-SEARCH-007` | a genre opened from the Library arrives as the search                                              |
+| `MOB-SEARCH-008` | suggestions show once typing pauses; picking one searches for it                                   |
+| `MOB-SEARCH-009` | the Albums and Playlists chips draw a list that opens its page                                     |
+| `MOB-SEARCH-010` | the All tab shows a section per kind, each hidden when empty                                       |
+| `MOB-SEARCH-011` | offline, the Albums and Artists chips group the matches                                            |
+| `MOB-SEARCH-012` | online with no network, the pill says NO INTERNET, and the phone is searched but the server is not |
+| `MOB-SEARCH-013` | recent searches fill and search, × removes one, Clear empties the list                             |
+| `MOB-SEARCH-014` | pasting a YouTube song link shows one song row, plays on tap, and skips normal search              |
+| `MOB-SEARCH-015` | pasting a YouTube playlist link shows owner and song count and navigates to Playlist               |
+| `MOB-SEARCH-016` | pasting an invalid YouTube link shows error; plain text still searches                             |
+| `MOB-SEARCH-017` | offline search displays Playlists filter chip and searches offline playlists by title              |
+| `MOB-SEARCH-018` | offline search displays Folders filter chip and searches music folders by folder name              |
+| `MOB-LIB-S-001`  | a guest is invited to create an account instead of seeing a library                                |
+| `MOB-LIB-S-002`  | lists the saved server songs; Play all plays them in order                                         |
+| `MOB-LIB-S-003`  | the sort chip opens a sheet of orders; picking one refetches                                       |
+| `MOB-LIB-S-004`  | "only on this phone" keeps just the downloaded songs                                               |
+| `MOB-LIB-S-005`  | there is no Folders tab (Settings has music folders); Downloads opens downloads                    |
+| `MOB-PLS-001`    | a guest is asked to sign up before creating a playlist                                             |
+| `MOB-PLS-002`    | lists the user's playlists with their kind; tapping one opens it                                   |
+| `MOB-PLS-003`    | creating a playlist names it and opens it                                                          |
+| `MOB-PLS-004`    | deleting from a playlist's options asks first                                                      |
+| `MOB-PLS-005`    | offline, a playlist this phone never saved is not listed                                           |
+| `MOB-PLS-006`    | renders "Saved from YouTube" section and navigates to playlist on press                            |
+| `MOB-PLS-007`    | a failed create is said in the sheet, which keeps the name; the page is left alone                 |
+| `MOB-PL-001`     | the user's own playlist shows its length and plays from the start                                  |
+| `MOB-PL-002`     | a public playlist has no owner options                                                             |
+| `MOB-PL-003`     | deleting the playlist from its options leaves the page once it is gone                             |
+| `MOB-PL-004`     | the favourite button on a playlist saves it using saved-playlists state                            |
+| `MOB-PL-005`     | your own playlist has no favourite button                                                          |
+| `MOB-PL-006`     | renaming your own playlist saves it, refreshes the screen and the library                          |
+| `MOB-PL-007`     | a refused rename shows the error and leaves the sheet open                                         |
+| `MOB-PL-008`     | Unsave on a saved playlist uses savedPlaylists and removes it                                      |
+| `MOB-ALB-001`    | an album shows its artist link and year, and shuffle plays it all                                  |
+| `MOB-ALB-002`    | "Add to queue" appends the whole album                                                             |
+| `MOB-ALB-003`    | the favourite button on an album saves it                                                          |
+| `MOB-ART-001`    | an artist shows their name and albums; album tiles open the album                                  |
+| `MOB-ART-002`    | following saves to the account; a failure turns it back                                            |
+| `MOB-ART-003`    | an artist with no songs says so                                                                    |
 
 ## `__tests__/screens-player.test.tsx`
 
@@ -341,6 +343,7 @@ navigation mock live in `test-utils/`.
 | `MOB-STORE-031` | recent searches are trimmed, deduped and kept on the phone across a restart                             |
 | `MOB-STORE-032` | asks for a song once and remembers whether its lyrics were found; no network is no answer               |
 | `MOB-STORE-033` | downloads request notification permission on Android 13+ and pass artworkUrl to native download manager |
+| `MOB-STORE-034` | offline, Next and the end of a song skip songs that cannot play; nothing playable ahead says so         |
 
 ## `__tests__/audio.test.tsx`
 
@@ -359,6 +362,7 @@ navigation mock live in `test-utils/`.
 | `MOB-AUD-012`          | a streamed song is cached under its id and format, since its url changes every time                      |
 | `MOB-AUDIO-RESUME-001` | a restored queue loads paused, at the saved position; the next load starts at 0                          |
 | `MOB-AUD-013`          | a song that can't load stops the one being left and says why in plain words                              |
+| `MOB-AUD-014`          | when the connection returns, a song that failed for want of it loads again, paused                       |
 
 ## `__tests__/playback-extras.test.ts`
 
@@ -368,7 +372,7 @@ navigation mock live in `test-utils/`.
 | `MOB-RESTORE-002` | on the next start it comes back paused where it was, and the player resumes there        |
 | `MOB-RESTORE-003` | a damaged save, or one whose track is missing, is ignored                                |
 | `MOB-RESTORE-004` | a fresh install signed in gets the queue the account remembers                           |
-| `MOB-RESTORE-005` | signed in, the queue is also saved to the account                                        |
+| `MOB-RESTORE-005` | signed in, the queue is also saved to the account, once its song is heard                |
 | `MOB-RESTORE-006` | signed in, a newer queue from another device replaces the phone's; an older one doesn't  |
 | `MOB-SERVER-001`  | debug builds talk to localhost (adb reverse); there is no other address                  |
 | `MOB-SERVER-002`  | an address saved by an older build is ignored                                            |
@@ -528,6 +532,7 @@ navigation mock live in `test-utils/`.
 | :------------- | :--------------------------------------------------------------------------------------------------- |
 | `MOB-WAKE-001` | backend requests give up after the wake-up time; other requests and explicit timeouts are left alone |
 | `MOB-WAKE-002` | a slow first backend request shows "waking up" until the server answers                              |
+| `MOB-WAKE-003` | once the server answered, a stalled backend request gives up sooner                                  |
 
 ## `__tests__/account.test.tsx`
 
@@ -695,17 +700,17 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/snackbar.test.tsx`
 
-| ID              | Use case                                                                             |
-| :-------------- | :----------------------------------------------------------------------------------- |
-| `MOB-SNACK-001` | store sets visible and auto-hides after ~2.5s                                        |
-| `MOB-SNACK-002` | new snackbar replaces current one and resets hide timer                              |
-| `MOB-SNACK-003` | hideSnackbar dismisses immediately                                                   |
-| `MOB-SNACK-004` | SnackbarHost renders visible snackbar content with polite accessibility              |
-| `MOB-SNACK-005` | TrackMenu Play next and Add to queue trigger snackbar                                |
-| `MOB-SNACK-006` | PlaylistPicker shows "Added to <name>" on success for single song and multiple songs |
-| `MOB-SNACK-007` | PlaylistDetail "Add to queue" button queues all tracks at once and triggers snackbar |
-| `MOB-SNACK-008` | Album "Add to queue" button queues all tracks at once and triggers snackbar          |
-| `MOB-SNACK-009` | Library selection bar "Add to queue" queues array and triggers snackbar              |
+| ID              | Use case                                                                               |
+| :-------------- | :------------------------------------------------------------------------------------- |
+| `MOB-SNACK-001` | store sets visible and auto-hides after ~2.5s                                          |
+| `MOB-SNACK-002` | new snackbar replaces current one and resets hide timer                                |
+| `MOB-SNACK-003` | hideSnackbar dismisses immediately                                                     |
+| `MOB-SNACK-004` | SnackbarHost renders visible snackbar content with polite accessibility                |
+| `MOB-SNACK-005` | TrackMenu Play next and Add to queue say what happened, including when nothing changed |
+| `MOB-SNACK-006` | PlaylistPicker shows "Added to <name>" on success for single song and multiple songs   |
+| `MOB-SNACK-007` | PlaylistDetail "Add to queue" button queues all tracks at once and triggers snackbar   |
+| `MOB-SNACK-008` | Album "Add to queue" button queues all tracks at once and triggers snackbar            |
+| `MOB-SNACK-009` | Library selection bar "Add to queue" queues array and triggers snackbar                |
 
 ## `__tests__/listening.test.tsx`
 
@@ -725,18 +730,20 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/track-list.test.tsx`
 
-| ID             | Use case                                                                                 |
-| :------------- | :--------------------------------------------------------------------------------------- |
-| `MOB-TRKL-001` | renders exactly 4 tabs: Songs, Albums, Artists, Downloads                                |
-| `MOB-TRKL-002` | Downloads tab renders DownloadsView inline without header download button                |
-| `MOB-TRKL-003` | shows pinned Liked Songs and Most played rows at top in online mode                      |
-| `MOB-TRKL-004` | hides Most played pinned row when offline but keeps Liked Songs                          |
-| `MOB-TRKL-005` | renders Liked Songs screen with back button and fetches liked tracks                     |
-| `MOB-TRKL-006` | renders Most played screen with "N plays" counter on rows                                |
-| `MOB-TRKL-007` | does not display "N plays" in Liked Songs screen                                         |
-| `MOB-TRKL-008` | prompts guest users to sign in                                                           |
-| `MOB-TRKL-009` | favourites shelf "See all" navigates to TrackList with kind: liked                       |
-| `MOB-TRKL-010` | TrackList displays folder name and renders tracks inside that folder when kind is folder |
+| ID             | Use case                                                                                              |
+| :------------- | :---------------------------------------------------------------------------------------------------- |
+| `MOB-TRKL-001` | renders exactly 4 tabs: Songs, Albums, Artists, Downloads                                             |
+| `MOB-TRKL-002` | Downloads tab renders DownloadsView inline without header download button                             |
+| `MOB-TRKL-003` | shows pinned Liked Songs and Most played rows at top in online mode                                   |
+| `MOB-TRKL-004` | hides Most played pinned row when offline but keeps Liked Songs                                       |
+| `MOB-TRKL-005` | renders Liked Songs screen with back button and fetches liked tracks                                  |
+| `MOB-TRKL-006` | renders Most played screen with "N plays" counter on rows                                             |
+| `MOB-TRKL-007` | does not display "N plays" in Liked Songs screen                                                      |
+| `MOB-TRKL-008` | prompts guest users to sign in                                                                        |
+| `MOB-TRKL-009` | favourites shelf "See all" navigates to TrackList with kind: liked                                    |
+| `MOB-TRKL-010` | TrackList displays folder name and renders tracks inside that folder when kind is folder              |
+| `MOB-TRKL-011` | Online mode with no network: Liked Songs lists the liked songs on the phone without asking the server |
+| `MOB-TRKL-012` | Online mode with no network: the Liked Songs card counts the liked songs on the phone                 |
 
 ## `__tests__/audio-controls.test.tsx`
 

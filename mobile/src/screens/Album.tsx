@@ -25,6 +25,7 @@ import { playShuffled } from '../lib/playShuffled';
 import { requireAccount } from '../data/accountGate';
 import { useCollectionMenuStore, queueCollection } from '../store/collectionMenu';
 import Icon from '../components/ui/Icon';
+import { listMs, roughDuration } from '../../../shared/player/queueTime';
 
 export const AlbumScreen = () => {
   const navigation = useNavigation<any>();
@@ -48,14 +49,14 @@ export const AlbumScreen = () => {
     info ? albumMeta(info) : undefined,
   );
 
-  const totalDurationMs = tracks.reduce((sum, t) => sum + (t.durationMs || 0), 0);
-  const durationMinutes = Math.round(totalDurationMs / 60000);
+  // The same "3 h 9 min" as the queue and the desktop app.
+  const totalDurationMs = listMs(tracks);
 
   const metaParts = [
     'Album',
     info?.year,
     info?.trackCount || tracks.length ? songCount(info?.trackCount || tracks.length) : null,
-    durationMinutes ? `${durationMinutes} min` : null,
+    totalDurationMs > 0 ? roughDuration(totalDurationMs) : null,
   ].filter(Boolean);
   const meta = metaParts.join(' · ');
 

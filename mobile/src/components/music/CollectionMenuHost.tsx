@@ -11,7 +11,7 @@ import { requireAccount } from '../../data/accountGate';
 import { useSavedAlbum } from '../../data/savedAlbums';
 import { usePlayerStore } from '../../store/player';
 import { useCollectionMenuStore, type CollectionTarget } from '../../store/collectionMenu';
-import { showSnackbar, songsSubtitle } from '../../store/snackbar';
+import { showQueuedSnackbar } from '../../store/snackbar';
 import { PlaylistPicker } from './TrackMenuHost';
 import type { Track } from '../../data/types';
 
@@ -70,12 +70,7 @@ const CollectionMenu = ({ target }: { target: CollectionTarget }) => {
   const handleAddToQueue = () => {
     performWithTracks((loaded) => {
       close();
-      usePlayerStore.getState().addToQueue(loaded);
-      showSnackbar({
-        title: 'Added to queue',
-        subtitle: songsSubtitle(loaded),
-        icon: 'list',
-      });
+      showQueuedSnackbar(loaded, usePlayerStore.getState().addToQueue(loaded));
     });
   };
 

@@ -12,9 +12,11 @@ interface TileProps {
   thumbnail?: string;
   /** Plays in place without leaving the screen (FLOWS M01 inner Play button). */
   onPlay?: () => void;
+  /** This tile's song is the one playing: its button shows Pause (and onPlay should pause). */
+  playing?: boolean;
 }
 
-export const Tile = ({ title, subtitle, artVariant = 'a1', to, thumbnail, onPlay }: TileProps) => {
+export const Tile = ({ title, subtitle, artVariant = 'a1', to, thumbnail, onPlay, playing }: TileProps) => {
   const body = (
     <>
       <Artwork src={thumbnail} variant={artVariant} size={44} radius="xs" alt={title} />
@@ -39,15 +41,15 @@ export const Tile = ({ title, subtitle, artVariant = 'a1', to, thumbnail, onPlay
       {onPlay && (
         <button
           className="playbtn w-8 h-8 bg-acc absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center transition-transform hover:scale-105 shadow-md"
-          aria-label={`Play ${title}`}
-          data-tip="Play"
+          aria-label={`${playing ? 'Pause' : 'Play'} ${title}`}
+          data-tip={playing ? 'Pause' : 'Play'}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
             onPlay();
           }}
         >
-          <Icon name="play" size={14} />
+          <Icon name={playing ? 'pause' : 'play'} size={14} />
         </button>
       )}
     </div>

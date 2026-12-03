@@ -134,10 +134,16 @@ describe('bringing the queue back', () => {
     expect(player.playTrackId).toHaveBeenCalledWith('yt:b', false, 90_000);
   });
 
-  it('WEB-RESTORE-003 the queue, its song and the modes are saved on the device as they change', async () => {
+  it('WEB-RESTORE-003 a new queue is saved on the device once its song is heard, not before', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     render(<App />);
     act(() => store().playTrack(c, [a, b, c], { kind: 'Playlist', name: 'Mix' }));
+    await act(() => vi.advanceTimersByTimeAsync(1100));
+    // A play that never sounds (offline, a dead stream) mustn't replace the resume point.
+    expect(localStorage.getItem('sonare_player')).toBeNull();
+    act(() =>
+      h.playbackListeners.forEach((fn) => fn({ ...h.status, trackId: 'yt:c', playing: true, positionMs: 400 })),
+    );
     await act(() => vi.advanceTimersByTimeAsync(1100));
     const stored = JSON.parse(localStorage.getItem('sonare_player')!);
     expect(stored).toMatchObject({ index: 2, repeat: 'off', playingFrom: { kind: 'Playlist', name: 'Mix' } });

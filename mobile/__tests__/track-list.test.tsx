@@ -1,5 +1,6 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
+import * as NetInfo from '@react-native-community/netinfo';
 import { LibraryScreen } from '../src/screens/Library';
 import { PlaylistsScreen } from '../src/screens/Playlists';
 import { TrackListScreen } from '../src/screens/TrackList';
@@ -29,6 +30,11 @@ beforeEach(() => {
   useLibraryStore.setState({ favouriteIds: {}, playlists: [] });
   useLocalMusicStore.setState({ songs: [], hidden: [] });
   jest.spyOn(api, 'libraryTracks').mockResolvedValue(page([]) as never);
+  (NetInfo.useNetInfo as jest.Mock).mockReturnValue({ isConnected: true, isInternetReachable: true });
+});
+
+afterAll(() => {
+  (NetInfo.useNetInfo as jest.Mock).mockReturnValue({ isConnected: true, isInternetReachable: true });
 });
 
 describe('Phase M5 — Library tabs, TrackList screen, Playlists pinned rows', () => {
@@ -183,6 +189,40 @@ describe('Phase M5 — Library tabs, TrackList screen, Playlists pinned rows', (
       const seeAll = await findByLabelText('See all favourites');
       fireEvent.press(seeAll);
       expect(nav.navigate).toHaveBeenCalledWith('TrackList', { kind: 'liked' });
+    });
+  });
+
+  describe('Online mode with no network', () => {
+    const onPhone = makeTrack({ title: 'Liked and downloaded' });
+    const streamedOnly = makeTrack({ title: 'Liked, streams only' });
+    const noNetwork = () => {
+      useLibraryStore.setState({ favouriteIds: { [onPhone.id]: true, [streamedOnly.id]: true } });
+      useDownloadsStore.setState({ items: { [onPhone.id]: makeDownload(onPhone) } });
+      (NetInfo.useNetInfo as jest.Mock).mockReturnValue({ isConnected: false, isInternetReachable: false });
+    };
+
+    it('MOB-TRKL-011 Liked Songs lists the liked songs on the phone, like Offline mode, without asking the server', async () => {
+      noNetwork();
+      const server = jest.spyOn(api, 'libraryTracks');
+      route.params = { kind: 'liked' };
+      const { findByText, queryByText } = render(<TrackListScreen />);
+      expect(await findByText('Liked and downloaded')).toBeTruthy();
+      expect(queryByText('Liked, streams only')).toBeNull();
+      expect(server).not.toHaveBeenCalled();
+    });
+
+    it('MOB-TRKL-012 the Liked Songs card counts the liked songs on the phone', () => {
+      noNetwork();
+      const { getByText, rerender } = render(<PlaylistsScreen />);
+      expect(getByText('1 of 2 songs on this phone')).toBeTruthy();
+
+      useDownloadsStore.setState({ items: {} });
+      rerender(<PlaylistsScreen />);
+      expect(getByText('No songs on this phone')).toBeTruthy();
+
+      (NetInfo.useNetInfo as jest.Mock).mockReturnValue({ isConnected: true, isInternetReachable: true });
+      rerender(<PlaylistsScreen />);
+      expect(getByText('2 songs')).toBeTruthy();
     });
   });
 });

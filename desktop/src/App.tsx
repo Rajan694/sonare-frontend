@@ -32,6 +32,9 @@ import Home from './screens/Home';
 import './styles.css';
 import './sonare.css';
 
+/** A load that failed is already in the player's state (playbackError, shown with Retry). */
+const inPlayerState = (): void => {};
+
 // The web build's intro page at "/": its own chunk, so the music app doesn't load it.
 const Landing = lazy(() => import('./screens/Landing'));
 const Privacy = lazy(() => import('./screens/Privacy'));
@@ -196,6 +199,14 @@ const App = () => {
   /** When the queue shown was saved, to tell whether the account's copy is newer. */
   const queueSavedAt = useRef(0);
   const lastPositionSave = useRef(0);
+  /** The playId last seen by the save effect, to tell a new play from a queue edit. */
+  const seenPlayId = useRef<number | null>(null);
+  /**
+   * A play asked for but not heard yet. Its queue isn't saved until it sounds: a play that
+   * fails (offline, a dead stream) would otherwise replace the resume point, and Continue
+   * listening on every device, with a song at 0:00 that never played.
+   */
+  const awaitingSound = useRef<number | null>(null);
   /** The playId of an entry the engine already started by itself (gapless / crossfade). */
   const adopted = useRef<number | null>(null);
   /** The queue a new list just replaced, for Undo; playId is the new queue's, so Undo ends when it moves on. */
@@ -304,6 +315,14 @@ const App = () => {
   useEffect(() => showInTray(currentTrack, playback.playing), [currentTrack, playback.playing]);
 
   useEffect(() => {
+    const { playId } = playerState;
+    if (seenPlayId.current !== playId) {
+      seenPlayId.current = playId;
+      // A restored queue, and a song the engine already moved on to, need no wait.
+      const alreadySure = resume.current?.playId === playId || adopted.current === playId;
+      awaitingSound.current = playerState.queue.length && !alreadySure ? playId : null;
+    }
+    if (awaitingSound.current === playId) return;
     if (playerState.queue.length || queueSavedAt.current) queueChanged();
   }, [playerState]);
 
@@ -323,7 +342,10 @@ const App = () => {
         showPositionInMediaSession(s.positionMs, s.durationMs);
         showPositionInMpris(s.positionMs, s.durationMs);
       }
-      if (s.playing && ownPosition && Date.now() - lastPositionSave.current >= 5000) {
+      // The first sound of a new play saves its queue (held until now, see awaitingSound).
+      const firstSound = s.playing && ownPosition && awaitingSound.current === playerStateRef.current.playId;
+      if (firstSound) awaitingSound.current = null;
+      if (s.playing && ownPosition && (firstSound || Date.now() - lastPositionSave.current >= 5000)) {
         lastPositionSave.current = Date.now();
         queueChanged();
       }
@@ -385,13 +407,13 @@ const App = () => {
             const track = currentTrackRef.current;
             if (track?.id !== id) return;
             noteResume(id, 0, track.durationMs ?? 0);
-            void player.playTrackId(id, true, 0);
+            player.playTrackId(id, true, 0).catch(inPlayerState);
           },
         },
       });
     }
-    if (at > 0) void player.playTrackId(currentTrack.id, true, at);
-    else void player.playTrackId(currentTrack.id, true);
+    if (at > 0) player.playTrackId(currentTrack.id, true, at).catch(inPlayerState);
+    else player.playTrackId(currentTrack.id, true).catch(inPlayerState);
   }, [currentTrack?.id, playerState.playId]);
 
   // The engine started the next song by itself (gapless or crossfade): move the queue along.
@@ -451,7 +473,18 @@ const App = () => {
   };
 
   const next = () => {
-    setPlayerState((prev) => stepQueue(prev, 1));
+    const prev = playerStateRef.current;
+    // Offline, every song left may be one that needs internet: say so instead of doing nothing.
+    if (modeRef.current !== 'online' && stepOnce(prev, 1) !== prev && stepQueue(prev, 1) === prev) {
+      showToast({
+        title: 'No downloaded songs left in the queue',
+        description: 'The rest need internet to play',
+        icon: 'smartphone',
+        variant: 'gold',
+      });
+      return;
+    }
+    setPlayerState((p) => stepQueue(p, 1));
   };
 
   // What plays after this by itself, so the engine can prepare it (gapless, crossfade, or just
@@ -516,7 +549,7 @@ const App = () => {
       const startedAt = Date.now();
       playStartedAt.current = startedAt;
       resetPlay(waiting.id, startedAt);
-      void player.playTrackId(waiting.id, false, waiting.positionMs);
+      player.playTrackId(waiting.id, false, waiting.positionMs).catch(inPlayerState);
       return;
     }
     player.toggle();
@@ -537,6 +570,11 @@ const App = () => {
 
   // A song already queued moves up to play next (insertNext); the playing song stays where it is.
   const playNext = (track: Track) => {
+    const now = playerStateRef.current;
+    if (now.queue[now.index]?.id === track.id) {
+      showToast({ title: 'Already playing', description: track.title, icon: 'list' });
+      return;
+    }
     setPlayerState((prev) => {
       const next = queueOps.insertNext(prev, [track]);
       return prev.queue.length ? next : { ...next, playId: prev.playId + 1 };
@@ -579,8 +617,29 @@ const App = () => {
     setPlayerState((prev) => queueOps.move(prev, from, to));
   };
 
+  /** Empties Next in queue, with Undo (as on Android): one click shouldn't lose a long queue. */
   const clearUpcoming = () => {
+    const before = playerStateRef.current;
+    const dropped = before.queue.slice(before.index + 1);
+    if (!dropped.length) return;
     setPlayerState((prev) => queueOps.clearUpcoming(prev));
+    showToast({
+      title: 'Queue cleared',
+      description: dropped.length === 1 ? '1 song removed' : `${dropped.length} songs removed`,
+      icon: 'list',
+      action: { label: 'Undo', onClick: () => actionsRef.current.undoClear(before.playId, dropped) },
+    });
+  };
+
+  /** Puts the cleared songs back after the playing one, ahead of anything queued since. */
+  const undoClear = (playId: number, dropped: Track[]) => {
+    setPlayerState((prev) => {
+      // Another song started since: the old queue is history.
+      if (prev.playId !== playId) return prev;
+      const back = new Set(dropped.map((t) => t.id));
+      const added = prev.queue.slice(prev.index + 1).filter((t) => !back.has(t.id));
+      return { ...prev, queue: [...prev.queue.slice(0, prev.index + 1), ...dropped, ...added] };
+    });
   };
 
   const playAt = (index: number) => {
@@ -664,6 +723,7 @@ const App = () => {
     removeFromQueue,
     moveInQueue,
     clearUpcoming,
+    undoClear,
     undoReplace,
   };
   const actionsRef = useRef(actions);

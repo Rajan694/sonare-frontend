@@ -475,6 +475,9 @@ export const useLibrarySongs = ({
 
   return {
     ...list,
+    // Until sign-in settles (a slow /auth/me) nothing has been asked for yet, which is
+    // still loading, not an empty library.
+    loading: list.loading || (enabledProp && !ready),
     items: loadedAll ?? list.items,
     hasMore: loadedAll ? false : list.hasMore,
     nextCursor: loadedAll ? null : list.nextCursor,

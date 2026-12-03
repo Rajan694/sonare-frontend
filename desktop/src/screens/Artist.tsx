@@ -67,11 +67,11 @@ const Artist = () => {
     return (
       <div className="flex flex-col p-8 gap-6 animate-pulse">
         <div className="flex items-end gap-6 pb-6">
-          <div className="w-[180px] h-[180px] bg-s2/40 rounded-full" />
+          <div className="w-[180px] h-[180px] bg-s4 rounded-full" />
           <div className="flex flex-col gap-4 grow">
-            <div className="h-4 bg-s2/40 rounded w-20" />
-            <div className="h-10 bg-s2/40 rounded w-1/2" />
-            <div className="h-4 bg-s2/40 rounded w-1/3" />
+            <div className="h-4 bg-s4 rounded w-20" />
+            <div className="h-10 bg-s4 rounded w-1/2" />
+            <div className="h-4 bg-s4 rounded w-1/3" />
           </div>
         </div>
       </div>
@@ -162,7 +162,7 @@ const Artist = () => {
             {tracksLoading ? (
               <div className="flex flex-col gap-2 animate-pulse pt-2">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="srow h-14 bg-s2/30 rounded" />
+                  <div key={i} className="h-14 rounded-[10px] bg-s4" />
                 ))}
               </div>
             ) : tracks.length === 0 ? (

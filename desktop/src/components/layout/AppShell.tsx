@@ -86,10 +86,13 @@ const AppShell = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [location.pathname, navigate, queueOpen, dispatch, sidebarShown]);
 
+  // The side queue panel (340 px) would sit under the toasts' right edge: they move to its left.
+  const besideQueue = queueOpen && layout !== 'phone' && !immersive;
   const toastContainer = (
     <div
       className={cn(
-        'fixed right-4 sm:right-6 z-50 flex flex-col gap-2 items-end pointer-events-none [&>*]:pointer-events-auto',
+        'fixed z-50 flex flex-col gap-2 items-end pointer-events-none [&>*]:pointer-events-auto',
+        besideQueue ? 'right-[364px]' : 'right-4 sm:right-6',
         layout === 'phone' ? 'bottom-[136px]' : 'bottom-[104px]',
       )}
       role="status"
