@@ -274,7 +274,7 @@ case "$TARGET" in
     mobile)
         parse_mobile_args "$@"
         load_nvm
-        nvm use 22 2>/dev/null
+        nvm use 24 2>/dev/null
         load_android_sdk
         load_jdk
         cd "$SCRIPT_DIR/mobile"

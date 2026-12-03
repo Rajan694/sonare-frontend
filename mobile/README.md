@@ -6,7 +6,7 @@ use the app's own native modules (`src/native/`, Kotlin under `android/`).
 
 ## Setup
 
-Requirements: Node 22, JDK 17, the Android SDK (`ANDROID_HOME`), an emulator or a device.
+Requirements: Node 24, JDK 17, the Android SDK (`ANDROID_HOME`), an emulator or a device.
 
 ```bash
 npm install

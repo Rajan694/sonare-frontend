@@ -18,7 +18,7 @@ directly.
 ```
 
 It installs the git hooks (root `package.json`: husky + lint-staged), then each app's
-packages, downloads the Neutralino binaries and builds the desktop app once. Node 22.
+packages, downloads the Neutralino binaries and builds the desktop app once. Node 24.
 
 ## Run
 

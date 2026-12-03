@@ -60,12 +60,12 @@ function Wait-Exit($Proc) {
     while (-not $Proc.HasExited) { Start-Sleep -Milliseconds 300 }
 }
 
-# runFE.sh switches to Node 22 with nvm; nvm-windows can't be driven from a script
+# runFE.sh switches to Node 24 with nvm; nvm-windows can't be driven from a script
 # without an admin prompt, so just say when the node on PATH is a different one.
 function Assert-Node {
     if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Write-Host "Error: node is not installed (or not on PATH)."; exit 1 }
     $major = node -p "process.versions.node.split('.')[0]" 2>$null
-    if ("$major" -ne '22') { Write-Host "Warning: this project expects Node 22; node on PATH is $(node -v 2>$null)." }
+    if ("$major" -ne '24') { Write-Host "Warning: this project expects Node 24; node on PATH is $(node -v 2>$null)." }
 }
 
 # The React Native CLI shells out to a bare `adb`, and Gradle needs the SDK path.

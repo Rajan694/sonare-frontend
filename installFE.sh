@@ -9,7 +9,7 @@ load_nvm() {
 }
 
 load_nvm
-nvm use 22 2>/dev/null
+nvm use 24 2>/dev/null
 
 echo "=== Installing the git hooks (husky + lint-staged) ==="
 cd "$SCRIPT_DIR" && npm install

@@ -109,12 +109,12 @@ function New-TempDir {
 function Read-Text($Path) { [IO.File]::ReadAllText($Path) }
 function Write-Text($Path, $Text) { [IO.File]::WriteAllText($Path, $Text, (New-Object Text.UTF8Encoding $false)) }
 
-# buildFE.sh switches to Node 22 with nvm; nvm-windows can't be driven from a script
+# buildFE.sh switches to Node 24 with nvm; nvm-windows can't be driven from a script
 # without an admin prompt, so just say when the node on PATH is a different one.
 function Assert-Node {
     if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Write-Host "Error: node is not installed (or not on PATH)."; exit 1 }
     $major = node -p "process.versions.node.split('.')[0]" 2>$null
-    if ("$major" -ne '22') { Write-Host "Warning: this project expects Node 22; node on PATH is $(node -v 2>$null)." }
+    if ("$major" -ne '24') { Write-Host "Warning: this project expects Node 24; node on PATH is $(node -v 2>$null)." }
 }
 
 # Dev builds say so in their name, so one is never uploaded by mistake.
