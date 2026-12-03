@@ -3,7 +3,15 @@ import { commands, emitNativeEvent, files, lib, resetFs, store, writeFile } from
 import { mp3Frames, webmOpus } from '../helpers/audioFixtures';
 import { makeTrack } from '../helpers/fixtures';
 import { API, http, HttpResponse, server, useMockServer } from '../helpers/server';
-import { _resetCurlFeatures, curlFetch, escapeCurlConfigValue, runCommand } from '../../src/youtube/curlFetch';
+import {
+  _resetCurlFeatures,
+  curlFetch,
+  curlFetchRange,
+  DOWNLOAD_CHUNK_BYTES,
+  downloadChunkUnderWay,
+  escapeCurlConfigValue,
+  runCommand,
+} from '../../src/youtube/curlFetch';
 import {
   inAppYoutube,
   isInAppYoutubeAllowed,
@@ -373,7 +381,7 @@ describe('in-app YouTube desktop transport and integration', () => {
     expect(catalog2).not.toBe(catalog1);
   });
 
-  it('DSK-060 streamCache downloads stream via curl with Range: bytes=0- into .part file and renames on success', async () => {
+  it('DSK-060 streamCache downloads stream via curl with a bounded Range into .part file and renames on success', async () => {
     let partSeen = false;
     let rangeHeaderSeen = false;
 
@@ -381,7 +389,7 @@ describe('in-app YouTube desktop transport and integration', () => {
       const match = cmd.match(/^curl -K "([^"]+)"$/);
       const cfgFile = match![1];
       const cfg = new TextDecoder().decode(files.get(cfgFile)?.bytes ?? new Uint8Array());
-      rangeHeaderSeen = cfg.includes('header = "Range: bytes=0-"');
+      rangeHeaderSeen = cfg.includes('header = "Range: bytes=0-10485759"');
       const outMatch = cfg.match(/output = "([^"\r\n]+)"/);
       const partPath = outMatch![1];
       partSeen = partPath.endsWith('.part');
@@ -407,6 +415,97 @@ describe('in-app YouTube desktop transport and integration', () => {
     };
     const second = await streamCache.getCachedPath('vid123', 251);
     expect(second).toBe(cached);
+  });
+
+  it('DSK-103 a long stream comes in bounded 10 MB ranges (open-ended ones get throttled) and is appended whole', async () => {
+    const CHUNK = DOWNLOAD_CHUNK_BYTES;
+    const whole = new Uint8Array(2 * CHUNK + 5).map((_, i) => i % 251);
+    // Not toEqual: a deep compare of 20 MB, byte by byte, runs the worker out of memory.
+    const sameBytes = (a: Uint8Array, b: Uint8Array) => Buffer.from(a).equals(Buffer.from(b));
+    /** A server that honours Range; `ignoreRange` answers 200 with the whole file instead. */
+    /** What the download said it was fetching, each time a range went into a `.chunk` file. */
+    const underWay: string[] = [];
+    const serve = (ignoreRange = false) => {
+      const ranges: string[] = [];
+      commands.answer = (cmd) => {
+        const cfg = new TextDecoder().decode(files.get(/-K "([^"]+)"/.exec(cmd)![1])!.bytes);
+        const [, from, to] = /Range: bytes=(\d+)-(\d+)/.exec(cfg)!.map(Number);
+        ranges.push(`${from}-${to}`);
+        const out = /output = "([^"\r\n]+)"/.exec(cfg)![1];
+        if (out.endsWith('.chunk')) {
+          const live = downloadChunkUnderWay(out.slice(0, -'.chunk'.length));
+          // And how much the file holds then: nothing, not the last range's bytes.
+          const held = files.get(out)?.bytes.length ?? 0;
+          underWay.push(live && live.path === out ? `${live.from}:${held}` : 'none');
+        }
+        const hdr = /dump-header = "([^"\r\n]+)"/.exec(cfg)![1];
+        if (ignoreRange) {
+          writeFile(out, whole);
+          writeFile(hdr, 'HTTP/1.1 200 OK\r\n\r\n');
+        } else {
+          const end = Math.min(to, whole.length - 1);
+          writeFile(out, whole.slice(from, end + 1));
+          writeFile(hdr, `HTTP/1.1 206 Partial Content\r\ncontent-range: bytes ${from}-${end}/${whole.length}\r\n\r\n`);
+        }
+        return { exitCode: 0, stdOut: '' };
+      };
+      return ranges;
+    };
+
+    // The size from the catalog.
+    let ranges = serve();
+    const known = await streamCache.getOrDownload(
+      'long-a',
+      'https://googlevideo.com/a',
+      251,
+      'audio/webm',
+      whole.length,
+    );
+    expect(ranges).toEqual([`0-${CHUNK - 1}`, `${CHUNK}-${2 * CHUNK - 1}`, `${2 * CHUNK}-${2 * CHUNK + 4}`]);
+    expect(sameBytes(files.get(known)!.bytes, whole)).toBe(true);
+    expect([...files.keys()].some((p) => p.endsWith('.chunk') || p.endsWith('.part'))).toBe(false);
+    // Each range reports where it goes while it arrives, so a song playing as it downloads can read it.
+    expect(underWay).toEqual([`${CHUNK}:0`, `${2 * CHUNK}:0`]);
+    expect(downloadChunkUnderWay(`${known}.part`)).toBeNull();
+
+    // No size given: the first answer's Content-Range says it.
+    ranges = serve();
+    const learnt = await streamCache.getOrDownload('long-b', 'https://googlevideo.com/b', 251, 'audio/webm');
+    expect(ranges).toHaveLength(3);
+    expect(sameBytes(files.get(learnt)!.bytes, whole)).toBe(true);
+
+    // A server that ignores the range sends it all in one go.
+    ranges = serve(true);
+    const once = await streamCache.getOrDownload('long-c', 'https://googlevideo.com/c', 251, 'audio/webm');
+    expect(ranges).toHaveLength(1);
+    expect(sameBytes(files.get(once)!.bytes, whole)).toBe(true);
+  });
+
+  it('DSK-104 a seek far ahead fetches just the bytes it needs; a server that ignores the range is an error, and no temp files stay', async () => {
+    const whole = new Uint8Array(5000).map((_, i) => i % 251);
+    let ignoreRange = false;
+    commands.answer = (cmd) => {
+      const cfg = new TextDecoder().decode(files.get(/-K "([^"]+)"/.exec(cmd)![1])!.bytes);
+      const [, from, to] = /Range: bytes=(\d+)-(\d+)/.exec(cfg)!.map(Number);
+      const out = /output = "([^"\r\n]+)"/.exec(cfg)![1];
+      const hdr = /dump-header = "([^"\r\n]+)"/.exec(cfg)![1];
+      if (ignoreRange) {
+        writeFile(out, whole);
+        writeFile(hdr, 'HTTP/1.1 200 OK\r\n\r\n');
+      } else {
+        writeFile(out, whole.slice(from, to + 1));
+        writeFile(hdr, `HTTP/1.1 206 Partial Content\r\ncontent-range: bytes ${from}-${to}/${whole.length}\r\n\r\n`);
+      }
+      return { exitCode: 0, stdOut: '' };
+    };
+    const before = new Set(files.keys());
+
+    const part = await curlFetchRange('https://googlevideo.com/a', 3000, 3999);
+    expect([...part]).toEqual([...whole.slice(3000, 4000)]);
+
+    ignoreRange = true;
+    await expect(curlFetchRange('https://googlevideo.com/a', 3000, 3999)).rejects.toThrow();
+    expect([...files.keys()].filter((p) => !before.has(p))).toEqual([]);
   });
 
   it('DSK-061 streamCache deduplicates concurrent in-flight downloads for the same video and itag', async () => {

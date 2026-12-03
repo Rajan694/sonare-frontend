@@ -105,7 +105,7 @@ const Waveform = ({
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!onSeek || durationMs <= 0) return;
-    const stepRatio = 5000 / durationMs;
+    const stepRatio = 10_000 / durationMs;
     if (e.key === 'ArrowRight') onSeek(Math.min(1, positionRatio + stepRatio));
     else if (e.key === 'ArrowLeft') onSeek(Math.max(0, positionRatio - stepRatio));
     else return;

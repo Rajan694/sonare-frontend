@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { demuxAudio, demuxWebmPrefix, packetAt } from '../../src/audio/audioDemux';
+import { demuxAudio, demuxWebmPrefix, demuxWebmSpan, packetAt, webmCues } from '../../src/audio/audioDemux';
 import { cat, id3Frame, id3Tag, latin1, le32, MP3_FRAME_LEN, mp3Frames } from '../helpers/audioFixtures';
 
 const toBuf = (b: Uint8Array) => b.slice().buffer;
@@ -146,6 +146,54 @@ describe('WebM (Matroska)', () => {
     }
     expect(seen).toBe(4);
     expect(demuxWebmPrefix(new Uint8Array([0x1a, 0x45]))).toEqual({ media: null, declaredDuration: null });
+  });
+
+  it('WEB-DEMUX-014 a seek index maps times to clusters, and a stretch from one of them demuxes on its own', () => {
+    const info = ebml([0x15, 0x49, 0xa9, 0x66], ebml([0x2a, 0xd7, 0xb1], [0x0f, 0x42, 0x40]));
+    const track = ebml([0xae], ebml([0xd7], [1]), ebml([0x86], latin1('A_OPUS')), ebml([0x63, 0xa2], opusHead(1)));
+    const tracks = ebml([0x16, 0x54, 0xae, 0x6b], track);
+    const cluster = (timecode: number[], packets: Uint8Array[]) =>
+      ebml(
+        [0x1f, 0x43, 0xb6, 0x75],
+        ebml([0xe7], timecode),
+        ...packets.map((p, i) => ebml([0xa3], [0x81, 0, i, 0x80], p)),
+      );
+    // Ten seconds of 20 ms packets in the first cluster would be 500; three stand in for them.
+    const first = cluster([0], [opus20ms(20), opus20ms(21), opus20ms(22)]);
+    const second = cluster([0x27, 0x10], [opus20ms(30, 1), opus20ms(31, 2)]);
+    const cuePoint = (time: number[], position: number) =>
+      ebml([0xbb], ebml([0xb3], time), ebml([0xb7], ebml([0xf7], [1]), ebml([0xf1], [position >> 8, position & 0xff])));
+    const cuesFor = (a: number, b: number) =>
+      ebml([0x1c, 0x53, 0xbb, 0x6b], cuePoint([0], a), cuePoint([0x27, 0x10], b));
+    const before = info.length + tracks.length + cuesFor(0, 0).length;
+    const cues = cuesFor(before, before + first.length);
+    const segment = [0x18, 0x53, 0x80, 0x67, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff];
+    const file = cat(segment, info, tracks, cues, first, second);
+    const secondAt = file.length - second.length;
+
+    const index = webmCues(file);
+    expect(index).toEqual([
+      { seconds: 0, offset: file.length - second.length - first.length },
+      { seconds: 10, offset: secondAt },
+    ]);
+    // Not all of the index here yet: none of it.
+    expect(webmCues(file.slice(0, 12 + before - 4))).toEqual([]);
+
+    // Only the header and the second cluster have arrived; the first is a hole.
+    const sparse = file.slice();
+    sparse.fill(0, 12 + before, secondAt);
+    const { media } = demuxWebmSpan(sparse, secondAt);
+    expect(media).toMatchObject({ codec: 'opus', channels: 1, count: 2 });
+    expect([...media!.starts]).toEqual([10, 10.02]);
+    expect(media!.duration).toBeCloseTo(10.04, 9);
+    expect(media!.bytes.length).toBe(second.length);
+    expect([...media!.bytes.subarray(media!.offsets[1], media!.offsets[1] + media!.sizes[1])]).toEqual([
+      ...opus20ms(31, 2),
+    ]);
+    // Cut short, a stretch gives the whole packets so far.
+    expect(demuxWebmSpan(sparse.subarray(0, file.length - 10), secondAt).media?.count).toBe(1);
+    // From the start, the same as the whole file.
+    expect(demuxWebmSpan(file, 0).media?.count).toBe(5);
   });
 
   it('WEB-DEMUX-010 laced blocks and non-Opus tracks are left to the audio element', () => {

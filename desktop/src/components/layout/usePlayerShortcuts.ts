@@ -3,7 +3,7 @@ import { usePlayerStore } from '../../store/playerContext';
 import * as player from '../../audio/player';
 import { getPlaybackPosition } from '../../store/playbackPosition';
 
-const SEEK_STEP_MS = 5000;
+const SEEK_STEP_MS = 10_000;
 const VOLUME_STEP = 0.05;
 /** A second press of the same arrow within this window skips the track instead of seeking. */
 const DOUBLE_PRESS_MS = 300;

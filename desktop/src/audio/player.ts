@@ -1,7 +1,7 @@
 import { filesystem } from '@neutralinojs/lib';
 import { API_BASE } from '../api/auth';
 import { api } from '../api/api';
-import { demuxAudio, demuxWebmPrefix, type DemuxedAudio } from './audioDemux';
+import { demuxAudio, demuxWebmSpan, webmCues, type DemuxedAudio, type WebmCue } from './audioDemux';
 import { BufferPlayback } from './bufferPlayback';
 import { canStream, StreamPlayback } from './streamPlayback';
 import * as dsp from './dsp';
@@ -10,6 +10,7 @@ import { API_QUALITY, getSettings } from '../storage/settings';
 import { CAPS } from '../lib/caps';
 import { inAppYoutube, isInAppYoutubeAllowed } from '../youtube/inApp';
 import { isGooglevideo, StreamDownloadError, streamCache } from '../youtube/streamCache';
+import { curlFetchRange, downloadChunkUnderWay } from '../youtube/curlFetch';
 import { songCache, songCacheKey } from './songCache';
 
 /**
@@ -422,6 +423,16 @@ const fileSource = async (slot: Slot, isCurrent: () => boolean, file: LocalFileD
 /** Seconds of a downloading song that must be here before it starts playing. */
 const PROGRESSIVE_START_S = 4;
 const PROGRESSIVE_POLL_MS = 300;
+/**
+ * A seek into a part of a downloading song this far (bytes, ~2 min of audio) past where the
+ * download has got fetches that part on its own instead of waiting for it.
+ */
+const SEEK_FETCH_GAP_BYTES = 2 * 1024 * 1024;
+/** The first range fetched for such a seek: about a minute of audio, so it starts quickly. */
+const SEEK_FIRST_BYTES = 1024 * 1024;
+const SEEK_CHUNK_BYTES = 2 * 1024 * 1024;
+/** How far past the playhead such a stretch is fetched; the download from the start does the rest. */
+const SEEK_AHEAD_S = 300;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -460,7 +471,36 @@ const playWhileDownloading = async (
   );
 
   let bytes = new Uint8Array(Math.max(resolved.contentLength, 1 << 20));
+  /** Bytes the file is long; 0 when the server didn't say, and then nothing is fetched for seeks. */
+  const total = resolved.contentLength;
+  /** Which byte ranges of the file are in `bytes`, merged: the download's, and any fetched for seeks. */
+  const spans: [number, number][] = [];
+  const cover = (from: number, to: number) => {
+    const all = [...spans, [from, to] as [number, number]].sort((a, b) => a[0] - b[0]);
+    spans.length = 0;
+    for (const [a, b] of all) {
+      const last = spans[spans.length - 1];
+      if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+      else if (b > a) spans.push([a, b]);
+    }
+  };
+  const spanAt = (at: number) => spans.find(([a, b]) => a <= at && at < b) ?? null;
+  /** How much of the download (from the start) has been read into `bytes`. */
   let filled = 0;
+  const take = (chunk: Uint8Array) => {
+    if (filled + chunk.length > bytes.length) {
+      const bigger = new Uint8Array(Math.max(bytes.length * 2, filled + chunk.length));
+      bigger.set(bytes);
+      bytes = bigger;
+    }
+    bytes.set(chunk, filled);
+    cover(filled, filled + chunk.length);
+    filled += chunk.length;
+  };
+  /**
+   * Reads what has arrived since last time: from the file, then from the range on its way to being
+   * appended to it, which would otherwise only show up 10 MB at a time.
+   */
   const readMore = async (path: string) => {
     let size = 0;
     try {
@@ -468,21 +508,159 @@ const playWhileDownloading = async (
     } catch {
       return; // Not started yet.
     }
-    if (size <= filled) return;
-    const chunk = new Uint8Array(await filesystem.readBinaryFile(path, { pos: filled, size: size - filled }));
-    if (filled + chunk.length > bytes.length) {
-      const bigger = new Uint8Array(Math.max(bytes.length * 2, filled + chunk.length));
-      bigger.set(bytes.subarray(0, filled));
-      bytes = bigger;
+    if (size > filled)
+      take(new Uint8Array(await filesystem.readBinaryFile(path, { pos: filled, size: size - filled })));
+    const live = downloadChunkUnderWay(path);
+    if (!live || live.from > filled) return;
+    let chunk: Uint8Array;
+    try {
+      chunk = new Uint8Array(await filesystem.readBinaryFile(live.path, { pos: filled - live.from }));
+    } catch {
+      return; // Not started yet, or no further than what's been read.
     }
-    bytes.set(chunk, filled);
-    filled += chunk.length;
+    // Appended (and the file reused for the next range) meanwhile: those bytes come from the file next time.
+    if (downloadChunkUnderWay(path)?.gen !== live.gen) return;
+    take(chunk);
   };
-  // A copy each time: the playback hands its bytes over to the decoder worker.
-  const prefix = () => demuxWebmPrefix(bytes.slice(0, filled));
+  /** The packets from `start` (0, or a Cluster a seek fetched from) to the end of the bytes there. */
+  const mediaFrom = (start: number) => {
+    const span = spanAt(start);
+    return span ? demuxWebmSpan(bytes.subarray(0, span[1]), start) : { media: null, declaredDuration: null };
+  };
+  /** Whether the bytes from `start` run to the end of the file. */
+  const reachesEnd = (start: number) => {
+    const end = spanAt(start)?.[1] ?? 0;
+    return total > 0 ? end >= total : download.result === 'done' && end >= filled;
+  };
 
   let playback: StreamPlayback | null = null;
-  let sentCount = 0;
+  /** The song's seek index, once its header is in. */
+  let cues: WebmCue[] = [];
+  /** Where the playback's media starts in the file, and how far it went when last handed over. */
+  let spanStart = 0;
+  let sentEnd = 0;
+  /** A stretch being fetched for a seek: where it started and how far it has got. */
+  let fetching: { gen: number; start: number; at: number } | null = null;
+  let fetchGen = 0;
+  let wake = () => {};
+  const nap = (ms: number) =>
+    new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, ms);
+      wake = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+    });
+  /** The cue a position falls in. */
+  const cueAt = (seconds: number) => {
+    let i = 0;
+    while (i + 1 < cues.length && cues[i + 1].seconds <= seconds) i++;
+    return i;
+  };
+
+  /**
+   * Fetches the file from `start` on its own, ahead of the download working its way there from the
+   * beginning: a small first range so the seek plays within a second or two, then more while the
+   * playhead is near. Stops once the download catches up, at the end of the file, or for another seek.
+   */
+  const fetchStretch = async (p: StreamPlayback, start: number) => {
+    const job = { gen: ++fetchGen, start, at: start };
+    fetching = job;
+    let size = SEEK_FIRST_BYTES;
+    try {
+      while (job.gen === fetchGen && slot.decoded === p && job.at < total && filled < job.at) {
+        if (job.at > cues[cueAt(p.currentTime + SEEK_AHEAD_S)].offset) {
+          await sleep(1000);
+          continue;
+        }
+        const chunk = await curlFetchRange(resolved.url, job.at, Math.min(job.at + size, total) - 1);
+        const end = Math.min(total, job.at + chunk.length);
+        bytes.set(chunk.subarray(0, end - job.at), job.at);
+        cover(job.at, end);
+        job.at = end;
+        size = SEEK_CHUNK_BYTES;
+        wake();
+      }
+    } catch {
+      // The url expired or the range failed: the download from the start still gets there.
+    } finally {
+      if (fetching === job) fetching = null;
+    }
+  };
+
+  /**
+   * A seek outside the playback's media: hands it the stretch that holds the position, or one on
+   * its way there; failing those, fetches the part of the file the position is in.
+   */
+  const settle = (p: StreamPlayback) => {
+    const wanted = p.wanted;
+    if (wanted === null || !cues.length || !(total > 0)) return;
+    // A second early, so the decoder has its run-up when the position is just past a cue.
+    const i = cueAt(Math.max(0, wanted - 1));
+    const at = cues[i].offset;
+    const next = cues[i + 1]?.offset ?? total;
+    let start: number | null = null;
+    const span = spanAt(at);
+    if (span && span[1] >= next) start = span[0];
+    else {
+      const arriving = [
+        download.result === null ? { from: 0, to: filled } : null,
+        fetching && { from: fetching.start, to: fetching.at },
+      ];
+      for (const f of arriving) {
+        if (f && f.from <= at && at <= f.to + SEEK_FETCH_GAP_BYTES) {
+          start = spanAt(f.from)?.[0] ?? f.from;
+          break;
+        }
+      }
+    }
+    if (start === null) {
+      start = at;
+      void fetchStretch(p, at);
+    }
+    if (start === spanStart) return;
+    const { media } = mediaFrom(start);
+    if (!media) return;
+    spanStart = start;
+    sentEnd = spanAt(start)![1];
+    p.replace(media, reachesEnd(start));
+  };
+
+  /** Keeps the playback's media growing as bytes arrive, and moves it to where seeks go. */
+  const follow = async (p: StreamPlayback) => {
+    for (;;) {
+      await nap(PROGRESSIVE_POLL_MS);
+      // Another song took the slot: the download carries on into the cache.
+      if (slot.decoded !== p) return;
+      const state = download.result;
+      try {
+        await readMore(state === 'done' && download.path ? download.path : partPath);
+      } catch {
+        continue; // A read that failed is tried again next time, rather than the song stalling.
+      }
+      if (state === 'failed') {
+        const { media } = mediaFrom(spanStart);
+        if (media) p.grow(media, true);
+        if (slot === active) {
+          error = 'The song stopped downloading';
+          emit();
+        }
+        return;
+      }
+      settle(p);
+      const end = spanAt(spanStart)?.[1] ?? 0;
+      if (end > sentEnd) {
+        const { media } = mediaFrom(spanStart);
+        if (media) {
+          sentEnd = end;
+          p.grow(media, reachesEnd(spanStart));
+        }
+      }
+      // All of it handed over: nothing left to follow.
+      if (spanStart === 0 && reachesEnd(0) && end <= sentEnd) return;
+    }
+  };
+
   const start = (media: DemuxedAudio, totalSeconds: number) => {
     const p: StreamPlayback = new StreamPlayback(
       graph.ctx,
@@ -490,7 +668,7 @@ const playWhileDownloading = async (
       media,
       () => decodedEnded(p),
       () => decodedFailed(p),
-      { totalSeconds },
+      { totalSeconds, onWait: () => wake() },
     );
     p.setVolume(volume);
     p.setRate(dsp.getDsp().speed);
@@ -512,49 +690,19 @@ const playWhileDownloading = async (
       // Read the state before the bytes, so bytes that came with the finish aren't missed.
       const result = download.result;
       await readMore(result === 'done' && download.path ? download.path : partPath);
-      if (!playback) {
-        // Finished or failed before enough arrived: the usual whole-file path takes over.
-        if (result || !isCurrent()) return false;
-        const { media, declaredDuration } = prefix();
-        if (media && declaredDuration && media.duration >= PROGRESSIVE_START_S) {
-          if (!(await canStream(media)) || !isCurrent()) return false;
-          sentCount = media.count;
-          playback = start(media, declaredDuration);
-          // Keep adding the rest in the background; the song plays meanwhile.
-          void (async () => {
-            for (;;) {
-              await sleep(PROGRESSIVE_POLL_MS);
-              const p = playback!;
-              // Another song took the slot: the download carries on into the cache.
-              if (slot.decoded !== p) return;
-              const state = download.result;
-              await readMore(state === 'done' && download.path ? download.path : partPath);
-              if (state === 'done') {
-                const whole = demuxAudio(bytes.slice(0, filled).buffer, 'webm');
-                const media = whole ?? prefix().media;
-                if (media) p.grow(media, true);
-                return;
-              }
-              if (state === 'failed') {
-                const { media } = prefix();
-                if (media) p.grow(media, true);
-                if (slot === active) {
-                  error = 'The song stopped downloading';
-                  emit();
-                }
-                return;
-              }
-              const { media } = prefix();
-              if (media && media.count > sentCount) {
-                sentCount = media.count;
-                p.grow(media, false);
-              }
-            }
-          })().catch(() => {
-            // Reading the file failed: what arrived keeps playing.
-          });
-          return true;
-        }
+      // Finished or failed before enough arrived: the usual whole-file path takes over.
+      if (result || !isCurrent()) return false;
+      const { media, declaredDuration } = mediaFrom(0);
+      if (media && declaredDuration && media.duration >= PROGRESSIVE_START_S) {
+        if (!(await canStream(media)) || !isCurrent()) return false;
+        sentEnd = filled;
+        cues = webmCues(bytes.subarray(0, filled));
+        playback = start(media, declaredDuration);
+        // Keep adding the rest in the background; the song plays meanwhile.
+        void follow(playback).catch(() => {
+          // Reading the file failed: what arrived keeps playing.
+        });
+        return true;
       }
       await sleep(PROGRESSIVE_POLL_MS);
     }
@@ -722,8 +870,7 @@ export const load = async (trackId: string, force = false): Promise<void> => {
 const seekWhenReady = (positionMs: number) => {
   if (active.decoded) {
     // A song still downloading waits for that part rather than starting near its beginning.
-    if (active.decoded instanceof StreamPlayback) active.decoded.seek(positionMs / 1000, true);
-    else active.decoded.seek(positionMs / 1000);
+    active.decoded.seek(positionMs / 1000);
     emit();
     return;
   }

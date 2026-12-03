@@ -115,7 +115,7 @@ describe('bottom player', () => {
     expect(screen.getByText('1:30')).toBeInTheDocument();
     expect(screen.getByText('3:20')).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole('slider', { name: 'Seek' }), { key: 'ArrowRight' });
-    expect(vi.mocked(p.seekRatio).mock.calls[0][0]).toBeCloseTo(0.475);
+    expect(vi.mocked(p.seekRatio).mock.calls[0][0]).toBeCloseTo(0.5);
   });
 
   it('WEB-LAYOUT-005 a playback error replaces the artist line and offers a retry', async () => {
@@ -624,15 +624,15 @@ describe('player keyboard shortcuts', () => {
     expect(p.togglePlay).toHaveBeenCalledTimes(1);
   });
 
-  it('WEB-LAYOUT-028 arrows seek 5 seconds; a quick double press changes song', async () => {
+  it('WEB-LAYOUT-028 arrows seek 10 seconds; a quick double press changes song', async () => {
     const { p } = setup();
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(p.seek).toHaveBeenLastCalledWith(65_000);
+    expect(p.seek).toHaveBeenLastCalledWith(70_000);
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(p.next).toHaveBeenCalledTimes(1);
     vi.spyOn(performance, 'now').mockReturnValue(1e9);
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
-    expect(p.seek).toHaveBeenLastCalledWith(55_000);
+    expect(p.seek).toHaveBeenLastCalledWith(50_000);
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     expect(p.skipToPrevious).toHaveBeenCalledTimes(1);
     // Holding the key repeats the seek, it never counts as a double press.

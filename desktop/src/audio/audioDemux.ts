@@ -250,6 +250,12 @@ const EBML_BLOCK = 0xa1;
 const EBML_INFO = 0x1549a966;
 const EBML_TIMECODE_SCALE = 0x2ad7b1;
 const EBML_DURATION = 0x4489;
+const EBML_CLUSTER_TIMECODE = 0xe7;
+const EBML_CUES = 0x1c53bb6b;
+const EBML_CUE_POINT = 0xbb;
+const EBML_CUE_TIME = 0xb3;
+const EBML_CUE_TRACK_POSITIONS = 0xb7;
+const EBML_CUE_CLUSTER_POSITION = 0xf1;
 
 /** Reads an EBML variable-length integer; `id` keeps the length marker bits. */
 const vint = (b: Uint8Array, i: number, id: boolean): { value: number; length: number; unknown: boolean } => {
@@ -270,8 +276,13 @@ const vint = (b: Uint8Array, i: number, id: boolean): { value: number; length: n
  * `partial`: `b` is the start of a file still downloading. Elements that don't fit in it yet are
  * left out instead of read short, so every packet returned is whole, and the same bytes always
  * give the same packets (a longer prefix only adds packets at the end).
+ *
+ * `from`: the byte offset of a Cluster to start at instead of the first one, for a stretch of a file
+ * fetched on its own (a seek into a part not downloaded yet). The header still comes from the start
+ * of `b`; the bytes in between are never looked at. Packet times then come from the clusters'
+ * timecodes, since the packets before them aren't there to add up.
  */
-export const demuxWebm = (b: Uint8Array, partial = false): WebmResult => {
+export const demuxWebm = (b: Uint8Array, partial = false, from = 0): WebmResult => {
   const packets = new Packets();
   let head: Uint8Array | null = null;
   let opusTrack = -1;
@@ -289,7 +300,16 @@ export const demuxWebm = (b: Uint8Array, partial = false): WebmResult => {
         truncated = true;
         return;
       }
+      // Before `from`: skip to it at the first Cluster, or at a hole (no element id starts with 0).
+      if (i < from && b[i] === 0) {
+        i = from;
+        continue;
+      }
       const id = vint(b, i, true);
+      if (id.value === EBML_CLUSTER && i < from) {
+        i = from;
+        continue;
+      }
       const size = vint(b, i + id.length, false);
       const data = i + id.length + size.length;
       const declaredEnd = size.unknown ? end : data + size.value;
@@ -321,6 +341,9 @@ export const demuxWebm = (b: Uint8Array, partial = false): WebmResult => {
         case EBML_SIMPLE_BLOCK:
         case EBML_BLOCK:
           readBlock(data, stop);
+          break;
+        case EBML_CLUSTER_TIMECODE:
+          if (from > 0) packets.time = (readUint(data, size.value) * timecodeScale) / 1e9;
           break;
       }
       i = stop;
@@ -417,5 +440,97 @@ export const demuxWebmPrefix = (data: Uint8Array): WebmResult => {
     return demuxWebm(data, true);
   } catch {
     return { media: null, declaredDuration: null };
+  }
+};
+
+/**
+ * The packets in [from, b.length) of a WebM file only partly here: `from` is 0 (the first part of
+ * the download) or a Cluster's offset (a stretch fetched for a seek), and the header must be in `b`.
+ * The media holds a copy of just those bytes, since the playback hands its bytes to the decoder.
+ */
+export const demuxWebmSpan = (b: Uint8Array, from: number): WebmResult => {
+  try {
+    const { media, declaredDuration } = demuxWebm(b, true, from);
+    if (!media) return { media: null, declaredDuration };
+    for (let k = 0; k < media.count; k++) media.offsets[k] -= from;
+    return { media: { ...media, bytes: b.slice(from) }, declaredDuration };
+  } catch {
+    return { media: null, declaredDuration: null };
+  }
+};
+
+/** A seek point from a WebM file's index: a Cluster's byte offset in the file and the time it starts at. */
+export interface WebmCue {
+  seconds: number;
+  offset: number;
+}
+
+/**
+ * The seek index (Cues) from the head of a WebM file, oldest first: where in the file each ~10 s
+ * starts. Empty when the index isn't before the first Cluster (YouTube's always is) or isn't all here.
+ */
+export const webmCues = (b: Uint8Array): WebmCue[] => {
+  try {
+    const element = (i: number) => {
+      const id = vint(b, i, true);
+      const size = vint(b, i + id.length, false);
+      const data = i + id.length + size.length;
+      return { id: id.value, data, end: data + size.value, unknown: size.unknown };
+    };
+    const uint = (at: number, end: number) => {
+      let v = 0;
+      for (let k = at; k < end; k++) v = v * 256 + b[k];
+      return v;
+    };
+    let i = 0;
+    let segment = -1;
+    while (i + 12 <= b.length && segment < 0) {
+      const e = element(i);
+      if (e.id === EBML_SEGMENT) segment = e.data;
+      else i = e.end;
+    }
+    if (segment < 0) return [];
+    let timecodeScale = 1_000_000;
+    let raw: { time: number; position: number }[] = [];
+    for (i = segment; i + 12 <= b.length;) {
+      const e = element(i);
+      if (e.id === EBML_CLUSTER || e.unknown || e.end > b.length) break;
+      if (e.id === EBML_INFO) {
+        for (let j = e.data; j < e.end;) {
+          const f = element(j);
+          if (f.id === EBML_TIMECODE_SCALE) timecodeScale = uint(f.data, f.end);
+          j = f.end;
+        }
+      } else if (e.id === EBML_CUES) {
+        raw = [];
+        for (let j = e.data; j < e.end;) {
+          const point = element(j);
+          if (point.id === EBML_CUE_POINT) {
+            let time = -1;
+            let position = -1;
+            for (let k = point.data; k < point.end;) {
+              const f = element(k);
+              if (f.id === EBML_CUE_TIME) time = uint(f.data, f.end);
+              else if (f.id === EBML_CUE_TRACK_POSITIONS && position < 0) {
+                for (let m = f.data; m < f.end;) {
+                  const g = element(m);
+                  if (g.id === EBML_CUE_CLUSTER_POSITION) position = uint(g.data, g.end);
+                  m = g.end;
+                }
+              }
+              k = f.end;
+            }
+            if (time >= 0 && position >= 0) raw.push({ time, position });
+          }
+          j = point.end;
+        }
+      }
+      i = e.end;
+    }
+    return raw
+      .map(({ time, position }) => ({ seconds: (time * timecodeScale) / 1e9, offset: segment + position }))
+      .sort((a, c) => a.offset - c.offset);
+  } catch {
+    return [];
   }
 };

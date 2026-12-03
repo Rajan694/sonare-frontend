@@ -112,7 +112,7 @@ describe('now playing', () => {
     expect(p.previous).toHaveBeenCalled();
     expect(p.toggleShuffle).toHaveBeenCalled();
     expect(p.cycleRepeat).toHaveBeenCalled();
-    expect(vi.mocked(p.seekRatio).mock.calls[0][0]).toBeCloseTo(0.225);
+    expect(vi.mocked(p.seekRatio).mock.calls[0][0]).toBeCloseTo(0.2);
   });
 
   it('WEB-NP-010 the transport is one unwrapped row with Play in the middle; song actions get their own', () => {

@@ -123,7 +123,7 @@ describe('app updates', () => {
     expect(progress.at(-1)).toBe(1);
     // From the backend's download url, ranged like every curl download.
     expect(curlConfigs[0]).toContain(`url = "${API}/releases/11111111-2222-3333-4444-555555555555/download"`);
-    expect(curlConfigs[0]).toContain('header = "Range: bytes=0-"');
+    expect(curlConfigs[0]).toContain('header = "Range: bytes=0-10485759"');
 
     await openUpdate(path);
     await showUpdateFolder(path);

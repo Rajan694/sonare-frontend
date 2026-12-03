@@ -214,43 +214,122 @@ export class StreamDownloadError extends Error {
 }
 
 /**
- * Download `url` to `path` with curl (ranged, so googlevideo doesn't throttle it). Gives up if the
- * transfer stalls (< 4 KB/s for 20 s) instead of hanging the player. Throws StreamDownloadError for
- * an HTTP error, and when the file doesn't end up `contentLength` bytes long (when that is known).
+ * Bytes per request. googlevideo serves an open-ended range (`bytes=0-`) fast for the first ~35 MB
+ * and then throttles it to about real time (~36 KB/s), so a two-hour mix took over an hour to
+ * download and a seek far into it waited all that time. Bounded ranges of this size come at full
+ * speed, as yt-dlp fetches them.
  */
+export const DOWNLOAD_CHUNK_BYTES = 10 * 1024 * 1024;
+
+/** Total size from a `Content-Range: bytes a-b/total` header; 0 when it isn't given. */
+const totalFromContentRange = (value: string | null): number => {
+  const total = Number(/\/(\d+)\s*$/.exec(value ?? '')?.[1]);
+  return Number.isFinite(total) && total > 0 ? total : 0;
+};
+
+/** Fetches bytes [from, to] of `url` into `out`; the status and the file's total size, when said. */
+const fetchRangeInto = async (url: string, from: number, to: number, out: string, cfgPath: string, hdrPath: string) => {
+  await filesystem.writeFile(
+    cfgPath,
+    [
+      'silent',
+      'show-error',
+      'location',
+      'connect-timeout = 15',
+      'speed-limit = 4096',
+      'speed-time = 20',
+      'retry = 2',
+      `header = "Range: bytes=${from}-${to}"`,
+      `dump-header = "${escapeCurlConfigValue(hdrPath)}"`,
+      `output = "${escapeCurlConfigValue(out)}"`,
+      `url = "${escapeCurlConfigValue(url)}"`,
+    ].join('\n'),
+  );
+  const run = await runCommand(`${curlBinary()} -K "${cfgPath}"`);
+  const { status, headers } = parseDumpedHeaders(await filesystem.readFile(hdrPath).catch(() => ''));
+  if (run.exitCode !== 0) throw new StreamDownloadError(`curl exited ${run.exitCode}: ${run.stdErr.trim()}`, status);
+  if (status !== 200 && status !== 206) throw new StreamDownloadError(`Stream download got HTTP ${status}`, status);
+  return { status, total: status === 206 ? totalFromContentRange(headers.get('content-range')) : 0 };
+};
+
+/**
+ * Bytes [from, to] of `url`, on their own: the part of a song a seek lands in, fetched ahead of the
+ * download that is still working its way there from the start. Throws StreamDownloadError when the
+ * server answers with anything but that range.
+ */
+export const curlFetchRange = async (url: string, from: number, to: number): Promise<Uint8Array> => {
+  const dir = await curlTempDir();
+  const id = tempFileId();
+  const cfgPath = `${dir}/rg-${id}.conf`;
+  const hdrPath = `${dir}/rg-${id}.hdr`;
+  const outPath = `${dir}/rg-${id}.bin`;
+  try {
+    const { status } = await fetchRangeInto(url, from, to, outPath, cfgPath, hdrPath);
+    const bytes = new Uint8Array(await filesystem.readBinaryFile(outPath));
+    if (status !== 206 || bytes.length === 0)
+      throw new StreamDownloadError(`Stream download got HTTP ${status} for a range`, status);
+    return bytes;
+  } finally {
+    for (const path of [cfgPath, hdrPath, outPath]) void filesystem.remove(path).catch(() => {});
+  }
+};
+
+/**
+ * Download `url` to `path` with curl, a DOWNLOAD_CHUNK_BYTES range at a time. The first range is
+ * written straight into `path`, so a reader can play it while it arrives; each later one goes to a
+ * side file and is appended once whole. Gives up if a transfer stalls (< 4 KB/s for 20 s) instead
+ * of hanging the player. Throws StreamDownloadError for an HTTP error, and when the file doesn't
+ * end up `contentLength` bytes long (when that is known).
+ */
+/** The range each download is fetching into its `.chunk` file now, by the file it's for. */
+const chunksUnderWay = new Map<string, { path: string; from: number; gen: number }>();
+let chunkGen = 0;
+
+/**
+ * Where the download into `path` is fetching its next range: the `.chunk` file and the byte of
+ * `path` it starts at, so it can be read while it arrives. `gen` changes with every range, and
+ * the entry goes once the range is appended. Null when nothing is under way.
+ */
+export const downloadChunkUnderWay = (path: string): { path: string; from: number; gen: number } | null =>
+  chunksUnderWay.get(path) ?? null;
+
 export const curlDownload = async (url: string, path: string, contentLength = 0): Promise<void> => {
   const dir = await curlTempDir();
   const id = tempFileId();
   const cfgPath = `${dir}/dl-${id}.conf`;
   const hdrPath = `${dir}/dl-${id}.hdr`;
+  const chunkPath = `${path}.chunk`;
+  const fetchRange = (from: number, to: number, out: string) => fetchRangeInto(url, from, to, out, cfgPath, hdrPath);
   try {
-    await filesystem.writeFile(
-      cfgPath,
-      [
-        'silent',
-        'show-error',
-        'location',
-        'connect-timeout = 15',
-        'speed-limit = 4096',
-        'speed-time = 20',
-        'retry = 2',
-        'header = "Range: bytes=0-"',
-        `dump-header = "${escapeCurlConfigValue(hdrPath)}"`,
-        `output = "${escapeCurlConfigValue(path)}"`,
-        `url = "${escapeCurlConfigValue(url)}"`,
-      ].join('\n'),
-    );
-    const run = await runCommand(`${curlBinary()} -K "${cfgPath}"`);
-    const { status } = parseDumpedHeaders(await filesystem.readFile(hdrPath).catch(() => ''));
-    if (run.exitCode !== 0) throw new StreamDownloadError(`curl exited ${run.exitCode}: ${run.stdErr.trim()}`, status);
-    if (status !== 200 && status !== 206) throw new StreamDownloadError(`Stream download got HTTP ${status}`, status);
+    const first = await fetchRange(0, DOWNLOAD_CHUNK_BYTES - 1, path);
+    let size = (await filesystem.getStats(path)).size;
+    // 200: the server sent the whole file, ignoring the range.
+    const total = first.status === 200 ? size : contentLength || first.total;
+    while (total > 0 && size < total) {
+      const to = Math.min(size + DOWNLOAD_CHUNK_BYTES, total) - 1;
+      // Emptied first: until curl starts writing, it still holds the last range, which a reader
+      // would take for the start of this one.
+      await filesystem.writeBinaryFile(chunkPath, new ArrayBuffer(0));
+      chunksUnderWay.set(path, { path: chunkPath, from: size, gen: ++chunkGen });
+      const { status } = await fetchRange(size, to, chunkPath);
+      // A 200 here is the whole file again, not the range asked for: it can't be appended.
+      if (status !== 206) chunksUnderWay.delete(path);
+      const chunk = await filesystem.readBinaryFile(chunkPath);
+      if (status !== 206 || chunk.byteLength === 0)
+        throw new StreamDownloadError(`Stream download got HTTP ${status} for a range`, status);
+      await filesystem.appendBinaryFile(path, chunk);
+      chunksUnderWay.delete(path);
+      size += chunk.byteLength;
+    }
     if (contentLength > 0) {
-      const { size } = await filesystem.getStats(path);
+      ({ size } = await filesystem.getStats(path));
       if (size !== contentLength)
-        throw new StreamDownloadError(`Stream download stopped at ${size} of ${contentLength} bytes`, status);
+        throw new StreamDownloadError(`Stream download stopped at ${size} of ${contentLength} bytes`, first.status);
     }
   } finally {
+    chunksUnderWay.delete(path);
     void filesystem.remove(cfgPath).catch(() => {});
     void filesystem.remove(hdrPath).catch(() => {});
+    void filesystem.remove(chunkPath).catch(() => {});
   }
 };

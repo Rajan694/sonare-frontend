@@ -626,14 +626,14 @@ describe('waveform', () => {
     expect(w.querySelectorAll('i.hd')).toHaveLength(1);
   });
 
-  it('WEB-MUSIC-028 arrow keys jump 5 seconds, within the track', () => {
+  it('WEB-MUSIC-028 arrow keys jump 10 seconds, within the track', () => {
     const onSeek = vi.fn();
     const { rerender } = render(<Waveform positionRatio={0.5} durationMs={100_000} onSeek={onSeek} />);
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' });
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
     rerender(<Waveform positionRatio={0.99} durationMs={100_000} onSeek={onSeek} />);
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' });
-    expect(onSeek.mock.calls.map((c) => c[0])).toEqual([0.55, 0.45, 1]);
+    expect(onSeek.mock.calls.map((c) => c[0])).toEqual([0.6, 0.4, 1]);
   });
 
   it('WEB-MUSIC-029 scrubbing previews the time and seeks once on release', () => {

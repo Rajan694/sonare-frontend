@@ -16,7 +16,9 @@ import type { StreamDecoderEvent, StreamDecoderRequest, StreamMedia } from './st
  * pause stops it.
  *
  * A song still downloading (in-app YouTube in the Linux window) starts from its first part and
- * `grow`s as the rest arrives; the decoder waits at the end of what is there (audit I3).
+ * `grow`s as the rest arrives; the decoder waits at the end of what is there (audit I3). A seek
+ * into a part that hasn't arrived waits there and calls `onWait`; the player can then fetch that
+ * part on its own and `replace` the media with it - media that starts partway into the song.
  */
 
 /** Decoded and scheduled ahead of the playhead; covers main-thread stalls and throttled timers. */
@@ -199,8 +201,11 @@ export class StreamPlayback {
   /** The file's id in the worker, which holds its packets. */
   private readonly mediaId = ++nextId;
   private readonly length: number;
-  /** Seconds of the file that are here; less than `length` while it downloads. */
+  /** Where the media starts: 0, or partway in for a stretch fetched for a seek. */
+  private from: number;
+  /** Where the media ends (seconds into the song); less than `length` while it downloads. */
   private available: number;
+  /** The media runs to the end of the song. */
   private complete: boolean;
   private run: Run | null = null;
   private offset = 0;
@@ -209,12 +214,14 @@ export class StreamPlayback {
   private wantPlaying = false;
   private starting: Promise<void> | null = null;
   private disposed = false;
-  /** A start position past what has downloaded (a resume point): playing waits until it's here. */
+  /** A position outside the media (a resume point, a seek): playing waits until it's here. */
   private startAt: number | null = null;
+  private readonly onWait?: () => void;
 
   /**
    * Hands `media`'s buffers to the worker: they're unusable here afterwards. `downloading`:
-   * `media` is the first part of a file still arriving, `totalSeconds` long once it's all here.
+   * `media` is the first part of a file still arriving, `totalSeconds` long once it's all here;
+   * `onWait` is told when a position outside the media is asked for.
    */
   constructor(
     private readonly ctx: AudioContext,
@@ -222,36 +229,68 @@ export class StreamPlayback {
     media: DemuxedAudio,
     private readonly onEnded: () => void,
     private readonly onError: (message: string) => void,
-    downloading?: { totalSeconds: number },
+    downloading?: { totalSeconds: number; onWait?: () => void },
   ) {
     this.gain = ctx.createGain();
     this.fader = ctx.createGain();
     this.gain.connect(this.fader);
     this.fader.connect(input);
     this.complete = !downloading;
+    this.from = media.count ? media.starts[0] : 0;
     this.available = media.duration;
     this.length = downloading ? Math.max(downloading.totalSeconds, media.duration) : media.duration;
+    this.onWait = downloading?.onWait;
     const { data, buffers } = streamMedia(media, this.complete);
     send({ type: 'open', media: this.mediaId, data }, buffers);
   }
 
-  /** More of the downloading file (the whole of it so far); `complete` once it's all here. */
+  /**
+   * More of the downloading file: the same media as before with packets added at the end.
+   * `complete` once it reaches the end of the song.
+   */
   grow(media: DemuxedAudio, complete: boolean): void {
     if (this.disposed || this.complete) return;
     this.complete = complete;
     this.available = media.duration;
     const { data, buffers } = streamMedia(media, complete);
     send({ type: 'grow', media: this.mediaId, data }, buffers);
-    if (this.startAt !== null && (complete || this.startAt <= this.available - 1)) {
+    if (this.startAt !== null && this.has(this.startAt)) {
       this.offset = Math.min(this.startAt, this.available);
       this.startAt = null;
       if (this.wantPlaying) void this.play();
     }
   }
 
+  /**
+   * Other media in place of this one: another stretch of the song, for a position the current one
+   * doesn't hold. Carries on from where it was (or the position it waits for), playing or not.
+   */
+  replace(media: DemuxedAudio, complete: boolean): void {
+    if (this.disposed) return;
+    const at = this.startAt ?? this.currentTime;
+    this.run?.stop();
+    this.run = null;
+    this.complete = complete;
+    this.from = media.count ? media.starts[0] : 0;
+    this.available = media.duration;
+    const { data, buffers } = streamMedia(media, complete);
+    send({ type: 'open', media: this.mediaId, data }, buffers);
+    this.place(at);
+  }
+
+  /** Whether `seconds` can play from the media now (within a second of its end while it grows). */
+  private has(seconds: number): boolean {
+    return seconds >= this.from && (this.complete || seconds <= this.available - 1);
+  }
+
   /** Play was pressed, but the start position hasn't downloaded yet. */
   get waiting(): boolean {
     return this.startAt !== null && this.wantPlaying;
+  }
+
+  /** The position waited for (playing or paused), or null. */
+  get wanted(): number | null {
+    return this.startAt;
   }
 
   /** Seconds that can play now: the whole song once downloaded. */
@@ -278,15 +317,21 @@ export class StreamPlayback {
   play(): Promise<void> {
     this.wantPlaying = true;
     if (this.run) return Promise.resolve();
-    this.starting ??= this.start().finally(() => {
+    // A start still under way may have given up (it was waiting for a position that has since
+    // arrived): try again once it's done.
+    if (this.starting) return this.starting.then(() => (this.run || !this.wantPlaying ? undefined : this.play()));
+    this.starting = this.start().finally(() => {
       this.starting = null;
     });
     return this.starting;
   }
 
   private async start(): Promise<void> {
-    if (this.finished || this.offset >= this.duration) this.offset = 0;
-    this.finished = false;
+    if (this.finished || this.offset >= this.duration) {
+      // Played to the end: again from the top, which a stretch from partway in doesn't hold.
+      this.finished = false;
+      this.place(0, false);
+    }
     if (this.ctx.state === 'suspended') await this.ctx.resume();
     if (!this.wantPlaying || this.run || this.disposed || this.startAt !== null) return;
     if (this.ctx.state !== 'running')
@@ -325,18 +370,28 @@ export class StreamPlayback {
   }
 
   /**
-   * `waitForIt`: a start position (a resume point) past what has downloaded waits for that part
-   * instead of playing from near the beginning.
+   * While the song downloads, a position outside what has arrived (a click far along the waveform,
+   * fast-forward on a long song, a resume point) goes there and waits for that part, rather than
+   * landing just before the end of what's here - which looked like the seek did nothing.
    */
-  seek(seconds: number, waitForIt = false): void {
+  seek(seconds: number): void {
     const playing = this.wantPlaying;
     this.pause();
-    // While downloading, a seek past what's here lands just before its end.
-    const limit = this.complete ? this.duration : Math.max(0, this.available - 1);
-    this.startAt = waitForIt && !this.complete && seconds > limit ? Math.min(seconds, this.duration) : null;
-    this.offset = this.startAt ?? Math.max(0, Math.min(seconds, limit));
     this.finished = false;
-    if (playing) void this.play();
+    this.wantPlaying = playing;
+    this.place(seconds);
+  }
+
+  /**
+   * Moves to `seconds` with nothing running, waiting there when the media doesn't hold it, and
+   * plays from there if it was playing (`resume`).
+   */
+  private place(seconds: number, resume = true): void {
+    const target = Math.max(0, Math.min(seconds, this.duration));
+    this.offset = target;
+    this.startAt = this.has(target) ? null : target;
+    if (this.startAt !== null) this.onWait?.();
+    if (resume && this.wantPlaying) void this.play();
   }
 
   setVolume(v: number): void {
