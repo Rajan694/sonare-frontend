@@ -1,0 +1,24 @@
+# sonare.vip: the landing page and privacy policy are for search engines and AI agents.
+# Everything else is the web app (one HTML shell for every path), so it stays out of the index.
+User-agent: *
+Allow: /
+Disallow: /home
+Disallow: /search
+Disallow: /library
+Disallow: /playlist
+Disallow: /album
+Disallow: /artist
+Disallow: /now-playing
+Disallow: /queue
+Disallow: /lyrics
+Disallow: /equalizer
+Disallow: /downloads
+Disallow: /folders
+Disallow: /settings
+Disallow: /signin
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /mode-switch
+Disallow: /admin
+
+Sitemap: https://sonare.vip/sitemap.xml

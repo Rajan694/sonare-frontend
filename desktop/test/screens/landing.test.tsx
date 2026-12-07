@@ -5,6 +5,8 @@ import Landing from '../../src/screens/Landing';
 import Privacy from '../../src/screens/Privacy';
 import { Root } from '../../src/Root';
 import SiteRoot from '../../src/SiteRoot';
+import { prerenderIndex } from '../../src/prerender';
+import { FAQ, SITE_TITLE, llmsTxt, structuredData } from '../../src/lib/site';
 import { useReveal } from '../../src/components/landing/useReveal';
 import { CAPS } from '../../src/lib/caps';
 import {
@@ -265,7 +267,7 @@ describe('intro page', () => {
     visitAs(UA.mac);
     document.title = 'Sonare';
     const { unmount } = renderWithProviders(<Landing />);
-    expect(document.title).toBe('Sonare');
+    expect(document.title).toBe(SITE_TITLE);
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
       expect.stringContaining('synced lyrics'),
@@ -470,5 +472,48 @@ describe('download helpers', () => {
     expect(window.NL_PORT).toBeUndefined();
     render(<SiteRoot pathname="/" />);
     expect(CAPS.landing).toBe(true);
+  });
+
+  it('WEB-LAND-024 answers every FAQ on the page and links to it from the header', () => {
+    visitAs(UA.mac);
+    renderWithProviders(<Landing />);
+    expect(screen.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '#faq');
+    const faq = within(screen.getByRole('region', { name: 'Questions, answered' }));
+    for (const f of FAQ) {
+      expect(faq.getByText(f.question)).toBeInTheDocument();
+      expect(faq.getByText(f.answer)).toBeInTheDocument();
+    }
+  });
+
+  it('WEB-LAND-025 the build writes the landing markup and search tags into index.html', () => {
+    visitAs(UA.mac);
+    const template =
+      '<html><head><title>Sonare</title></head><body><div id="root"></div><script type="module" src="/a.js"></script></body></html>';
+    const html = prerenderIndex(template);
+    expect(html).toContain(`<title>${SITE_TITLE}</title>`);
+    expect(html).toContain('<link rel="canonical" href="https://sonare.vip/" />');
+    expect(html).toContain('property="og:image" content="https://sonare.vip/og-image.jpg"');
+    expect(html).toMatch(/<div id="root">.*All your music\..*Questions, answered.*<\/div>/s);
+    // Cleared before paint everywhere but the web landing page.
+    expect(html).toContain("location.pathname !== '/' || window.NL_MODE === 'window'");
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
+    expect(ld).toEqual(structuredData());
+    expect(() => prerenderIndex('<html><body><div id="root">x</div></body></html>')).toThrow(/prerender/);
+  });
+
+  it('WEB-LAND-026 the structured data and llms.txt carry the app, its price and the FAQ', () => {
+    const graph = structuredData()['@graph'];
+    const app = graph.find((n) => n['@type'] === 'SoftwareApplication') as Record<string, unknown>;
+    expect(app).toMatchObject({
+      name: 'Sonare',
+      offers: { price: '0' },
+      operatingSystem: expect.stringContaining('Android'),
+    });
+    const faq = graph.find((n) => n['@type'] === 'FAQPage') as { mainEntity: { name: string }[] };
+    expect(faq.mainEntity.map((q) => q.name)).toEqual(FAQ.map((f) => f.question));
+    const txt = llmsTxt();
+    expect(txt.startsWith('# Sonare\n\n> ')).toBe(true);
+    expect(txt).toContain('[Web app](https://sonare.vip/home)');
+    for (const f of FAQ) expect(txt).toContain(`### ${f.question}`);
   });
 });

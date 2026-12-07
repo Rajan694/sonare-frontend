@@ -1,12 +1,13 @@
 import { Bug, Mail, ShieldCheck } from 'lucide-react';
 import { BrandMark } from '../ui/BrandMark';
 import { REPO_PAGE } from '../../lib/downloads';
+import { CONTACT_EMAIL } from '../../lib/site';
 
 /**
  * Where people reach the project (the privacy page uses it too). Resend receives mail for
  * sonare.vip (its MX record); it shows up under Emails → Receiving in the Resend dashboard.
  */
-export const CONTACT_EMAIL = 'contact@sonare.vip';
+export { CONTACT_EMAIL };
 export const ISSUES_URL = `${REPO_PAGE}/issues/new`;
 
 /** The open-source projects Sonare is built on, credited in the footer. */

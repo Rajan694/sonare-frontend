@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { createServer, defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -57,6 +59,48 @@ const neutralinoGlobalsLocalOnly = (): Plugin => ({
   },
 });
 
+/**
+ * After the build is written, fills index.html with the landing page's markup and its SEO
+ * head tags, and writes llms.txt, so crawlers that never run the bundle (most AI agents)
+ * read the page. The rendering lives in src/prerender.tsx, loaded through a short-lived
+ * Vite server so it compiles like the app. A plugin rather than a step after `vite build`
+ * in package.json: `npm run build -- --sourcemap false` passes its flags to the last command.
+ */
+const prerenderLanding = (): Plugin => {
+  let outDir = '';
+  return {
+    name: 'sonare-prerender-landing',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    async writeBundle() {
+      const vite = await createServer({
+        configFile: false,
+        root: process.cwd(),
+        logLevel: 'error',
+        appType: 'custom',
+        plugins: [react()],
+        // Server-side loading needs no browser dependency bundling; closing mid-scan prints errors.
+        optimizeDeps: { noDiscovery: true, include: [] },
+        // No file watcher: inotify instances run out on the dev machine, and nothing changes mid-run.
+        server: { middlewareMode: true, hmr: false, watch: null },
+      });
+      try {
+        const { prerenderIndex, llmsTxt } = (await vite.ssrLoadModule('/src/prerender.tsx')) as {
+          prerenderIndex: (template: string) => string;
+          llmsTxt: () => string;
+        };
+        const indexPath = path.join(outDir, 'index.html');
+        await writeFile(indexPath, prerenderIndex(await readFile(indexPath, 'utf8')));
+        await writeFile(path.join(outDir, 'llms.txt'), llmsTxt());
+      } finally {
+        await vite.close();
+      }
+    },
+  };
+};
+
 // `./runFE.sh web` serves on 5183: `neu run` waits for exactly that port
 // (cli.frontendLibrary.devUrl), so it must not silently shift. `./runFE.sh linux` passes
 // 5184 so both can run side by side - with its own dependency cache, or the two dev
@@ -93,7 +137,7 @@ const apiEnvironment = (mode: string): Record<string, string> => {
 // public/ (icons/) is copied there too, which keeps the tray and window icon paths in
 // neutralino.config.json valid.
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), neutralinoGlobalsPort(), neutralinoGlobalsLocalOnly()],
+  plugins: [react(), tailwindcss(), neutralinoGlobalsPort(), neutralinoGlobalsLocalOnly(), prerenderLanding()],
   define: apiEnvironment(mode),
   cacheDir: port === 5183 ? undefined : `node_modules/.vite-${port}`,
   server: {

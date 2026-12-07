@@ -2,7 +2,7 @@ import React, { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { isNeutralino } from './lib/caps';
 import { installErrorReporting } from './lib/errorReporting';
-import { Root } from './Root';
+import { Root, isAdminRoute, isSiteRoute } from './Root';
 import './styles.css';
 
 installErrorReporting();
@@ -12,6 +12,9 @@ const render = () => {
   if (!container) {
     throw new Error('Root container #root is missing from index.html');
   }
+  // index.html carries the landing page's search title; the app's own pages are just "Sonare".
+  const { pathname } = window.location;
+  if (!isSiteRoute(pathname) && !isAdminRoute(pathname)) document.title = 'Sonare';
   createRoot(container).render(
     <StrictMode>
       <Root />

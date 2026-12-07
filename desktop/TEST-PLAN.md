@@ -531,29 +531,34 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/screens/landing.test.tsx`
 
-| ID             | Test                                                                               |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `WEB-LAND-001` | links every build to the latest GitHub release under its fixed name                |
-| `WEB-LAND-002` | opens the web app at /home                                                         |
-| `WEB-LAND-003` | a Linux visitor gets the AppImage first, with the Linux card leading the downloads |
-| `WEB-LAND-004` | an Android phone gets the APK, not the Linux build its user agent also mentions    |
-| `WEB-LAND-005` | macOS and other systems start in the browser                                       |
-| `WEB-LAND-006` | shows the version and size from /releases next to the download                     |
-| `WEB-LAND-007` | the buttons still work when /releases fails                                        |
-| `WEB-LAND-008` | sets the page title while it is open and puts the old one back                     |
-| `WEB-LAND-009` | switches the screenshots between Android and Linux                                 |
-| `WEB-LAND-010` | detectOs reads the platform, Android before Linux, ChromeOS as other               |
-| `WEB-LAND-011` | releaseLabel matches platform and format, and skips missing builds                 |
-| `WEB-LAND-012` | the footer links to contact, bug reports, the privacy page, GitHub and the credits |
-| `WEB-LAND-013` | the privacy page says what is stored, how to delete it, and whom to ask            |
-| `WEB-LAND-014` | renders the landing without importing the app root                                 |
-| `WEB-LAND-015` | the hero has no opacity-0 initial style                                            |
-| `WEB-LAND-016` | screenshot frames carry srcSet and sizes with high fetchPriority on the hero       |
-| `WEB-LAND-017` | the reveal hook adds the visible class on intersect                                |
-| `WEB-LAND-018` | the reveal hook keeps content visible without IntersectionObserver                 |
-| `WEB-LAND-019` | the reveal hook reveals immediately under prefers-reduced-motion                   |
-| `WEB-LAND-020` | SiteRoot switches between Landing and Privacy based on pathname                    |
-| `WEB-LAND-021` | the web build does not import or initialise Neutralino on the site root            |
+| ID             | Test                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------- |
+| `WEB-LAND-001` | links every build to the latest GitHub release under its fixed name                    |
+| `WEB-LAND-002` | opens the web app at /home                                                             |
+| `WEB-LAND-003` | a Linux visitor gets the AppImage first, with the Linux card leading the downloads     |
+| `WEB-LAND-004` | an Android phone gets the APK, not the Linux build its user agent also mentions        |
+| `WEB-LAND-005` | macOS and other systems start in the browser                                           |
+| `WEB-LAND-006` | shows the version and size from /releases next to the download                         |
+| `WEB-LAND-007` | the buttons still work when /releases fails                                            |
+| `WEB-LAND-008` | sets the page title while it is open and puts the old one back                         |
+| `WEB-LAND-009` | switches the screenshots between Android and Linux                                     |
+| `WEB-LAND-010` | detectOs reads the platform, Android before Linux, ChromeOS as other                   |
+| `WEB-LAND-011` | releaseLabel matches platform and format, and skips missing builds                     |
+| `WEB-LAND-012` | the footer links to contact, bug reports, the privacy page, GitHub and the credits     |
+| `WEB-LAND-013` | the privacy page says what is stored, how to delete it, and whom to ask                |
+| `WEB-LAND-014` | renders the landing without importing the app root                                     |
+| `WEB-LAND-015` | the hero has no opacity-0 initial style                                                |
+| `WEB-LAND-016` | screenshot frames carry srcSet and sizes with high fetchPriority on the hero           |
+| `WEB-LAND-017` | the reveal hook adds the visible class on intersect                                    |
+| `WEB-LAND-018` | the reveal hook keeps content visible without IntersectionObserver                     |
+| `WEB-LAND-019` | the reveal hook reveals immediately under prefers-reduced-motion                       |
+| `WEB-LAND-020` | SiteRoot switches between Landing and Privacy based on pathname                        |
+| `WEB-LAND-021` | the web build does not import or initialise Neutralino on the site root                |
+| `WEB-LAND-022` | when GitHub refuses (its hourly limit per address), the backend's list gives the links |
+| `WEB-LAND-023` | reads GitHub's release: versioned and pre-1.6 names, other files left out              |
+| `WEB-LAND-024` | answers every FAQ on the page and links to it from the header                          |
+| `WEB-LAND-025` | the build writes the landing markup and search tags into index.html                    |
+| `WEB-LAND-026` | the structured data and llms.txt carry the app, its price and the FAQ                  |
 
 ## `test/screens/email-links.test.tsx`
 

@@ -8,6 +8,7 @@ import {
   Languages,
   RefreshCw,
   SlidersHorizontal,
+  type LucideIcon,
 } from 'lucide-react';
 import type { AppRelease } from '../types';
 import { BrandMark } from '../components/ui/BrandMark';
@@ -17,57 +18,23 @@ import { DownloadSection } from '../components/landing/DownloadSection';
 import { SiteFooter } from '../components/landing/SiteFooter';
 import { useReveal, isReducedMotion } from '../components/landing/useReveal';
 import { DOWNLOADS, detectOs, downloadUrl, featuredDownload, fetchDownloads, releaseLabel } from '../lib/downloads';
+import { FAQ, FEATURES, SITE_DESCRIPTION, SITE_TITLE, type FeatureIcon } from '../lib/site';
 
 /**
  * sonare.vip/ in the web build: what Sonare is, what it looks like, the downloads, and the
  * way into the web app (/home). The desktop window opens straight on Home instead.
  */
 
-const TITLE = 'Sonare';
-const DESCRIPTION =
-  'Sonare plays the YouTube Music catalogue with synced lyrics, offline downloads, an equalizer and your library on every device. Free for Android, Linux, Windows and the web.';
-
 const OS_NAMES = { android: 'Android', linux: 'Linux', windows: 'Windows' } as const;
 
-/** Green features stream from the server; gold ones live on the device (design rule). */
-const FEATURES = [
-  {
-    icon: Languages,
-    title: 'Lyrics that follow along',
-    body: 'Line-by-line synced lyrics, in the script you read: Devanagari, Gurmukhi or Latin.',
-    tone: 'acc',
-  },
-  {
-    icon: HardDriveDownload,
-    title: 'Offline downloads',
-    body: 'Save songs to your device and keep listening with no connection at all.',
-    tone: 'gold',
-  },
-  {
-    icon: RefreshCw,
-    title: 'Your library everywhere',
-    body: 'Favourites, playlists and history follow your free account across phone, desktop and web.',
-    tone: 'acc',
-  },
-  {
-    icon: SlidersHorizontal,
-    title: '8-band equalizer',
-    body: 'Start from a preset or shape your own sound, applied right in the player.',
-    tone: 'acc',
-  },
-  {
-    icon: FolderOpen,
-    title: 'Your own music too',
-    body: 'On Android, Linux and Windows, play the music already on your device next to the catalogue.',
-    tone: 'gold',
-  },
-  {
-    icon: AudioLines,
-    title: 'Gapless and crossfade',
-    body: 'Albums play without a gap, and songs can fade into each other over six seconds.',
-    tone: 'acc',
-  },
-] as const;
+const FEATURE_ICONS: Record<FeatureIcon, LucideIcon> = {
+  lyrics: Languages,
+  download: HardDriveDownload,
+  sync: RefreshCw,
+  eq: SlidersHorizontal,
+  folder: FolderOpen,
+  gapless: AudioLines,
+};
 
 const primaryBtn =
   'focus-visible:focusring inline-flex items-center justify-center gap-2 rounded-full bg-acc px-6 py-3.5 text-title-m font-semibold text-tinv shadow-glow transition-colors hover:bg-acc2 active:bg-acc3';
@@ -96,11 +63,24 @@ const Reveal = ({
   );
 };
 
-const SectionHeading = ({ eyebrow, title, body }: { eyebrow: string; title: string; body: string }) => {
+const SectionHeading = ({
+  id,
+  eyebrow,
+  title,
+  body,
+}: {
+  id?: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+}) => {
   return (
     <Reveal className="mx-auto max-w-[760px] text-center">
       <p className="text-overline uppercase tracking-[0.12em] text-acc">{eyebrow}</p>
-      <h2 className="mt-3 text-[30px] font-bold leading-[36px] tracking-[-0.02em] text-t1 sm:text-[40px] sm:leading-[46px]">
+      <h2
+        id={id}
+        className="mt-3 text-[30px] font-bold leading-[36px] tracking-[-0.02em] text-t1 sm:text-[40px] sm:leading-[46px]"
+      >
         {title}
       </h2>
       <p className="mt-4 text-body-l text-t2">{body}</p>
@@ -145,7 +125,7 @@ const Landing = () => {
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = TITLE;
+    document.title = SITE_TITLE;
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     const created = !meta;
     if (!meta) {
@@ -154,7 +134,7 @@ const Landing = () => {
       document.head.appendChild(meta);
     }
     const previousDescription = meta.content;
-    meta.content = DESCRIPTION;
+    meta.content = SITE_DESCRIPTION;
     return () => {
       document.title = previousTitle;
       if (created) meta.remove();
@@ -207,6 +187,9 @@ const Landing = () => {
             </a>
             <a className="focus-visible:focusring rounded-xs transition-colors hover:text-t1" href="#download">
               Download
+            </a>
+            <a className="focus-visible:focusring rounded-xs transition-colors hover:text-t1" href="#faq">
+              FAQ
             </a>
           </div>
           <a
@@ -309,22 +292,25 @@ const Landing = () => {
               body="The catalogue you know, with the things a music player should do well."
             />
             <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((f, i) => (
-                <Reveal key={f.title} delay={(i % 3) * 0.08}>
-                  <article className="group h-full rounded-xl border border-ln2 bg-s1 p-6 transition-colors hover:border-ln3 hover:bg-s2">
-                    <span
-                      className={`flex h-11 w-11 items-center justify-center rounded-md ${
-                        f.tone === 'gold' ? 'bg-goldbg text-gold' : 'bg-accbg text-acc'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <f.icon size={22} />
-                    </span>
-                    <h3 className="mt-5 text-title-l text-t1">{f.title}</h3>
-                    <p className="mt-2 text-body-m text-t2">{f.body}</p>
-                  </article>
-                </Reveal>
-              ))}
+              {FEATURES.map((f, i) => {
+                const Icon = FEATURE_ICONS[f.icon];
+                return (
+                  <Reveal key={f.title} delay={(i % 3) * 0.08}>
+                    <article className="group h-full rounded-xl border border-ln2 bg-s1 p-6 transition-colors hover:border-ln3 hover:bg-s2">
+                      <span
+                        className={`flex h-11 w-11 items-center justify-center rounded-md ${
+                          f.tone === 'gold' ? 'bg-goldbg text-gold' : 'bg-accbg text-acc'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <Icon size={22} />
+                      </span>
+                      <h3 className="mt-5 text-title-l text-t1">{f.title}</h3>
+                      <p className="mt-2 text-body-m text-t2">{f.body}</p>
+                    </article>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -354,6 +340,28 @@ const Landing = () => {
             <Reveal className="mt-12">
               <DownloadSection releases={releases} os={os} />
             </Reveal>
+          </div>
+        </section>
+
+        {/* FAQ: the same answers go out as FAQPage JSON-LD and in /llms.txt (lib/site.ts). */}
+        <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 border-t border-ln/60 bg-s0 py-24">
+          <div className="mx-auto max-w-[1000px] px-4 sm:px-6">
+            <SectionHeading
+              id="faq-title"
+              eyebrow="FAQ"
+              title="Questions, answered"
+              body="What people ask before they press play."
+            />
+            <dl className="mt-12 grid gap-4 md:grid-cols-2">
+              {FAQ.map((f, i) => (
+                <Reveal key={f.question} delay={(i % 2) * 0.08}>
+                  <div className="h-full rounded-xl border border-ln2 bg-s1 p-6">
+                    <dt className="text-title-l text-t1">{f.question}</dt>
+                    <dd className="mt-2 text-body-m text-t2">{f.answer}</dd>
+                  </div>
+                </Reveal>
+              ))}
+            </dl>
           </div>
         </section>
       </main>
