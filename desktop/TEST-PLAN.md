@@ -122,6 +122,16 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-GETAPP-009` | blocked storage still lets it show and close                                          |
 | `WEB-GETAPP-010` | nothing is offered before the first song of the visit starts                          |
 
+## `test/components/update-notice.test.tsx`
+
+| ID            | Use case                                                                          |
+| :------------ | :-------------------------------------------------------------------------------- |
+| `WEB-UPD-001` | on opening, a newer build pops up its changes; Download starts it and opens About |
+| `WEB-UPD-002` | "Later" closes it and keeps the red dot; it asks once per launch                  |
+| `WEB-UPD-003` | up to date: no popup and no dot; the profile button says nothing extra            |
+| `WEB-UPD-004` | the profile button carries the dot and says an update is available                |
+| `WEB-UPD-005` | Offline mode and the browser build never check                                    |
+
 ## `test/components/music.test.tsx`
 
 | ID              | Use case                                                                                     |

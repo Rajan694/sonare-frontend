@@ -193,6 +193,7 @@ navigation mock live in `test-utils/`.
 | `MOB-HOME-007`   | shows "Haven't played in a while" shelf and plays with the shelf queued                            |
 | `MOB-HOME-008`   | "Haven't played in a while" shelf is hidden when empty, guest, offline, or on error                |
 | `MOB-HOME-009`   | online with no connection, Home says so at once and offers Offline Mode                            |
+| `MOB-HOME-010`   | a waiting update puts a red dot on the profile button                                              |
 | `MOB-SEARCH-001` | typing searches once the user pauses, and shows a top result and songs                             |
 | `MOB-SEARCH-002` | tapping a song plays it with the other results queued                                              |
 | `MOB-SEARCH-003` | album and artist results open their pages; filters change the search type                          |
@@ -450,6 +451,9 @@ navigation mock live in `test-utils/`.
 | `MOB-UPD-005` | Settings → About shows the version, the update, what's new and, once allowed, installs it |
 | `MOB-UPD-006` | Offline mode does not check                                                               |
 | `MOB-UPD-007` | on the latest release About says so and shows its notes, with no download                 |
+| `MOB-UPD-008` | opening the app with a newer APK pops up its changes; Download starts it                  |
+| `MOB-UPD-009` | "Later" keeps the update waiting; a downloaded APK is offered to install                  |
+| `MOB-UPD-010` | no popup when up to date or offline                                                       |
 
 ## `__tests__/sync-batches.test.ts`
 
