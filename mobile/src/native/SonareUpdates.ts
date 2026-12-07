@@ -22,7 +22,7 @@ const native = NativeModules.SonareUpdates as NativeSonareUpdates | undefined;
 const missing = () => Promise.reject(new Error('Updates need the Android app rebuilt with the SonareUpdates module'));
 
 /**
- * App updates (android/app/src/main/java/com/mobile/updates): DownloadManager fetches the APK
+ * App updates (android/app/src/main/java/com/sonare/app/updates): DownloadManager fetches the APK
  * (with its own notification, also in the background), and the system installer installs it.
  */
 export const SonareUpdates = {

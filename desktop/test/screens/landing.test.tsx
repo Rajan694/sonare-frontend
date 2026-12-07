@@ -7,7 +7,15 @@ import { Root } from '../../src/Root';
 import SiteRoot from '../../src/SiteRoot';
 import { useReveal } from '../../src/components/landing/useReveal';
 import { CAPS } from '../../src/lib/caps';
-import { detectOs, featuredDownload, releaseLabel, DOWNLOADS } from '../../src/lib/downloads';
+import {
+  DOWNLOADS,
+  LATEST_RELEASE_API,
+  detectOs,
+  featuredDownload,
+  fromGitHubRelease,
+  releaseLabel,
+  type GitHubRelease,
+} from '../../src/lib/downloads';
 import type { AppRelease } from '../../src/types';
 import { renderWithProviders } from '../helpers/render';
 import { API, http, HttpResponse, useMockServer, server } from '../helpers/server';
@@ -25,20 +33,60 @@ const UA = {
     'Mozilla/5.0 (X11; CrOS x86_64 15917.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36',
 };
 
-const latest = (file: string) => `https://github.com/Rajan694/sonare/releases/latest/download/${file}`;
+/** A file of the v1.6.0 release on GitHub. */
+const asset = (name: string) => `https://github.com/Rajan694/sonare/releases/download/v1.6.0/sonare-v1.6.0${name}`;
 
 const release = (over: Partial<AppRelease>): AppRelease => ({
   id: '1',
   platform: 'android',
   format: 'apk',
   version: '1.2.0',
-  fileName: 'sonare-android-arm64.apk',
+  fileName: 'sonare-v1.2.0.apk',
   sizeBytes: 34 * 1024 * 1024,
   sha256: null,
   notes: null,
   uploadedAt: '2026-10-12T00:00:00Z',
   ...over,
 });
+
+const BUILDS: AppRelease[] = (
+  [
+    ['android', 'apk', '.apk'],
+    ['linux', 'appimage', '.AppImage'],
+    ['linux', 'deb', '.deb'],
+    ['linux', 'tar.gz', '.tar.gz'],
+    ['windows', 'exe', '.exe'],
+  ] as const
+).map(([platform, format, name], i) =>
+  release({
+    id: String(i + 1),
+    platform,
+    format,
+    version: '1.6.0',
+    fileName: `sonare-v1.6.0${name}`,
+    url: asset(name),
+  }),
+);
+
+/** GitHub's answer for the latest release, with files named `names`. */
+const githubRelease = (tag: string, names: string[], size = 34 * 1024 * 1024): GitHubRelease => ({
+  tag_name: tag,
+  body: '## Fixes\n- Lyrics stay in sync',
+  assets: names.map((name, i) => ({
+    id: i + 1,
+    name,
+    size,
+    state: 'uploaded',
+    browser_download_url: `https://github.com/Rajan694/sonare/releases/download/${tag}/${name}`,
+    updated_at: '2026-12-07T00:00:00Z',
+    digest: null,
+  })),
+});
+
+const V160 = githubRelease(
+  'v1.6.0',
+  ['.apk', '.AppImage', '.deb', '.tar.gz', '.exe'].map((ext) => `sonare-v1.6.0${ext}`),
+);
 
 /** The hero, the first section of the page. */
 const hero = () => within(document.querySelector<HTMLElement>('main > section')!);
@@ -60,7 +108,11 @@ beforeEach(() => {
       }
     },
   );
-  server.use(http.get(`${API}/releases`, () => HttpResponse.json({ items: [] })));
+  // GitHub answers; the backend (asleep, say) is only the fallback.
+  server.use(
+    http.get(LATEST_RELEASE_API, () => HttpResponse.json(V160)),
+    http.get(`${API}/releases`, () => HttpResponse.json({ items: BUILDS })),
+  );
 });
 
 afterEach(() => {
@@ -69,34 +121,30 @@ afterEach(() => {
 });
 
 describe('intro page', () => {
-  it('WEB-LAND-001 links every build to the latest GitHub release under its fixed name', () => {
+  it('WEB-LAND-001 links every build to its versioned file in the latest GitHub release, asking GitHub itself', async () => {
     visitAs(UA.mac);
+    let backendAsked = false;
+    server.use(
+      http.get(`${API}/releases`, () => {
+        backendAsked = true;
+        return HttpResponse.json({ items: [] });
+      }),
+    );
     renderWithProviders(<Landing />);
     const downloads = within(document.getElementById('download')!);
-    expect(downloads.getByRole('link', { name: /Download APK/ })).toHaveAttribute(
-      'href',
-      latest('sonare-android-arm64.apk'),
+    await vi.waitFor(() =>
+      expect(downloads.getByRole('link', { name: /Download APK/ })).toHaveAttribute('href', asset('.apk')),
     );
-    expect(downloads.getByRole('link', { name: /AppImage/ })).toHaveAttribute(
-      'href',
-      latest('sonare-linux-x64.AppImage'),
-    );
-    expect(downloads.getByRole('link', { name: /\.deb package/ })).toHaveAttribute(
-      'href',
-      latest('sonare-linux-x64.deb'),
-    );
-    expect(downloads.getByRole('link', { name: /\.tar\.gz archive/ })).toHaveAttribute(
-      'href',
-      latest('sonare-linux-x64.tar.gz'),
-    );
-    expect(downloads.getByRole('link', { name: /Download for Windows/ })).toHaveAttribute(
-      'href',
-      latest('sonare-windows-x64.exe'),
-    );
+    expect(downloads.getByRole('link', { name: /Download APK/ })).toHaveAttribute('href', asset('.apk'));
+    expect(downloads.getByRole('link', { name: /AppImage/ })).toHaveAttribute('href', asset('.AppImage'));
+    expect(downloads.getByRole('link', { name: /\.deb package/ })).toHaveAttribute('href', asset('.deb'));
+    expect(downloads.getByRole('link', { name: /\.tar\.gz archive/ })).toHaveAttribute('href', asset('.tar.gz'));
+    expect(downloads.getByRole('link', { name: /Download for Windows/ })).toHaveAttribute('href', asset('.exe'));
     expect(screen.getByRole('link', { name: 'GitHub Releases' })).toHaveAttribute(
       'href',
       'https://github.com/Rajan694/sonare/releases',
     );
+    expect(backendAsked).toBe(false);
   });
 
   it('WEB-LAND-002 opens the web app at /home', () => {
@@ -105,24 +153,22 @@ describe('intro page', () => {
     expect(screen.getByRole('link', { name: 'Open web app' })).toHaveAttribute('href', '/home');
   });
 
-  it('WEB-LAND-003 a Linux visitor gets the AppImage first, with the Linux card leading the downloads', () => {
+  it('WEB-LAND-003 a Linux visitor gets the AppImage first, with the Linux card leading the downloads', async () => {
     visitAs(UA.linux);
     renderWithProviders(<Landing />);
-    expect(hero().getByRole('link', { name: 'Download for Linux' })).toHaveAttribute(
-      'href',
-      latest('sonare-linux-x64.AppImage'),
+    await vi.waitFor(() =>
+      expect(hero().getByRole('link', { name: 'Download for Linux' })).toHaveAttribute('href', asset('.AppImage')),
     );
     const cards = within(document.getElementById('download')!).getAllByRole('article');
     expect(within(cards[0]).getByRole('heading', { name: 'Linux' })).toBeInTheDocument();
     expect(within(cards[0]).getByText('Best for you')).toBeInTheDocument();
   });
 
-  it('WEB-LAND-004 an Android phone gets the APK, not the Linux build its user agent also mentions', () => {
+  it('WEB-LAND-004 an Android phone gets the APK, not the Linux build its user agent also mentions', async () => {
     visitAs(UA.android);
     renderWithProviders(<Landing />);
-    expect(hero().getByRole('link', { name: 'Download for Android' })).toHaveAttribute(
-      'href',
-      latest('sonare-android-arm64.apk'),
+    await vi.waitFor(() =>
+      expect(hero().getByRole('link', { name: 'Download for Android' })).toHaveAttribute('href', asset('.apk')),
     );
     expect(hero().queryByRole('link', { name: 'Download for Linux' })).toBeNull();
   });
@@ -134,33 +180,21 @@ describe('intro page', () => {
     expect(hero().getByRole('link', { name: 'Start listening' })).toHaveAttribute('href', '/home');
   });
 
-  it('WEB-LAND-006 shows the version and size from /releases next to the download', async () => {
+  it('WEB-LAND-006 shows the version and size from GitHub next to the download', async () => {
     visitAs(UA.android);
-    server.use(
-      http.get(`${API}/releases`, () =>
-        HttpResponse.json({
-          items: [
-            release({}),
-            release({
-              id: '2',
-              platform: 'linux',
-              format: 'deb',
-              fileName: 'sonare-linux-x64.deb',
-              sizeBytes: 1.5 * 1024 * 1024,
-            }),
-          ],
-        }),
-      ),
-    );
+    const v120 = githubRelease('v1.2.0', ['sonare-v1.2.0.apk', 'sonare-v1.2.0.deb']);
+    v120.assets[1].size = 1.5 * 1024 * 1024;
+    server.use(http.get(LATEST_RELEASE_API, () => HttpResponse.json(v120)));
     renderWithProviders(<Landing />);
-    expect(await screen.findByText('android-arm64.apk · v1.2.0 · 34 MB')).toBeInTheDocument();
+    expect(await screen.findByText('.apk · v1.2.0 · 34 MB')).toBeInTheDocument();
     expect(within(document.getElementById('download')!).getByText('v1.2.0 · 1.5 MB')).toBeInTheDocument();
   });
 
-  it('WEB-LAND-007 the buttons still work when /releases fails', async () => {
+  it('WEB-LAND-007 the buttons open the releases page when GitHub and the backend both fail', async () => {
     visitAs(UA.windows);
     let asked = false;
     server.use(
+      http.get(LATEST_RELEASE_API, () => HttpResponse.json({ message: 'API rate limit exceeded' }, { status: 403 })),
       http.get(`${API}/releases`, () => {
         asked = true;
         return HttpResponse.json(
@@ -173,9 +207,58 @@ describe('intro page', () => {
     await vi.waitFor(() => expect(asked).toBe(true));
     expect(hero().getByRole('link', { name: 'Download for Windows' })).toHaveAttribute(
       'href',
-      latest('sonare-windows-x64.exe'),
+      'https://github.com/Rajan694/sonare/releases/latest',
     );
     expect(screen.queryByText(/ MB$/)).toBeNull();
+  });
+
+  it("WEB-LAND-022 when GitHub refuses (its hourly limit per address), the backend's list gives the links", async () => {
+    visitAs(UA.windows);
+    server.use(
+      http.get(LATEST_RELEASE_API, () => HttpResponse.json({ message: 'API rate limit exceeded' }, { status: 403 })),
+    );
+    renderWithProviders(<Landing />);
+    await vi.waitFor(() =>
+      expect(hero().getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', asset('.exe')),
+    );
+  });
+
+  it("WEB-LAND-023 reads GitHub's release: versioned and pre-1.6 names, other files left out", () => {
+    const current = fromGitHubRelease(
+      githubRelease('v1.6.0', [
+        'sonare-v1.6.0.apk',
+        'sonare-v1.6.0-android-x86_64-emulator.apk',
+        'sonare-v1.6.0.exe.sha256',
+        'sonare-v1.6.0.AppImage',
+        'other-v1.6.0.exe',
+      ]),
+    );
+    expect(current.map((r) => [r.platform, r.format, r.version, r.fileName])).toEqual([
+      ['android', 'apk', '1.6.0', 'sonare-v1.6.0.apk'],
+      ['linux', 'appimage', '1.6.0', 'sonare-v1.6.0.AppImage'],
+    ]);
+    expect(current[0]).toMatchObject({
+      id: '1',
+      sizeBytes: 34 * 1024 * 1024,
+      notes: '## Fixes\n- Lyrics stay in sync',
+      url: 'https://github.com/Rajan694/sonare/releases/download/v1.6.0/sonare-v1.6.0.apk',
+    });
+
+    const legacy = fromGitHubRelease(
+      githubRelease('v1.5.0', [
+        'sonare-android-arm64.apk',
+        'sonare-linux-x64.AppImage',
+        'sonare-linux-x64.deb',
+        'sonare-linux-x64.tar.gz',
+        'sonare-windows-x64.exe',
+        'sonare-android-x86_64-emulator.apk',
+      ]),
+    );
+    expect(legacy.map((r) => r.format)).toEqual(['apk', 'appimage', 'deb', 'tar.gz', 'exe']);
+
+    const half = githubRelease('v1.6.0', ['sonare-v1.6.0.deb']);
+    half.assets[0].state = 'starter';
+    expect(fromGitHubRelease(half)).toEqual([]);
   });
 
   it('WEB-LAND-008 sets the page title while it is open and puts the old one back', () => {

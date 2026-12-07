@@ -6,6 +6,7 @@ import GetAppReminder from '../../src/components/layout/GetAppReminder';
 import AppShell from '../../src/components/layout/AppShell';
 import { clearSession, setSession } from '../../src/api/auth';
 import { dismissForVisit, isQuietPath, knownAppUser } from '../../src/lib/getAppReminder';
+import { LATEST_RELEASE_API } from '../../src/lib/downloads';
 import { renderWithProviders } from '../helpers/render';
 import { API, apiError, http, HttpResponse, server, useMockServer } from '../helpers/server';
 import { page, testUser } from '../helpers/fixtures';
@@ -28,7 +29,31 @@ vi.mock('../../src/storage/downloads', () => ({
   downloadProgress: () => null,
 }));
 
+const build = (id: string, platform: string, format: string, name: string) => ({
+  id,
+  platform,
+  format,
+  version: '1.6.0',
+  fileName: `sonare-v1.6.0${name}`,
+  sizeBytes: 1,
+  sha256: null,
+  notes: null,
+  uploadedAt: '2026-12-07T00:00:00Z',
+  url: asset(name),
+});
+
+// GitHub refuses here, so these also cover the backend fallback; landing.test.tsx covers GitHub.
 useMockServer(
+  http.get(LATEST_RELEASE_API, () => HttpResponse.json({ message: 'API rate limit exceeded' }, { status: 403 })),
+  http.get(`${API}/releases`, () =>
+    HttpResponse.json({
+      items: [
+        build('1', 'android', 'apk', '.apk'),
+        build('2', 'linux', 'appimage', '.AppImage'),
+        build('3', 'windows', 'exe', '.exe'),
+      ],
+    }),
+  ),
   http.get(`${API}/me/playlists`, () => HttpResponse.json(page([]))),
   http.get(`${API}/me/saved-playlists`, () => HttpResponse.json(page([]))),
 );
@@ -46,7 +71,8 @@ const UA = {
     'Mozilla/5.0 (X11; CrOS x86_64 15917.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36',
 };
 
-const latest = (file: string) => `https://github.com/Rajan694/sonare/releases/latest/download/${file}`;
+/** A file of the v1.6.0 release on GitHub. */
+const asset = (name: string) => `https://github.com/Rajan694/sonare/releases/download/v1.6.0/sonare-v1.6.0${name}`;
 
 const visitAs = (ua: string) => vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua);
 const card = () => screen.findByRole('region', { name: 'Get the Sonare app' });
@@ -95,27 +121,26 @@ describe('get-the-app reminder', () => {
     const region = within(await card());
     expect(region.getByRole('heading', { name: 'Sonare is better in the app' })).toBeInTheDocument();
     expect(region.getByText(/Android app plays straight from YouTube/)).toBeInTheDocument();
-    expect(region.getByRole('link', { name: 'Download APK' })).toHaveAttribute(
-      'href',
-      latest('sonare-android-arm64.apk'),
+    await waitFor(() =>
+      expect(region.getByRole('link', { name: 'Download APK' })).toHaveAttribute('href', asset('.apk')),
     );
   });
 
   it('WEB-GETAPP-002 Windows gets the .exe and Linux the AppImage; macOS, iOS and ChromeOS see nothing', async () => {
     visitAs(UA.windows);
     const win = render(<GetAppReminder />);
-    expect(within(await card()).getByRole('link', { name: 'Download for Windows' })).toHaveAttribute(
-      'href',
-      latest('sonare-windows-x64.exe'),
+    const winCard = within(await card());
+    await waitFor(() =>
+      expect(winCard.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', asset('.exe')),
     );
     expect(screen.getByText(/desktop app plays straight from YouTube/)).toBeInTheDocument();
     win.unmount();
 
     visitAs(UA.linux);
     const linux = render(<GetAppReminder />);
-    expect(within(await card()).getByRole('link', { name: 'Download AppImage' })).toHaveAttribute(
-      'href',
-      latest('sonare-linux-x64.AppImage'),
+    const linuxCard = within(await card());
+    await waitFor(() =>
+      expect(linuxCard.getByRole('link', { name: 'Download AppImage' })).toHaveAttribute('href', asset('.AppImage')),
     );
     linux.unmount();
 

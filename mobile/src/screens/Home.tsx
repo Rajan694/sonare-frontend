@@ -25,6 +25,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { cn } from '../lib/cn';
 import Icon from '../components/ui/Icon';
 import { YouMayLike } from '../components/ai/YouMayLike';
+import { useUpdateWaiting } from '../components/UpdatePrompt';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -52,6 +53,7 @@ export const HomeScreen = () => {
   const setIsPlaying = usePlayerStore((state) => state.setIsPlaying);
 
   const online = mode === 'online';
+  const updateWaiting = useUpdateWaiting();
   const connected = useNetworkStore((s) => s.connected);
   const offlineTracks = usePhoneTracks();
   // History and favourites belong to an account; guests just get the catalog.
@@ -142,7 +144,7 @@ export const HomeScreen = () => {
             <Pressable
               onPress={() => navigation.navigate('Settings')}
               accessibilityRole="button"
-              accessibilityLabel="Profile and settings"
+              accessibilityLabel={updateWaiting ? 'Profile and settings · Update available' : 'Profile and settings'}
               hitSlop={9}
               className={cn(
                 'w-[30px] h-[30px] rounded-full items-center justify-center ml-1',
@@ -153,6 +155,12 @@ export const HomeScreen = () => {
                 <Text className="text-black text-bm font-semibold">{firstName.charAt(0).toUpperCase()}</Text>
               ) : (
                 <Icon name="user" size={16} color="#9A9AA8" />
+              )}
+              {updateWaiting && (
+                <View
+                  testID="update-dot"
+                  className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-red border-2 border-bg"
+                />
               )}
             </Pressable>
           </View>

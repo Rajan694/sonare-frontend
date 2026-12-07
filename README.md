@@ -43,12 +43,14 @@ for everything).
 ```
 
 Builds land in `dist/releases/`. `./buildFE.sh prod all` gives every platform one version and
-also copies the files to publish into `dist/releases/github/` under fixed names
-(`sonare-android-arm64.apk`, `sonare-linux-x64.AppImage` / `.deb` / `.tar.gz`,
-`sonare-windows-x64.exe`): attach all of them to a GitHub release of `Rajan694/sonare` tagged
-`v<version>`. The intro page's download buttons link to
-`github.com/Rajan694/sonare/releases/latest/download/<name>`, and the apps' update check reads
-the latest release through the backend's `/releases`, so every release must carry every file.
+also copies the files to publish into `dist/releases/github/`, named with their version
+(`sonare-v1.6.0.apk`, `.AppImage`, `.deb`, `.tar.gz` and `.exe`, the extension saying the
+platform): attach all of them to a GitHub release of `Rajan694/sonare`
+tagged `v<version>` (the release workflow does this for a pushed tag). The names change with
+every version, so the intro page and the get-the-app card take each file's link from the
+backend's `/releases` (until it answers, the buttons open the releases page), and the apps'
+update check reads the same list, so every release must carry every file. The Android
+package is `com.sonare.app`.
 `../build.sh` from the root repo does the same.
 
 - **Environment** (first argument): `dev` builds use `VITE_API_BASE` and get `-dev` in their

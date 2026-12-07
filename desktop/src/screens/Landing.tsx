@@ -9,7 +9,6 @@ import {
   RefreshCw,
   SlidersHorizontal,
 } from 'lucide-react';
-import { API_BASE } from '../api/server';
 import type { AppRelease } from '../types';
 import { BrandMark } from '../components/ui/BrandMark';
 import { PhoneFrame, WindowFrame } from '../components/landing/Frames';
@@ -17,7 +16,7 @@ import { Showcase } from '../components/landing/Showcase';
 import { DownloadSection } from '../components/landing/DownloadSection';
 import { SiteFooter } from '../components/landing/SiteFooter';
 import { useReveal, isReducedMotion } from '../components/landing/useReveal';
-import { DOWNLOADS, detectOs, featuredDownload, latestDownloadUrl, releaseLabel } from '../lib/downloads';
+import { DOWNLOADS, detectOs, downloadUrl, featuredDownload, fetchDownloads, releaseLabel } from '../lib/downloads';
 
 /**
  * sonare.vip/ in the web build: what Sonare is, what it looks like, the downloads, and the
@@ -178,12 +177,9 @@ const Landing = () => {
   // Version and size labels only: the buttons work without them.
   useEffect(() => {
     let live = true;
-    fetch(`${API_BASE}/releases`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-      .then((data: { items?: AppRelease[] }) => {
-        if (live && Array.isArray(data.items)) {
-          setReleases(data.items);
-        }
+    fetchDownloads()
+      .then((items) => {
+        if (live) setReleases(items);
       })
       .catch(() => {});
     return () => {
@@ -256,7 +252,7 @@ const Landing = () => {
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               {featured ? (
                 <>
-                  <a className={primaryBtn} href={latestDownloadUrl(DOWNLOADS[featured].file)} download>
+                  <a className={primaryBtn} href={downloadUrl(releases, DOWNLOADS[featured])} download>
                     <Download size={19} aria-hidden="true" />
                     Download for {OS_NAMES[os as keyof typeof OS_NAMES]}
                   </a>
@@ -277,9 +273,7 @@ const Landing = () => {
               )}
             </div>
             <p className="mt-4 h-4 font-mono text-mono-s text-t3">
-              {featured && featuredLabel
-                ? `${DOWNLOADS[featured].file.replace(/^sonare-/, '')} · ${featuredLabel}`
-                : ''}
+              {featured && featuredLabel ? `${DOWNLOADS[featured].ext} · ${featuredLabel}` : ''}
             </p>
           </div>
 

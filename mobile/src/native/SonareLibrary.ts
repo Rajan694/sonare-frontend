@@ -1,7 +1,7 @@
 import { NativeModules } from 'react-native';
 
 /**
- * The music on the phone, from MediaStore (android/app/src/main/java/com/mobile/library):
+ * The music on the phone, from MediaStore (android/app/src/main/java/com/sonare/app/library):
  * other apps' songs, copied files, and Sonare's own downloads, also from an earlier install.
  * Needs the music permission (src/lib/musicPermission.ts).
  */

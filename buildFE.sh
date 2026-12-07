@@ -3,8 +3,9 @@ set -e
 
 # Builds the installable apps: the Android APK, Linux packages, the Windows .exe and the web
 # bundle. The results go to dist/releases/. A `prod all` build also copies the files to
-# upload into dist/releases/github/ under fixed names: they become the assets of a GitHub
-# release, which the site's download buttons and the apps' update check read.
+# upload into dist/releases/github/ as sonare-v<version>.<ext> (the extension says the platform):
+# they become the assets of a GitHub release, which the site's download buttons and the apps' update check
+# read (through the backend's GET /releases).
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # Packages carry their files' permissions; a tight umask (007) makes dpkg-deb refuse them
@@ -82,8 +83,8 @@ done
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
-# A GitHub release holds every platform: github.com/.../releases/latest/download/<name>
-# only looks in the newest release, so one missing file would break that download button.
+# A GitHub release holds every platform: the site and the apps only look at the newest
+# release, so one missing file would leave that platform without a download.
 RELEASE_SET=false
 if [ "$ENV" = "prod" ] && printf '%s\n' "${TARGETS[@]}" | grep -qx android \
     && printf '%s\n' "${TARGETS[@]}" | grep -qx linux && printf '%s\n' "${TARGETS[@]}" | grep -qx windows; then
@@ -262,7 +263,7 @@ package_windows() {
     local name="sonare-$version$(suffix)-windows-x64.exe"
     cp "$exe" "$OUT/$name"
     BUILT+=("$name")
-    UPLOAD+=("$name:sonare-windows-x64.exe")
+    UPLOAD+=("$name:.exe")
 }
 
 desktop_entry() {
@@ -296,7 +297,7 @@ package_linux() {
             > "$work/$dir/README.txt"
         tar -C "$work" -czf "$OUT/$dir.tar.gz" "$dir"
         BUILT+=("$dir.tar.gz")
-        UPLOAD+=("$dir.tar.gz:sonare-linux-x64.tar.gz")
+        UPLOAD+=("$dir.tar.gz:.tar.gz")
     fi
 
     if [[ ",$FORMATS," == *",deb,"* ]]; then
@@ -328,7 +329,7 @@ package_linux() {
             local name="sonare_${debver}_amd64.deb"
             dpkg-deb --build --root-owner-group "$root" "$OUT/$name" >/dev/null
             BUILT+=("$name")
-            UPLOAD+=("$name:sonare-linux-x64.deb")
+            UPLOAD+=("$name:.deb")
         fi
     fi
 
@@ -347,7 +348,7 @@ package_linux() {
             local name="sonare-$version$(suffix)-linux-x64.AppImage"
             ARCH=x86_64 appimagetool --no-appstream "$app" "$OUT/$name" >/dev/null
             BUILT+=("$name")
-            UPLOAD+=("$name:sonare-linux-x64.AppImage")
+            UPLOAD+=("$name:.AppImage")
         fi
     fi
 
@@ -438,7 +439,7 @@ build_android() {
     version="$(android_version)$(suffix)"
     cp "$apks/app-arm64-v8a-release.apk" "$OUT/sonare-$version-android-arm64.apk"
     BUILT+=("sonare-$version-android-arm64.apk")
-    UPLOAD+=("sonare-$version-android-arm64.apk:sonare-android-arm64.apk")
+    UPLOAD+=("sonare-$version-android-arm64.apk:.apk")
     EMULATOR_APK="sonare-$version-android-x86_64-emulator.apk"
     cp "$apks/app-x86_64-release.apk" "$OUT/$EMULATOR_APK"
     BUILT+=("$EMULATOR_APK")
@@ -464,13 +465,14 @@ GITHUB_DIR="$OUT/github"
 if $RELEASE_SET; then
     rm -rf "$GITHUB_DIR"
     mkdir -p "$GITHUB_DIR"
+    # sonare-v1.2.0.apk: the backend's services/releases.ts reads these names.
+    release_prefix="sonare-v$(desktop_version)"
     for pair in "${UPLOAD[@]}"; do
-        cp "$OUT/${pair%%:*}" "$GITHUB_DIR/${pair#*:}"
+        cp "$OUT/${pair%%:*}" "$GITHUB_DIR/$release_prefix${pair#*:}"
     done
     missing=()
-    for asset in sonare-android-arm64.apk sonare-linux-x64.AppImage sonare-linux-x64.deb \
-                 sonare-linux-x64.tar.gz sonare-windows-x64.exe; do
-        [ -f "$GITHUB_DIR/$asset" ] || missing+=("$asset")
+    for asset in .apk .AppImage .deb .tar.gz .exe; do
+        [ -f "$GITHUB_DIR/$release_prefix$asset" ] || missing+=("$release_prefix$asset")
     done
 fi
 

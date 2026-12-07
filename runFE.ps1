@@ -94,7 +94,7 @@ function Import-AndroidSdk {
     $env:PATH = (Join-Path $env:ANDROID_HOME 'platform-tools') + $sep + (Join-Path $env:ANDROID_HOME 'emulator') + $sep + $env:PATH
 }
 
-$MobileAppId = 'com.mobile'
+$MobileAppId = 'com.sonare.app'
 # The Sonare backend (sonare-backend runBE.ps1); debug builds reach it at localhost:3010.
 $BackendPort = 3010
 

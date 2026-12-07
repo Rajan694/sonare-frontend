@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import { useAuth } from '../../api/hooks';
-import { DOWNLOADS, latestDownloadUrl, type DownloadKey } from '../../lib/downloads';
+import { DOWNLOADS, downloadUrl, fetchDownloads, type DownloadKey } from '../../lib/downloads';
+import type { AppRelease } from '../../types';
 import { usePlayerStore } from '../../store/playerContext';
 import {
   SHOW_AFTER_MS,
@@ -70,6 +71,21 @@ export const GetAppReminder = ({ hidden = false }: { hidden?: boolean }) => {
   // Guests always get it; an account only once the server has said it has no app.
   const hasApp = !userId ? false : knownAppUser(userId) ? true : answer?.userId === userId ? answer.usesApp : null;
 
+  // The download's link: the release files carry their version in the name, so GitHub says
+  // which file is the newest (until it answers, the button opens the releases page).
+  const [releases, setReleases] = useState<AppRelease[] | null>(null);
+  const wanted = Boolean(offer && due && !dismissed && hasApp === false);
+  useEffect(() => {
+    if (!wanted || releases) return;
+    let live = true;
+    fetchDownloads()
+      .then((items) => live && setReleases(items))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [wanted, releases]);
+
   const close = () => {
     dismissForVisit();
     setDismissed(true);
@@ -105,7 +121,7 @@ export const GetAppReminder = ({ hidden = false }: { hidden?: boolean }) => {
             <Button variant="ghost" size="sm" onClick={close}>
               Not now
             </Button>
-            <a className={downloadBtn} href={latestDownloadUrl(DOWNLOADS[offer].file)} download onClick={close}>
+            <a className={downloadBtn} href={downloadUrl(releases, DOWNLOADS[offer])} download onClick={close}>
               <Icon name="download" size={15} />
               {copy.button}
             </a>

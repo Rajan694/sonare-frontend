@@ -5,7 +5,7 @@ import {
   DOWNLOADS,
   LINUX_DOWNLOADS,
   RELEASES_PAGE,
-  latestDownloadUrl,
+  downloadUrl,
   releaseLabel,
   type DownloadKey,
   type VisitorOs,
@@ -64,7 +64,7 @@ export const DownloadSection = ({ releases, os }: { releases: AppRelease[] | nul
       key: 'android',
       node: (
         <Card icon={Smartphone} title="Android" subtitle={DOWNLOADS.apk.hint} featured={os === 'android'}>
-          <a className={primaryBtn} href={latestDownloadUrl(DOWNLOADS.apk.file)} download>
+          <a className={primaryBtn} href={downloadUrl(releases, DOWNLOADS.apk)} download>
             <Download size={18} aria-hidden="true" />
             {DOWNLOADS.apk.label}
           </a>
@@ -88,7 +88,7 @@ export const DownloadSection = ({ releases, os }: { releases: AppRelease[] | nul
                   className={`focus-visible:focusring group flex items-center gap-3 rounded-md border px-4 py-3 transition-colors ${
                     i === 0 ? 'border-acc/40 bg-accbg hover:bg-accbg2' : 'border-ln2 hover:border-ln3 hover:bg-s3'
                   }`}
-                  href={latestDownloadUrl(DOWNLOADS[k].file)}
+                  href={downloadUrl(releases, DOWNLOADS[k])}
                   download
                 >
                   <Download size={18} className={i === 0 ? 'text-acc' : 'text-t2'} aria-hidden="true" />
@@ -111,7 +111,7 @@ export const DownloadSection = ({ releases, os }: { releases: AppRelease[] | nul
       key: 'windows',
       node: (
         <Card icon={Monitor} title="Windows" subtitle={DOWNLOADS.exe.hint} featured={os === 'windows'}>
-          <a className={primaryBtn} href={latestDownloadUrl(DOWNLOADS.exe.file)} download>
+          <a className={primaryBtn} href={downloadUrl(releases, DOWNLOADS.exe)} download>
             <Download size={18} aria-hidden="true" />
             {DOWNLOADS.exe.label}
           </a>

@@ -3,6 +3,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AudioEngine } from './src/components/music/AudioEngine';
+import { UpdatePrompt } from './src/components/UpdatePrompt';
 import { hasInternet } from './src/lib/connectivity';
 import { useModeStore } from './src/store/mode';
 import { startBackgroundSync } from './src/data/sync';
@@ -65,6 +66,7 @@ const App = () => {
       <SafeAreaProvider>
         <RootNavigator />
         <AudioEngine />
+        <UpdatePrompt />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

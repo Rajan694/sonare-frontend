@@ -2,7 +2,7 @@ import { EmitterSubscription, NativeEventEmitter, NativeModules } from 'react-na
 import type { SpatialParams } from '../../../shared/spatial';
 
 /**
- * The app's own native player (android/app/src/main/java/com/mobile/player): Media3 in a
+ * The app's own native player (android/app/src/main/java/com/sonare/app/player): Media3 in a
  * media session service, so audio keeps going in the background and the notification /
  * lock screen get play-pause, seek and next/previous. Its audio runs through Sonare's own
  * processing (equalizer, bass boost, virtualizer, normalization), and it can move on to the

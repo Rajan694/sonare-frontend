@@ -19,6 +19,7 @@ import { useLocalMusicStore } from '../src/store/localMusic';
 import { useOfflinePlaylistsStore } from '../src/store/offlinePlaylists';
 import { useRecentSearchesStore } from '../src/store/recentSearches';
 import { navigationRef } from '../src/data/accountGate';
+import { resetAppUpdateForTesting, useAppUpdateStore } from '../src/store/appUpdate';
 import * as NetInfo from '@react-native-community/netinfo';
 import {
   alice,
@@ -102,6 +103,35 @@ describe('Home', () => {
     expect(getByText('1:05')).toBeTruthy();
     fireEvent.press(getByLabelText('Continue listening to Now playing'));
     expect(usePlayerStore.getState().isPlaying).toBe(false);
+  });
+
+  it('MOB-HOME-010 a waiting update puts a red dot on the profile button', async () => {
+    stub('trending', async () => page([]));
+    const { getByLabelText, queryByTestId, getByTestId } = render(<HomeScreen />);
+    expect(getByLabelText('Profile and settings')).toBeTruthy();
+    expect(queryByTestId('update-dot')).toBeNull();
+    try {
+      act(() =>
+        useAppUpdateStore.setState({
+          status: 'available',
+          release: {
+            id: 'r',
+            platform: 'android',
+            format: 'apk',
+            version: '9.0.0',
+            fileName: 'sonare-v9.0.0-android-arm64.apk',
+            sizeBytes: 1,
+            sha256: null,
+            notes: null,
+            uploadedAt: '2026-12-07T00:00:00Z',
+          },
+        }),
+      );
+      expect(getByLabelText('Profile and settings · Update available')).toBeTruthy();
+      expect(getByTestId('update-dot')).toBeTruthy();
+    } finally {
+      resetAppUpdateForTesting();
+    }
   });
 
   it('MOB-HOME-003 a guest is invited to sign in and no account data is requested', async () => {

@@ -290,7 +290,7 @@ const ReleaseNotesBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'rel
     <>
       <Heading
         id={`dialog-${dialog.id}-title`}
-        title={`What's new in Sonare ${release.version}`}
+        title={dialog.title ?? `What's new in Sonare ${release.version}`}
         description={meta.join(' · ') || undefined}
       />
       <div className="flex flex-col gap-2 max-h-[360px] overflow-auto pr-1" aria-label="Changes">

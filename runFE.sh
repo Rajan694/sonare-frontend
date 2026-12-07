@@ -97,7 +97,7 @@ METRO_PORT=""
 DEVICE=""
 USE_EMULATOR=0
 EMULATOR_AVD=""
-MOBILE_APP_ID="com.mobile"
+MOBILE_APP_ID="com.sonare.app"
 # The Sonare backend (sonare-backend runBE.sh); debug builds reach it at localhost:3010.
 BACKEND_PORT=3010
 

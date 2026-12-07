@@ -7,6 +7,7 @@ import { BrandMark } from '../ui/BrandMark';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import SearchField from './SearchField';
+import { UpdateDot, useProfileLabel } from './UpdateNotice';
 import { useAuth } from '../../api/hooks';
 import type { Mode } from '../../types';
 
@@ -14,6 +15,7 @@ const TabletTopbar = () => {
   const navigate = useNavigate();
   const { mode, setMode } = useModeStore();
   const { user } = useAuth();
+  const profileLabel = useProfileLabel('Profile and settings');
 
   const handleModeSwitch = (target: Mode) => {
     if (target === mode) return;
@@ -55,11 +57,12 @@ const TabletTopbar = () => {
             </Button>
             {/* Settings lives behind the profile button on every layout, for guests too. */}
             <button
-              className="ib ib-32 flex-none p-0 ml-1"
-              aria-label="Profile and settings"
+              className="ib ib-32 flex-none p-0 ml-1 relative"
+              aria-label={profileLabel}
               data-tip="Settings"
               onClick={() => navigate('/settings')}
             >
+              <UpdateDot />
               <span className="flex items-center justify-center w-[26px] h-[26px] rounded-full bg-s3">
                 <Icon name="user" size={14} className="text-t2" />
               </span>
@@ -67,11 +70,12 @@ const TabletTopbar = () => {
           </>
         ) : (
           <button
-            className="ib ib-32 flex-none p-0"
-            aria-label="Profile"
-            data-tip={`${user.displayName} · Profile`}
+            className="ib ib-32 flex-none p-0 relative"
+            aria-label={profileLabel}
+            data-tip={`${user.displayName} · ${profileLabel}`}
             onClick={() => navigate('/settings')}
           >
+            <UpdateDot />
             <span className="flex items-center justify-center w-[26px] h-[26px] rounded-full bg-acc text-black text-label-l font-semibold">
               {user.displayName.charAt(0).toUpperCase()}
             </span>

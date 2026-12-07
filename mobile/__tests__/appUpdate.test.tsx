@@ -6,6 +6,7 @@ import { api } from '../src/data/api';
 import { useModeStore } from '../src/store/mode';
 import { resetAppUpdateForTesting, useAppUpdateStore } from '../src/store/appUpdate';
 import { SettingsScreen } from '../src/screens/Settings';
+import { UpdatePrompt } from '../src/components/UpdatePrompt';
 import type { AppRelease } from '../src/data/types';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
@@ -135,5 +136,49 @@ describe('app updates on Android', () => {
     fireEvent.press(getByText("What's new"));
     expect(await findByText("What's new in Sonare 1.0.1")).toBeTruthy();
     expect(getByText('Faster start')).toBeTruthy();
+  });
+
+  it('MOB-UPD-008 opening the app with a newer APK pops up its changes; Download starts it', async () => {
+    uploaded([apk()]);
+    const { findByText, getByText } = render(<UpdatePrompt />);
+    expect(await findByText('Sonare 1.0.2 is available')).toBeTruthy();
+    expect(getByText('Faster start')).toBeTruthy();
+    fireEvent.press(getByText('Download'));
+    await waitFor(() => expect(native.download).toHaveBeenCalled());
+    expect(useAppUpdateStore.getState().status).toBe('downloading');
+  });
+
+  it('MOB-UPD-009 "Later" keeps the update waiting; a downloaded APK is offered to install', async () => {
+    uploaded([apk()]);
+    const first = render(<UpdatePrompt />);
+    expect(await first.findByText('Sonare 1.0.2 is available')).toBeTruthy();
+    fireEvent.press(first.getByText('Later'));
+    expect(useAppUpdateStore.getState()).toMatchObject({ status: 'available', release: { id: 'rel-1' } });
+    first.unmount();
+
+    // Next start: the APK finished downloading in the background.
+    resetAppUpdateForTesting();
+    await AsyncStorage.setItem('sonare.updateDownload', JSON.stringify({ id: 7, releaseId: 'rel-1' }));
+    native.status.mockResolvedValue({ state: 'done', bytes: 100, total: 100 });
+    native.checksum.mockResolvedValue('abc123');
+    const second = render(<UpdatePrompt />);
+    expect(await second.findByText('Install')).toBeTruthy();
+    fireEvent.press(second.getByText('Install'));
+    await waitFor(() => expect(native.install).toHaveBeenCalledWith(7));
+  });
+
+  it('MOB-UPD-010 no popup when up to date or offline', async () => {
+    const releases = uploaded([apk({ version: '1.0.1' })]);
+    const upToDate = render(<UpdatePrompt />);
+    await waitFor(() => expect(useAppUpdateStore.getState().status).toBe('current'));
+    expect(upToDate.queryByText('Later')).toBeNull();
+    upToDate.unmount();
+
+    releases.mockClear();
+    resetAppUpdateForTesting();
+    useModeStore.setState({ mode: 'offline' } as never);
+    render(<UpdatePrompt />);
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(releases).not.toHaveBeenCalled();
   });
 });

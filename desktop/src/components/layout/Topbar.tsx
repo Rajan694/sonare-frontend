@@ -8,11 +8,13 @@ import Button, { IconButton } from '../ui/Button';
 import { useAuth } from '../../api/hooks';
 import type { Mode } from '../../types';
 import SearchField from './SearchField';
+import { UpdateDot, useProfileLabel } from './UpdateNotice';
 
 const Topbar = () => {
   const navigate = useNavigate();
   const { mode, setMode } = useModeStore();
   const { user } = useAuth();
+  const profileLabel = useProfileLabel('Profile and settings');
 
   const handleModeSwitch = (target: Mode) => {
     if (target === mode) return;
@@ -60,11 +62,12 @@ const Topbar = () => {
 
       {/* Profile and settings are one page, so this is its only way in. */}
       <button
-        className="ib ib-32 flex-none p-0"
-        aria-label="Profile and settings"
-        data-tip={user ? `${user.displayName} · Profile and settings` : 'Profile and settings'}
+        className="ib ib-32 flex-none p-0 relative"
+        aria-label={profileLabel}
+        data-tip={user ? `${user.displayName} · ${profileLabel}` : profileLabel}
         onClick={() => navigate('/settings')}
       >
+        <UpdateDot />
         {user ? (
           <span className="flex items-center justify-center w-[26px] h-[26px] rounded-full bg-acc text-black text-label-l font-semibold">
             {user.displayName.charAt(0).toUpperCase()}

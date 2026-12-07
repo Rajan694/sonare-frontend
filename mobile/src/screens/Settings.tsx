@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, ScrollView, Alert, Pressable, Dimensions } from 'react-native';
+import { View, ScrollView, Alert, Pressable } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Screen } from '../components/layout/Screen';
@@ -23,12 +23,11 @@ import { headsetActionLabel, lyricsScriptLabel, useDevicePrefsStore } from '../s
 import { useAppUpdateStore } from '../store/appUpdate';
 import { appVersion, isLocalBuild } from '../native/SonareBuild';
 import { VerifyEmailCode } from '../components/account/VerifyEmailCode';
-import { Sheet } from '../components/ui/Sheet';
-import { parseReleaseNotes } from '../../../shared/releaseNotes';
+import { ReleaseNotesSheet, formatSize } from '../components/ReleaseNotesSheet';
+import { installUpdate } from '../components/UpdatePrompt';
 import { SEEK_STEPS, sanitizeSeekStep, seekStepLabel } from '../../../shared/player/seek';
 import { SonarePlayer } from '../native/SonarePlayer';
 import { formatBytes } from '../lib/format';
-import type { AppRelease } from '../data/types';
 import { musicFolders, useLocalMusicStore } from '../store/localMusic';
 
 const plays = (n: number) => `${n} ${n === 1 ? 'play' : 'plays'}`;
@@ -521,8 +520,6 @@ export const SettingsScreen = () => {
   );
 };
 
-const formatSize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-
 /** The app's version, and the update check against the builds uploaded on the admin page. */
 /** Songs played recently stay on the phone (300 MB, oldest first out), so a replay doesn't download. */
 const StreamCacheRow = () => {
@@ -569,7 +566,7 @@ const StreamCacheRow = () => {
 };
 
 const AboutSection = ({ online }: { online: boolean }) => {
-  const { status, release, latest, progress, error, check, download, install } = useAppUpdateStore();
+  const { status, release, latest, progress, error, check, download } = useAppUpdateStore();
   const [notesOpen, setNotesOpen] = React.useState(false);
 
   // Look each time Settings opens (a download in progress carries on).
@@ -577,14 +574,7 @@ const AboutSection = ({ online }: { online: boolean }) => {
     if (online) check();
   }, [online, check]);
 
-  const onInstall = async () => {
-    if ((await install()) === 'permission') {
-      Alert.alert(
-        'Allow Sonare to install the update',
-        'Turn on "Allow from this source", come back, and tap Install again.',
-      );
-    }
-  };
+  const onInstall = installUpdate;
 
   let icon: React.ComponentProps<typeof Icon>['name'] = 'refresh';
   let label = 'Checking for updates…';
@@ -729,79 +719,5 @@ const AboutSection = ({ online }: { online: boolean }) => {
         </View>
       </View>
     </View>
-  );
-};
-
-/** What changed in a newer build (the release's notes), with its download or install. */
-const ReleaseNotesSheet = ({
-  visible,
-  release,
-  action,
-  onAction,
-  onClose,
-}: {
-  visible: boolean;
-  release: AppRelease;
-  action?: string;
-  onAction: () => void;
-  onClose: () => void;
-}) => {
-  const notes = parseReleaseNotes(release.notes);
-  const date = new Date(release.uploadedAt);
-  const meta = [
-    Number.isNaN(date.getTime())
-      ? null
-      : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }),
-    // The size is the download's, so only when the sheet offers it.
-    action ? formatSize(release.sizeBytes) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-
-  return (
-    <Sheet visible={visible} onClose={onClose}>
-      <View className="px-6 pb-6 gap-4">
-        <View className="gap-1">
-          <Text className="text-h2 font-semibold text-t1">What's new in Sonare {release.version}</Text>
-          <Text className="text-bs text-t3">{meta}</Text>
-        </View>
-        <ScrollView
-          style={{ maxHeight: Dimensions.get('window').height * 0.45 }}
-          contentContainerStyle={{ gap: 10 }}
-          accessibilityLabel="Changes"
-        >
-          {notes.length === 0 ? (
-            <Text className="text-bm text-t3">This release has no notes.</Text>
-          ) : (
-            notes.map((block, i) =>
-              block.kind === 'heading' ? (
-                <Text key={i} className="text-tm font-semibold text-t1 pt-1">
-                  {block.text}
-                </Text>
-              ) : block.kind === 'item' ? (
-                <View key={i} className="flex-row gap-2.5">
-                  <View className="w-1.5 h-1.5 rounded-full bg-acc mt-[9px]" />
-                  <Text className="flex-1 text-bm text-t2">{block.text}</Text>
-                </View>
-              ) : (
-                <Text key={i} className="text-bm text-t2">
-                  {block.text}
-                </Text>
-              ),
-            )
-          )}
-        </ScrollView>
-        <View className="flex-row gap-2.5">
-          <Button variant="outline" className="flex-1" onPress={onClose}>
-            {action ? 'Later' : 'Close'}
-          </Button>
-          {action ? (
-            <Button variant="accent" className="flex-1" onPress={onAction}>
-              {action}
-            </Button>
-          ) : null}
-        </View>
-      </View>
-    </Sheet>
   );
 };

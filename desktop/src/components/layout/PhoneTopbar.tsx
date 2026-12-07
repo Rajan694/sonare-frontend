@@ -9,6 +9,7 @@ import { Segmented } from '../ui/Segmented';
 import { IconButton } from '../ui/Button';
 import Icon from '../ui/Icon';
 import SearchField from './SearchField';
+import { UpdateDot, useProfileLabel } from './UpdateNotice';
 import type { Mode } from '../../types';
 
 /**
@@ -60,6 +61,7 @@ const HomeHeader = () => {
   const { mode, setMode } = useModeStore();
   const { user } = useAuth();
   const offline = mode === 'offline';
+  const profileLabel = useProfileLabel('Profile and settings');
 
   return (
     <header className="flex items-center justify-between gap-3 h-16 px-5 flex-none">
@@ -96,11 +98,12 @@ const HomeHeader = () => {
         )}
         {user ? (
           <button
-            className="ib w-10 h-10 p-0 ml-0.5"
-            aria-label="Profile and settings"
+            className="ib w-10 h-10 p-0 ml-0.5 relative"
+            aria-label={profileLabel}
             data-tip={user.displayName}
             onClick={() => navigate('/settings')}
           >
+            <UpdateDot className="top-1 right-1" />
             <span className="flex items-center justify-center w-8 h-8 rounded-full bg-acc text-black text-label-l font-semibold">
               {user.displayName.charAt(0).toUpperCase()}
             </span>
@@ -108,11 +111,12 @@ const HomeHeader = () => {
         ) : (
           // Guests get the same profile spot (M01): Settings, which starts with Sign in / Create account.
           <button
-            className="ib w-10 h-10 p-0 ml-0.5"
-            aria-label="Profile and settings"
+            className="ib w-10 h-10 p-0 ml-0.5 relative"
+            aria-label={profileLabel}
             data-tip="Settings"
             onClick={() => navigate('/settings')}
           >
+            <UpdateDot className="top-1 right-1" />
             <span className="flex items-center justify-center w-8 h-8 rounded-full bg-s3">
               <Icon name="user" size={16} className="text-t2" />
             </span>

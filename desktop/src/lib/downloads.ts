@@ -1,23 +1,22 @@
+import { API_BASE } from '../api/server';
 import type { AppRelease, ReleasePlatform } from '../types';
 
 /**
  * The installable builds the intro page offers. Each one is an asset of the latest GitHub
- * release of RELEASE_REPO under a fixed name (../../buildFE.sh `prod all` makes them), so
- * `releases/latest/download/<file>` always gets the newest build without an API call.
+ * release of RELEASE_REPO, named sonare-v<version><ext>, the extension saying the platform
+ * (../../buildFE.sh `prod all` makes them). The names change with every version, so the links
+ * come from GitHub's description of the latest release (fetchDownloads).
  */
 export const RELEASE_REPO = 'Rajan694/sonare';
 export const RELEASES_PAGE = `https://github.com/${RELEASE_REPO}/releases`;
 export const REPO_PAGE = `https://github.com/${RELEASE_REPO}`;
 
-export const latestDownloadUrl = (file: string): string => {
-  return `${RELEASES_PAGE}/latest/download/${file}`;
-};
-
 export interface DownloadOption {
   platform: ReleasePlatform;
-  /** The format GET /releases reports for this file, to show its version and size. */
+  /** The format GET /releases reports for this file. */
   format: string;
-  file: string;
+  /** The release file's extension: sonare-v1.2.0.apk is `.apk`. */
+  ext: string;
   label: string;
   hint: string;
 }
@@ -26,35 +25,35 @@ export const DOWNLOADS = {
   apk: {
     platform: 'android',
     format: 'apk',
-    file: 'sonare-android-arm64.apk',
+    ext: '.apk',
     label: 'Download APK',
     hint: 'Android 7.0 or newer, 64-bit phones. Allow your browser to install apps when asked.',
   },
   appimage: {
     platform: 'linux',
     format: 'appimage',
-    file: 'sonare-linux-x64.AppImage',
+    ext: '.AppImage',
     label: 'AppImage',
     hint: 'Any distribution: make it executable and run it.',
   },
   deb: {
     platform: 'linux',
     format: 'deb',
-    file: 'sonare-linux-x64.deb',
+    ext: '.deb',
     label: '.deb package',
     hint: 'Debian, Ubuntu, Mint and Pop!_OS. Adds Sonare to your app menu.',
   },
   tarGz: {
     platform: 'linux',
     format: 'tar.gz',
-    file: 'sonare-linux-x64.tar.gz',
+    ext: '.tar.gz',
     label: '.tar.gz archive',
     hint: 'Portable: unpack anywhere and run ./sonare.',
   },
   exe: {
     platform: 'windows',
     format: 'exe',
-    file: 'sonare-windows-x64.exe',
+    ext: '.exe',
     label: 'Download for Windows',
     hint: 'Windows 10 and 11, 64-bit. One file, nothing to install.',
   },
@@ -88,9 +87,96 @@ export const featuredDownload = (os: VisitorOs): DownloadKey | null => {
   return null;
 };
 
+/** GitHub's description of the latest release. Browsers may ask it directly. */
+export const LATEST_RELEASE_API = `https://api.github.com/repos/${RELEASE_REPO}/releases/latest`;
+
+export interface GitHubRelease {
+  tag_name: string;
+  body: string | null;
+  assets: {
+    id: number;
+    name: string;
+    size: number;
+    state?: string;
+    browser_download_url: string;
+    updated_at: string;
+    digest?: string | null;
+  }[];
+}
+
+// Releases up to v1.5.0 named the files by platform, without a version (sonare-android-arm64.apk).
+const LEGACY_NAMES: Record<string, string> = {
+  'sonare-android-arm64.apk': '.apk',
+  'sonare-linux-x64.AppImage': '.AppImage',
+  'sonare-linux-x64.deb': '.deb',
+  'sonare-linux-x64.tar.gz': '.tar.gz',
+  'sonare-windows-x64.exe': '.exe',
+};
+
+const extensionOf = (name: string): string | undefined =>
+  /^sonare-v\d+\.\d+\.\d+(\..+)$/.exec(name)?.[1] ??
+  (Object.hasOwn(LEGACY_NAMES, name) ? LEGACY_NAMES[name] : undefined);
+
+/**
+ * The builds of a GitHub release, the way GET /releases describes them (the backend's
+ * toAppReleases does the same); other assets (the emulator APK, checksums) are left out.
+ */
+export const fromGitHubRelease = (release: GitHubRelease): AppRelease[] => {
+  const version = release.tag_name.replace(/^v/, '');
+  const options: DownloadOption[] = Object.values(DOWNLOADS);
+  return release.assets.flatMap((asset) => {
+    const ext = extensionOf(asset.name);
+    const option = options.find((o) => o.ext === ext);
+    if (!option || (asset.state && asset.state !== 'uploaded')) return [];
+    return [
+      {
+        id: String(asset.id),
+        platform: option.platform,
+        format: option.format,
+        version,
+        fileName: asset.name,
+        sizeBytes: asset.size,
+        sha256: asset.digest?.startsWith('sha256:') ? asset.digest.slice('sha256:'.length) : null,
+        notes: release.body?.trim() || null,
+        uploadedAt: asset.updated_at,
+        url: asset.browser_download_url,
+      },
+    ];
+  });
+};
+
+/**
+ * The latest release's builds, asked of GitHub itself: it answers at once, while the backend may
+ * be asleep. GitHub allows 60 of these an hour per IP address, so when it refuses (many visitors
+ * behind one address) the backend's cached GET /releases answers instead.
+ */
+export const fetchDownloads = async (): Promise<AppRelease[]> => {
+  try {
+    const res = await fetch(LATEST_RELEASE_API, { headers: { Accept: 'application/vnd.github+json' } });
+    if (res.ok) return fromGitHubRelease((await res.json()) as GitHubRelease);
+  } catch {
+    // Unreachable: try the backend.
+  }
+  const res = await fetch(`${API_BASE}/releases`);
+  if (!res.ok) throw new Error(`GET /releases answered ${res.status}`);
+  const data = (await res.json()) as { items?: AppRelease[] };
+  return Array.isArray(data.items) ? data.items : [];
+};
+
+/** The latest release's build for a download option, once GET /releases has answered. */
+export const findDownload = (releases: AppRelease[] | null, option: DownloadOption): AppRelease | null =>
+  releases?.find((r) => r.platform === option.platform && r.format === option.format) ?? null;
+
+/**
+ * The file itself on GitHub, from GET /releases; until that answers (or when it fails), the
+ * latest release's page, which lists every file.
+ */
+export const downloadUrl = (releases: AppRelease[] | null, option: DownloadOption): string =>
+  findDownload(releases, option)?.url ?? `${RELEASES_PAGE}/latest`;
+
 /** "v1.2.0 · 34 MB" for a download, from GET /releases; null when it isn't listed. */
 export const releaseLabel = (releases: AppRelease[] | null, option: DownloadOption): string | null => {
-  const release = releases?.find((r) => r.platform === option.platform && r.format === option.format);
+  const release = findDownload(releases, option);
   if (!release) return null;
   const mb = release.sizeBytes / (1024 * 1024);
   return `v${release.version} · ${mb >= 10 ? Math.round(mb) : mb.toFixed(1)} MB`;

@@ -11,6 +11,7 @@ import MobileTabBar from './MobileTabBar';
 import PhoneTopbar from './PhoneTopbar';
 import QueuePanel from './QueuePanel';
 import GetAppReminder from './GetAppReminder';
+import { UpdatePrompt } from './UpdateNotice';
 import ConnectionBanner from './ConnectionBanner';
 import TrackMenu from '../music/TrackMenu';
 import { DialogHost } from '../ui/Dialog';
@@ -119,6 +120,7 @@ const AppShell = () => {
         />
       ))}
       {CAPS.getAppReminder && <GetAppReminder hidden={isQuietPath(location.pathname)} />}
+      {CAPS.appUpdates && <UpdatePrompt />}
     </div>
   );
 

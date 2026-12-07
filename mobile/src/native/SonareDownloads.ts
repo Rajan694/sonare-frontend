@@ -1,7 +1,7 @@
 import { EmitterSubscription, NativeEventEmitter, NativeModules } from 'react-native';
 
 /**
- * The app's native downloader (android/app/src/main/java/com/mobile/downloads). It writes
+ * The app's native downloader (android/app/src/main/java/com/sonare/app/downloads). It writes
  * Range-requested chunks to a part file and moves the finished file into the picked folder
  * or Music/Sonare. The queue, url refreshes and retries live in src/store/downloads.ts.
  */
