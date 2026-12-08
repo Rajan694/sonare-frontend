@@ -1059,6 +1059,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-SELECT-003` | works from the keyboard: arrows open and move, Enter picks, Escape closes back to the trigger  |
 | `WEB-SELECT-004` | Space in the list picks instead of reaching the player shortcuts; a click outside closes it    |
 | `WEB-SELECT-005` | a custom trigger and options with details and icons                                            |
+| `WEB-SELECT-006` | hovering an option or scrolling the list keeps it open; scrolling the page closes it           |
 
 ## `test/components/queue-history.test.tsx`
 

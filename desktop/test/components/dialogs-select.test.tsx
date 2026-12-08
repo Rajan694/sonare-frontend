@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { addToPlaylistDialog, confirmDialog, promptDialog, cancelOpenDialog } from '../../src/store/dialogs';
 import { Select } from '../../src/components/ui/Select';
 import { useToasts } from '../../src/store/toasts';
@@ -319,5 +319,33 @@ describe('select', () => {
     await user.click(trigger);
     expect(trigger).toHaveTextContent('open');
     expect(screen.getByRole('option', { name: /System default\s*Follows your system/ })).toBeInTheDocument();
+  });
+
+  it('WEB-SELECT-006 hovering an option or scrolling the list keeps it open; scrolling the page closes it', async () => {
+    const original = Element.prototype.scrollIntoView;
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      const { user } = renderWithProviders(<Controlled />);
+      await user.click(screen.getByRole('button', { name: 'Playback speed' }));
+      const list = await screen.findByRole('listbox');
+      // Opening brings the chosen option into view; hovering doesn't scroll the list under the pointer.
+      expect(scrollIntoView).toHaveBeenCalled();
+      scrollIntoView.mockClear();
+      await user.hover(screen.getByRole('option', { name: '1.5×' }));
+      expect(list).toHaveAttribute('aria-activedescendant', expect.stringMatching(/-2$/));
+      expect(scrollIntoView).not.toHaveBeenCalled();
+
+      // The list's own scroll (wheel, or the keyboard keeping the active option in view) doesn't move the trigger.
+      fireEvent.scroll(list);
+      await user.keyboard('{ArrowUp}');
+      expect(scrollIntoView).toHaveBeenCalled();
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+      fireEvent.scroll(window);
+      await listGone();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 });

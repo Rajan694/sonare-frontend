@@ -55,6 +55,9 @@ export const Select = <T extends string | number>({
   const [pos, setPos] = useState<{ left?: number; right?: number; top: number; minWidth: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  // Only the keyboard (and opening) scrolls the active option into view: scrolling the list
+  // under a hovering pointer makes a half-visible row jump away from it.
+  const scrollToActive = useRef(true);
   const listId = useId();
   const selected = options.find((o) => o.value === value);
 
@@ -76,6 +79,7 @@ export const Select = <T extends string | number>({
   const openList = () => {
     onOpen?.();
     place();
+    scrollToActive.current = true;
     setActive(
       Math.max(
         0,
@@ -109,14 +113,20 @@ export const Select = <T extends string | number>({
     };
     // The list is fixed-positioned: anything that moves the trigger closes it.
     const onMove = () => close(false);
+    // Capturing sees every scroll on the page, including the list's own (wheel, or keeping the
+    // active option in view), which doesn't move the trigger.
+    const onScroll = (e: Event) => {
+      const t = e.target;
+      if (!(t instanceof Node && listRef.current?.contains(t))) close(false);
+    };
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('resize', onMove);
-    window.addEventListener('scroll', onMove, true);
+    window.addEventListener('scroll', onScroll, true);
     window.addEventListener('blur', onMove);
     return () => {
       window.removeEventListener('pointerdown', onPointerDown, true);
       window.removeEventListener('resize', onMove);
-      window.removeEventListener('scroll', onMove, true);
+      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('blur', onMove);
     };
   }, [open]);
@@ -131,6 +141,7 @@ export const Select = <T extends string | number>({
   const onListKey = (e: React.KeyboardEvent) => {
     // Keeps Space / arrows from reaching the player shortcuts while the list is open.
     e.stopPropagation();
+    scrollToActive.current = true;
     if (e.key === 'Escape' || e.key === 'Tab') {
       e.preventDefault();
       close(e.key === 'Escape');
@@ -153,7 +164,7 @@ export const Select = <T extends string | number>({
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !scrollToActive.current) return;
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView?.({ block: 'nearest' });
   }, [active, open]);
 
@@ -221,7 +232,10 @@ export const Select = <T extends string | number>({
                     data-index={i}
                     role="option"
                     aria-selected={isSelected}
-                    onPointerEnter={() => setActive(i)}
+                    onPointerEnter={() => {
+                      scrollToActive.current = false;
+                      setActive(i);
+                    }}
                     onClick={() => choose(i)}
                     className="mi cursor-pointer"
                     // Inline: .mi is unlayered CSS and would beat Tailwind colour classes.
