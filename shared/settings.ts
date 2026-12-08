@@ -4,6 +4,8 @@
  * account. Each app keeps its own storage and sync around these.
  */
 
+import { isLanguageCode, type LanguageCode } from './i18n/languages';
+
 export type AudioQuality = 'low' | 'normal' | 'high';
 export type DownloadFormat = 'opus' | 'm4a';
 
@@ -15,6 +17,8 @@ export interface UserSettings {
   downloadQuality: AudioQuality;
   downloadFormat: DownloadFormat;
   stayOffline: boolean;
+  /** The app language someone picked; null = never picked, so the app shows English. */
+  language: LanguageCode | null;
 }
 
 /** The same defaults on both apps and the backend. */
@@ -26,6 +30,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   downloadQuality: 'high',
   downloadFormat: 'opus',
   stayOffline: false,
+  language: null,
 };
 
 export const AUDIO_QUALITIES: AudioQuality[] = ['low', 'normal', 'high'];
@@ -73,5 +78,8 @@ export const sanitizeSettings = (
   if (AUDIO_QUALITIES.includes(s.downloadQuality as AudioQuality))
     out.downloadQuality = s.downloadQuality as AudioQuality;
   if (s.downloadFormat === 'opus' || s.downloadFormat === 'm4a') out.downloadFormat = s.downloadFormat;
+  // A code this build doesn't know (one a newer build added) is dropped, not shown as English
+  // over the account's choice: the device simply keeps what it had.
+  if (s.language === null || isLanguageCode(s.language)) out.language = s.language;
   return out;
 };

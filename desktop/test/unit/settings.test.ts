@@ -26,6 +26,7 @@ describe('user settings', () => {
       downloadQuality: 'high',
       downloadFormat: 'opus',
       stayOffline: false,
+      language: null,
     });
   });
 

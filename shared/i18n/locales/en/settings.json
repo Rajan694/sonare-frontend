@@ -1,0 +1,8 @@
+{
+  "language": {
+    "section": "Language",
+    "sectionDescription": "The language of Sonare's menus, buttons and messages.",
+    "label": "App language",
+    "hint": "Menus, buttons and messages"
+  }
+}
