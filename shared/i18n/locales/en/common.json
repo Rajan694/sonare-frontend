@@ -1,1 +1,47 @@
-{}
+{
+  "actions": {
+    "addToQueue": "Add to queue",
+    "back": "Back",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "close": "Close",
+    "delete": "Delete",
+    "download": "Download",
+    "install": "Install",
+    "later": "Later",
+    "loadMore": "Load more",
+    "next": "Next",
+    "notNow": "Not now",
+    "ok": "OK",
+    "play": "Play",
+    "playNext": "Play next",
+    "remove": "Remove",
+    "rename": "Rename",
+    "retry": "Retry",
+    "save": "Save",
+    "search": "Search",
+    "seeAll": "See all",
+    "shuffle": "Shuffle",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "tryAgain": "Try again",
+    "undo": "Undo"
+  },
+  "status": {
+    "loading": "Loading…"
+  },
+  "count": {
+    "albums_one": "{{count, number}} album",
+    "albums_other": "{{count, number}} albums",
+    "downloads_one": "{{count, number}} download",
+    "downloads_other": "{{count, number}} downloads",
+    "playlists_one": "{{count, number}} playlist",
+    "playlists_other": "{{count, number}} playlists",
+    "plays_one": "{{count, number}} play",
+    "plays_other": "{{count, number}} plays",
+    "results_one": "{{count, number}} result",
+    "results_other": "{{count, number}} results",
+    "songs_one": "{{count, number}} song",
+    "songs_other": "{{count, number}} songs"
+  }
+}
