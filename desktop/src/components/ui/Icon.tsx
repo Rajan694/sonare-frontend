@@ -76,6 +76,7 @@ import {
   RotateCcw,
   Rewind,
   FastForward,
+  Globe,
 } from 'lucide-react';
 
 const ICONS = {
@@ -155,6 +156,7 @@ const ICONS = {
   sparkles: Sparkles,
   compass: Compass,
   reset: RotateCcw,
+  globe: Globe,
 } as const;
 
 export type IconName = keyof typeof ICONS;

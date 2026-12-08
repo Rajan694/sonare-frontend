@@ -520,6 +520,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-SETTINGS-017` | opened with ?section=, scrolling past it moves the highlight and never pulls the page back            |
 | `WEB-SETTINGS-018` | scrolled to the very bottom, the last section is highlighted                                          |
 | `WEB-SETTINGS-019` | a tapped chip stays highlighted while the jump scrolls, until the user scrolls                        |
+| `WEB-SETTINGS-020` | language section exists and picking a language updates settings                                       |
 
 ## `test/screens/signin.test.tsx`
 
@@ -659,6 +660,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-AUTH-024` | tokens another tab renewed are used instead of spending the old refresh token                     |
 | `WEB-AUTH-025` | losing the refresh race to another tab keeps the session the other tab saved                      |
 | `WEB-AUTH-026` | signing out or in another tab applies here                                                        |
+| `WEB-AUTH-027` | signing up sends the picked language (none picked: WEB-AUTH-004)                                  |
 
 ## `test/unit/downloadTargets.test.ts`
 
@@ -1406,3 +1408,15 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-COLMENU-006` | at phone width the toasts sit above the mini player and bottom tabs                         |
 | `WEB-COLMENU-007` | a playlist with several pages queues every song, not just the first page                    |
 | `WEB-COLMENU-008` | a song's menu doesn't fetch the saved albums or playlists; an album's does                  |
+
+## `test/unit/i18n.test.ts`
+
+| ID             | Use case                                                                                |
+| :------------- | :-------------------------------------------------------------------------------------- |
+| `WEB-I18N-001` | default language is English with html lang="en" when settings.language is null          |
+| `WEB-I18N-002` | updateSettings with language switches i18n.language and html lang attribute             |
+| `WEB-I18N-003` | a key missing from Hindi translations falls back to English text                        |
+| `WEB-I18N-004` | the account copy from loadSettings with language="hi" switches the app                  |
+| `WEB-I18N-005` | sanitizeSettings keeps null and known language code and drops unknown codes             |
+| `WEB-I18N-006` | formatDate and formatRelativeTime output matches Intl formats in the active language    |
+| `WEB-I18N-007` | dates and numbers use the device variant of the app language (en-IN), else the language |

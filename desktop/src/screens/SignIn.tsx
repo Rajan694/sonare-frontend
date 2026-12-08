@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 import { signIn, signUp } from '../api/auth';
+import { getSettings } from '../storage/settings';
 import { clearPendingAction, takePendingAction } from '../api/accountGate';
 import { showToast } from '../store/toasts';
 import { VerifyEmailCode } from '../components/account/VerifyEmailCode';
@@ -68,7 +69,7 @@ const SignIn = () => {
     try {
       const user =
         mode === 'signup'
-          ? await signUp(email.trim(), password, name.trim() || email.split('@')[0])
+          ? await signUp(email.trim(), password, name.trim() || email.split('@')[0], getSettings().language)
           : await signIn(email.trim(), password);
       succeeded.current = true;
       showToast({ title: `Welcome, ${user.displayName}`, icon: 'check', variant: 'acc' });

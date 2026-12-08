@@ -4,7 +4,7 @@ import { Text } from '../ui/Text';
 import { IconButton } from '../ui/IconButton';
 import { Button } from '../ui/Button';
 import { Artwork } from './Artwork';
-import { formatBytes } from '../../lib/format';
+import { formatBytes, formatDate } from '../../lib/format';
 import Icon from '../ui/Icon';
 import { artworkUrl } from '../../data/config';
 import { usePlayerStore } from '../../store/player';
@@ -45,7 +45,7 @@ const fileLine = (d: DownloadItem): string => {
   return [
     d.codec && d.bitrateKbps ? `${d.codec} ${d.bitrateKbps} kbps` : d.codec,
     d.totalBytes ? formatBytes(d.totalBytes) : null,
-    d.completedAt ? new Date(d.completedAt).toLocaleDateString() : null,
+    d.completedAt ? formatDate(new Date(d.completedAt)) : null,
   ]
     .filter(Boolean)
     .join(' · ');

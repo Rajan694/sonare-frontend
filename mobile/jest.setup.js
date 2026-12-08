@@ -528,3 +528,8 @@ module.exports = {
 beforeEach(() => {
   require('./src/data/hooks').clearLoaderCache();
 });
+
+const i18nInstance = require('./src/i18n').default;
+beforeEach(() => {
+  i18nInstance.changeLanguage('en');
+});

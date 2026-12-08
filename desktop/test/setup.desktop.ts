@@ -60,9 +60,11 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
-beforeEach(() => {
+beforeEach(async () => {
   localStorage.clear();
   sessionStorage.clear();
+  const { default: i18n } = await import('../src/i18n');
+  void i18n.changeLanguage('en');
 });
 
 afterEach(() => {

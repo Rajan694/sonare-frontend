@@ -9,7 +9,7 @@ import Button from './Button';
 import Icon from './Icon';
 import Artwork from '../music/Artwork';
 import { Field } from './Field';
-import { formatBytes } from '../../lib/format';
+import { formatBytes, formatDate } from '../../lib/format';
 import { parseReleaseNotes } from '../../../../shared/releaseNotes';
 
 /** Renders the dialog opened with promptDialog / confirmDialog (store/dialogs.ts). */
@@ -279,9 +279,7 @@ const ReleaseNotesBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'rel
 
   const date = new Date(release.uploadedAt);
   const meta = [
-    Number.isNaN(date.getTime())
-      ? null
-      : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }),
+    Number.isNaN(date.getTime()) ? null : formatDate(date, { day: 'numeric', month: 'short', year: 'numeric' }),
     // The size is the download's, so only when the dialog offers it.
     dialog.action && release.sizeBytes ? formatBytes(release.sizeBytes) : null,
   ].filter(Boolean);

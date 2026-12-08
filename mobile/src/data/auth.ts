@@ -3,6 +3,7 @@ import * as Keychain from 'react-native-keychain';
 import { create } from 'zustand';
 import { apiBase } from './config';
 import { httpRequest } from './http';
+import { useSettingsStore } from './settings';
 import type { User } from './types';
 
 const SESSION_KEY = 'sonare.session';
@@ -173,11 +174,13 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     },
 
     signUp: async (email, password, displayName) => {
+      const language = useSettingsStore.getState().language;
       await startSession(
         await authRequest<Session>('register', {
           email,
           password,
           displayName,
+          ...(language !== null && { language }),
         }),
       );
     },

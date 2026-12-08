@@ -389,7 +389,15 @@ describe('music folders', () => {
 
     const phone = within(container.firstElementChild!.children[0] as HTMLElement);
     const tabs = phone.getAllByRole('tab').map((t) => t.textContent);
-    expect(tabs).toEqual(['Account', 'Connection mode', 'Playback', 'Downloads', 'Audio & effects', 'About']);
+    expect(tabs).toEqual([
+      'Account',
+      'Connection mode',
+      'Playback',
+      'Downloads',
+      'Audio & effects',
+      'Language',
+      'About',
+    ]);
     expect(phone.getByRole('tab', { name: 'Connection mode' })).toHaveAttribute('aria-selected', 'true');
   });
 });

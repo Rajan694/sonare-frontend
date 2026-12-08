@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon, { type IconName } from '../components/ui/Icon';
 import Button from '../components/ui/Button';
@@ -39,6 +40,7 @@ import { releaseNotesDialog } from '../store/dialogs';
 import { compareVersions } from '../../../shared/releases';
 import { SEEK_STEPS, seekStepLabel } from '../../../shared/player/seek';
 import { openUpdate, showUpdateFolder } from '../storage/appUpdate';
+import { SUPPORTED_LANGUAGES } from '../../../shared/i18n/languages';
 
 const QUALITIES: { id: AudioQuality; label: string }[] = [
   { id: 'low', label: 'Low (data saver)' },
@@ -150,6 +152,7 @@ const chevron = <Icon name="chevron-right" size={16} className="text-t4 flex-non
 
 const Settings = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation('settings');
   const [searchParams, setSearchParams] = useSearchParams();
   const settings = useSettings();
   const devicePrefs = useDevicePrefs();
@@ -198,6 +201,14 @@ const Settings = () => {
       icon: 'sliders',
       title: 'Audio & effects',
       description: 'Equalizer presets, bass boost, and audio processing.',
+      available: true,
+    },
+    {
+      id: 'language',
+      label: t('language.section'),
+      icon: 'globe',
+      title: t('language.section'),
+      description: t('language.sectionDescription'),
       available: true,
     },
     {
@@ -531,6 +542,20 @@ const Settings = () => {
     </div>
   );
 
+  const renderLanguage = () => (
+    <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
+      <Row icon="globe" label={t('language.label')} desc={t('language.hint')}>
+        <Select
+          align="end"
+          ariaLabel={t('language.label')}
+          value={settings.language ?? 'en'}
+          options={SUPPORTED_LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+          onChange={(language) => updateSettings({ language })}
+        />
+      </Row>
+    </div>
+  );
+
   const renderConnection = () => (
     <div className="flex flex-col gap-6">
       <div className="surf flex flex-col p-6 gap-5 rounded-2xl">
@@ -623,6 +648,8 @@ const Settings = () => {
         return renderDownloads();
       case 'audio':
         return renderAudio();
+      case 'language':
+        return renderLanguage();
       case 'connection':
         return renderConnection();
       case 'about':

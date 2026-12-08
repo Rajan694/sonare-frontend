@@ -3,6 +3,8 @@
  */
 
 import './src/youtube/polyfills';
+import './src/lib/intlPolyfills';
+import './src/i18n';
 import { AppRegistry, LogBox } from 'react-native';
 import App from './App';
 import { name as appName } from './app.json';

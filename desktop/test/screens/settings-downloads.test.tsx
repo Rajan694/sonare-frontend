@@ -245,10 +245,20 @@ describe('settings', () => {
     updateDevicePrefs({ lyricsScript: 'original' });
   });
 
+  it('WEB-SETTINGS-020 language section exists and picking a language updates settings', async () => {
+    const { user, w } = openSettings('/settings?section=language');
+    expect(w.getByRole('button', { name: 'App language' })).toHaveTextContent('English');
+    await user.click(w.getByRole('button', { name: 'App language' }));
+    expect(openOptions()).toEqual(['English', 'हिन्दी']);
+    await user.click(screen.getByRole('option', { name: 'हिन्दी' }));
+    await listGone();
+    expect(getSettings().language).toBe('hi');
+  });
+
   it('WEB-SETTINGS-013 phone layout renders quick-jump chips matching the active sections', () => {
     const { phone } = openSettings();
     const tabs = phone.getAllByRole('tab').map((t) => t.textContent);
-    expect(tabs).toEqual(['Account', 'Playback', 'Downloads', 'Audio & effects', 'About']);
+    expect(tabs).toEqual(['Account', 'Playback', 'Downloads', 'Audio & effects', 'Language', 'About']);
     expect(phone.getByRole('tab', { name: 'Account' })).toHaveAttribute('aria-selected', 'true');
     expect(phone.getByRole('tab', { name: 'Account' })).toHaveClass('chip-on');
   });
@@ -287,6 +297,7 @@ describe('settings', () => {
     const playbackSec = phoneEl.querySelector('[data-section="playback"]') as HTMLElement;
     const downloadsSec = phoneEl.querySelector('[data-section="downloads"]') as HTMLElement;
     const audioSec = phoneEl.querySelector('[data-section="audio"]') as HTMLElement;
+    const languageSec = phoneEl.querySelector('[data-section="language"]') as HTMLElement;
     const aboutSec = phoneEl.querySelector('[data-section="about"]') as HTMLElement;
 
     chipRow.getBoundingClientRect = () =>
@@ -339,6 +350,18 @@ describe('settings', () => {
         y: 300,
         toJSON: () => {},
       }) as DOMRect;
+    languageSec.getBoundingClientRect = () =>
+      ({
+        top: 400,
+        bottom: 500,
+        left: 0,
+        right: 300,
+        width: 300,
+        height: 100,
+        x: 0,
+        y: 400,
+        toJSON: () => {},
+      }) as DOMRect;
     aboutSec.getBoundingClientRect = () =>
       ({
         top: 500,
@@ -377,6 +400,7 @@ describe('settings', () => {
       ['playback', -250],
       ['downloads', -100],
       ['audio', 300],
+      ['language', 450],
       ['about', 600],
     ] as const) {
       (phoneEl.querySelector(`[data-section="${id}"]`) as HTMLElement).getBoundingClientRect = () => rect(top);

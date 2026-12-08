@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { cancelOpenDialog } from '../src/store/dialogs';
+import i18n from '../src/i18n';
 
 // Web mode setup: No NL_* globals or NL_MODE === 'browser'
 (window as any).NL_MODE = 'browser';
@@ -45,6 +46,7 @@ global.ResizeObserver = class ResizeObserver {
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  void i18n.changeLanguage('en');
 });
 
 afterEach(() => {

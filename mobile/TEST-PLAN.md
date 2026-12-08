@@ -695,7 +695,7 @@ navigation mock live in `test-utils/`.
 
 | ID                 | Use case                                                                                  |
 | :----------------- | :---------------------------------------------------------------------------------------- |
-| `MOB-SET-CHIP-001` | guest sees Connection mode, Playback, Library, and About chips (no Account)               |
+| `MOB-SET-CHIP-001` | guest sees Connection mode, Playback, Library, Language and About chips (no Account)      |
 | `MOB-SET-CHIP-002` | signed-in user sees Account chip in the expected order                                    |
 | `MOB-SET-CHIP-003` | a chip scrolls the list to its measured section and keeps that chip in view               |
 | `MOB-SET-CHIP-004` | scrolling main ScrollView updates the active highlighted chip                             |
@@ -831,3 +831,17 @@ navigation mock live in `test-utils/`.
 | `MOB-NET-002` | the connection returning in Offline Mode goes back online, with Undo              |
 | `MOB-NET-003` | "Stay offline until I switch back" keeps Offline Mode when the connection returns |
 | `MOB-NET-004` | staying connected, or Online Mode, changes nothing                                |
+
+## `__tests__/i18n.test.tsx`
+
+| ID             | Use case                                                               |
+| :------------- | :--------------------------------------------------------------------- |
+| `MOB-I18N-001` | default English when settings.language is null                         |
+| `MOB-I18N-002` | setting language 'hi' in the settings store switches i18n.language     |
+| `MOB-I18N-003` | missing hi key falls back to English                                   |
+| `MOB-I18N-004` | the account copy with language: 'hi' switches the app                  |
+| `MOB-I18N-005` | sanitizeSettings keeps null/'hi' and drops 'xx'                        |
+| `MOB-I18N-006` | formatDate matches Intl.DateTimeFormat('hi', …) after switching        |
+| `MOB-I18N-007` | the Settings row opens the sheet and picking हिन्दी saves language: hi |
+| `MOB-I18N-008` | register sends language only when set                                  |
+| `MOB-I18N-009` | dates and numbers use the phone variant of the app language (en-IN)    |

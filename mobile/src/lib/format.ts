@@ -1,3 +1,33 @@
+import { formatLocale } from '../i18n';
+
+export const formatDate = (date: Date | number | string, options?: Intl.DateTimeFormatOptions): string => {
+  const d = date instanceof Date ? date : new Date(date);
+  return new Intl.DateTimeFormat(formatLocale(), options).format(d);
+};
+
+export const formatNumber = (n: number, options?: Intl.NumberFormatOptions): string => {
+  return new Intl.NumberFormat(formatLocale(), options).format(n);
+};
+
+export const formatRelativeTime = (date: Date | number | string, now = Date.now()): string => {
+  const d = date instanceof Date ? date : new Date(date);
+  const diffSecs = Math.round((d.getTime() - now) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(formatLocale(), { numeric: 'auto' });
+
+  const absSecs = Math.abs(diffSecs);
+  if (absSecs < 60) return rtf.format(diffSecs, 'second');
+  const diffMins = Math.round(diffSecs / 60);
+  if (Math.abs(diffMins) < 60) return rtf.format(diffMins, 'minute');
+  const diffHours = Math.round(diffMins / 60);
+  if (Math.abs(diffHours) < 24) return rtf.format(diffHours, 'hour');
+  const diffDays = Math.round(diffHours / 24);
+  if (Math.abs(diffDays) < 30) return rtf.format(diffDays, 'day');
+  const diffMonths = Math.round(diffDays / 30);
+  if (Math.abs(diffMonths) < 12) return rtf.format(diffMonths, 'month');
+  const diffYears = Math.round(diffDays / 365);
+  return rtf.format(diffYears, 'year');
+};
+
 export const formatDuration = (ms: number): string => {
   const totalSeconds = Math.floor(ms / 1000);
   const minutes = Math.floor(totalSeconds / 60);

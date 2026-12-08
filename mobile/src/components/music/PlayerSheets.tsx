@@ -1,19 +1,22 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { create } from 'zustand';
+import { useTranslation } from 'react-i18next';
 import { Text } from '../ui/Text';
 import { Sheet } from '../ui/Sheet';
 import Icon from '../ui/Icon';
 import { OptionSheet } from '../ui/OptionSheet';
 import { useModeStore } from '../../store/mode';
 import { HEADSET_ACTIONS, headsetActionLabel, LYRICS_SCRIPTS, useDevicePrefsStore } from '../../store/devicePrefs';
+import { useSettingsStore } from '../../data/settings';
+import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../../../shared/i18n/languages';
 import type { HeadsetActions } from '../../native/SonarePlayer';
 
 /**
  * Sheets opened from the player and Settings: lyrics language and headset button configuration.
  * One host near the root (RootNavigator) renders them. Sonare plays on the phone's audio output.
  */
-type SheetName = 'lyrics' | 'headset';
+type SheetName = 'lyrics' | 'headset' | 'language';
 
 export const usePlayerSheets = create<{
   open: SheetName | null;
@@ -95,6 +98,24 @@ const HeadsetSheet = ({ visible, onClose, gold }: { visible: boolean; onClose: (
   );
 };
 
+const LanguageSheet = ({ visible, onClose, gold }: { visible: boolean; onClose: () => void; gold: boolean }) => {
+  const language = useSettingsStore((s) => s.language);
+  const updateSettings = useSettingsStore((s) => s.update);
+  const { t } = useTranslation('settings');
+  return (
+    <OptionSheet
+      visible={visible}
+      onClose={onClose}
+      gold={gold}
+      title={t('language.label')}
+      description={t('language.hint')}
+      value={language ?? 'en'}
+      onSelect={(v) => updateSettings({ language: v as LanguageCode })}
+      options={SUPPORTED_LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+    />
+  );
+};
+
 export const PlayerSheetsHost = () => {
   const open = usePlayerSheets((s) => s.open);
   const close = usePlayerSheets((s) => s.close);
@@ -103,6 +124,7 @@ export const PlayerSheetsHost = () => {
     <>
       <LyricsSheet visible={open === 'lyrics'} onClose={close} gold={gold} />
       <HeadsetSheet visible={open === 'headset'} onClose={close} gold={gold} />
+      <LanguageSheet visible={open === 'language'} onClose={close} gold={gold} />
     </>
   );
 };

@@ -12,12 +12,13 @@ describe('Settings quick-jump chips (M4)', () => {
     useAuthStore.setState({ status: 'guest', user: null } as never);
   });
 
-  it('MOB-SET-CHIP-001 guest sees Connection mode, Playback, Library, and About chips (no Account)', () => {
+  it('MOB-SET-CHIP-001 guest sees Connection mode, Playback, Library, Language and About chips (no Account)', () => {
     const { getByLabelText, queryByLabelText } = render(<SettingsScreen />);
 
     expect(getByLabelText(SECTION_LABELS.connection)).toBeTruthy();
     expect(getByLabelText(SECTION_LABELS.playback)).toBeTruthy();
     expect(getByLabelText(SECTION_LABELS.library)).toBeTruthy();
+    expect(getByLabelText(SECTION_LABELS.language)).toBeTruthy();
     expect(getByLabelText(SECTION_LABELS.about)).toBeTruthy();
     expect(queryByLabelText(SECTION_LABELS.account)).toBeNull();
   });

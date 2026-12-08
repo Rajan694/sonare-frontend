@@ -13,6 +13,7 @@ import Server from 'lucide-react-native/icons/server';
 import Settings from 'lucide-react-native/icons/settings';
 import Compass from 'lucide-react-native/icons/compass';
 import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
+import Globe from 'lucide-react-native/icons/globe';
 
 /**
  * The design system's own icon set (design-system/screens/*.html): 24px glyphs drawn with a
@@ -676,6 +677,7 @@ const LUCIDE = {
   server: Server,
   compass: Compass,
   reset: RotateCcw,
+  globe: Globe,
 } as const;
 
 export type IconName = keyof typeof GLYPHS | keyof typeof LUCIDE;

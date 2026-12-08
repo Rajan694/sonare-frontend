@@ -2,7 +2,7 @@ import React, { useEffect, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { CAPS } from '../../lib/caps';
 import { cn } from '../../lib/cn';
-import { formatBytes } from '../../lib/format';
+import { formatBytes, formatDate } from '../../lib/format';
 import { downloads, downloadProgress, useDownloads, type DownloadItem } from '../../storage/downloads';
 import { getLocation, loadLocation, subscribeLocation } from '../../storage/downloadTargets';
 import { showPathInFolder, useLocalLibrary } from '../../storage/local';
@@ -47,7 +47,7 @@ const fileLine = (d: DownloadItem): string => {
   const parts = [
     d.codec && d.bitrateKbps ? `${d.codec} ${d.bitrateKbps} kbps` : d.codec,
     d.totalBytes ? formatBytes(d.totalBytes) : null,
-    d.completedAt ? new Date(d.completedAt).toLocaleDateString() : null,
+    d.completedAt ? formatDate(new Date(d.completedAt)) : null,
   ];
   return parts.filter(Boolean).join(' · ');
 };

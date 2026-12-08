@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { View, ScrollView, Alert, Pressable } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '../components/layout/Screen';
 import { Header } from '../components/layout/Header';
 import { IconButton } from '../components/ui/IconButton';
@@ -26,6 +27,7 @@ import { VerifyEmailCode } from '../components/account/VerifyEmailCode';
 import { ReleaseNotesSheet, formatSize } from '../components/ReleaseNotesSheet';
 import { installUpdate } from '../components/UpdatePrompt';
 import { SEEK_STEPS, sanitizeSeekStep, seekStepLabel } from '../../../shared/player/seek';
+import { SUPPORTED_LANGUAGES } from '../../../shared/i18n/languages';
 import { SonarePlayer } from '../native/SonarePlayer';
 import { formatBytes } from '../lib/format';
 import { musicFolders, useLocalMusicStore } from '../store/localMusic';
@@ -37,6 +39,7 @@ export const SETTINGS_SECTIONS = [
   { id: 'playback', label: 'Playback' },
   { id: 'library', label: 'Library' },
   { id: 'account', label: 'Account' },
+  { id: 'language', label: 'Language' },
   { id: 'about', label: 'About' },
 ] as const;
 
@@ -92,7 +95,10 @@ export const SettingsScreen = () => {
   const streamQuality = useSettingsStore((s) => s.streamQuality);
   const downloadQuality = useSettingsStore((s) => s.downloadQuality);
   const downloadFormat = useSettingsStore((s) => s.downloadFormat);
+  const language = useSettingsStore((s) => s.language);
   const updateSettings = useSettingsStore((s) => s.update);
+  const { t } = useTranslation('settings');
+  const languageName = SUPPORTED_LANGUAGES.find((l) => l.code === (language ?? 'en'))?.name ?? 'English';
   const location = useDownloadsStore((s) => s.location);
   const doneCount = useDownloadsStore((s) => Object.values(s.items).filter((d) => d.status === 'done').length);
   const activeCount = useDownloadsStore(
@@ -511,6 +517,30 @@ export const SettingsScreen = () => {
             </View>
           </View>
         )}
+
+        {/* Language */}
+        <View testID="settings-section-language" onLayout={sections.sectionLayout('language')} className="gap-2">
+          <Text className="text-ov font-semibold text-t3 uppercase pl-1">{t('language.section')}</Text>
+          <View className="bg-s1 border border-ln rounded-lg py-1 overflow-hidden">
+            <Pressable
+              onPress={() => showSheet('language')}
+              className="flex-row items-center gap-3.5 px-4 py-3.5"
+              accessibilityRole="button"
+              accessibilityLabel={t('language.label')}
+            >
+              <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
+                <Icon name="globe" size={18} color="#9A9AA8" />
+              </View>
+              <View className="flex-1 gap-0.5 min-w-0">
+                <Text className="text-tm font-medium text-t1">{t('language.label')}</Text>
+                <Text className="text-bs text-t3 truncate" numberOfLines={1}>
+                  {languageName}
+                </Text>
+              </View>
+              <Icon name="chevron-right" size={16} color="#7E7E8C" />
+            </Pressable>
+          </View>
+        </View>
 
         <View testID="settings-section-about" onLayout={sections.sectionLayout('about')}>
           <AboutSection online={mode !== 'offline'} />

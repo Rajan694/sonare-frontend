@@ -1,5 +1,6 @@
 import React, { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import './i18n';
 import { isNeutralino } from './lib/caps';
 import { installErrorReporting } from './lib/errorReporting';
 import { Root, isAdminRoute, isSiteRoute } from './Root';

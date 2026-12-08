@@ -12,6 +12,7 @@ import {
   type AudioQuality,
   type DownloadFormat,
 } from '../../../shared/settings';
+import type { LanguageCode } from '../../../shared/i18n/languages';
 
 /**
  * Account settings the phone uses (GET/PUT /me/settings): download quality and format, the
@@ -47,6 +48,7 @@ interface SettingsStore {
   gapless: boolean;
   normalization: boolean;
   stayOffline: boolean;
+  language: LanguageCode | null;
   hydrate: () => Promise<void>;
   update: (
     patch: Partial<
@@ -59,6 +61,7 @@ interface SettingsStore {
         | 'gapless'
         | 'normalization'
         | 'stayOffline'
+        | 'language'
       >
     >,
   ) => void;
@@ -80,6 +83,7 @@ const stored = (s: SettingsStore) => {
     gapless: s.gapless,
     normalization: s.normalization,
     stayOffline: s.stayOffline,
+    language: s.language,
   });
 };
 

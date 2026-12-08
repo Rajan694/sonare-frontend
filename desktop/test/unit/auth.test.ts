@@ -76,6 +76,25 @@ describe('sign in, sign up, sign out', () => {
     expect(auth.getAccessToken()).toBe('acc');
   });
 
+  it('WEB-AUTH-027 signing up sends the picked language; WEB-AUTH-004 covers none picked', async () => {
+    const auth = await freshAuth();
+    let sentBody: unknown;
+    server.use(
+      http.post(`${API}/auth/register`, async ({ request }) => {
+        sentBody = await request.json();
+        return HttpResponse.json(tokens, { status: 201 });
+      }),
+    );
+
+    await auth.signUp('lang@sonare.test', 'longpass1', 'LangUser', 'hi');
+    expect(sentBody).toEqual({
+      email: 'lang@sonare.test',
+      password: 'longpass1',
+      displayName: 'LangUser',
+      language: 'hi',
+    });
+  });
+
   it('WEB-AUTH-005 signing up with a taken email throws the conflict message', async () => {
     const auth = await freshAuth();
     server.use(

@@ -4,6 +4,7 @@ import { Text } from './ui/Text';
 import { Button } from './ui/Button';
 import { Sheet } from './ui/Sheet';
 import { parseReleaseNotes } from '../../../shared/releaseNotes';
+import { formatDate } from '../lib/format';
 import type { AppRelease } from '../data/types';
 
 export const formatSize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -28,9 +29,7 @@ export const ReleaseNotesSheet = ({
   const notes = parseReleaseNotes(release.notes);
   const date = new Date(release.uploadedAt);
   const meta = [
-    Number.isNaN(date.getTime())
-      ? null
-      : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }),
+    Number.isNaN(date.getTime()) ? null : formatDate(date, { day: 'numeric', month: 'short', year: 'numeric' }),
     // The size is the download's, so only when the sheet offers it.
     action ? formatSize(release.sizeBytes) : null,
   ]

@@ -8,6 +8,7 @@ import type { TitleFix } from '../../shared/catalog/titleFixes';
 import { startWaveformTap } from './audio/waveform';
 import { songCache } from './audio/songCache';
 import { store } from './store';
+import { syncDocumentLanguage } from './i18n';
 
 const TITLE_FIXES_KEY = 'sonare_ai_title_fixes';
 
@@ -31,6 +32,8 @@ export const bootApp = () => {
 
   // Songs nobody has uploaded a waveform for get theirs filled in as they play (audio/waveform.ts).
   startWaveformTap();
+
+  syncDocumentLanguage();
 
   // Web build: songs played once are kept (up to 100 MB) and play again without a download.
   songCache.register();

@@ -1,5 +1,6 @@
 import { serverFetch } from './serverFetch';
 import type { User } from '../types';
+import type { LanguageCode } from '../../../shared/i18n/languages';
 import { CLIENT } from '../lib/caps';
 import { getInstallId } from '../lib/installId';
 import { API_BASE } from './server';
@@ -176,8 +177,19 @@ export const signIn = async (email: string, password: string): Promise<User> => 
   return json.user;
 };
 
-export const signUp = async (email: string, password: string, displayName: string): Promise<User> => {
-  const json = await postAuth<SessionResponse>('register', { email, password, displayName });
+/** `language` is the one picked before signing up (null = never picked), so the account starts with it. */
+export const signUp = async (
+  email: string,
+  password: string,
+  displayName: string,
+  language: LanguageCode | null = null,
+): Promise<User> => {
+  const json = await postAuth<SessionResponse>('register', {
+    email,
+    password,
+    displayName,
+    ...(language !== null && { language }),
+  });
   setSession(json.accessToken, json.refreshToken, json.user);
   return json.user;
 };
