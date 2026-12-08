@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,6 +65,10 @@ const neutralinoGlobalsLocalOnly = (): Plugin => ({
  * read the page. The rendering lives in src/prerender.tsx, loaded through a short-lived
  * Vite server so it compiles like the app. A plugin rather than a step after `vite build`
  * in package.json: `npm run build -- --sourcemap false` passes its flags to the last command.
+ *
+ * Skipped when the build has no landing/ screenshots: buildFE keeps them out of the desktop
+ * binary, whose window would otherwise request them (the markup's <img>s and preload links
+ * start loading before the inline script empties #root) and log "Unable to load" errors.
  */
 const prerenderLanding = (): Plugin => {
   let outDir = '';
@@ -75,6 +79,7 @@ const prerenderLanding = (): Plugin => {
       outDir = path.resolve(config.root, config.build.outDir);
     },
     async writeBundle() {
+      if (!existsSync(path.join(outDir, 'landing'))) return;
       const vite = await createServer({
         configFile: false,
         root: process.cwd(),
