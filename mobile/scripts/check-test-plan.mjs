@@ -19,7 +19,9 @@ const planIdMatches = testPlanContent.match(/`MOB-[A-Z0-9]+(?:-[A-Z0-9]+)?-[0-9]
 const planIds = new Set(planIdMatches.map((m) => m.replace(/`/g, '')));
 
 // Expand range notations if any: e.g. `MOB-DATA-001` to `MOB-DATA-010`
-const rangeMatches = testPlanContent.matchAll(/`?(MOB-[A-Z0-9]+(?:-[A-Z0-9]+)?)-([0-9]{3})`?\s+to\s+`?\1-([0-9]{3})`?/g);
+const rangeMatches = testPlanContent.matchAll(
+  /`?(MOB-[A-Z0-9]+(?:-[A-Z0-9]+)?)-([0-9]{3})`?\s+to\s+`?\1-([0-9]{3})`?/g,
+);
 for (const match of rangeMatches) {
   const prefix = match[1];
   const start = parseInt(match[2], 10);
