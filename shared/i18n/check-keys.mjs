@@ -10,6 +10,8 @@
  * - an English key isn't used by either app.
  * - shared/i18n/languages.ts, resources.ts and the locale folders disagree.
  *
+ * `node check-keys.mjs es` (or `es/library`) shows only that language's (or file's) problems.
+ *
  * The functions are exported for the tests (desktop/test/unit/i18n-check-keys.test.ts). The file
  * has no dependencies, so it runs from either app with plain Node.
  */
@@ -339,11 +341,24 @@ export const checkRepo = (frontendDir) => {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const frontendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-  const { lines, languages, namespaces, keys } = checkRepo(frontendDir);
+  const result = checkRepo(frontendDir);
+  const { languages, namespaces, keys } = result;
+  // `node check-keys.mjs es` or `node check-keys.mjs es/library` shows only that language's
+  // (or that file's) problems, for whoever is translating it.
+  const only = process.argv.slice(2);
+  const lines = only.length
+    ? result.lines.filter((line) =>
+        only.some((o) => (o.includes('/') ? line.startsWith(`${o}.json `) : new RegExp(`^(locales/)?${o}[/:]`).test(line))),
+      )
+    : result.lines;
   if (lines.length) {
     console.error(`i18n catalogs: ${lines.length} problem${lines.length === 1 ? '' : 's'}`);
     for (const line of lines) console.error(`  ${line}`);
     process.exit(1);
   }
-  console.log(`i18n catalogs OK: ${languages} languages, ${namespaces} namespaces, ${keys} English keys.`);
+  console.log(
+    only.length
+      ? `i18n catalogs OK for ${only.join(', ')}.`
+      : `i18n catalogs OK: ${languages} languages, ${namespaces} namespaces, ${keys} English keys.`,
+  );
 }

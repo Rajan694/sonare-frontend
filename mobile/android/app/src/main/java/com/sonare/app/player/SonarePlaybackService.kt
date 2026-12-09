@@ -32,6 +32,7 @@ import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.sonare.app.MainActivity
+import com.sonare.app.i18n.NativeLabels
 import com.sonare.app.widget.SonareWidgetUpdater
 import com.sonare.app.widget.WidgetState
 import com.sonare.app.widget.WidgetStorage
@@ -135,7 +136,7 @@ class SonarePlaybackService : MediaSessionService() {
         // Cached: without it every notification and session update downloads the artwork again
         // (the default loader is wrapped the same way; a custom one isn't).
         .setBitmapLoader(cachedBitmapLoader)
-        .setMediaButtonPreferences(listOf(heartButton(isLiked)))
+        .setMediaButtonPreferences(listOf(heartButton(this, isLiked)))
         .build()
     heartShown = isLiked
 
@@ -186,10 +187,11 @@ class SonarePlaybackService : MediaSessionService() {
   }
 
   /** The notification / lock-screen heart follows the current song's liked state. */
-  fun updateHeart() {
-    if (heartShown == isLiked) return
+  /** `force`: redraw even when the state is unchanged (the app language changed the label). */
+  fun updateHeart(force: Boolean = false) {
+    if (heartShown == isLiked && !force) return
     heartShown = isLiked
-    session?.setMediaButtonPreferences(listOf(heartButton(isLiked)))
+    session?.setMediaButtonPreferences(listOf(heartButton(this, isLiked)))
   }
 
   fun updateWidgets() {
@@ -295,9 +297,9 @@ class SonarePlaybackService : MediaSessionService() {
     const val LIKE_COMMAND_ACTION = "com.sonare.app.LIKE"
     val LIKE_COMMAND = SessionCommand(LIKE_COMMAND_ACTION, Bundle.EMPTY)
 
-    fun heartButton(liked: Boolean): CommandButton =
+    fun heartButton(context: Context, liked: Boolean): CommandButton =
       CommandButton.Builder(if (liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
-        .setDisplayName(if (liked) "Remove from Liked Songs" else "Add to Liked Songs")
+        .setDisplayName(NativeLabels.text(if (liked) "unlike" else "like", context))
         .setSessionCommand(LIKE_COMMAND)
         .setSlots(CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW)
         .build()

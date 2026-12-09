@@ -8,6 +8,7 @@ import { absoluteUrl, artworkUrl } from '../data/config';
 import { API_QUALITY, useSettingsStore, type AudioQuality, type DownloadFormat } from '../data/settings';
 import type { StreamInfo, Track } from '../data/types';
 import { SonareDownloads } from '../native/SonareDownloads';
+import { downloadNotificationTitle } from '../lib/nativeLabels';
 import { useAiStore } from './ai';
 import { useModeStore } from './mode';
 import { refreshInAppSession } from '../youtube/inApp';
@@ -266,7 +267,7 @@ export const useDownloadsStore = create<DownloadsStore>((set, get, store) => {
       const n = Object.values(s.items).filter((i) => i.status === 'queued' || i.status === 'downloading').length;
       if (n === active) return;
       active = n;
-      SonareDownloads.setActive(n);
+      SonareDownloads.setActive(n, downloadNotificationTitle(n));
     });
     SonareDownloads.onProgress((e) => {
       if (get().items[e.id]?.status !== 'downloading') return;

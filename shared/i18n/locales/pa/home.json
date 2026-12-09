@@ -1,0 +1,79 @@
+{
+  "offlineMode": "ਔਫਲਾਈਨ ਮੋਡ",
+  "greeting": {
+    "guest": "Sonare ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ",
+    "user": "ਮੁੜ ਸਵਾਗਤ ਹੈ, {{name}}",
+    "offline": "ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਦੀ ਲਾਇਬ੍ਰੇਰੀ"
+  },
+  "tilesTitle": {
+    "jumpBackIn": "ਮੁੜ ਸੁਣੋ",
+    "popularNow": "ਹੁਣ ਪ੍ਰਸਿਦਧ",
+    "onThisDevice": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ"
+  },
+  "musicFolders": "ਮਿਊਜ਼ਿਕ ਫ਼ੋਲਡਰ",
+  "pause": "ਰੋਕੋ",
+  "resume": "ਫਿਰ ਚਲਾਓ",
+  "playTrending": "ਟ੍ਰੈਂਡਿੰਗ ਚਲਾਓ",
+  "playAll": "ਸਭ ਚਲਾਓ",
+  "offline": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ",
+  "guestBanner": {
+    "title": "ਤੁਸੀਂ ਮਹਿਮਾਨ ਵਜੋਂ ਸੁਣ ਰਹੇ ਹੋ",
+    "desc": "ਆਪਣੇ ਪਸੰਦੀਦਾ ਗਾਣੇ ਸੇਵ ਕਰਨ ਲਈ, ਪਲੇਲਿਸਟ ਬਣਾਉਣ ਲਈ ਅਤੇ ਆਪਣੀ ਹਿਸਟਰੀ ਹਰ ਡਿਵਾਈਸ 'ਤੇ ਰੱਖਣ ਲਈ ਮੁਫ਼ਤ ਖਾਤਾ ਬਣਾਓ।",
+    "create": "ਖਾਤਾ ਬਣਾਓ",
+    "descMobile": "ਆਪਣੇ ਪਸੰਦੀਦਾ ਗਾਣੇ ਸੇਵ ਕਰਨ ਲਈ, ਪਲੇਲਿਸਟ ਬਣਾਉਣ ਲਈ ਅਤੇ ਕਿਸੇ ਵੀ ਡਿਵਾਈਸ 'ਤੇ ਜਿੱਥੇ ਛੱਡਿਆ ਸੀ ਉੱਥੋਂ ਹੀ ਮੁਫ਼ਤ ਖਾਤਾ ਬਣਾਓ।"
+  },
+  "offlineBanner": {
+    "title": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ — ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਮਿਲਣ ਵਾਲਾ ਸੰਗੀਤ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।",
+    "desc": "ਸਿਫ਼ਾਰਸ਼ਾਂ, ਟ੍ਰੈਂਡਿੰਗ ਅਤੇ ਸਰਵਰ 'ਤੇ ਖੋਜ ਤੁਹਾਡੇ ਔਨਲਾਈਨ ਹੋਣ ਤੱਕ ਲੁਕੀਆਂ ਰਹਿਣਗੀਆਂ।",
+    "goOnline": "ਔਨਲਾਈਨ ਜਾਓ"
+  },
+  "showLess": "ਘੱਟ ਦਿਖਾਓ",
+  "recentlyPlayed": "ਹਾਲੀਆ ਚਲਾਏ ਗਏ",
+  "couldNotLoadRecently": "ਹਾਲੀਆ ਚਲਾਏ ਗਏ ਗਾਣੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ",
+  "couldNotLoadTrending": "ਟ੍ਰੈਂਡਿੰਗ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ",
+  "notPlayedInAWhile": "ਕਾਫ਼ੀ ਦੇਰ ਤੋਂ ਨਹੀਂ ਸੁਣਿਆ",
+  "trendingLocally": "ਇਸ ਹਫ਼ਤੇ ਤੁਹਾਡੇ ਇਲਾਕੇ ਵਿੱਚ ਟ੍ਰੈਂਡਿੰਗ",
+  "trendingNow": "ਹੁਣ ਟ੍ਰੈਂਡਿੰਗ",
+  "mostPlayed": "ਸਭ ਤੋਂ ਵੱਧ ਚਲਾਏ ਗਏ",
+  "songsOnDevice": "ਡਿਵਾਈਸ 'ਤੇ ਰੱਖੇ ਗਾਣੇ",
+  "noMusicTitle": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਹਾਲੇ ਕੋਈ ਸੰਗੀਤ ਨਹੀਂ",
+  "noMusicDesc": "ਮਿਊਜ਼ਿਕ ਫ਼ਾਈਲਾਂ ਵਾਲਾ ਫ਼ੋਲਡਰ ਜੋੜੋ, ਜਾਂ ਔਨਲਾਈਨ ਜਾ ਕੇ ਗਾਣੇ ਡਾਊਨਲੋਡ ਕਰੋ ਤਾਂ ਜੋ ਉਹ ਇੱਥੇ ਰਹਨ।",
+  "noMusicStored": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਹਾਲੇ ਕੋਈ ਸੰਗੀਤ ਸੇਵ ਨਹੀਂ ਕੀਤਾ।",
+  "addMusicFolder": "ਮਿਊਜ਼ਿਕ ਫ਼ੋਲਡਰ ਜੋੜੋ",
+  "resumeSection": {
+    "continueListening": "ਸੁਣਨਾ ਜਾਰੀ ਰੱਖੋ",
+    "resume": "ਫਿਰ ਚਲਾਓ · ਇਸ ਡਿਵਾਈਸ 'ਤੇ",
+    "playAria": "{{title}} ਚਲਾਓ",
+    "pauseAria": "{{title}} ਰੋਕੋ",
+    "resumeAria": "{{title}} ਫਿਰ ਚਲਾਓ"
+  },
+  "youMayLike": {
+    "title": "ਤੁਹਾਨੂੰ ਪਸੰਦ ਆ ਸਕਦਾ ਹੈ",
+    "basedOn": "{{names}} ਆਧਾਰ 'ਤੇ"
+  },
+  "songsOnThisDevice_one": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ {{count, number}} ਗਾਣਾ",
+  "songsOnThisDevice_other": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ {{count, number}} ਗਾਣੇ",
+  "songsStoredOnDevice_one": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਕੀਤਾ {{count, number}} ਗਾਣਾ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।",
+  "songsStoredOnDevice_other": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਕੀਤੇ {{count, number}} ਗਾਣੇ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।",
+  "greetingDay": {
+    "morning": "{{day}} ਸਵੇਰ",
+    "afternoon": "{{day}} ਦੁਪਹਿਰ",
+    "evening": "{{day}} ਸ਼ਾਮ",
+    "night": "{{day}} ਰਾਤ"
+  },
+  "profileUpdate": "ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਸੈਟਿੰਗਾਂ · ਅੱਪਡੇਟ ਉਪਲਬਧ ਹੈ",
+  "songsCanStillPlay_one": "ਇਸ ਫ਼ੋਨ 'ਤੇ ਰੱਖਿਆ {{count, number}} ਗਾਣਾ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦਾ ਹੈ",
+  "songsCanStillPlay_other": "ਇਸ ਫ਼ੋਨ 'ਤੇ ਰੱਖੇ {{count, number}} ਗਾਣੇ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦੇ ਹਨ",
+  "songsNeedInternet": "ਫਿਰ ਜੁੜਨ 'ਤੇ ਗਾਣਿਆਂ ਨੂੰ ਇੰਟਰਨੈਟ ਲੋੜੀਂਦਾ ਹੈ",
+  "loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ",
+  "continueListeningTo": "{{title}} ਸੁਣਨਾ ਜਾਰੀ ਰੱਖੋ",
+  "yourFavourites": "ਤੁਹਾਡੇ ਪਸੰਦੀਦਾ",
+  "seeAllFavourites": "ਸਾਰੇ ਪਸੰਦੀਦਾ ਦੇਖੋ",
+  "all": "ਸਾਰੇ",
+  "nothingTrending": "ਹੁਣ ਕੁਝ ਵੀ ਟ੍ਰੈਂਡਿੰਗ ਨਹੀਂ।",
+  "downloadedOnPhone_one": "ਇਸ ਫ਼ੋਨ 'ਤੇ {{count, number}} ਡਾਊਨਲੋਡ ਕੀਤਾ ਗਾਣਾ",
+  "downloadedOnPhone_other": "ਇਸ ਫ਼ੋਨ 'ਤੇ {{count, number}} ਡਾਊਨਲੋਡ ਕੀਤੇ ਗਾਣੇ",
+  "onThisPhone": "ਇਸ ਫ਼ੋਨ 'ਤੇ",
+  "downloadedSongs": "ਡਾਊਨਲੋਡ ਕੀਤੇ ਗਾਣੇ",
+  "offlineEmpty": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ। ਤੁਸੀਂ ਜੋ ਗਾਣੇ ਡਾਊਨਲੋਡ ਕਰਦੇ ਹੋ ਉਹ ਇੱਥੇ ਦਿਸਣਗੇ।"
+}

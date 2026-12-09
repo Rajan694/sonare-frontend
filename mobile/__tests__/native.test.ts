@@ -64,8 +64,8 @@ describe('Native Layer', () => {
 
   describe('SonareDownloads.ts', () => {
     it('MOB-NAT-004 setActive, start, pause, discard, partSize invoke native methods', async () => {
-      SonareDownloads.setActive(2);
-      expect(NativeModules.SonareDownloads.setActive).toHaveBeenCalledWith(2);
+      SonareDownloads.setActive(2, 'Downloading 2 songs');
+      expect(NativeModules.SonareDownloads.setActive).toHaveBeenCalledWith(2, 'Downloading 2 songs');
 
       const startOpts = {
         id: 'd1',

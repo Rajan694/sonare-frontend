@@ -1,0 +1,6 @@
+<resources>
+    <!-- The widget picker's names, in the phone's language. Widget buttons follow the app's language (NativeLabels). -->
+    <string name="widget_small_name">Sonare (ਛੋਟਾ)</string>
+    <string name="widget_large_name">Sonare ਪਲੇਅਰ</string>
+    <string name="widget_large_description">ਪਲੇਅਰ ਅਤੇ ਤੁਹਾਡੀ ਕਤਾਰ। ਸਿਰਫ਼ ਅਗਲਾ ਗਾਣਾ ਦਿਖਾਉਣ ਲਈ ਇਸ ਨੂੰ ਛੋਟਾ ਕਰੋ।</string>
+</resources>

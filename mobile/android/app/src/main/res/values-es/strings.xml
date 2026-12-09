@@ -1,0 +1,6 @@
+<resources>
+    <!-- The widget picker's names, in the phone's language. Widget buttons follow the app's language (NativeLabels). -->
+    <string name="widget_small_name">Sonare (pequeño)</string>
+    <string name="widget_large_name">Reproductor de Sonare</string>
+    <string name="widget_large_description">El reproductor y tu cola. Hazlo más pequeño para ver solo la siguiente canción.</string>
+</resources>

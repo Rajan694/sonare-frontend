@@ -29,6 +29,7 @@ import { seekTarget } from '../../../../shared/player/seek';
 import { useModeStore } from '../../store/mode';
 import { useNetworkStore } from '../../store/network';
 import { widgetQueue, widgetRowIndex } from '../../lib/widgetQueue';
+import { startNativeLabels } from '../../lib/nativeLabels';
 import { isNetworkError } from '../../../../shared/i18n/errorText';
 
 // A play counts once the listener has heard 30s, or half of anything shorter. Asking for
@@ -624,6 +625,8 @@ const startAudio = () => {
     if (state.gapless !== prev.gapless) prepareNext();
   });
   pushHeadsetSettings();
+  // Widget and notification texts in the app's language: now, and again on every language change.
+  startNativeLabels();
   useDevicePrefsStore.subscribe((state, prev) => {
     if (state.headsetActions !== prev.headsetActions) {
       pushHeadsetSettings();

@@ -249,7 +249,7 @@ describe('settings', () => {
     const { user, w } = openSettings('/settings?section=language');
     expect(w.getByRole('button', { name: 'App language' })).toHaveTextContent('English');
     await user.click(w.getByRole('button', { name: 'App language' }));
-    expect(openOptions()).toEqual(['English', 'हिन्दी']);
+    expect(openOptions()).toEqual(['English', 'हिन्दी', 'Español', 'Português', 'বাংলা', 'ਪੰਜਾਬੀ']);
     await user.click(screen.getByRole('option', { name: 'हिन्दी' }));
     await listGone();
     expect(getSettings().language).toBe('hi');

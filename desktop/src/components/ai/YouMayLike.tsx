@@ -6,7 +6,9 @@ import { trackArtwork } from '../music/Artwork';
 import { staggerItem, transition } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 import { useTranslation } from 'react-i18next';
-import { joinNames, useYouMayLike } from './useAi';
+import { useYouMayLike } from './useAi';
+import { joinNames } from '../../../../shared/i18n/joinNames';
+import { formatLocale } from '../../i18n';
 import type { Track } from '../../types';
 
 interface YouMayLikeProps {
@@ -39,7 +41,7 @@ export const YouMayLike = ({ exclude, onPlay, phone = false }: YouMayLikeProps) 
           </span>
           {found.basedOn.length > 0 && (
             <span className="text-body-s text-t3 truncate">
-              {t('youMayLike.basedOn', { names: joinNames(found.basedOn) })}
+              {t('youMayLike.basedOn', { names: joinNames(found.basedOn, formatLocale()) })}
             </span>
           )}
         </span>

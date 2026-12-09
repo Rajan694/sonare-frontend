@@ -14,6 +14,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.sonare.app.MainActivity
 import com.sonare.app.R
+import com.sonare.app.i18n.NativeLabels
 import com.sonare.app.player.SonarePlaybackService
 
 /**
@@ -95,9 +96,12 @@ object SonareWidgetUpdater {
     val queue = WidgetStorage.queue(context)
     val openApp = activityIntent(context, 100)
     val live = state.hasTrack && SonarePlaybackService.instance != null
+    NativeLabels.load(context)
 
     views.setOnClickPendingIntent(R.id.widget_small_root, openApp)
     views.setOnClickPendingIntent(R.id.widget_small_artwork, openApp)
+    views.setContentDescription(R.id.widget_small_artwork, NativeLabels.text("openApp", context))
+    views.setContentDescription(R.id.widget_small_next, NativeLabels.text("next", context))
     views.setInt(R.id.widget_small_play_pause, "setBackgroundResource", playBackground(queue.gold))
     views.setInt(R.id.widget_small_play_pause, "setColorFilter", WidgetColors.ON_ACCENT)
 
@@ -106,7 +110,10 @@ object SonareWidgetUpdater {
       R.id.widget_small_play_pause,
       if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
     )
-    views.setContentDescription(R.id.widget_small_play_pause, if (playing) "Pause" else "Play")
+    views.setContentDescription(
+      R.id.widget_small_play_pause,
+      if (playing) NativeLabels.text("pause", context) else NativeLabels.text("play", context),
+    )
 
     if (live) {
       views.setOnClickPendingIntent(R.id.widget_small_play_pause, buttonIntent(context, ACTION_PLAY_PAUSE, 101))
@@ -153,13 +160,15 @@ object SonareWidgetUpdater {
     // The last song stays on show after the player is gone (or a reboot); its buttons then open the app.
     val live = state.hasTrack && SonarePlaybackService.instance != null
     val accent = WidgetColors.accent(queue.gold)
+    NativeLabels.load(context)
 
     views.setOnClickPendingIntent(R.id.widget_large_root, openApp)
     views.setOnClickPendingIntent(R.id.widget_large_artwork, openApp)
+    views.setContentDescription(R.id.widget_large_artwork, NativeLabels.text("openApp", context))
 
     // Song
     if (state.hasTrack) {
-      views.setTextViewText(R.id.widget_large_title, state.title ?: "Unknown title")
+      views.setTextViewText(R.id.widget_large_title, state.title ?: NativeLabels.text("unknownTitle", context))
       views.setTextViewText(R.id.widget_large_artist, state.artist ?: "")
       views.setViewVisibility(R.id.widget_large_source, View.VISIBLE)
       views.setImageViewResource(
@@ -169,8 +178,8 @@ object SonareWidgetUpdater {
       views.setInt(R.id.widget_large_source, "setColorFilter", accent)
       views.setViewVisibility(R.id.widget_large_heart, View.VISIBLE)
     } else {
-      views.setTextViewText(R.id.widget_large_title, "Nothing playing")
-      views.setTextViewText(R.id.widget_large_artist, "Tap to open Sonare")
+      views.setTextViewText(R.id.widget_large_title, NativeLabels.text("nothingPlaying", context))
+      views.setTextViewText(R.id.widget_large_artist, NativeLabels.text("tapToOpen", context))
       views.setViewVisibility(R.id.widget_large_source, View.GONE)
       views.setViewVisibility(R.id.widget_large_heart, View.INVISIBLE)
     }
@@ -182,7 +191,12 @@ object SonareWidgetUpdater {
       R.id.widget_large_play_pause,
       if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
     )
-    views.setContentDescription(R.id.widget_large_play_pause, if (playing) "Pause" else "Play")
+    views.setContentDescription(
+      R.id.widget_large_play_pause,
+      if (playing) NativeLabels.text("pause", context) else NativeLabels.text("play", context),
+    )
+    views.setContentDescription(R.id.widget_large_previous, NativeLabels.text("previous", context))
+    views.setContentDescription(R.id.widget_large_next, NativeLabels.text("next", context))
     views.setInt(R.id.widget_large_play_pause, "setBackgroundResource", playBackground(queue.gold))
     views.setInt(R.id.widget_large_play_pause, "setColorFilter", WidgetColors.ON_ACCENT)
 
@@ -193,14 +207,15 @@ object SonareWidgetUpdater {
     views.setInt(R.id.widget_large_heart, "setColorFilter", if (state.liked) accent else WidgetColors.MUTED)
     views.setContentDescription(
       R.id.widget_large_heart,
-      if (state.liked) "Remove from Liked Songs" else "Add to Liked Songs",
+      if (state.liked) NativeLabels.text("unlike", context) else NativeLabels.text("like", context),
     )
 
     val seek = if (queue.seekStep > 0) View.VISIBLE else View.GONE
     views.setViewVisibility(R.id.widget_large_rewind, seek)
     views.setViewVisibility(R.id.widget_large_forward, seek)
-    views.setContentDescription(R.id.widget_large_rewind, "Back ${queue.seekStep} seconds")
-    views.setContentDescription(R.id.widget_large_forward, "Forward ${queue.seekStep} seconds")
+    val seekStep = mapOf("seekStep" to queue.seekStep.toString())
+    views.setContentDescription(R.id.widget_large_rewind, NativeLabels.text("seekBack", context, seekStep))
+    views.setContentDescription(R.id.widget_large_forward, NativeLabels.text("seekForward", context, seekStep))
 
     // Nothing to play: the song buttons fade back.
     val alpha = if (state.hasTrack) 255 else 90
@@ -227,13 +242,16 @@ object SonareWidgetUpdater {
     // What fits under the player
     views.setViewVisibility(R.id.widget_large_next_section, if (layout == WidgetLayout.NEXT) View.VISIBLE else View.GONE)
     views.setViewVisibility(R.id.widget_large_queue_section, if (layout == WidgetLayout.QUEUE) View.VISIBLE else View.GONE)
+    views.setTextViewText(R.id.widget_large_next_heading, NativeLabels.text("nextHeading", context))
+    views.setTextViewText(R.id.widget_large_queue_heading, NativeLabels.text("queueHeading", context))
+    views.setTextViewText(R.id.widget_large_queue_empty, NativeLabels.text("queueEmpty", context))
 
     if (layout == WidgetLayout.NEXT) {
       val next = queue.next
       val text: CharSequence =
         when {
-          !state.hasTrack || queue.items.isEmpty() -> "Queue is empty"
-          next == null -> "End of queue"
+          !state.hasTrack || queue.items.isEmpty() -> NativeLabels.text("queuePanelEmpty", context)
+          next == null -> NativeLabels.text("queuePanelEnd", context)
           else ->
             SpannableStringBuilder(next.title).apply {
               if (next.artist.isNotEmpty()) {
@@ -254,13 +272,23 @@ object SonareWidgetUpdater {
         if (queue.timeLeft.isNotEmpty() && queue.counter.isNotEmpty()) " · ${queue.timeLeft}" else "",
       )
       views.setInt(R.id.widget_large_shuffle, "setColorFilter", if (queue.shuffle) accent else WidgetColors.MUTED)
-      views.setContentDescription(R.id.widget_large_shuffle, if (queue.shuffle) "Shuffle: on" else "Shuffle: off")
+      views.setContentDescription(
+        R.id.widget_large_shuffle,
+        if (queue.shuffle) NativeLabels.text("shuffleOn", context) else NativeLabels.text("shuffleOff", context),
+      )
       views.setImageViewResource(
         R.id.widget_large_repeat,
         if (queue.repeat == "one") R.drawable.ic_widget_repeat_one else R.drawable.ic_widget_repeat,
       )
       views.setInt(R.id.widget_large_repeat, "setColorFilter", if (queue.repeat != "off") accent else WidgetColors.MUTED)
-      views.setContentDescription(R.id.widget_large_repeat, "Repeat: ${queue.repeat}")
+      views.setContentDescription(
+        R.id.widget_large_repeat,
+        when (queue.repeat) {
+          "all" -> NativeLabels.text("repeatAll", context)
+          "one" -> NativeLabels.text("repeatOne", context)
+          else -> NativeLabels.text("repeatOff", context)
+        },
+      )
 
       val adapter =
         Intent(context, SonareWidgetQueueService::class.java).apply {

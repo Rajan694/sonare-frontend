@@ -353,5 +353,16 @@
     "stoppedDownloading": "The song stopped downloading",
     "addedToLiked": "Added to Liked Songs",
     "removedFromLiked": "Removed from Liked Songs"
+  },
+  "widget": {
+    "openApp": "Open Sonare",
+    "tapToOpen": "Tap to open Sonare",
+    "unknownTitle": "Unknown title",
+    "like": "Add to Liked Songs",
+    "unlike": "Remove from Liked Songs",
+    "nextHeading": "NEXT",
+    "queueHeading": "QUEUE",
+    "queueEmpty": "Your queue is empty",
+    "playTrack": "Play {{title}}"
   }
 }

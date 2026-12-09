@@ -4,6 +4,7 @@ import { DEFAULT_LANGUAGE, isLanguageCode, type LanguageCode } from '../../share
 import { I18N_OPTIONS, resources } from '../../shared/i18n/resources';
 import { errorText as translateError, type Translator } from '../../shared/i18n/errorText';
 import { PSEUDO_LANGUAGE, pseudoResources } from '../../shared/i18n/pseudo';
+import { addLatinNumberFormat, withLatinDigits } from '../../shared/i18n/latinDigits';
 
 // Starts in English; data/settings.ts switches to the saved language as it loads and on every
 // change. This module imports nothing of the app's, so any module can import it without a cycle.
@@ -15,6 +16,7 @@ i18n.use(initReactI18next).init({
   lng: DEFAULT_LANGUAGE,
   initAsync: false,
 });
+addLatinNumberFormat(i18n.services.formatter);
 
 let chosen: LanguageCode | null = null;
 let pseudo = false;
@@ -48,7 +50,7 @@ export const currentLanguage = (): LanguageCode => {
 export const formatLocale = (): string => {
   const lang = currentLanguage();
   const device = Intl.DateTimeFormat().resolvedOptions().locale;
-  return device.split('-')[0].toLowerCase() === lang ? device : lang;
+  return withLatinDigits(device.split('-')[0].toLowerCase() === lang ? device : lang);
 };
 
 /**

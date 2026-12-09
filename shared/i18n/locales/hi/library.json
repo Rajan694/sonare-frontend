@@ -143,7 +143,9 @@
     "couldNotDeleteFileShort": "फ़ाइल नहीं मिटाई जा सकी",
     "settingsAria": "डाउनलोड सेटिंग",
     "downloadAll": "सब डाउनलोड करें",
-    "activeOpenAria": "डाउनलोड हो रहा है, डाउनलोड खोलें"
+    "activeOpenAria": "डाउनलोड हो रहा है, डाउनलोड खोलें",
+    "notification_one": "{{count, number}} गाना डाउनलोड हो रहा है",
+    "notification_other": "{{count, number}} गाने डाउनलोड हो रहे हैं"
   },
   "downloads": {
     "active": "{{running}} चल रहे · {{stopped}} रुके",

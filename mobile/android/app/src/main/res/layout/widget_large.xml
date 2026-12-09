@@ -189,6 +189,7 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/widget_large_next_heading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
@@ -240,6 +241,7 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/widget_large_queue_heading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"

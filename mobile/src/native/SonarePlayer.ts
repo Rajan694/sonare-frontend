@@ -134,6 +134,7 @@ interface NativeSonarePlayer {
   setHeadsetActions(actions: HeadsetActions): void;
   setLiked(liked: boolean): void;
   setWidgetQueue(queue: WidgetQueue): void;
+  setLabels(labels: Record<string, string>): void;
   mediaVolume(): Promise<number>;
   raiseVolume(): void;
   setAudioEffects(options: AudioEffects): void;
@@ -184,6 +185,8 @@ export const SonarePlayer = {
   setLiked: (liked: boolean) => native?.setLiked?.(liked),
   /** The queue the home-screen player widget lists, and its shuffle / repeat / seek buttons. */
   setWidgetQueue: (queue: WidgetQueue) => native?.setWidgetQueue?.(queue),
+  /** The widget and notification texts in the app's language (nativeLabels.ts builds them). */
+  setLabels: (labels: Record<string, string>) => native?.setLabels?.(labels),
   /** The phone's media volume; 0 is silent. Unknown (an older build) reads as audible. */
   mediaVolume: (): Promise<number> => native?.mediaVolume?.() ?? Promise.resolve(1),
   /** Media volume up to a third, with the system volume panel shown. */

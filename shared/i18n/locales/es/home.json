@@ -1,0 +1,83 @@
+{
+  "offlineMode": "MODO SIN CONEXIÓN",
+  "greeting": {
+    "guest": "Te damos la bienvenida a Sonare",
+    "user": "Hola de nuevo, {{name}}",
+    "offline": "La biblioteca de tu dispositivo"
+  },
+  "tilesTitle": {
+    "jumpBackIn": "Volver a ello",
+    "popularNow": "Popular ahora",
+    "onThisDevice": "En este dispositivo"
+  },
+  "musicFolders": "Carpetas de música",
+  "pause": "Pausar",
+  "resume": "Reanudar",
+  "playTrending": "Reproducir tendencias",
+  "playAll": "Reproducir todo",
+  "offline": "Estás sin conexión",
+  "guestBanner": {
+    "title": "Estás escuchando en modo invitado",
+    "desc": "Crea una cuenta gratuita para guardar las canciones que te gustan, crear playlists y conservar tu historial entre dispositivos.",
+    "create": "Crear cuenta",
+    "descMobile": "Crea una cuenta gratuita para guardar las canciones que te gustan, crear playlists y retomar donde lo dejaste en cualquier dispositivo."
+  },
+  "offlineBanner": {
+    "title": "Estás sin conexión: se muestra la música disponible en este dispositivo.",
+    "desc": "Las recomendaciones, lo más popular y la búsqueda en el servidor están ocultas hasta que te conectes a internet.",
+    "goOnline": "Conectarse a internet"
+  },
+  "showLess": "Mostrar menos",
+  "recentlyPlayed": "Escuchado recientemente",
+  "couldNotLoadRecently": "No se pudieron cargar las reproducciones recientes",
+  "couldNotLoadTrending": "No se pudieron cargar las tendencias",
+  "notPlayedInAWhile": "Sin reproducir desde hace tiempo",
+  "trendingLocally": "Tendencia local esta semana",
+  "trendingNow": "Tendencia ahora",
+  "mostPlayed": "Más reproducidas",
+  "songsOnDevice": "Canciones en el dispositivo",
+  "noMusicTitle": "Aún no hay música en este dispositivo",
+  "noMusicDesc": "Añade una carpeta de archivos de música, o conéctate a internet y descarga canciones para guardarlas aquí.",
+  "noMusicStored": "No hay música guardada en este dispositivo todavía.",
+  "addMusicFolder": "Añadir carpeta de música",
+  "resumeSection": {
+    "continueListening": "Continuar escuchando",
+    "resume": "Reanudar · En este dispositivo",
+    "playAria": "Reproducir {{title}}",
+    "pauseAria": "Pausar {{title}}",
+    "resumeAria": "Reanudar {{title}}"
+  },
+  "youMayLike": {
+    "title": "Puede que te guste",
+    "basedOn": "Basado en {{names}}"
+  },
+  "songsOnThisDevice_one": "{{count, number}} canción en este dispositivo",
+  "songsOnThisDevice_many": "{{count, number}} de canciones en este dispositivo",
+  "songsOnThisDevice_other": "{{count, number}} canciones en este dispositivo",
+  "songsStoredOnDevice_one": "Mostrando la {{count, number}} canción almacenada en este dispositivo.",
+  "songsStoredOnDevice_many": "Mostrando las {{count, number}} canciones almacenadas en este dispositivo.",
+  "songsStoredOnDevice_other": "Mostrando las {{count, number}} canciones almacenadas en este dispositivo.",
+  "greetingDay": {
+    "morning": "{{day}} por la mañana",
+    "afternoon": "{{day}} por la tarde",
+    "evening": "{{day}} por la noche",
+    "night": "{{day}} en la noche"
+  },
+  "profileUpdate": "Perfil y ajustes · Actualización disponible",
+  "songsCanStillPlay_one": "{{count, number}} canción de este teléfono puede seguir reproduciéndose",
+  "songsCanStillPlay_many": "{{count, number}} de canciones de este teléfono pueden seguir reproduciéndose",
+  "songsCanStillPlay_other": "{{count, number}} canciones de este teléfono pueden seguir reproduciéndose",
+  "songsNeedInternet": "Las canciones necesitan internet hasta que te vuelvas a conectar",
+  "loading": "Cargando",
+  "continueListeningTo": "Continúa escuchando {{title}}",
+  "yourFavourites": "Tus favoritos",
+  "seeAllFavourites": "Ver todos los favoritos",
+  "all": "Todo",
+  "nothingTrending": "No hay tendencias en este momento.",
+  "downloadedOnPhone_one": "{{count, number}} canción descargada en este teléfono",
+  "downloadedOnPhone_many": "{{count, number}} de canciones descargadas en este teléfono",
+  "downloadedOnPhone_other": "{{count, number}} canciones descargadas en este teléfono",
+  "onThisPhone": "En este teléfono",
+  "downloadedSongs": "Canciones descargadas",
+  "offlineEmpty": "Estás sin conexión. Las canciones que descargas aparecen aquí."
+}

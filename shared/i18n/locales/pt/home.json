@@ -1,0 +1,83 @@
+{
+  "offlineMode": "MODO OFFLINE",
+  "greeting": {
+    "guest": "Que bom ter você aqui no Sonare",
+    "user": "Que bom ver você de novo, {{name}}",
+    "offline": "Sua biblioteca no dispositivo"
+  },
+  "tilesTitle": {
+    "jumpBackIn": "Continue de onde parou",
+    "popularNow": "Populares agora",
+    "onThisDevice": "Neste dispositivo"
+  },
+  "musicFolders": "Pastas de música",
+  "pause": "Pausar",
+  "resume": "Continuar",
+  "playTrending": "Tocar em alta",
+  "playAll": "Tocar tudo",
+  "offline": "Você está offline",
+  "guestBanner": {
+    "title": "Você está ouvindo como convidado",
+    "desc": "Crie uma conta grátis para salvar as músicas que você ama, montar playlists e manter seu histórico entre dispositivos.",
+    "create": "Criar conta",
+    "descMobile": "Crie uma conta grátis para salvar as músicas que você ama, montar playlists e continuar de onde parou em qualquer dispositivo."
+  },
+  "offlineBanner": {
+    "title": "Você está offline — mostrando música disponível neste dispositivo.",
+    "desc": "Recomendações, tendências e busca no servidor ficam ocultas até você ficar online.",
+    "goOnline": "Ficar online"
+  },
+  "showLess": "Mostrar menos",
+  "recentlyPlayed": "Tocadas recentemente",
+  "couldNotLoadRecently": "Não foi possível carregar as tocadas recentemente",
+  "couldNotLoadTrending": "Não foi possível carregar as tendências",
+  "notPlayedInAWhile": "Você não toca há um tempo",
+  "trendingLocally": "Em alta localmente esta semana",
+  "trendingNow": "Em alta agora",
+  "mostPlayed": "Mais tocadas",
+  "songsOnDevice": "Músicas no dispositivo",
+  "noMusicTitle": "Nenhuma música neste dispositivo ainda",
+  "noMusicDesc": "Adicione uma pasta de arquivos de música, ou fique online e baixe músicas para guardá-las aqui.",
+  "noMusicStored": "Nenhuma música guardada neste dispositivo ainda.",
+  "addMusicFolder": "Adicionar pasta de música",
+  "resumeSection": {
+    "continueListening": "Continuar ouvindo",
+    "resume": "Continuar · Neste dispositivo",
+    "playAria": "Tocar {{title}}",
+    "pauseAria": "Pausar {{title}}",
+    "resumeAria": "Continuar {{title}}"
+  },
+  "youMayLike": {
+    "title": "Você pode gostar",
+    "basedOn": "Baseado em {{names}}"
+  },
+  "songsOnThisDevice_one": "{{count, number}} música neste dispositivo",
+  "songsOnThisDevice_many": "{{count, number}} de músicas neste dispositivo",
+  "songsOnThisDevice_other": "{{count, number}} músicas neste dispositivo",
+  "songsStoredOnDevice_one": "Mostrando a {{count, number}} música guardada neste dispositivo.",
+  "songsStoredOnDevice_many": "Mostrando as {{count, number}} de músicas guardadas neste dispositivo.",
+  "songsStoredOnDevice_other": "Mostrando as {{count, number}} músicas guardadas neste dispositivo.",
+  "greetingDay": {
+    "morning": "{{day}} de manhã",
+    "afternoon": "{{day}} à tarde",
+    "evening": "{{day}} à noite",
+    "night": "{{day}} de madrugada"
+  },
+  "profileUpdate": "Perfil e configurações · Atualização disponível",
+  "songsCanStillPlay_one": "{{count, number}} música neste celular ainda pode tocar",
+  "songsCanStillPlay_many": "{{count, number}} de músicas neste celular ainda podem tocar",
+  "songsCanStillPlay_other": "{{count, number}} músicas neste celular ainda podem tocar",
+  "songsNeedInternet": "Músicas precisam de internet até você se reconectar",
+  "loading": "Carregando",
+  "continueListeningTo": "Continuar ouvindo {{title}}",
+  "yourFavourites": "Suas favoritas",
+  "seeAllFavourites": "Ver todas as favoritas",
+  "all": "Tudo",
+  "nothingTrending": "Nada em alta agora.",
+  "downloadedOnPhone_one": "{{count, number}} música baixada neste celular",
+  "downloadedOnPhone_many": "{{count, number}} de músicas baixadas neste celular",
+  "downloadedOnPhone_other": "{{count, number}} músicas baixadas neste celular",
+  "onThisPhone": "Neste celular",
+  "downloadedSongs": "Músicas baixadas",
+  "offlineEmpty": "Você está offline. As músicas que você baixar aparecem aqui."
+}

@@ -1,0 +1,79 @@
+{
+  "offlineMode": "অফলাইন মোড",
+  "greeting": {
+    "guest": "সোনারে আপনাকে স্বাগতম",
+    "user": "ফিরে এসেছেন, {{name}}",
+    "offline": "আপনার ডিভাইসের লাইব্রেরি"
+  },
+  "tilesTitle": {
+    "jumpBackIn": "আবার শুরু করুন",
+    "popularNow": "এখন জনপ্রিয়",
+    "onThisDevice": "এই ডিভাইসে"
+  },
+  "musicFolders": "গানের ফোল্ডার",
+  "pause": "বিরতি দিন",
+  "resume": "পুনরায় শুরু করুন",
+  "playTrending": "ট্রেন্ডিং চালান",
+  "playAll": "সব চালান",
+  "offline": "আপনি অফলাইন আছেন",
+  "guestBanner": {
+    "title": "আপনি অতিথি হিসাবে শুনছেন",
+    "desc": "বিনামূল্যে অ্যাকাউন্ট তৈরি করুন যাতে আপনার প্রিয় গান সেভ করতে পারেন, প্লেলিস্ট তৈরি করতে পারেন এবং সকল ডিভাইসে ইতিহাস রাখতে পারেন।",
+    "create": "অ্যাকাউন্ট তৈরি করুন",
+    "descMobile": "বিনামূল্যে অ্যাকাউন্ট তৈরি করুন যাতে আপনার প্রিয় গান সেভ করতে পারেন, প্লেলিস্ট তৈরি করতে পারেন এবং যেকোনো ডিভাইস থেকে যেখানে শেষ করেছেন সেখান থেকে শুরু করতে পারেন।"
+  },
+  "offlineBanner": {
+    "title": "আপনি অফলাইন আছেন — এই ডিভাইসে উপলব্ধ গান দেখানো হচ্ছে।",
+    "desc": "অনলাইন না হওয়া পর্যন্ত সুপারিশ, ট্রেন্ডিং এবং সার্ভার খোঁজা লুকানো থাকবে।",
+    "goOnline": "অনলাইন যান"
+  },
+  "showLess": "কম দেখান",
+  "recentlyPlayed": "সাম্প্রতিকভাবে বাজানো",
+  "couldNotLoadRecently": "সাম্প্রতিকভাবে বাজানো লোড করা যায়নি",
+  "couldNotLoadTrending": "ট্রেন্ডিং লোড করা যায়নি",
+  "notPlayedInAWhile": "দীর্ঘদিন বাজানো নেই",
+  "trendingLocally": "এই সপ্তাহের স্থানীয় ট্রেন্ডিং",
+  "trendingNow": "এখন ট্রেন্ডিং",
+  "mostPlayed": "সবচেয়ে বেশি বাজানো",
+  "songsOnDevice": "ডিভাইসে গান",
+  "noMusicTitle": "এই ডিভাইসে এখনও কোনো গান নেই",
+  "noMusicDesc": "গানের ফোল্ডার যোগ করুন, অথবা অনলাইন হয়ে গান ডাউনলোড করে এখানে রাখুন।",
+  "noMusicStored": "এই ডিভাইসে এখনও কোনো গান সংরক্ষিত নেই।",
+  "addMusicFolder": "গানের ফোল্ডার যোগ করুন",
+  "resumeSection": {
+    "continueListening": "শ্রবণ جاری রাখুন",
+    "resume": "পুনরায় শুরু করুন · এই ডিভাইসে",
+    "playAria": "{{title}} চালান",
+    "pauseAria": "{{title}} বিরতি দিন",
+    "resumeAria": "{{title}} পুনরায় শুরু করুন"
+  },
+  "youMayLike": {
+    "title": "আপনার পছন্দ হতে পারে",
+    "basedOn": "{{names}} এর ওপর ভিত্তি করে"
+  },
+  "songsOnThisDevice_one": "এই ডিভাইসে {{count, number}} গান",
+  "songsOnThisDevice_other": "এই ডিভাইসে {{count, number}} গান",
+  "songsStoredOnDevice_one": "এই ডিভাইসে সংরক্ষিত {{count, number}} গান দেখানো হচ্ছে।",
+  "songsStoredOnDevice_other": "এই ডিভাইসে সংরক্ষিত {{count, number}} গান দেখানো হচ্ছে।",
+  "greetingDay": {
+    "morning": "{{day}} সকাল",
+    "afternoon": "{{day}} দুপুর",
+    "evening": "{{day}} সন্ধ্যা",
+    "night": "{{day}} রাত"
+  },
+  "profileUpdate": "প্রোফাইল এবং সেটিংস · আপডেট উপলব্ধ",
+  "songsCanStillPlay_one": "এই ফোনে {{count, number}} গান এখনও বাজতে পারে",
+  "songsCanStillPlay_other": "এই ফোনে {{count, number}} গান এখনও বাজতে পারে",
+  "songsNeedInternet": "পুনরায় সংযোগ না হওয়া পর্যন্ত গানের জন্য ইন্টারনেট প্রয়োজন",
+  "loading": "লোড করা হচ্ছে",
+  "continueListeningTo": "{{title}} শোনা চালিয়ে যান",
+  "yourFavourites": "আপনার পছন্দের তালিকা",
+  "seeAllFavourites": "সব পছন্দের তালিকা দেখুন",
+  "all": "সব",
+  "nothingTrending": "এখন কোনো ট্রেন্ডিং নেই।",
+  "downloadedOnPhone_one": "এই ফোনে {{count, number}} ডাউনলোড করা গান",
+  "downloadedOnPhone_other": "এই ফোনে {{count, number}} ডাউনলোড করা গান",
+  "onThisPhone": "এই ফোনে",
+  "downloadedSongs": "ডাউনলোড করা গান",
+  "offlineEmpty": "আপনি অফলাইন আছেন। আপনার ডাউনলোড করা গান এখানে দেখাবে।"
+}

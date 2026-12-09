@@ -16,6 +16,7 @@ const mockSonarePlayerNative = {
   setHeadsetActions: jest.fn(),
   setLiked: jest.fn(),
   setWidgetQueue: jest.fn(),
+  setLabels: jest.fn(),
   mediaVolume: jest.fn().mockResolvedValue(8),
   raiseVolume: jest.fn(),
   setAudioEffects: jest.fn(),

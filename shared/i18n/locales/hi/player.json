@@ -353,5 +353,16 @@
     "stoppedDownloading": "गाने का डाउनलोड रुक गया",
     "addedToLiked": "पसंद किए गानों में जोड़ा गया",
     "removedFromLiked": "पसंद किए गानों से हटाया गया"
+  },
+  "widget": {
+    "openApp": "Sonare खोलें",
+    "tapToOpen": "Sonare खोलने के लिए टैप करें",
+    "unknownTitle": "अज्ञात शीर्षक",
+    "like": "पसंद किए गानों में जोड़ें",
+    "unlike": "पसंद किए गानों से हटाएँ",
+    "nextHeading": "इसके बाद",
+    "queueHeading": "क़तार",
+    "queueEmpty": "आपकी क़तार खाली है",
+    "playTrack": "{{title}} चलाएँ"
   }
 }

@@ -75,10 +75,13 @@ class SonareDownloadsModule(private val context: ReactApplicationContext) :
     return File(dir, id.replace(Regex("[^A-Za-z0-9_-]"), "_") + ".part")
   }
 
-  /** How many downloads are queued or running; keeps SonareDownloadService up while > 0. */
+  /**
+   * How many downloads are queued or running; keeps SonareDownloadService up while > 0. [title]
+   * is its notification's title in the app's language ("Downloading 3 songs").
+   */
   @ReactMethod
-  fun setActive(count: Double) {
-    SonareDownloadService.sync(context, count.toInt())
+  fun setActive(count: Double, title: String) {
+    SonareDownloadService.sync(context, count.toInt(), title)
   }
 
   @ReactMethod

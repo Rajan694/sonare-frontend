@@ -69,7 +69,3 @@ export const useYouMayLike = (exclude: readonly Track[]): YouMayLikeSongs | null
 
   return enabled && have && saved && saved.songs.length >= MIN_SONGS ? saved : null;
 };
-
-/** "A, B and C". */
-export const joinNames = (names: readonly string[]): string =>
-  names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;

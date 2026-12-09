@@ -13,13 +13,14 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.sonare.app.i18n.NativeLabels
 
 /**
  * Keeps downloads going while Sonare is in the background. Since Android 15 an app in the
  * background loses network access within seconds unless it runs a foreground service, so
  * the download queue runs under this one (type dataSync) for as long as anything is queued,
- * with a "Downloading N songs" notification. JS reports the queue size through
- * SonareDownloadsModule.setActive(), which calls [sync].
+ * with a "Downloading N songs" notification. JS reports the queue size, and that title in the
+ * app's language, through SonareDownloadsModule.setActive(), which calls [sync].
  */
 class SonareDownloadService : Service() {
 
@@ -72,10 +73,10 @@ class SonareDownloadService : Service() {
 
   private fun build(count: Int): Notification {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      val manager = getSystemService(NotificationManager::class.java)
-      if (manager?.getNotificationChannel(CHANNEL_ID) == null) {
-        manager?.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Downloads", NotificationManager.IMPORTANCE_LOW))
-      }
+      // Created, or renamed after a language change (only the name changes on an existing channel).
+      val name = NativeLabels.text("downloadsChannel", this)
+      getSystemService(NotificationManager::class.java)
+        ?.createNotificationChannel(NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_LOW))
     }
     val open =
       packageManager.getLaunchIntentForPackage(packageName)?.let {
@@ -83,7 +84,7 @@ class SonareDownloadService : Service() {
       }
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(android.R.drawable.stat_sys_download)
-      .setContentTitle(if (count == 1) "Downloading 1 song" else "Downloading $count songs")
+      .setContentTitle(title ?: if (count == 1) "Downloading 1 song" else "Downloading $count songs")
       .setProgress(0, 0, true)
       .setOngoing(true)
       .setSilent(true)
@@ -98,9 +99,14 @@ class SonareDownloadService : Service() {
     @Volatile private var instance: SonareDownloadService? = null
     @Volatile private var wanted = 0
 
+    /** The notification's title JS sent with the count, in the app's language. */
+    @Volatile private var title: String? = null
+
     /** Queued + running downloads. Starts the service at > 0, updates it, and stops it at 0. */
-    fun sync(context: Context, count: Int) {
+    /** `title`: the notification's heading in the app language; null keeps the last one. */
+    fun sync(context: Context, count: Int, title: String? = null) {
       wanted = count
+      if (title != null) this.title = title
       val running = instance
       when {
         running != null && count <= 0 -> running.finish()

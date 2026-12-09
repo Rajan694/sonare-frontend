@@ -52,7 +52,7 @@ export interface ErrorEvent {
 }
 
 interface NativeSonareDownloads {
-  setActive(count: number): void;
+  setActive(count: number, title: string): void;
   start(options: StartOptions): Promise<void>;
   pause(id: string): Promise<number>;
   discard(id: string): Promise<void>;
@@ -83,7 +83,7 @@ const missing = () =>
 export const SonareDownloads = {
   available: !!native,
   /** Queued + running downloads: the native side keeps a foreground service up while > 0. */
-  setActive: (count: number) => native?.setActive(count),
+  setActive: (count: number, title: string) => native?.setActive(count, title),
   start: (options: StartOptions) => native?.start(options) ?? missing(),
   pause: (id: string) => native?.pause(id) ?? Promise.resolve(0),
   discard: (id: string) => native?.discard(id) ?? Promise.resolve(),

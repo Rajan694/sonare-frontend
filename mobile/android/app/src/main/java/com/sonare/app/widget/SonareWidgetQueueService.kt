@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.sonare.app.R
+import com.sonare.app.i18n.NativeLabels
 
 /**
  * The rows of the player widget's queue list. The launcher binds this whenever it draws the list,
@@ -77,7 +78,7 @@ private class QueueRows(private val context: Context, private val showPlayed: Bo
         else -> R.drawable.widget_row_current_green
       },
     )
-    views.setContentDescription(R.id.widget_row_root, "Play ${item.title}")
+    views.setContentDescription(R.id.widget_row_root, NativeLabels.text("playTrack", context, mapOf("title" to item.title)))
 
     // The row's place and song: if the queue changed since this row was drawn, JS finds the song.
     val fillIn =

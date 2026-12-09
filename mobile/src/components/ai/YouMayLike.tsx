@@ -6,7 +6,9 @@ import Icon from '../ui/Icon';
 import { Artwork } from '../music/Artwork';
 import { artworkUrl } from '../../data/config';
 import { usePlayerStore } from '../../store/player';
-import { joinNames, useYouMayLike } from '../../store/ai';
+import { useYouMayLike } from '../../store/ai';
+import { joinNames } from '../../../../shared/i18n/joinNames';
+import { formatLocale } from '../../i18n';
 import type { Track } from '../../data/types';
 import { useTranslation } from 'react-i18next';
 
@@ -27,7 +29,7 @@ export const YouMayLike = ({ exclude }: { exclude: readonly Track[] }) => {
         </View>
         {found.basedOn.length > 0 && (
           <Text className="text-t3 text-bs" numberOfLines={1}>
-            {t('youMayLike.basedOn', { names: joinNames(found.basedOn) })}
+            {t('youMayLike.basedOn', { names: joinNames(found.basedOn, formatLocale()) })}
           </Text>
         )}
       </View>

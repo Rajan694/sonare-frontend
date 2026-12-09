@@ -143,7 +143,9 @@
     "couldNotDeleteFileShort": "Couldn't delete the file",
     "settingsAria": "Download settings",
     "downloadAll": "Download all",
-    "activeOpenAria": "Downloading, open Downloads"
+    "activeOpenAria": "Downloading, open Downloads",
+    "notification_one": "Downloading {{count, number}} song",
+    "notification_other": "Downloading {{count, number}} songs"
   },
   "downloads": {
     "active": "{{running}} active · {{stopped}} paused",

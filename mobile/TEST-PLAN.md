@@ -836,17 +836,17 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/i18n.test.tsx`
 
-| ID             | Use case                                                               |
-| :------------- | :--------------------------------------------------------------------- |
-| `MOB-I18N-001` | default English when settings.language is null                         |
-| `MOB-I18N-002` | setting language 'hi' in the settings store switches i18n.language     |
-| `MOB-I18N-003` | missing hi key falls back to English                                   |
-| `MOB-I18N-004` | the account copy with language: 'hi' switches the app                  |
-| `MOB-I18N-005` | sanitizeSettings keeps null/'hi' and drops 'xx'                        |
-| `MOB-I18N-006` | formatDate matches Intl.DateTimeFormat('hi', …) after switching        |
-| `MOB-I18N-007` | the Settings row opens the sheet and picking हिन्दी saves language: hi |
-| `MOB-I18N-008` | register sends language only when set                                  |
-| `MOB-I18N-009` | dates and numbers use the phone variant of the app language (en-IN)    |
+| ID             | Use case                                                                                                |
+| :------------- | :------------------------------------------------------------------------------------------------------ |
+| `MOB-I18N-001` | default English when settings.language is null                                                          |
+| `MOB-I18N-002` | setting language 'hi' in the settings store switches i18n.language                                      |
+| `MOB-I18N-003` | missing hi key falls back to English                                                                    |
+| `MOB-I18N-004` | the account copy with language: 'hi' switches the app                                                   |
+| `MOB-I18N-005` | sanitizeSettings keeps null/'hi' and drops 'xx'                                                         |
+| `MOB-I18N-006` | formatDate matches Intl.DateTimeFormat('hi', …) after switching                                         |
+| `MOB-I18N-007` | the Settings row opens the sheet and picking हिन्दी saves language: hi                                  |
+| `MOB-I18N-008` | register sends language only when set                                                                   |
+| `MOB-I18N-009` | dates and numbers use the phone variant of the app language (en-IN), else the language, with digits 0-9 |
 
 ## `__tests__/i18n-errors.test.tsx`
 
@@ -879,3 +879,23 @@ Each test in the first group runs in a stand-in Hindi (`test-utils/fakeHindi.ts`
 | `MOB-I18N-PLAYER-001`   | the waveform and the on-this-phone mark are labelled in the app language          |
 | `MOB-I18N-SETTINGS-001` | Settings reads in the app language                                                |
 | `MOB-I18N-SETTINGS-002` | Sign in reads and checks the form in the app language                             |
+
+## `__tests__/i18n-native.test.ts`
+
+Texts the Android side draws itself (widgets, the player notification's heart, the download notification).
+
+| ID                    | Use case                                                                              |
+| :-------------------- | :------------------------------------------------------------------------------------ |
+| `MOB-I18N-NATIVE-001` | at startup every native label is sent in English, none empty                          |
+| `MOB-I18N-NATIVE-002` | switching to Hindi sends the Hindi labels once; an unchanged set is not sent again    |
+| `MOB-I18N-NATIVE-003` | seek and queue-row texts keep {{seekStep}} / {{title}} for the native side to fill in |
+| `MOB-I18N-NATIVE-004` | the download notification title follows the count and the app language                |
+
+## `__tests__/i18n-list.test.tsx`
+
+| ID                  | Use case                                                              |
+| :------------------ | :-------------------------------------------------------------------- |
+| `MOB-I18N-LIST-001` | English joins with "and"; Indian English skips the last comma         |
+| `MOB-I18N-LIST-002` | Spanish, Portuguese, Hindi, Bengali and Punjabi use their own "and"   |
+| `MOB-I18N-LIST-003` | one name is that name; no names is empty                              |
+| `MOB-I18N-LIST-004` | the You may like line joins its artists in the app language (Spanish) |

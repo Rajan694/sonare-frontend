@@ -1412,15 +1412,15 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/unit/i18n.test.ts`
 
-| ID             | Use case                                                                                |
-| :------------- | :-------------------------------------------------------------------------------------- |
-| `WEB-I18N-001` | default language is English with html lang="en" when settings.language is null          |
-| `WEB-I18N-002` | updateSettings with language switches i18n.language and html lang attribute             |
-| `WEB-I18N-003` | a key missing from Hindi translations falls back to English text                        |
-| `WEB-I18N-004` | the account copy from loadSettings with language="hi" switches the app                  |
-| `WEB-I18N-005` | sanitizeSettings keeps null and known language code and drops unknown codes             |
-| `WEB-I18N-006` | formatDate and formatRelativeTime output matches Intl formats in the active language    |
-| `WEB-I18N-007` | dates and numbers use the device variant of the app language (en-IN), else the language |
+| ID             | Use case                                                                                                 |
+| :------------- | :------------------------------------------------------------------------------------------------------- |
+| `WEB-I18N-001` | default language is English with html lang="en" when settings.language is null                           |
+| `WEB-I18N-002` | updateSettings with language switches i18n.language and html lang attribute                              |
+| `WEB-I18N-003` | a key missing from Hindi translations falls back to English text                                         |
+| `WEB-I18N-004` | the account copy from loadSettings with language="hi" switches the app                                   |
+| `WEB-I18N-005` | sanitizeSettings keeps null and known language code and drops unknown codes                              |
+| `WEB-I18N-006` | formatDate and formatRelativeTime output matches Intl formats in the active language                     |
+| `WEB-I18N-007` | dates and numbers use the device variant of the app language (en-IN), else the language, with digits 0-9 |
 
 ## `test/unit/i18n-errors.test.ts`
 
@@ -1503,3 +1503,12 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-I18N-SETTINGS-003` | Reset password screen renders the fake Hindi auth bundle                                     |
 | `WEB-I18N-SETTINGS-004` | account gate dialog copy comes from the fake Hindi auth/common bundles                       |
 | `WEB-I18N-SETTINGS-005` | picking a language in Settings redraws the app in it at once; names stay in their own script |
+
+## `test/unit/i18n-list.test.tsx`
+
+| ID                  | Use case                                                                 |
+| :------------------ | :----------------------------------------------------------------------- |
+| `WEB-I18N-LIST-001` | English joins with "and"; British and Indian English skip the last comma |
+| `WEB-I18N-LIST-002` | Spanish, Portuguese, Hindi, Bengali and Punjabi use their own "and"      |
+| `WEB-I18N-LIST-003` | one name is that name; no names is empty                                 |
+| `WEB-I18N-LIST-004` | the You may like line joins its artists in the app language (Spanish)    |

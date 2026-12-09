@@ -149,14 +149,17 @@ describe('Mobile i18n plumbing', () => {
     }
   });
 
-  it('MOB-I18N-009 dates and numbers use the phone variant of the app language (en-IN), else the language', () => {
+  it('MOB-I18N-009 dates and numbers use the phone variant of the app language (en-IN), else the language, with digits 0-9', () => {
     const phone = jest
       .spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
       .mockReturnValue({ locale: 'en-IN' } as Intl.ResolvedDateTimeFormatOptions);
     try {
-      expect(formatLocale()).toBe('en-IN');
+      expect(formatLocale()).toBe('en-IN-u-nu-latn');
       useSettingsStore.setState({ language: 'hi' });
-      expect(formatLocale()).toBe('hi');
+      expect(formatLocale()).toBe('hi-u-nu-latn');
+      useSettingsStore.setState({ language: 'bn' });
+      expect(new Intl.NumberFormat(formatLocale()).format(1234)).toBe('1,234');
+      expect(i18n.services.formatter?.format(1234, 'number', 'bn', {})).toBe('1,234');
     } finally {
       phone.mockRestore();
     }

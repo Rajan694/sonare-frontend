@@ -1,0 +1,370 @@
+{
+  "nowPlaying": {
+    "nothingPlaying": {
+      "title": "Nada en reproducción",
+      "description": "Elige una canción de tu biblioteca o busca para iniciar la reproducción",
+      "goHome": "Ir a Inicio"
+    },
+    "playingFrom": "Reproduciendo desde {{kind}}",
+    "playingFromKinds": {
+      "album": "Álbum",
+      "playlist": "Playlist",
+      "artist": "Artista",
+      "search": "Búsqueda",
+      "library": "Biblioteca",
+      "home": "Inicio",
+      "thisPhone": "Este teléfono",
+      "folder": "Carpeta",
+      "recentlyPlayed": "Reproducido hace poco"
+    },
+    "back": "Volver",
+    "exitFullScreen": "Salir de pantalla completa",
+    "status": {
+      "offline": "SIN CONEXIÓN",
+      "online": "EN LÍNEA",
+      "noInternet": "SIN INTERNET"
+    },
+    "onThisDevice": "EN ESTE DISPOSITIVO",
+    "needsInternet": "NECESITA INTERNET",
+    "shuffleOn": "Aleatorio activado",
+    "shuffleOff": "Aleatorio desactivado",
+    "previousTrack": "Pista anterior",
+    "nextTrack": "Pista siguiente",
+    "pause": "Pausar",
+    "play": "Reproducir",
+    "repeatOne": "Repetir una",
+    "repeatAll": "Repetir todo",
+    "repeatOff": "Repetición desactivada",
+    "removeFromFavourites": "Quitar de favoritos",
+    "addToFavourites": "Añadir a favoritos",
+    "addToPlaylist": "Añadir a la playlist",
+    "equalizer": "Ecualizador",
+    "unmute": "Activar sonido",
+    "mute": "Silenciar",
+    "volume": "Volumen",
+    "upNext": "PRÓXIMO",
+    "openQueue": "Abrir cola",
+    "closeNowPlaying": "Cerrar reproducción actual",
+    "toggleShuffle": "Activar/desactivar aleatorio",
+    "lyricsUnavailable": "Letra no disponible",
+    "playTrackBy": "Reproducir {{title}} de {{artist}}",
+    "title": "Reproducción actual",
+    "upNextTitle": "A continuación"
+  },
+  "lyrics": {
+    "noTrack": {
+      "title": "Ninguna pista seleccionada",
+      "description": "Empieza a reproducir una canción para ver la letra"
+    },
+    "back": "Volver",
+    "title": "Letra",
+    "synced": "Sincronizada",
+    "plainText": "Texto plano",
+    "offset": "Desfase",
+    "showEarlier": "Mostrar letra antes",
+    "showLater": "Mostrar letra después",
+    "autoScroll": "Desplazamiento automático",
+    "toggleAutoScroll": "Activar/desactivar desplazamiento automático",
+    "couldNotLoad": "No se pudo cargar la letra",
+    "tryAgain": "Inténtalo de nuevo",
+    "noLyrics": "No hay letra disponible para esta pista",
+    "lrcFile": "Coloca un archivo .lrc con el mismo nombre junto a la canción para ver su letra aquí.",
+    "noLyricsYet": "No hay letra para esta canción todavía.",
+    "requireAccount": "Crea una cuenta gratuita para corregir el tiempo de la letra.",
+    "jumpTo": "Saltar a {{time}}",
+    "fileTags": "Etiquetas de archivo",
+    "requireAccountFix": "Crea una cuenta gratuita para corregir la letra y su tiempo.",
+    "couldNotSaveTiming": "No se pudo guardar el tiempo de la letra",
+    "close": "Cerrar letra",
+    "followPlayback": "Seguir reproducción",
+    "timing": "Tiempo {{offset}}",
+    "earlier": "Antes",
+    "later": "Después",
+    "followLine": "Seguir la línea que se canta",
+    "noLyricsFound": "No se encontró letra para esta canción.",
+    "jumpToLine": "Saltar a esta línea"
+  },
+  "equalizer": {
+    "audio": "Audio",
+    "subtitle": "Ecualizador, efectos y configuración de audio",
+    "equalizer": "Ecualizador",
+    "toggleEqualizer": "Activar/desactivar ecualizador",
+    "toggleCrossfade": "Activar/desactivar crossfade",
+    "toggleGapless": "Activar/desactivar reproducción sin espacios",
+    "toggleFade": "Activar/desactivar fundido al reproducir y pausar",
+    "toggleNormalization": "Activar/desactivar normalización de volumen",
+    "bandGraphic": "Ecualizador gráfico de 8 bandas",
+    "range": "Rango ±12 dB",
+    "hzGain": "Ganancia {{band}} Hz",
+    "dragFader": "Arrastra un fader para ajustar · doble clic para restablecer a 0 dB",
+    "bassBoost": "Refuerzo de graves",
+    "virtualizer": "Virtualizador",
+    "crossfade": "Crossfade",
+    "crossfadeBetweenTracks": "{{seconds}} entre pistas",
+    "crossfadeLength": "Duración del crossfade",
+    "gapless": "Reproducción sin espacios",
+    "gaplessCrossfade": "Sin crossfade entre pistas de un mismo álbum",
+    "gaplessSeamless": "Transiciones de álbum fluidas",
+    "fadePlayPause": "Fundido al reproducir y pausar",
+    "fadeDescription": "Cambios suaves de volumen al reproducir, pausar y saltar",
+    "volumeNormalization": "Normalización de volumen",
+    "normalizationDescription": "Volumen uniforme en la biblioteca",
+    "playbackSpeed": "Velocidad de reproducción",
+    "pitchPreserved": "Tono preservado",
+    "speedLabel": "{{s}}×",
+    "presets": {
+      "flat": "Plano",
+      "sonare": "Sonare",
+      "bass": "Graves",
+      "vocal": "Vocal",
+      "acoustic": "Acústico",
+      "lateNight": "Noche",
+      "custom": "Personalizado"
+    },
+    "spatial": {
+      "title": "Audio espacial y escenario sonoro",
+      "subtitle": "Modelado acústico de entorno y escenario binaural 3D",
+      "headphonesRecommended": "Auriculares recomendados",
+      "ariaDisc": "Disco de posición 2D del escenario sonoro. Usa las flechas para reposicionar la fuente de sonido.",
+      "ariaPreset": "Preajuste espacial",
+      "quickPlacement": "Colocación rápida",
+      "resetPosition": "Restablecer posición",
+      "distance": "Distancia",
+      "direction": {
+        "front": "Frente",
+        "frontright": "Frente-derecha",
+        "right": "Derecha",
+        "backright": "Atrás-derecha",
+        "back": "Atrás",
+        "backleft": "Atrás-izquierda",
+        "left": "Izquierda",
+        "frontleft": "Frente-izquierda"
+      },
+      "distanceLabels": {
+        "close": "Cerca",
+        "near": "Cercano",
+        "mid": "Medio",
+        "far": "Lejos"
+      },
+      "distanceValue": {
+        "close": "cerca",
+        "near": "cercano",
+        "mid": "medio",
+        "far": "lejos"
+      },
+      "valueText": "{{direction}}, {{distance}}",
+      "cardinal": {
+        "front": "Frente",
+        "left": "Izquierda",
+        "right": "Derecha",
+        "behind": "Detrás",
+        "nearField": "Campo cercano"
+      },
+      "soundstageWidth": "Anchura del escenario sonoro",
+      "intensity": "Intensidad",
+      "ambience": "Ambiente",
+      "renderer": {
+        "hrtF": "HRTF 3D",
+        "headModel": "Modelo de cabeza",
+        "unavailable": "No disponible",
+        "startsOnPlay": "Se inicia al reproducir",
+        "stereoStage": "Escenario estéreo"
+      },
+      "compare": "Comparar",
+      "compareTitle": "Omite temporalmente el procesamiento espacial para comparar con el audio original",
+      "hearingOriginal": "Escuchando el original",
+      "enabled": "Activado",
+      "modes": {
+        "presets": "Preajustes",
+        "customSoundstage": "Escenario personalizado",
+        "customStage": "Escenario personalizado"
+      },
+      "playingOriginal": "Reproduciendo el sonido original para comparar",
+      "webAudioUnavailable": "El audio espacial necesita Web Audio, que no está disponible aquí, así que la reproducción permanece sin procesar.",
+      "headModelNote": "Los datos binaurales (HRTF) no están disponibles en este sistema, así que se usa un modelo de cabeza más simple: izquierda y derecha siguen funcionando, frente y atrás se distinguen menos.",
+      "toggleSpatial": "Activar/desactivar audio espacial",
+      "distanceAria": "Distancia del escenario sonoro",
+      "intensityAria": "Intensidad espacial",
+      "ambienceAria": "Ambiente de la sala",
+      "titleShort": "Audio espacial",
+      "headphones": "Auriculares",
+      "subtitleMobile": "Modelado acústico de escenario binaural 3D",
+      "compareAria": "Comparar omisión de audio espacial",
+      "bypassed": "Omitido",
+      "enabledAria": "Audio espacial activado",
+      "bypassedNote": "Procesamiento espacial omitido para comparación A/B",
+      "placeAria": "Colocar escenario sonoro {{position}}",
+      "ariaDiscMobile": "Disco de posición 2D del escenario sonoro",
+      "directionReadout": "{{direction}} ({{degrees}}°)",
+      "distanceReadout": "{{distance}} ({{percent}}%)",
+      "discLabel": {
+        "front": "FRENTE",
+        "back": "ATRÁS",
+        "left": "L",
+        "right": "R"
+      }
+    },
+    "spatialPreset": {
+      "stage": "Escenario",
+      "backgroundMusic": "Música de fondo",
+      "backgroundHint": "Suena como música sonando en la habitación a tu alrededor, y se reproduce más bajo",
+      "decay": "{{seconds}} s de decaimiento",
+      "concert": {
+        "label": "Concierto",
+        "description": "Escenario en directo amplio con presencia natural y voces centradas"
+      },
+      "cafe": {
+        "label": "Café",
+        "description": "Espacio acústico acogedor con cálidas reflexiones íntimas"
+      },
+      "hall": {
+        "label": "Sala",
+        "description": "Sala de conciertos espaciosa con decaimiento largo y escenario sonoro profundo"
+      },
+      "myRoom": {
+        "label": "Mi habitación",
+        "description": "Un altavoz en tu escritorio en una habitación pequeña y tranquila: cerca, pero fuera de tu cabeza"
+      },
+      "livingRoom": {
+        "label": "Sala de estar",
+        "description": "Altavoces por toda la sala de estar, sonando mientras haces otras cosas"
+      },
+      "bgmCafe": {
+        "label": "Café (fondo)",
+        "description": "Altavoces de techo alrededor de un café: distantes, dispersos y fáciles de ignorar"
+      },
+      "presetAria": "Preajuste espacial {{name}}"
+    },
+    "equalizerEnabled": "Ecualizador activado",
+    "bandShort": "Ecualizador de 8 bandas",
+    "dbRange": "+12 / −12 dB",
+    "hzBand": "Banda {{band}} Hz",
+    "normalizationDescriptionMobile": "Volumen uniforme en la biblioteca",
+    "resetSpeed": "Restablecer velocidad de reproducción",
+    "pitch": "Tono",
+    "resetPitch": "Restablecer tono",
+    "semitones": "{{value}} st",
+    "secondsShort": "{{value}} s",
+    "fadeBetweenTracks": "Fundido entre pistas",
+    "fadeDescriptionMobile": "Cambios suaves de volumen al reproducir, pausar y saltar"
+  },
+  "bottomPlayer": {
+    "openNowPlaying": "Abrir reproducción actual",
+    "retryPlayback": "Reintentar reproducción",
+    "removeFromFavourites": "Quitar de favoritos",
+    "addToFavourites": "Añadir a favoritos",
+    "addToPlaylist": "Añadir a la playlist",
+    "shuffleOn": "Aleatorio activado",
+    "shuffleOff": "Aleatorio desactivado",
+    "previousTrack": "Pista anterior",
+    "nextTrack": "Pista siguiente",
+    "pause": "Pausar",
+    "play": "Reproducir",
+    "repeatOne": "Repetir una",
+    "repeatAll": "Repetir todo",
+    "repeatOff": "Repetición desactivada",
+    "queue": "Cola",
+    "equalizer": "Ecualizador",
+    "unmute": "Activar sonido",
+    "mute": "Silenciar",
+    "volume": "Volumen",
+    "fullScreenPlayer": "Reproductor en pantalla completa"
+  },
+  "miniPlayer": {
+    "loading": "Cargando"
+  },
+  "queuePanel": {
+    "title": "Cola",
+    "shuffleOn": "Aleatorio activado",
+    "shuffleQueue": "Mezclar cola",
+    "repeatOne": "Repetir una",
+    "repeatAll": "Repetir todo",
+    "repeatOff": "Repetición desactivada",
+    "closeQueue": "Cerrar cola",
+    "offlineMode": "MODO SIN CONEXIÓN",
+    "online": "EN LÍNEA",
+    "played": "Reproducido",
+    "nowPlaying": "Reproducción actual",
+    "pause": "Pausar",
+    "play": "Reproducir",
+    "nextInQueue": "Siguiente en cola",
+    "clear": "Borrar",
+    "noUpcomingSongs": "No hay canciones próximas en la cola",
+    "removeFromQueue": "Quitar de la cola",
+    "saveAsPlaylist": "Guardar como playlist",
+    "requireAccount": "Crea una cuenta gratuita para guardar tu cola como playlist.",
+    "onThisDevice": "en este dispositivo",
+    "savedAs": "Guardado como \"{{name}}\"",
+    "playlistName": "Cola {{n}}",
+    "couldNotSave": "No se pudo guardar la cola",
+    "empty": "La cola está vacía",
+    "saveQueueAria": "Guardar cola como playlist",
+    "onPhoneCount_one": "{{count, number}} en este dispositivo",
+    "onPhoneCount_many": "{{count, number}} en este dispositivo",
+    "onPhoneCount_other": "{{count, number}} en este dispositivo",
+    "repeatState": {
+      "off": "Repetición: desactivada",
+      "all": "Repetición: todo",
+      "one": "Repetición: una"
+    },
+    "autoplayHint": "Añade canciones similares cuando la cola se acaba",
+    "clearQueue": "Borrar cola",
+    "removedTitle": "Quitado \"{{title}}\"",
+    "endOfQueue": "Fin de la cola",
+    "trackBy": "{{title}} de {{artist}}",
+    "autoplayPrefix": "Reproducción automática · ",
+    "removeTrack": "Quitar {{title}} de la cola"
+  },
+  "seekButton": {
+    "back": "Retroceder {{seekStep}} segundos",
+    "forward": "Avanzar {{seekStep}} segundos"
+  },
+  "waveform": {
+    "seek": "Posición de reproducción"
+  },
+  "equalizerBars": {
+    "nowPlaying": "Reproduciendo",
+    "paused": "Pausado"
+  },
+  "lyricsButton": {
+    "title": "Letra",
+    "unavailable": "La letra no está disponible para esta canción ahora"
+  },
+  "toasts": {
+    "playlistSaved": "Playlist guardada",
+    "couldNotSavePlaylist": "No se pudo guardar la playlist",
+    "couldNotSaveLyricOffset": "No se pudo guardar el desfase de la letra"
+  },
+  "songs_one": "{{count, number}} canción",
+  "songs_many": "{{count, number}} de canciones",
+  "songs_other": "{{count, number}} canciones",
+  "queue": {
+    "timeLeft": "{{duration}} restante"
+  },
+  "engine": {
+    "volumeOffTitle": "El volumen del teléfono está apagado",
+    "volumeOffBody": "Sonare reproduce en silencio",
+    "turnUp": "Subir volumen",
+    "offlineNotDownloaded": "Estás sin conexión y esta canción no está descargada",
+    "offlineNeedsInternet": "Estás sin conexión. Esta canción necesita internet para reproducirse",
+    "cantReach": "No se pudo contactar con Sonare. Revisa tu conexión e inténtalo de nuevo",
+    "couldNotLoad": "No se pudo cargar esta pista",
+    "onAnotherDevice": "Esta pista solo está en otro dispositivo",
+    "playbackFailed": "Fallo de reproducción",
+    "pressPlay": "Presiona reproducir para iniciar el audio",
+    "stoppedDownloading": "La canción se detuvo al descargar",
+    "addedToLiked": "Añadido a Canciones que te gustan",
+    "removedFromLiked": "Quitado de Canciones que te gustan"
+  },
+  "widget": {
+    "openApp": "Abrir Sonare",
+    "tapToOpen": "Toca para abrir Sonare",
+    "unknownTitle": "Título desconocido",
+    "like": "Añadir a Canciones que te gustan",
+    "unlike": "Quitar de Canciones que te gustan",
+    "nextHeading": "SIGUIENTE",
+    "queueHeading": "COLA",
+    "queueEmpty": "Tu cola está vacía",
+    "playTrack": "Reproducir {{title}}"
+  }
+}

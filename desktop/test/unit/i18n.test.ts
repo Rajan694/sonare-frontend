@@ -93,12 +93,15 @@ describe('i18n plumbing and format helpers', () => {
     expect(formatRelativeTime(pastDate)).toBe(expectedRel);
   });
 
-  it('WEB-I18N-007 dates and numbers use the device variant of the app language (en-IN), else the language', () => {
+  it('WEB-I18N-007 dates and numbers use the device variant of the app language (en-IN), else the language, with digits 0-9', () => {
     const device = vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-IN');
     try {
-      expect(formatLocale()).toBe('en-IN');
+      expect(formatLocale()).toBe('en-IN-u-nu-latn');
       updateSettings({ language: 'hi' });
-      expect(formatLocale()).toBe('hi');
+      expect(formatLocale()).toBe('hi-u-nu-latn');
+      updateSettings({ language: 'bn' });
+      expect(new Intl.NumberFormat(formatLocale()).format(1234)).toBe('1,234');
+      expect(i18n.services.formatter?.format(1234, 'number', 'bn', {})).toBe('1,234');
     } finally {
       device.mockRestore();
     }

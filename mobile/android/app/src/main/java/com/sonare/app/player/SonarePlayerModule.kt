@@ -30,6 +30,7 @@ import com.sonare.app.widget.SonareWidgetUpdater
 import com.sonare.app.widget.WidgetQueue
 import com.sonare.app.widget.WidgetQueueItem
 import com.sonare.app.widget.WidgetStorage
+import com.sonare.app.i18n.NativeLabels
 
 /**
  * JS face of [SonarePlaybackService]. Talks to the service through a MediaController, which
@@ -338,6 +339,25 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
     main.post {
       WidgetStorage.saveQueue(context, queue)
       SonareWidgetUpdater.queueChanged(context)
+    }
+  }
+
+  /**
+   * The widget and notification texts in the app's language (built by src/lib/nativeLabels.ts).
+   * Saves them, then redraws the widgets (queue rows too) and re-sends the heart's name.
+   */
+  @ReactMethod
+  fun setLabels(labels: ReadableMap) {
+    val texts = mutableMapOf<String, String>()
+    val iterator = labels.keySetIterator()
+    while (iterator.hasNextKey()) {
+      val key = iterator.nextKey()
+      labels.getString(key)?.let { texts[key] = it }
+    }
+    NativeLabels.save(context, texts)
+    main.post {
+      SonareWidgetUpdater.queueChanged(context)
+      SonarePlaybackService.instance?.updateHeart(force = true)
     }
   }
 
