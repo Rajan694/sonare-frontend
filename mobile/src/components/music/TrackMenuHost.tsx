@@ -20,6 +20,7 @@ import { showQueuedSnackbar, showSnackbar, songsSubtitle } from '../../store/sna
 import { confirmRemoveDownloads } from '../../lib/confirmRemoveDownloads';
 import type { Track } from '../../data/types';
 import { useTranslation } from 'react-i18next';
+import { errorText } from '../../i18n';
 
 const MenuItem = ({
   icon,
@@ -74,7 +75,7 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
       });
       handleClose();
     } catch (e: any) {
-      setNote(e?.message || t('playlist.couldNotAdd'));
+      setNote(errorText(e, t('playlist.couldNotAdd')));
     }
   };
 
@@ -85,7 +86,7 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
       const playlist = await useLibraryStore.getState().createPlaylist(text.trim());
       await addTo(playlist.id, playlist.name);
     } catch (e: any) {
-      setNote(e?.message || t('playlist.couldNotCreate'));
+      setNote(errorText(e, t('playlist.couldNotCreate')));
     }
   };
 

@@ -6,17 +6,15 @@ import { Button } from '../ui/Button';
 import Icon from '../ui/Icon';
 import { AuthError, useAuthStore } from '../../data/auth';
 import { useTranslation } from 'react-i18next';
-import i18n from '../../i18n';
+import i18n, { errorText } from '../../i18n';
+import { isNetworkError } from '../../../../shared/i18n/errorText';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Step = 'email' | 'code' | 'password';
 
-const messageOf = (e: unknown, fallback: string): string => {
-  const message = e instanceof Error ? e.message : '';
-  if (message === 'Network request failed') return i18n.t('errors:network');
-  return message || fallback;
-};
+const messageOf = (e: unknown, fallback: string): string =>
+  isNetworkError(e) ? i18n.t('errors:network') : errorText(e, fallback);
 
 /**
  * Forgot password, all in the app: the email gets a 6-digit code, the code is checked here, and

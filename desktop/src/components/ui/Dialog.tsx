@@ -12,6 +12,7 @@ import { Field } from './Field';
 import { formatBytes, formatDate } from '../../lib/format';
 import { parseReleaseNotes } from '../../../../shared/releaseNotes';
 import { useTranslation } from 'react-i18next';
+import { errorText } from '../../i18n';
 
 /** Renders the dialog opened with promptDialog / confirmDialog (store/dialogs.ts). */
 export const DialogHost = () => {
@@ -108,9 +109,7 @@ const PromptBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'prompt' }
     if (options.submit) {
       setSaving(true);
       setError(null);
-      const problem = await options
-        .submit(text)
-        .catch((err: unknown) => (err instanceof Error && err.message) || 'Something went wrong. Try again.');
+      const problem = await options.submit(text).catch((err: unknown) => errorText(err));
       setSaving(false);
       // Kept open with the text, so a failed save can be fixed or tried again.
       if (problem) {

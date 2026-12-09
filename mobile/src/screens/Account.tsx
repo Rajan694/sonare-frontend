@@ -13,13 +13,11 @@ import { api } from '../data/api';
 import { dropPendingPlays } from '../data/sync';
 import { useAiStore } from '../store/ai';
 import { useTranslation } from 'react-i18next';
-import i18n from '../i18n';
+import i18n, { errorText } from '../i18n';
+import { isNetworkError } from '../../../shared/i18n/errorText';
 
-const messageOf = (e: unknown, fallback: string): string => {
-  const message = e instanceof Error ? e.message : '';
-  if (message === 'Network request failed') return i18n.t('errors:network');
-  return message || fallback;
-};
+const messageOf = (e: unknown, fallback: string): string =>
+  isNetworkError(e) ? i18n.t('errors:network') : errorText(e, fallback);
 
 /** One saved/failed line under a form. */
 const Status = ({ error, done }: { error: string | null; done: string | null }) =>

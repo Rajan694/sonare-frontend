@@ -1,5 +1,7 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { api, loadErrorMessage } from '../api/api';
+import { api } from '../api/api';
+import i18n, { errorText } from '../i18n';
+import { isNetworkError } from '../../../shared/i18n/errorText';
 import { addRecentSearch, removeRecentSearch } from '../../../shared/search/recentSearches';
 import type { Album, Artist, Playlist, Track } from '../types';
 
@@ -51,9 +53,9 @@ interface SearchPage {
   nextCursor: string | null;
 }
 
-/** A failed search says what went wrong in words a listener can use, not the backend's raw upstream error. */
+/** A failed search says what went wrong in words a listener can use, in the app language. */
 const searchFailed = (err: unknown): never => {
-  throw new Error(loadErrorMessage(err));
+  throw new Error(isNetworkError(err) ? i18n.t('search:searchError') : errorText(err));
 };
 
 export const runSearch = createAsyncThunk<SearchPage, { query: string; type: SearchType }>(
@@ -125,7 +127,7 @@ const searchSlice = createSlice({
         const key = searchKey(action.meta.arg.query, action.meta.arg.type);
         if (key !== state.requested) return;
         state.status = 'error';
-        state.error = action.error.message ?? 'Search failed';
+        state.error = action.error.message ?? i18n.t('errors:generic');
       })
       .addCase(loadMoreSearch.pending, (state, action) => {
         // A new query (or chip) started meanwhile: don't mark the fresh list as loading a page.
@@ -150,7 +152,7 @@ const searchSlice = createSlice({
         const key = searchKey(action.meta.arg.query, action.meta.arg.type);
         if (key !== state.resultsFor) return;
         state.loadingMore = false;
-        state.loadMoreError = action.error.message ?? "Couldn't load more";
+        state.loadMoreError = action.error.message ?? i18n.t('errors:generic');
       });
   },
 });

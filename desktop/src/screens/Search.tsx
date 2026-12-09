@@ -90,12 +90,6 @@ const playlistMenu = (pl: Playlist) => (e: React.MouseEvent) => {
   openCollectionMenu({ kind: 'playlist', id: pl.id, title: raw.name, raw }, e);
 };
 
-/** A failed search in the listener's words, not the browser's ("Failed to fetch"). */
-const searchErrorText = (message: string): string => {
-  if (/failed to fetch|networkerror|load failed/i.test(message)) return i18n.t('search:searchError');
-  return message;
-};
-
 const Search = () => {
   const { t } = useTranslation(['search', 'common', 'library']);
   const { mode, setMode } = useModeStore();
@@ -417,7 +411,7 @@ const Search = () => {
                     </div>
                   ) : searchError ? (
                     <div className="flex flex-col items-center gap-3 p-4 text-center">
-                      <span className="text-red">{searchErrorText(searchError)}</span>
+                      <span className="text-red">{searchError}</span>
                       <Button
                         variant="out"
                         size="sm"

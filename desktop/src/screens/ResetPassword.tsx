@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 import { resetPassword } from '../api/auth';
+import { errorText } from '../i18n';
 
 /** Opened from the emailed reset link: /reset-password?token=… */
 const ResetPassword = () => {
@@ -28,7 +29,7 @@ const ResetPassword = () => {
       await resetPassword(token, password);
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('resetPassword.errorCouldNotReset'));
+      setError(errorText(err, t('resetPassword.errorCouldNotReset')));
     } finally {
       setBusy(false);
     }

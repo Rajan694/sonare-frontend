@@ -1,5 +1,6 @@
 import { filesystem, os, storage } from '@neutralinojs/lib';
 import { CAPS } from '../lib/caps';
+import { AppError } from '../../../shared/i18n/errorText';
 
 /**
  * Where downloaded files are written, one implementation per platform:
@@ -31,9 +32,15 @@ export interface DownloadLocation {
 }
 
 /** The file (or its record) is not where the download left it: moved, renamed or deleted. */
-export class FileMissingError extends Error {
-  constructor(message = 'The file is no longer where it was downloaded') {
-    super(message);
+export class FileMissingError extends AppError {
+  /** BROWSER_DOWNLOAD: the browser saved it, so only its Downloads folder can delete it. */
+  constructor(code: 'FILE_MISSING' | 'BROWSER_DOWNLOAD' = 'FILE_MISSING') {
+    super(
+      code,
+      code === 'FILE_MISSING'
+        ? 'The file is no longer where it was downloaded'
+        : 'Files saved by the browser have to be deleted from its Downloads folder',
+    );
     this.name = 'FileMissingError';
   }
 }
@@ -344,11 +351,14 @@ const folderHandleFor = async (id: string): Promise<FsaDirectory | null> => {
 const folderTarget = (id: string): DownloadTarget => {
   const withDir = async (interactive: boolean): Promise<FsaDirectory> => {
     const dir = await folderHandleFor(id);
-    if (!dir) throw new Error('Choose a download folder in Settings');
+    if (!dir) throw new AppError('NO_DOWNLOAD_FOLDER', 'Choose a download folder in Settings');
     const mode: PermissionMode = { mode: 'readwrite' };
     let state = (await dir.queryPermission?.(mode)) ?? 'granted';
     if (state !== 'granted' && interactive) state = (await dir.requestPermission?.(mode)) ?? 'denied';
-    if (state !== 'granted') throw new Error(`Allow Sonare to use the "${dir.name}" folder to continue`);
+    if (state !== 'granted')
+      throw new AppError('FOLDER_PERMISSION', `Allow Sonare to use the "${dir.name}" folder to continue`, {
+        folder: dir.name,
+      });
     return dir;
   };
   return {
@@ -508,7 +518,7 @@ const browserTarget = (id: string): DownloadTarget => {
     async removeFile() {
       await idb('files', 'readwrite', (s) => s.delete(id)).catch(() => {});
       // A web page can't reach into the Downloads folder.
-      throw new FileMissingError('Files saved by the browser have to be deleted from its Downloads folder');
+      throw new FileMissingError('BROWSER_DOWNLOAD');
     },
     async saveAgain(fileName) {
       const blob = await idb<Blob | undefined>('files', 'readonly', (s) => s.get(id)).catch(() => undefined);

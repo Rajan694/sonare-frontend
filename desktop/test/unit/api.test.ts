@@ -345,6 +345,6 @@ describe('loadErrorMessage', () => {
     );
     expect(loadErrorMessage(new ApiError('Album not found', 404, 'NOT_FOUND'))).toBe('Album not found');
     expect(loadErrorMessage(new TypeError('Failed to fetch'))).toBe("Can't reach the Sonare server.");
-    expect(loadErrorMessage('weird')).toBe('Something went wrong.');
+    expect(loadErrorMessage('weird')).toBe('Something went wrong. Try again in a moment.');
   });
 });

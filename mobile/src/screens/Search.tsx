@@ -39,7 +39,7 @@ import {
 import { AiSearchPicks } from '../components/ai/AiSearchPicks';
 import { parseYouTubeLink } from '../../../shared/catalog/ids';
 import { useTranslation } from 'react-i18next';
-import i18n from '../i18n';
+import i18n, { errorText } from '../i18n';
 
 const ONLINE_FILTERS = ['all', 'songs', 'albums', 'artists', 'playlists', 'genres'] as const;
 const OFFLINE_FILTERS = ['all', 'songs', 'albums', 'artists', 'playlists', 'folders'] as const;
@@ -252,7 +252,7 @@ export const SearchScreen = () => {
         next.delete(track.id);
         return next;
       });
-      Alert.alert(t('couldNotAddSong'), e?.message || t('library:trackList.checkConnection'));
+      Alert.alert(t('couldNotAddSong'), errorText(e, t('library:trackList.checkConnection')));
     }
   };
 
@@ -550,7 +550,11 @@ export const SearchScreen = () => {
               linkResult.loading ? (
                 <StateView loading empty={t('openingLink')} />
               ) : linkResult.error || !linkResult.data ? (
-                <StateView error={new Error(t('couldntOpenLink'))} onRetry={linkResult.refetch} />
+                <StateView
+                  error={new Error(t('couldntOpenLink'))}
+                  message={t('couldntOpenLink')}
+                  onRetry={linkResult.refetch}
+                />
               ) : linkResult.data.kind === 'song' ? (
                 (() => {
                   const track = linkResult.data.track;
@@ -855,7 +859,7 @@ export const SearchScreen = () => {
             }}
             keyboardShouldPersistTaps="handled"
           >
-            <StateView error={new Error(t('couldntOpenLink'))} />
+            <StateView error={new Error(t('couldntOpenLink'))} message={t('couldntOpenLink')} />
           </ScrollView>
         ) : (
           /* OFFLINE SEARCH RESULTS (M04) */

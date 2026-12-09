@@ -10,6 +10,8 @@ export class ApiError extends Error {
     message: string,
     public status: number,
     public code?: string,
+    /** RATE_LIMITED: seconds until trying again is allowed. */
+    public retryAfter?: number,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -18,10 +20,15 @@ export class ApiError extends Error {
 
 /** The error for an answer with an error status: the server's message and code when it sent them. */
 export const apiErrorFrom = (status: number, json: unknown): ApiError => {
-  const error = (json as { error?: { message?: unknown; code?: unknown } } | null)?.error;
+  const error = (json as { error?: { message?: unknown; code?: unknown; retryAfter?: unknown } } | null)?.error;
   const message =
     typeof error?.message === 'string' && error.message ? error.message : `Request failed with status ${status}`;
-  return new ApiError(message, status, typeof error?.code === 'string' ? error.code : undefined);
+  return new ApiError(
+    message,
+    status,
+    typeof error?.code === 'string' ? error.code : undefined,
+    typeof error?.retryAfter === 'number' ? error.retryAfter : undefined,
+  );
 };
 
 /** Only YouTube items can come from the in-app catalog. */

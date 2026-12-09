@@ -10,6 +10,7 @@ import Icon from '../ui/Icon';
 import { Field } from '../ui/Field';
 import { Segmented } from '../ui/Segmented';
 import { AI_PLAYLIST_SIZES, createAiPlaylist } from './aiPlaylist';
+import { errorText } from '../../i18n';
 
 type Step = { at: 'form'; error?: string } | { at: 'asking' } | { at: 'finding'; searched: number; total: number };
 
@@ -80,11 +81,9 @@ export const AiPlaylistDialog = ({ open, onClose }: { open: boolean; onClose: ()
     } catch (err) {
       if (mine.signal.aborted) return;
       const message =
-        err instanceof ApiError && err.code === 'RATE_LIMITED'
-          ? err.message
-          : err instanceof ApiError && err.code !== 'AI_UNAVAILABLE' && err.status < 500
-            ? err.message
-            : t('ai.busy');
+        err instanceof ApiError && (err.code === 'RATE_LIMITED' || (err.code !== 'AI_UNAVAILABLE' && err.status < 500))
+          ? errorText(err)
+          : t('ai.busy');
       setStep({ at: 'form', error: message });
     }
   };

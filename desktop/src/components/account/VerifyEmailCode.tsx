@@ -4,6 +4,7 @@ import Button from '../ui/Button';
 import { Field } from '../ui/Field';
 import { resendVerification, verifyEmailCode } from '../../api/auth';
 import { showToast } from '../../store/toasts';
+import { errorText } from '../../i18n';
 
 /**
  * The 6-digit code from the verification email, typed in here, and a way to send a new one.
@@ -26,7 +27,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
       showToast({ title: t('verifyEmailCode.verified'), description: email, icon: 'check', variant: 'acc' });
       onVerified?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('verifyEmailCode.error'));
+      setError(errorText(err, t('verifyEmailCode.error')));
     } finally {
       setBusy(null);
     }
@@ -40,7 +41,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
       setCode('');
       setSent(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('verifyEmailCode.errorCouldNotSendEmail'));
+      setError(errorText(err, t('verifyEmailCode.errorCouldNotSendEmail')));
     } finally {
       setBusy(null);
     }

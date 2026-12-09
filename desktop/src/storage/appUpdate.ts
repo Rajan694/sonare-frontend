@@ -4,6 +4,7 @@ import { curlDownload } from '../youtube/curlFetch';
 import { findLatest, findUpdate } from '../../../shared/releases';
 import { APP_VERSION } from '../lib/buildInfo';
 import type { AppRelease, ReleasePlatform } from '../types';
+import { AppError } from '../../../shared/i18n/errorText';
 
 // Updates for the desktop window: the newest build uploaded on the admin page, downloaded with
 // curl into the Downloads folder (the webview can't save files itself) and checked against the
@@ -69,7 +70,7 @@ export const downloadUpdate = async (release: AppRelease, onProgress: (fraction:
     await curlDownload(api.releaseDownloadUrl(release.id), part, release.sizeBytes);
     const hash = toHex(await crypto.subtle.digest('SHA-256', await filesystem.readBinaryFile(part)));
     if (release.sha256 && hash !== release.sha256.toLowerCase())
-      throw new Error("The download doesn't match the uploaded file. Try again.");
+      throw new AppError('UPDATE_MISMATCH', "The download doesn't match the uploaded file. Try again.");
     await filesystem.remove(path).catch(() => {});
     await filesystem.move(part, path);
   } catch (err) {

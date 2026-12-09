@@ -113,6 +113,8 @@ export class AuthRequestError extends Error {
     message: string,
     readonly status: number,
     readonly code?: string,
+    /** RATE_LIMITED: seconds until trying again is allowed. */
+    readonly retryAfter?: number,
   ) {
     super(message);
   }
@@ -143,6 +145,7 @@ const sendJson = async <T>(
       json?.error?.message || `Request failed with status ${res.status}`,
       res.status,
       json?.error?.code,
+      json?.error?.retryAfter,
     );
   }
   return json as T;

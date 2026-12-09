@@ -29,6 +29,7 @@ import Icon from '../components/ui/Icon';
 import { AiPlaylistSheet } from '../components/ai/AiPlaylistSheet';
 import { useAiEnabled } from '../store/ai';
 import { useTranslation } from 'react-i18next';
+import { errorText } from '../i18n';
 
 export const PlaylistsScreen = () => {
   const { t } = useTranslation(['library', 'common', 'errors']);
@@ -95,11 +96,7 @@ export const PlaylistsScreen = () => {
       setName('');
       navigation.navigate('Playlist', { id: playlist.id });
     } catch (e: any) {
-      setCreateError(
-        e?.message === 'Network request failed'
-          ? t('errors:networkTryAgain')
-          : e?.message || t('playlist.couldNotCreatePrompt'),
-      );
+      setCreateError(errorText(e, t('playlist.couldNotCreatePrompt')));
     } finally {
       setSaving(false);
     }

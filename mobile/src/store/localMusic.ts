@@ -12,7 +12,7 @@ import {
   type FoundDownload,
 } from './downloads';
 import type { Track } from '../data/types';
-import i18n from '../i18n';
+import i18n, { errorText } from '../i18n';
 import { parseDownloadName } from '../../../shared/downloads/fileNames';
 
 /**
@@ -175,7 +175,7 @@ export const useLocalMusicStore = create<LocalMusicStore>((set, get) => ({
       if (found.length) useDownloadsStore.getState().adoptFound(found);
     } catch (e: any) {
       if (e?.code === 'E_PERMISSION') set({ permission: 'denied' });
-      else set({ error: e?.message || i18n.t('library:localMusic.couldNotRead') });
+      else set({ error: errorText(e, i18n.t('library:localMusic.couldNotRead')) });
     } finally {
       set({ scanning: false });
     }

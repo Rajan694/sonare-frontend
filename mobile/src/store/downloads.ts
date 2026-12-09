@@ -12,7 +12,8 @@ import { useAiStore } from './ai';
 import { useModeStore } from './mode';
 import { refreshInAppSession } from '../youtube/inApp';
 import { downloadName, idInFileName } from '../../../shared/downloads/fileNames';
-import i18n from '../i18n';
+import i18n, { errorText } from '../i18n';
+import { AppError } from '../../../shared/i18n/errorText';
 
 export { downloadName, idInFileName };
 
@@ -202,7 +203,8 @@ export const useDownloadsStore = create<DownloadsStore>((set, get, store) => {
   const resolveStream = async (item: DownloadItem): Promise<StreamInfo> => {
     const stream = await api.stream(item.id, API_QUALITY[item.quality], item.format);
     // The only thing on offer is a video file ~13x the size; not worth saving as "audio".
-    if (stream.muxed) throw new Error('Only a video stream is available for this song right now. Try again later.');
+    if (stream.muxed)
+      throw new AppError('VIDEO_ONLY', 'Only a video stream is available for this song right now. Try again later.');
     return stream;
   };
 
@@ -250,7 +252,7 @@ export const useDownloadsStore = create<DownloadsStore>((set, get, store) => {
         treeUri: item.treeUri,
       });
     } catch (e: any) {
-      fail(id, e?.message || i18n.t('library:download.failed'));
+      fail(id, errorText(e, i18n.t('library:download.failed')));
     }
   };
 
@@ -308,7 +310,13 @@ export const useDownloadsStore = create<DownloadsStore>((set, get, store) => {
         return;
       }
       // E_NETWORK arrives only after the native side has given up retrying.
-      fail(e.id, e.code === 'E_URL' ? i18n.t('library:download.serverRefusing') : e.message);
+      fail(
+        e.id,
+        // The native side's English (E_NETWORK, E_HTTP, E_SAVE): other languages get the plain text.
+        e.code === 'E_URL'
+          ? i18n.t('library:download.serverRefusing')
+          : errorText({ message: e.message }, i18n.t('library:download.failed')),
+      );
     });
   };
 
@@ -470,7 +478,7 @@ export const useDownloadsStore = create<DownloadsStore>((set, get, store) => {
             reason:
               e?.code === 'E_MISSING'
                 ? i18n.t('library:download.fileMoved')
-                : e?.message || i18n.t('library:download.couldNotDeleteFileShort'),
+                : errorText({ message: e?.message }, i18n.t('library:download.couldNotDeleteFileShort')),
           };
         }
       }

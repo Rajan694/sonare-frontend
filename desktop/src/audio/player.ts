@@ -12,6 +12,7 @@ import { inAppYoutube, isInAppYoutubeAllowed } from '../youtube/inApp';
 import { isGooglevideo, StreamDownloadError, streamCache } from '../youtube/streamCache';
 import { curlFetchRange, downloadChunkUnderWay } from '../youtube/curlFetch';
 import { songCache, songCacheKey } from './songCache';
+import i18n, { errorText } from '../i18n';
 
 /**
  * Audio playback engine.
@@ -235,7 +236,7 @@ const el = (slot: Slot): HTMLAudioElement => {
       return;
     }
     loading = false;
-    error = 'Playback failed';
+    error = i18n.t('player:engine.playbackFailed');
     emit();
   });
   slot.audio = a;
@@ -340,7 +341,7 @@ const decodedEnded = (playback: Playback) => {
 const decodedFailed = (playback: Playback) => {
   if (active.decoded !== playback) return;
   stopTicker();
-  error = 'Playback failed';
+  error = i18n.t('player:engine.playbackFailed');
   emit();
 };
 
@@ -645,7 +646,7 @@ const playWhileDownloading = async (
         const { media } = mediaFrom(spanStart);
         if (media) p.grow(media, true);
         if (slot === active) {
-          error = 'The song stopped downloading';
+          error = i18n.t('player:engine.stoppedDownloading');
           emit();
         }
         return;
@@ -824,17 +825,21 @@ const loadInto = async (slot: Slot, trackId: string, force: boolean): Promise<vo
   }
 };
 
+/** A play() the browser refused: it wants a click first (autoplay), or it just failed. */
+const playFailure = (e: unknown): string =>
+  i18n.t(
+    e instanceof Error && e.name === 'NotAllowedError' ? 'player:engine.pressPlay' : 'player:engine.playbackFailed',
+  );
+
 /** Why a song couldn't load, in the listener's words rather than the browser's ("Failed to fetch"). */
 const loadFailure = (e: unknown): string => {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return CAPS.offlineDownloads
-      ? "You're offline, and this song isn't downloaded"
-      : "You're offline. This song needs internet to play";
+    return i18n.t(CAPS.offlineDownloads ? 'player:engine.offlineNotDownloaded' : 'player:engine.offlineNeedsInternet');
   }
   if (e instanceof TypeError || (e instanceof Error && /failed to fetch|networkerror|load failed/i.test(e.message))) {
-    return "Couldn't reach Sonare. Check your connection and try again";
+    return i18n.t('player:engine.cantReach');
   }
-  return e instanceof Error && e.message ? e.message : 'Could not load this song';
+  return errorText(e, i18n.t('player:engine.couldNotLoad'));
 };
 
 /** The standby becomes the active slot; the old active one is emptied (or left to fade out). */
@@ -921,8 +926,7 @@ const playSlot = async (slot: Slot): Promise<void> => {
         startTicker();
       }
     } catch (e) {
-      if (slot === active)
-        error = e instanceof Error && e.name === 'NotAllowedError' ? 'Press play to start audio' : 'Playback failed';
+      if (slot === active) error = playFailure(e);
     }
     emit();
     return;
@@ -936,7 +940,7 @@ const playSlot = async (slot: Slot): Promise<void> => {
     if (slot !== active) return;
     // Autoplay rejection is not a stream failure — report it plainly.
     loading = false;
-    error = e instanceof Error && e.name === 'NotAllowedError' ? 'Press play to start audio' : 'Playback failed';
+    error = playFailure(e);
     emit();
   }
 };

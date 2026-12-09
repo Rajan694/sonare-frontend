@@ -920,7 +920,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PLAYER-002` | keeps an absolute stream url as it is                                                         |
 | `WEB-PLAYER-003` | reuses a fresh url for the same track, and re-resolves one about to expire                    |
 | `WEB-PLAYER-004` | a slow answer for a track the user already skipped does not replace the new one               |
-| `WEB-PLAYER-005` | a stream that cannot be resolved surfaces the server message                                  |
+| `WEB-PLAYER-005` | a stream that cannot be resolved says why, by its error code                                  |
 | `WEB-PLAYER-006` | reports buffering between waiting and playing                                                 |
 | `WEB-PLAYER-007` | flags a muxed (video) fallback stream                                                         |
 | `WEB-PLAYER-008` | a media error re-resolves the url once without showing an error                               |
@@ -1420,6 +1420,16 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-I18N-005` | sanitizeSettings keeps null and known language code and drops unknown codes             |
 | `WEB-I18N-006` | formatDate and formatRelativeTime output matches Intl formats in the active language    |
 | `WEB-I18N-007` | dates and numbers use the device variant of the app language (en-IN), else the language |
+
+## `test/unit/i18n-errors.test.ts`
+
+| ID                 | Use case                                                                              |
+| :----------------- | :------------------------------------------------------------------------------------ |
+| `WEB-I18N-ERR-001` | a rate limit says how many minutes to wait, rounded up, or just "later"               |
+| `WEB-I18N-ERR-002` | a code the app has no text for keeps the server's message; no code gives the fallback |
+| `WEB-I18N-ERR-003` | a server code and an app code read in the app language, with their values filled in   |
+| `WEB-I18N-ERR-004` | a request that never got an answer says the server is unreachable                     |
+| `WEB-I18N-ERR-005` | the app's own English messages give way to the fallback in other languages            |
 
 ## `test/unit/i18n-shell.test.tsx`
 

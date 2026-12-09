@@ -130,13 +130,16 @@ describe('loading and playing a track', () => {
     expect(player.getStatus().trackId).toBe('yt:fast');
   });
 
-  it('WEB-PLAYER-005 a stream that cannot be resolved surfaces the server message', async () => {
+  it('WEB-PLAYER-005 a stream that cannot be resolved says why, by its error code', async () => {
     server.use(
       http.get(`${API}/tracks/:id/stream`, () => apiError(503, 'NO_AUDIO_STREAM', 'No audio stream for this video')),
     );
     const player = await freshPlayer();
     await expect(player.playTrackId('yt:t1')).rejects.toMatchObject({ code: 'NO_AUDIO_STREAM' });
-    expect(player.getStatus()).toMatchObject({ loading: false, error: 'No audio stream for this video' });
+    expect(player.getStatus()).toMatchObject({
+      loading: false,
+      error: "This song can't be played right now. Try another one.",
+    });
   });
 
   it("WEB-PLAYER-026 a song that can't load stops the one being left and says why in plain words", async () => {

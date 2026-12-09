@@ -26,7 +26,8 @@ import type { Track } from '../types';
 import { downloadName } from '../../../shared/downloads/fileNames';
 import { shortTitlesFor } from '../../../shared/ai/downloadTitles';
 import { store } from '../store';
-import i18n from '../i18n';
+import i18n, { errorText } from '../i18n';
+import { AppError } from '../../../shared/i18n/errorText';
 
 /**
  * Download manager (desktop and web).
@@ -299,7 +300,7 @@ const resolveStream = async (item: DownloadItem) => {
   const stream = await api.getTrackStream(item.id, API_QUALITY[item.quality], item.format);
   if (stream.muxed) {
     // The only thing on offer is a video file ~13x the size; not worth saving as "audio".
-    throw new Error('Only a video stream is available for this song right now. Try again later.');
+    throw new AppError('VIDEO_ONLY', 'Only a video stream is available for this song right now. Try again later.');
   }
   return stream;
 };
@@ -311,7 +312,8 @@ const run = async (id: string, signal: AbortSignal): Promise<void> => {
   const target = targetFor(initial);
   let part: PartFile | null = null;
   try {
-    if (!(await target.ready(true))) throw new Error('Sonare is not allowed to write to the download folder');
+    if (!(await target.ready(true)))
+      throw new AppError('DOWNLOAD_FOLDER_DENIED', 'Sonare is not allowed to write to the download folder');
     let stream = await resolveStream(initial);
     part = await target.open();
     let received = await part.size();
@@ -357,13 +359,13 @@ const run = async (id: string, signal: AbortSignal): Promise<void> => {
         }
         if (res.status === 403 || res.status === 404 || res.status === 410 || res.status === 502)
           throw new HttpStatusError(res.status);
-        if (!res.ok || !res.body) throw new Error(`Download failed (${res.status})`);
+        if (!res.ok || !res.body) throw new AppError('DOWNLOAD_FAILED', `Download failed (${res.status})`);
       } catch (e) {
         if (signal.aborted) break;
         if (e instanceof HttpStatusError) {
           // Expired token or a dead YouTube url: get a fresh one for the same file.
           if (++refreshes > MAX_URL_REFRESHES)
-            throw new Error('The server keeps refusing this download. Try again later.');
+            throw new AppError('DOWNLOAD_REFUSED', 'The server keeps refusing this download. Try again later.');
           // A 403 on an in-app url can mean YouTube gave this session "limited" urls: start a fresh one.
           if (e.status === 403 && isGooglevideo(url))
             await inAppYoutube
@@ -479,7 +481,7 @@ const run = async (id: string, signal: AbortSignal): Promise<void> => {
   } catch (e) {
     await part?.flush().catch(() => {});
     if (signal.aborted) return;
-    const message = e instanceof Error ? e.message : i18n.t('library:download.failed');
+    const message = errorText(e, i18n.t('library:download.failed'));
     patch(id, { status: 'failed', error: message });
     showToast({
       title: i18n.t('library:download.failed'),
@@ -644,9 +646,9 @@ export const downloads = {
           fileDeleted: false,
           reason:
             e instanceof FileMissingError
-              ? e.message
+              ? errorText(e)
               : i18n.t('library:download.couldNotDeleteFile', {
-                  reason: e instanceof Error ? e.message : i18n.t('library:download.unknownError'),
+                  reason: errorText(e, i18n.t('library:download.unknownError')),
                 }),
         };
       }

@@ -1006,7 +1006,7 @@ describe('Playlist, album and artist pages', () => {
     stub('myPlaylist', async () => makePlaylist({ id: 'sonare:gym', name: 'Gym' }));
     stub('myPlaylistTracks', async () => page(songs));
     stub('updatePlaylist', async () => {
-      throw new ApiError('That name is taken', 409);
+      throw new ApiError('That name is taken', 409, 'CONFLICT');
     });
     const { findByLabelText, getByLabelText, findByText, getByText } = render(<PlaylistDetailScreen />);
     expect(await findByText('Gym')).toBeTruthy();

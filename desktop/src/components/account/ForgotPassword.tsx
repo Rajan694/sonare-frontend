@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
 import { Field } from '../ui/Field';
 import { AuthRequestError, requestPasswordReset, resetPassword, verifyResetCode } from '../../api/auth';
+import { errorText } from '../../i18n';
 
 type Step = 'email' | 'code' | 'password';
 
-const messageOf = (err: unknown, fallback: string) => (err instanceof Error && err.message) || fallback;
+const messageOf = (err: unknown, fallback: string) => errorText(err, fallback);
 
 const linkClass = 'text-body-s bg-transparent border-0 cursor-pointer p-0';
 

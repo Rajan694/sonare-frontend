@@ -10,6 +10,7 @@ import { cn } from '../../lib/cn';
 import { formatBytes } from '../../lib/format';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { errorText } from '../../i18n';
 
 type LibT = TFunction<['library', 'common']>;
 
@@ -34,7 +35,7 @@ export const MusicFolders = () => {
     } catch (e) {
       showToast({
         title: t('folder.failed', { label }),
-        description: e instanceof Error ? e.message : undefined,
+        description: errorText(e),
         icon: 'info',
       });
     } finally {

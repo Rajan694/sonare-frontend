@@ -19,6 +19,7 @@ import { staggerContainer } from '../lib/motion';
 import { listMs } from '../../../shared/player/queueTime';
 import { roughDuration } from '../lib/format';
 import type { Track } from '../types';
+import { errorText } from '../i18n';
 
 const Album = () => {
   const { t } = useTranslation(['library', 'common']);
@@ -89,7 +90,11 @@ const Album = () => {
         <EmptyState
           icon="disc"
           title={t('library:error.albumNotFound')}
-          description={albumError?.message || t('library:error.couldNotLoadAlbum')}
+          description={
+            albumError
+              ? errorText(albumError, t('library:error.couldNotLoadAlbum'))
+              : t('library:error.couldNotLoadAlbum')
+          }
           action={
             <Link to="/home" className="btn btn-acc">
               {t('library:album.backHome')}

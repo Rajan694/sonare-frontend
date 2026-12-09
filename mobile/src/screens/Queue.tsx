@@ -26,7 +26,7 @@ import { requireAccount } from '../data/accountGate';
 import { AnimatedView } from '../lib/motion';
 import { formatDuration, roughDuration, songCount } from '../lib/format';
 import { useTranslation } from 'react-i18next';
-import i18n from '../i18n';
+import i18n, { errorText } from '../i18n';
 import { useTrackArtwork } from '../store/deviceArt';
 import { useArtColor } from '../hooks/useArtColor';
 import { cn } from '../lib/cn';
@@ -72,7 +72,7 @@ export const QueueScreen = () => {
         await useLibraryStore.getState().reloadPlaylists();
         setSaved(t('queuePanel.savedAs', { name }));
       } catch (e: any) {
-        setSaved(e?.message || t('queuePanel.couldNotSave'));
+        setSaved(errorText(e, t('queuePanel.couldNotSave')));
       }
     });
 

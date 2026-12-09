@@ -3,9 +3,9 @@ import { notifyPlaylistsChanged } from './hooks';
 import { promptDialog } from '../store/dialogs';
 import { showToast } from '../store/toasts';
 import type { Playlist, Track } from '../types';
-import i18n from '../i18n';
+import i18n, { errorText } from '../i18n';
 
-const failure = (e: unknown, fallback: string): string => (e instanceof Error && e.message) || fallback;
+const failure = (e: unknown, fallback: string): string => errorText(e, fallback);
 
 /**
  * Asks for a name in the app's own dialog and creates a synced playlist; null when cancelled. A
@@ -71,7 +71,7 @@ export const createPlaylistNamed = async (name: string): Promise<Playlist | null
   } catch (e) {
     showToast({
       title: i18n.t('library:playlist.couldNotCreate'),
-      description: e instanceof Error ? e.message : undefined,
+      description: errorText(e),
       icon: 'info',
     });
     return null;

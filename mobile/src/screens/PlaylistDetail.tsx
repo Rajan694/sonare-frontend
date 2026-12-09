@@ -39,6 +39,7 @@ import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
 import { listMs } from '../../../shared/player/queueTime';
 import { useTranslation } from 'react-i18next';
+import { errorText } from '../i18n';
 
 export const PlaylistDetailScreen = () => {
   const { t } = useTranslation(['library', 'common']);
@@ -121,7 +122,7 @@ export const PlaylistDetailScreen = () => {
         .catch(() => {});
     } catch (e: any) {
       setEntries(previous);
-      Alert.alert(t('playlist.couldNotRemoveSong'), e?.message || t('trackList.checkConnection'));
+      Alert.alert(t('playlist.couldNotRemoveSong'), errorText(e, t('trackList.checkConnection')));
     }
   };
 
@@ -137,7 +138,7 @@ export const PlaylistDetailScreen = () => {
     setEntries(next);
     api.reorderPlaylist(id, { entryId: track.entryId, to }).catch((e: any) => {
       setEntries(previous);
-      Alert.alert(t('playlist.couldNotMoveSong'), e?.message || t('trackList.checkConnection'));
+      Alert.alert(t('playlist.couldNotMoveSong'), errorText(e, t('trackList.checkConnection')));
     });
   };
 
@@ -170,7 +171,7 @@ export const PlaylistDetailScreen = () => {
         .reloadPlaylists()
         .catch(() => {});
     } catch (e: any) {
-      setRenameError(e?.message ?? t('playlist.couldNotRenameShort'));
+      setRenameError(errorText(e, t('playlist.couldNotRenameShort')));
     } finally {
       setSaving(false);
     }

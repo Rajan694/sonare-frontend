@@ -7,6 +7,7 @@ import { getCurrentUser, isAuthReady, onAuthChange, onAuthReady } from './auth';
 import { saveOfflinePlaylists } from '../storage/offlinePlaylists';
 import type { Page, Track, User } from '../types';
 import { useDevicePrefs } from '../storage/devicePrefs';
+import { errorText } from '../i18n';
 
 export interface AsyncState<T> {
   data: T | null;
@@ -100,7 +101,7 @@ export const usePagedList = <T extends { id: string }>(
         setNextCursor(page.meta?.nextCursor ?? null);
       })
       .catch((err) => {
-        if (asked === generation.current) setMoreError(err instanceof Error ? err.message : "Couldn't load more");
+        if (asked === generation.current) setMoreError(errorText(err));
       })
       .finally(() => {
         if (asked === generation.current) setLoadingMore(false);

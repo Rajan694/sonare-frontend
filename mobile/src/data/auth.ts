@@ -57,6 +57,8 @@ export class AuthError extends Error {
     message: string,
     public status: number,
     public code?: string,
+    /** RATE_LIMITED: seconds until trying again is allowed. */
+    public retryAfter?: number,
   ) {
     super(message);
   }
@@ -77,7 +79,12 @@ const serverRequest = async <T>(
     body: JSON.stringify(body),
   });
   if (status < 200 || status >= 300)
-    throw new AuthError(json?.error?.message || `Request failed (${status})`, status, json?.error?.code);
+    throw new AuthError(
+      json?.error?.message || `Request failed (${status})`,
+      status,
+      json?.error?.code,
+      json?.error?.retryAfter,
+    );
   return json as T;
 };
 

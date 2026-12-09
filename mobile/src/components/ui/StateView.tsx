@@ -4,17 +4,21 @@ import { useNetInfo } from '@react-native-community/netinfo';
 import { Text } from './Text';
 import { Button } from './Button';
 import { useTranslation } from 'react-i18next';
+import { errorText } from '../../i18n';
+import { isNetworkError } from '../../../../shared/i18n/errorText';
 
 interface StateViewProps {
   loading?: boolean;
   error?: Error | null;
   onRetry?: () => void;
+  /** The error in words already in the app language, instead of the error's own. */
+  message?: string;
   /** Shown when neither loading nor failed. */
   empty?: string;
 }
 
 /** The loading / error / empty placeholder shared by every data-backed list. */
-export const StateView = ({ loading, error, onRetry, empty }: StateViewProps) => {
+export const StateView = ({ loading, error, message, onRetry, empty }: StateViewProps) => {
   const net = useNetInfo();
   const { t } = useTranslation(['common', 'errors']);
   // No network at all is the phone's doing, not the server's: say that, as the Home banner does.
@@ -27,7 +31,7 @@ export const StateView = ({ loading, error, onRetry, empty }: StateViewProps) =>
     );
   }
   if (error) {
-    const offline = error.message === 'Network request failed';
+    const offline = isNetworkError(error);
     // The backend is up but Piped isn't; its raw message names a localhost URL.
     const upstreamDown = (error as { code?: string }).code === 'UPSTREAM_UNAVAILABLE';
     return (
@@ -39,7 +43,7 @@ export const StateView = ({ loading, error, onRetry, empty }: StateViewProps) =>
               : t('errors:networkSentence')
             : upstreamDown
               ? t('errors:upstreamUnavailable')
-              : error.message}
+              : (message ?? errorText(error))}
         </Text>
         {onRetry && (
           <Button variant="outline" size="sm" onPress={onRetry}>

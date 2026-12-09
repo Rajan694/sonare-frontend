@@ -10,6 +10,7 @@ import { api, ApiError } from '../../data/api';
 import { useLibraryStore } from '../../store/library';
 import { AI_PLAYLIST_SIZES, createAiPlaylist } from '../../../../shared/ai/aiPlaylist';
 import { useTranslation } from 'react-i18next';
+import { errorText } from '../../i18n';
 
 type Step = { at: 'form'; error?: string } | { at: 'asking' } | { at: 'finding'; searched: number; total: number };
 
@@ -86,7 +87,9 @@ export const AiPlaylistSheet = ({
     } catch (err) {
       if (mine.signal.aborted) return;
       const message =
-        err instanceof ApiError && err.code !== 'AI_UNAVAILABLE' && err.status < 500 ? err.message : t('ai.busy');
+        err instanceof ApiError && (err.code === 'RATE_LIMITED' || (err.code !== 'AI_UNAVAILABLE' && err.status < 500))
+          ? errorText(err)
+          : t('ai.busy');
       setStep({ at: 'form', error: message });
     }
   };

@@ -9,6 +9,7 @@ import { clearPendingAction, takePendingAction } from '../api/accountGate';
 import { showToast } from '../store/toasts';
 import { VerifyEmailCode } from '../components/account/VerifyEmailCode';
 import { ForgotPassword } from '../components/account/ForgotPassword';
+import { errorText } from '../i18n';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
@@ -72,7 +73,7 @@ const SignIn = () => {
       if (mode === 'signup' && user.emailVerified === false) setVerifying(user.email);
       else await carryOn();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('signIn.errorCouldNotSignIn'));
+      setError(errorText(err, t('signIn.errorCouldNotSignIn')));
     } finally {
       setBusy(false);
     }
@@ -172,9 +173,7 @@ const SignIn = () => {
             id="signin-password"
             icon="lock"
             type="password"
-            placeholder={
-              mode === 'signup' ? t('signIn.passwordPlaceholderSignup') : t('signIn.passwordPlaceholderSignin')
-            }
+            placeholder={mode === 'signup' ? t('signIn.passwordPlaceholderSignup') : undefined}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}

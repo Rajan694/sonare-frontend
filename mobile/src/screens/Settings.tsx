@@ -31,7 +31,7 @@ import { SUPPORTED_LANGUAGES } from '../../../shared/i18n/languages';
 import { SonarePlayer } from '../native/SonarePlayer';
 import { formatBytes } from '../lib/format';
 import { musicFolders, useLocalMusicStore } from '../store/localMusic';
-import i18n from '../i18n';
+import i18n, { errorText } from '../i18n';
 
 // Labels are getters, so they follow the app language.
 export const SETTINGS_SECTIONS = [
@@ -134,7 +134,7 @@ export const SettingsScreen = () => {
     try {
       await useDownloadsStore.getState().chooseLocation();
     } catch (e: any) {
-      Alert.alert(t('downloads.couldNotChangeFolder'), e?.message);
+      Alert.alert(t('downloads.couldNotChangeFolder'), errorText(e));
     }
   };
 

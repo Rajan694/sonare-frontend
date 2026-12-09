@@ -4,6 +4,7 @@ import { CAPS } from '../lib/caps';
 import { clean, readTags, tagsFromFileName } from './tags';
 import { idInFileName } from '../../../shared/downloads/fileNames';
 import type { Folder, Track } from '../types';
+import { AppError } from '../../../shared/i18n/errorText';
 
 /**
  * Device-local library (contract §1 / §6.6) — desktop only, backed by Neutralino.
@@ -487,7 +488,8 @@ export const localLibrary = {
 
   /** Adds a folder (native picker when no path is given) and scans it. Returns null if cancelled. */
   async addFolder(path?: string): Promise<Folder | null> {
-    if (!CAPS.localLibrary) throw new Error('Local folders are only available in the desktop app');
+    if (!CAPS.localLibrary)
+      throw new AppError('LOCAL_FOLDERS_DESKTOP_ONLY', 'Local folders are only available in the desktop app');
     await load();
     const chosen =
       path ?? (await os.showFolderDialog('Add a music folder', { defaultPath: await os.getPath('music') }));
@@ -597,7 +599,7 @@ export const localLibrary = {
     await load();
     const localId = localLibrary.localIdFor(trackId);
     const entry = index.entries.find((e) => e.id === localId);
-    if (!entry) throw new Error('File is not in the local library');
+    if (!entry) throw new AppError('FILE_NOT_IN_LIBRARY', 'File is not in the local library');
     const data = await filesystem.readBinaryFile(entry.path);
     const ext = entry.path.split('.').pop()?.toLowerCase() ?? '';
     return { data, mime: MIME[ext] ?? 'audio/*', ext, durationMs: entry.durationMs };

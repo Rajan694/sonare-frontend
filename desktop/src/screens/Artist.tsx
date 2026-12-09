@@ -17,6 +17,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Card } from '../components/ui/Card';
 import { staggerContainer } from '../lib/motion';
 import type { Track, Album } from '../types';
+import { errorText } from '../i18n';
 
 const Artist = () => {
   const { t } = useTranslation(['library', 'common']);
@@ -86,7 +87,11 @@ const Artist = () => {
         <EmptyState
           icon="mic"
           title={t('library:error.artistNotFound')}
-          description={artistError?.message || t('library:error.couldNotLoadArtist')}
+          description={
+            artistError
+              ? errorText(artistError, t('library:error.couldNotLoadArtist'))
+              : t('library:error.couldNotLoadArtist')
+          }
           action={
             <Link to="/home" className="btn btn-acc">
               {t('library:artist.backHome')}

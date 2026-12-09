@@ -13,8 +13,9 @@ import { setYouMayLike } from '../../store/aiSlice';
 import { confirmDialog } from '../../store/dialogs';
 import { showToast } from '../../store/toasts';
 import type { User } from '../../types';
+import { errorText } from '../../i18n';
 
-const messageOf = (err: unknown, fallback: string) => (err instanceof Error && err.message) || fallback;
+const messageOf = (err: unknown, fallback: string) => errorText(err, fallback);
 
 const Status = ({ error, done }: { error: string | null; done?: string | null }) =>
   error ? (

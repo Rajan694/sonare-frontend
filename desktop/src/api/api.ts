@@ -22,6 +22,8 @@ import { inAppYoutube, isInAppYoutubeAllowed, loadCachedConfig, setAppConfig, ty
 import { trackThumbUrl } from '../../../shared/catalog/images';
 import { albumMeta, artistMeta, playlistMeta, trackMeta, trackMetas } from '../../../shared/catalog/meta';
 import { ApiError, apiErrorFrom, createCatalogFallback, isYouTubeId, ytId } from '../../../shared/api/client';
+import i18n, { errorText } from '../i18n';
+import { isNetworkError } from '../../../shared/i18n/errorText';
 
 type Catalog = Awaited<ReturnType<typeof inAppYoutube.getCatalog>>;
 
@@ -62,15 +64,10 @@ const isFollowed = async (id: string): Promise<boolean> => {
 
 export { ApiError };
 
-/** What to tell someone when a section's data did not load. */
-export const loadErrorMessage = (err: unknown): string => {
-  if (err instanceof ApiError && err.code === 'UPSTREAM_UNAVAILABLE') {
-    return "Sonare's music service isn't responding. Try again in a moment.";
-  }
-  // fetch rejects with a TypeError when the request never reached the server.
-  if (err instanceof TypeError) return "Can't reach the Sonare server.";
-  return err instanceof Error ? err.message : 'Something went wrong.';
-};
+/** What to tell someone when a section's data did not load, in the app language. */
+export const loadErrorMessage = (err: unknown): string =>
+  // Shown beside a Retry button, so no "Try again" of its own.
+  isNetworkError(err) ? i18n.t('errors:networkSentence') : errorText(err);
 
 // An AI request found no provider answering (503 AI_UNAVAILABLE): main.tsx hides the AI
 // features until the next /app-config says otherwise.

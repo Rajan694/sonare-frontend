@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { I18N_OPTIONS, resources } from '../../shared/i18n/resources';
+import { errorText as translateError, type Translator } from '../../shared/i18n/errorText';
 import { DEFAULT_LANGUAGE, isLanguageCode, type LanguageCode } from '../../shared/i18n/languages';
 
 // Starts in English; storage/settings.ts switches to the saved language as it loads and on every
@@ -44,6 +45,13 @@ export const syncDocumentLanguage = () => {
     document.documentElement.lang = l;
   });
 };
+
+/**
+ * What to show for a failed request or action, in the app language: the error code's text, the
+ * server's English message for a code the app doesn't know, else `fallback` (see shared/i18n/errorText).
+ */
+export const errorText = (err: unknown, fallback?: string): string =>
+  translateError(i18n as unknown as Translator, err, fallback);
 
 export { i18n };
 export default i18n;

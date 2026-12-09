@@ -203,7 +203,7 @@ describe('account details', () => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Clear play history?' });
     await user.click(within(dialog).getByRole('button', { name: 'Clear' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Database unavailable');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong on the Sonare server');
     expect(getRecentPlays()).toHaveLength(1);
     expect(pendingPlaysFor(testUser.id)).toHaveLength(1);
   });

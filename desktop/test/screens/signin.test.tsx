@@ -260,7 +260,7 @@ describe('forgot password', () => {
 
     server.use(http.post(`${API}/auth/forgot-password`, () => apiError(429, 'RATE_LIMITED', 'Too many attempts')));
     await user.click(screen.getByRole('button', { name: 'Send a new code' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many tries');
     await user.click(screen.getByRole('button', { name: 'Back to sign in' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(password()).toBeInTheDocument();

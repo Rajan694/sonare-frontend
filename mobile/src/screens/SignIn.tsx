@@ -14,6 +14,8 @@ import { VerifyEmailCode } from '../components/account/VerifyEmailCode';
 import { ForgotPassword } from '../components/account/ForgotPassword';
 import { KEYBOARD_GAP } from '../components/layout/Screen';
 import { Trans, useTranslation } from 'react-i18next';
+import { errorText } from '../i18n';
+import { isNetworkError } from '../../../shared/i18n/errorText';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
@@ -83,9 +85,7 @@ export const SignInScreen = () => {
       else leave();
     } catch (e: any) {
       succeeded.current = false;
-      setError(
-        e?.message === 'Network request failed' ? t('errors:network') : e?.message || t('errors:somethingWrong'),
-      );
+      setError(isNetworkError(e) ? t('errors:network') : errorText(e, t('errors:somethingWrong')));
     } finally {
       setBusy(false);
     }

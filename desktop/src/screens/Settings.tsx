@@ -42,6 +42,7 @@ import { compareVersions } from '../../../shared/releases';
 import { SEEK_STEPS, type SeekStep } from '../../../shared/player/seek';
 import { openUpdate, showUpdateFolder } from '../storage/appUpdate';
 import { SUPPORTED_LANGUAGES } from '../../../shared/i18n/languages';
+import { errorText } from '../i18n';
 
 type SettingsT = TFunction<['settings', 'common']>;
 
@@ -466,7 +467,7 @@ const Settings = () => {
     } catch (e) {
       showToast({
         title: t('downloads.couldNotChangeLocation'),
-        description: e instanceof Error ? e.message : undefined,
+        description: errorText(e),
         icon: 'info',
       });
     }

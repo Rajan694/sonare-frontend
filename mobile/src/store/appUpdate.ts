@@ -5,6 +5,7 @@ import type { AppRelease } from '../data/types';
 import { appVersion, isLocalBuild } from '../native/SonareBuild';
 import { SonareUpdates } from '../native/SonareUpdates';
 import { findLatest, findUpdate } from '../../../shared/releases';
+import { errorText } from '../i18n';
 
 /**
  * Settings → About: whether a newer APK was uploaded on the admin page, its download (Android's
@@ -44,7 +45,7 @@ const stopPolling = () => {
 
 const safeFileName = (name: string) => name.replace(/[^\w.-]+/g, '_') || 'sonare-update.apk';
 
-const messageOf = (e: unknown, fallback: string) => (e instanceof Error && e.message) || fallback;
+const messageOf = (e: unknown, fallback: string) => errorText(e, fallback);
 
 export const useAppUpdateStore = create<AppUpdateStore>((set, get) => {
   /** A finished download: hand it over only if it is the file that was uploaded. */

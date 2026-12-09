@@ -2,8 +2,7 @@ import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/tool
 import type { AppRelease } from '../types';
 import { checkForUpdate, downloadUpdate, type UpdateCheck } from '../storage/appUpdate';
 import { DEV_BUILD } from '../lib/buildInfo';
-import { loadErrorMessage } from '../api/api';
-import i18n from '../i18n';
+import i18n, { errorText } from '../i18n';
 
 /**
  * Settings → About in the desktop window: whether a newer build was uploaded on the admin page,
@@ -43,7 +42,7 @@ export const checkForUpdates = createAsyncThunk<UpdateCheck, void, { rejectValue
     try {
       return await checkForUpdate();
     } catch (e) {
-      return rejectWithValue(loadErrorMessage(e));
+      return rejectWithValue(errorText(e));
     }
   },
   {
@@ -97,7 +96,7 @@ export const updateSlice = createSlice({
       })
       .addCase(downloadAppUpdate.rejected, (state, action) => {
         state.status = 'error';
-        state.error = action.error.message || i18n.t('settings:about.downloadFailed');
+        state.error = errorText(action.error, i18n.t('settings:about.downloadFailed'));
       });
   },
 });

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
-import i18n from '../../i18n';
+import i18n, { errorText } from '../../i18n';
 import { api } from '../../data/api';
 import { NetworkError } from '../../data/http';
 import { absoluteUrl, artworkUrl } from '../../data/config';
@@ -29,6 +29,7 @@ import { seekTarget } from '../../../../shared/player/seek';
 import { useModeStore } from '../../store/mode';
 import { useNetworkStore } from '../../store/network';
 import { widgetQueue, widgetRowIndex } from '../../lib/widgetQueue';
+import { isNetworkError } from '../../../../shared/i18n/errorText';
 
 // A play counts once the listener has heard 30s, or half of anything shorter. Asking for
 // a stream url doesn't count, or skipping through a queue would inflate every count.
@@ -381,11 +382,8 @@ const loadFailureMessage = async (e: unknown): Promise<string> => {
   if (net && (net.isConnected === false || net.isInternetReachable === false)) {
     return offlineLoadError();
   }
-  const message = e instanceof Error ? e.message : '';
-  if (e instanceof NetworkError || /network request failed/i.test(message)) {
-    return networkLoadError();
-  }
-  return message || i18n.t('player:engine.couldNotLoad');
+  if (e instanceof NetworkError || isNetworkError(e)) return networkLoadError();
+  return errorText(e, i18n.t('player:engine.couldNotLoad'));
 };
 
 /**
@@ -526,7 +524,8 @@ const startAudio = () => {
         });
       return;
     }
-    usePlayerStore.getState().setError(e.message || i18n.t('player:engine.playbackFailed'));
+    // The native player's own English (its codes are ExoPlayer's): other languages get the plain text.
+    usePlayerStore.getState().setError(errorText({ message: e.message }, i18n.t('player:engine.playbackFailed')));
   });
 
   SonarePlayer.onRemote((e) => {

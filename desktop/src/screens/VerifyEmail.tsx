@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { verifyEmail } from '../api/auth';
+import { errorText } from '../i18n';
 
 type Status = 'checking' | 'verified' | 'failed';
 
@@ -22,7 +23,7 @@ const VerifyEmail = () => {
     verifyEmail(token)
       .then(() => setStatus('verified'))
       .catch((err) => {
-        setError(err instanceof Error ? err.message : t('verifyEmail.failedTitle'));
+        setError(errorText(err, t('verifyEmail.failedTitle')));
         setStatus('failed');
       });
   }, [token, t]);

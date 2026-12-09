@@ -846,6 +846,16 @@ navigation mock live in `test-utils/`.
 | `MOB-I18N-008` | register sends language only when set                                  |
 | `MOB-I18N-009` | dates and numbers use the phone variant of the app language (en-IN)    |
 
+## `__tests__/i18n-errors.test.tsx`
+
+| ID                 | Use case                                                                                  |
+| :----------------- | :---------------------------------------------------------------------------------------- |
+| `MOB-I18N-ERR-001` | a rate limit says how many minutes to wait, rounded up, or just "later"                   |
+| `MOB-I18N-ERR-002` | a code the app has no text for keeps the server's message; no code gives the fallback     |
+| `MOB-I18N-ERR-003` | a server code and an app code read in the app language, with their values filled in       |
+| `MOB-I18N-ERR-004` | a request that never got an answer says the server is unreachable                         |
+| `MOB-I18N-ERR-005` | the app's own English gives way to the fallback; a list's error reads in the app language |
+
 ## `__tests__/i18n-screens.test.tsx`
 
 Each test in the first group runs in a stand-in Hindi (`test-utils/fakeHindi.ts`): every English value wrapped in «», so text that skipped i18n shows up bare.

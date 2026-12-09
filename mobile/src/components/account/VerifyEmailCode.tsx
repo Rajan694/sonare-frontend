@@ -6,6 +6,7 @@ import { Button } from '../ui/Button';
 import Icon from '../ui/Icon';
 import { useAuthStore } from '../../data/auth';
 import { useTranslation } from 'react-i18next';
+import { errorText } from '../../i18n';
 
 /**
  * The 6-digit code from the verification email, typed in here, and a way to send a new one.
@@ -29,7 +30,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
       await verifyEmailCode(digits);
       onVerified?.();
     } catch (e: any) {
-      setError(e?.message || t('verifyEmailCode.error'));
+      setError(errorText(e, t('verifyEmailCode.error')));
     } finally {
       setBusy(null);
     }
@@ -43,7 +44,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
       setCode('');
       setSent(true);
     } catch (e: any) {
-      setError(e?.message || t('verifyEmailCode.errorCouldNotSendEmail'));
+      setError(errorText(e, t('verifyEmailCode.errorCouldNotSendEmail')));
     } finally {
       setBusy(null);
     }

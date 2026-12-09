@@ -343,10 +343,13 @@
     "volumeOffBody": "Sonare is playing silently",
     "turnUp": "Turn up",
     "offlineNotDownloaded": "You're offline, and this song isn't downloaded",
+    "offlineNeedsInternet": "You're offline. This song needs internet to play",
     "cantReach": "Couldn't reach Sonare. Check your connection and try again",
     "couldNotLoad": "Could not load this track",
     "onAnotherDevice": "This track is only on another device",
     "playbackFailed": "Playback failed",
+    "pressPlay": "Press play to start audio",
+    "stoppedDownloading": "The song stopped downloading",
     "addedToLiked": "Added to Liked Songs",
     "removedFromLiked": "Removed from Liked Songs"
   }
