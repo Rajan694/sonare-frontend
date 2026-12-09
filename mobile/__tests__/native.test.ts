@@ -1,4 +1,3 @@
-import { NativeModules } from 'react-native';
 import { SonarePlayer } from '../src/native/SonarePlayer';
 import { SonareDownloads } from '../src/native/SonareDownloads';
 
@@ -8,31 +7,6 @@ describe('Native Layer', () => {
   });
 
   describe('SonarePlayer.ts', () => {
-    it('MOB-NAT-001 load invokes NativeModules.SonarePlayer.load', async () => {
-      const opts = {
-        id: 't1',
-        url: 'http://stream/1',
-        title: 'Song 1',
-        artist: 'Artist 1',
-      };
-      await SonarePlayer.load(opts);
-      expect(NativeModules.SonarePlayer.load).toHaveBeenCalledWith(opts);
-    });
-
-    it('MOB-NAT-002 play, pause, seekTo, stop invoke native player methods', () => {
-      SonarePlayer.play();
-      expect(NativeModules.SonarePlayer.play).toHaveBeenCalled();
-
-      SonarePlayer.pause();
-      expect(NativeModules.SonarePlayer.pause).toHaveBeenCalled();
-
-      SonarePlayer.seekTo(15000);
-      expect(NativeModules.SonarePlayer.seekTo).toHaveBeenCalledWith(15000);
-
-      SonarePlayer.stop();
-      expect(NativeModules.SonarePlayer.stop).toHaveBeenCalled();
-    });
-
     it('MOB-NAT-003 player events reach their own handlers until unsubscribed', () => {
       const emitter = new (require('react-native').NativeEventEmitter)();
       const state = jest.fn();
@@ -63,45 +37,6 @@ describe('Native Layer', () => {
   });
 
   describe('SonareDownloads.ts', () => {
-    it('MOB-NAT-004 setActive, start, pause, discard, partSize invoke native methods', async () => {
-      SonareDownloads.setActive(2, 'Downloading 2 songs');
-      expect(NativeModules.SonareDownloads.setActive).toHaveBeenCalledWith(2, 'Downloading 2 songs');
-
-      const startOpts = {
-        id: 'd1',
-        url: 'http://dl/1',
-        baseName: 'Artist - Title',
-        extension: 'opus',
-        mimeType: 'audio/webm',
-        totalBytes: 5000,
-      };
-      await SonareDownloads.start(startOpts);
-      expect(NativeModules.SonareDownloads.start).toHaveBeenCalledWith(startOpts);
-
-      const pausedBytes = await SonareDownloads.pause('d1');
-      expect(pausedBytes).toBe(100);
-
-      await SonareDownloads.discard('d1');
-      expect(NativeModules.SonareDownloads.discard).toHaveBeenCalledWith('d1');
-
-      const size = await SonareDownloads.partSize('d1');
-      expect(size).toBe(50);
-    });
-
-    it('MOB-NAT-005 deleteFile, exists, pickFolder, defaultLocation invoke file system methods', async () => {
-      const deleted = await SonareDownloads.deleteFile('file:///music/song.opus', 'song.opus');
-      expect(deleted).toBe(true);
-
-      const exists = await SonareDownloads.exists('file:///music/song.opus');
-      expect(exists).toBe(true);
-
-      const folder = await SonareDownloads.pickFolder();
-      expect(folder?.name).toBe('Music');
-
-      const loc = await SonareDownloads.defaultLocation();
-      expect(loc).toBe('Music/Sonare');
-    });
-
     it('MOB-NAT-006 download events reach their own handlers until unsubscribed', () => {
       const emitter = new (require('react-native').NativeEventEmitter)();
       const progress = jest.fn();

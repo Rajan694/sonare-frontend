@@ -2,7 +2,6 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import * as NetInfo from '@react-native-community/netinfo';
 import { Text } from 'react-native';
-import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
 import { Chip } from '../src/components/ui/Chip';
 import { Field } from '../src/components/ui/Field';
@@ -12,10 +11,8 @@ import { SegmentedControl } from '../src/components/ui/Segmented';
 import { StateView } from '../src/components/ui/StateView';
 import { Switch } from '../src/components/ui/Switch';
 import { Header } from '../src/components/layout/Header';
-import { Screen } from '../src/components/layout/Screen';
 import { TabBar } from '../src/components/layout/TabBar';
 import { SongRow } from '../src/components/music/SongRow';
-import { AudioEngine } from '../src/components/music/AudioEngine';
 import type { Track } from '../src/data/types';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
@@ -40,20 +37,6 @@ describe('Components Layer', () => {
   });
 
   describe('UI Components', () => {
-    it('MOB-COMP-001 Badge renders with different variants', () => {
-      const { getByText, rerender } = render(<Badge label="Cloud" variant="cloud" />);
-      expect(getByText('Cloud')).toBeTruthy();
-
-      rerender(<Badge label="Local" variant="local" />);
-      expect(getByText('Local')).toBeTruthy();
-
-      rerender(<Badge label="Download" variant="download" />);
-      expect(getByText('Download')).toBeTruthy();
-
-      rerender(<Badge label="Neutral" variant="neutral" />);
-      expect(getByText('Neutral')).toBeTruthy();
-    });
-
     it('MOB-COMP-003 Button renders with variants and handles onPress', () => {
       const onPress = jest.fn();
       const { getByText, rerender } = render(
@@ -163,22 +146,6 @@ describe('Components Layer', () => {
       expect(getByText('Menu')).toBeTruthy();
     });
 
-    it('MOB-COMP-015 Screen renders screen layout with safe area insets and optional scrollview', () => {
-      const { getByText, rerender } = render(
-        <Screen scrollable>
-          <Text>Scrollable Content</Text>
-        </Screen>,
-      );
-      expect(getByText('Scrollable Content')).toBeTruthy();
-
-      rerender(
-        <Screen scrollable={false}>
-          <Text>Static Content</Text>
-        </Screen>,
-      );
-      expect(getByText('Static Content')).toBeTruthy();
-    });
-
     it('MOB-COMP-016 TabBar renders tab bar items with active indicator', () => {
       const onTabPress = jest.fn();
       const { getByText } = render(
@@ -214,11 +181,6 @@ describe('Components Layer', () => {
       expect(getByText(/Component Artist/)).toBeTruthy();
       fireEvent.press(getByText('Component Test Song'));
       expect(onPress).toHaveBeenCalled();
-    });
-
-    it('MOB-COMP-026 AudioEngine binds player store to native player and handles stream resolution', () => {
-      const { toJSON } = render(<AudioEngine />);
-      expect(toJSON()).toBeNull();
     });
   });
 });

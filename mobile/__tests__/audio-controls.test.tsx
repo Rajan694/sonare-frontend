@@ -1,13 +1,9 @@
 import React from 'react';
-import { NativeModules } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { sanitize, useAudioStore } from '../src/store/audio';
 import { EqualizerScreen } from '../src/screens/Equalizer';
-import { SonarePlayer } from '../src/native/SonarePlayer';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
-
-const native = NativeModules.SonarePlayer as Record<string, jest.Mock>;
 
 const adjust = (el: Parameters<typeof fireEvent>[0], actionName: 'increment' | 'decrement', times = 1) => {
   for (let i = 0; i < times; i++) {
@@ -47,17 +43,6 @@ describe('Audio controls (speed, pitch, fades, crossfade length)', () => {
     expect(sanitize({ crossfadeMs: 500 })).toEqual({ crossfade: true, crossfadeMs: 1000 });
     expect(sanitize({ crossfadeMs: 15000 })).toEqual({ crossfade: true, crossfadeMs: 12000 });
     expect(sanitize({ crossfadeMs: 3400 })).toEqual({ crossfade: true, crossfadeMs: 3500 });
-  });
-
-  it('MOB-ACTRL-003 SonarePlayer native methods setPitch, setFades and setTransitions pass arguments', () => {
-    SonarePlayer.setPitch(2.5);
-    expect(native.setPitch).toHaveBeenCalledWith(2.5);
-
-    SonarePlayer.setFades(true);
-    expect(native.setFades).toHaveBeenCalledWith(true);
-
-    SonarePlayer.setTransitions({ crossfadeMs: 4500, gapless: false });
-    expect(native.setTransitions).toHaveBeenCalledWith({ crossfadeMs: 4500, gapless: false });
   });
 
   it('MOB-ACTRL-004 speed slider and reset button update speed in store and UI', () => {

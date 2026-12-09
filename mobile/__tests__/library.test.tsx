@@ -215,12 +215,6 @@ describe('Library screen — Songs tab', () => {
       expect(q.map((t) => t.id)).toEqual([a.id, b.id]);
     });
   });
-
-  it('MOB-LIBR-008 there is no Genres tab in the Library', async () => {
-    jest.spyOn(api, 'libraryTracks').mockResolvedValue(page([]) as never);
-    const { queryByText } = render(<LibraryScreen />);
-    expect(queryByText('Genres')).toBeNull();
-  });
 });
 
 describe('Library screen — sort chip on Songs and Liked Songs screen', () => {

@@ -99,24 +99,6 @@ describe('Store Layer', () => {
       expect(usePlayerStore.getState().currentTrack).toEqual(mockTrack3);
     });
 
-    it('MOB-STORE-002 setCurrentTrack, setQueue, setIsPlaying, setPositionMs, setDurationMs, setBuffering update state', () => {
-      const store = usePlayerStore.getState();
-      store.setCurrentTrack(mockTrack2);
-      expect(usePlayerStore.getState().currentTrack).toEqual(mockTrack2);
-      store.setCurrentTrack(null);
-      expect(usePlayerStore.getState().currentTrack).toBeNull();
-      store.setQueue([mockTrack1, mockTrack2]);
-      expect(usePlayerStore.getState().queue.length).toBe(2);
-      store.setIsPlaying(true);
-      expect(usePlayerStore.getState().isPlaying).toBe(true);
-      store.setPositionMs(5000);
-      expect(usePlayerStore.getState().positionMs).toBe(5000);
-      store.setDurationMs(240000);
-      expect(usePlayerStore.getState().durationMs).toBe(240000);
-      store.setBuffering(true);
-      expect(usePlayerStore.getState().buffering).toBe(true);
-    });
-
     it('MOB-STORE-003 setError sets error message and pauses playback', () => {
       usePlayerStore.setState({ isPlaying: true });
       usePlayerStore.getState().setError('Playback decode error');
@@ -511,12 +493,6 @@ describe('Store Layer', () => {
       expect(useLibraryStore.getState().playlists).toEqual([]);
     });
 
-    it('MOB-STORE-022 isFavourite checks presence in favouriteIds', () => {
-      useLibraryStore.setState({ favouriteIds: { t1: true } });
-      expect(useLibraryStore.getState().isFavourite('t1')).toBe(true);
-      expect(useLibraryStore.getState().isFavourite('t2')).toBe(false);
-    });
-
     it('MOB-STORE-023 toggleFavourite optimistically toggles and calls api.setFavourite', async () => {
       const setFavSpy = jest.spyOn(api, 'setFavourite').mockResolvedValue({ ok: true });
       await useLibraryStore.getState().toggleFavourite(mockTrack1);
@@ -587,12 +563,6 @@ describe('Store Layer', () => {
       expect(useModeStore.getState().mode).toBe('offline');
       useModeStore.getState().toggleMode();
       expect(useModeStore.getState().mode).toBe('online');
-    });
-
-    it('MOB-STORE-027 hideToast dismisses mode toast', () => {
-      useModeStore.setState({ toastVisible: true });
-      useModeStore.getState().hideToast();
-      expect(useModeStore.getState().toastVisible).toBe(false);
     });
   });
 

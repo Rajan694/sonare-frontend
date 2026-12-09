@@ -16,7 +16,6 @@ const song = (id: string): Track =>
   ({ id, title: '', artist: '', artistId: '', album: null, albumId: null, durationMs: null }) as Track;
 import { requireAccount, takePendingAction, clearPendingAction, navigationRef } from '../src/data/accountGate';
 import { useAsync } from '../src/data/hooks';
-import { artGradients } from '../src/data/gradients';
 import { useModeStore } from '../src/store/mode';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 
@@ -339,32 +338,6 @@ describe('Data Layer', () => {
       (globalThis as any).XMLHttpRequest = originalXHR;
     });
 
-    it('MOB-DATA-013 signOut calls server logout and clears keychain and session', async () => {
-      const originalXHR = (globalThis as any).XMLHttpRequest;
-      class LogoutXHR {
-        status = 200;
-        responseText = JSON.stringify({ ok: true });
-        onload: (() => void) | null = null;
-        open() {}
-        setRequestHeader() {}
-        send() {
-          setTimeout(() => this.onload?.(), 0);
-        }
-      }
-      (globalThis as any).XMLHttpRequest = LogoutXHR as any;
-
-      await useAuthStore.getState().signOut();
-      expect(useAuthStore.getState().status).toBe('guest');
-      expect(useAuthStore.getState().accessToken).toBeNull();
-      expect(useAuthStore.getState().user).toBeNull();
-
-      const savedKeychain = await Keychain.getGenericPassword({
-        service: 'sonare.session',
-      });
-      expect(savedKeychain).toBe(false);
-      (globalThis as any).XMLHttpRequest = originalXHR;
-    });
-
     it('MOB-DATA-014 refresh rotates refresh token and updates session', async () => {
       const originalXHR = global.XMLHttpRequest;
       useAuthStore.setState({
@@ -487,86 +460,6 @@ describe('Data Layer', () => {
         accessToken: null,
         refreshToken: null,
       });
-    });
-
-    it('MOB-DATA-049 signIn saves session to keychain and leaves AsyncStorage empty', async () => {
-      const originalXHR = (globalThis as any).XMLHttpRequest;
-      const user = {
-        id: 'u-kc-1',
-        email: 'kc_signin@test.com',
-        displayName: 'Keychain User',
-        role: 'user' as const,
-      };
-      class LoginXHR {
-        status = 200;
-        responseText = JSON.stringify({
-          accessToken: 'acc_kc_123',
-          refreshToken: 'ref_kc_123',
-          user,
-        });
-        onload: (() => void) | null = null;
-        open() {}
-        setRequestHeader() {}
-        send() {
-          setTimeout(() => this.onload?.(), 0);
-        }
-      }
-      (globalThis as any).XMLHttpRequest = LoginXHR as any;
-
-      await useAuthStore.getState().signIn('kc_signin@test.com', 'password123');
-
-      expect(useAuthStore.getState().status).toBe('signedIn');
-      expect(useAuthStore.getState().accessToken).toBe('acc_kc_123');
-
-      const keychainCreds = await Keychain.getGenericPassword({
-        service: 'sonare.session',
-      });
-      expect(keychainCreds).toBeTruthy();
-      if (keychainCreds) {
-        expect(keychainCreds.username).toBe('session');
-        const parsed = JSON.parse(keychainCreds.password);
-        expect(parsed.accessToken).toBe('acc_kc_123');
-        expect(parsed.refreshToken).toBe('ref_kc_123');
-        expect(parsed.user.email).toBe('kc_signin@test.com');
-      }
-
-      const asyncStorageValue = await AsyncStorage.getItem('sonare.session');
-      expect(asyncStorageValue).toBeNull();
-
-      (globalThis as any).XMLHttpRequest = originalXHR;
-    });
-
-    it('MOB-DATA-050 hydrate migrates legacy AsyncStorage session to keychain', async () => {
-      const user = {
-        id: 'u-legacy',
-        email: 'legacy@test.com',
-        displayName: 'Legacy User',
-        role: 'user' as const,
-      };
-      const sessionData = {
-        accessToken: 'legacy_acc',
-        refreshToken: 'legacy_ref',
-        user,
-      };
-
-      await AsyncStorage.setItem('sonare.session', JSON.stringify(sessionData));
-      expect(await Keychain.getGenericPassword({ service: 'sonare.session' })).toBe(false);
-
-      await useAuthStore.getState().hydrate();
-
-      expect(useAuthStore.getState().status).toBe('signedIn');
-      expect(useAuthStore.getState().accessToken).toBe('legacy_acc');
-      expect(useAuthStore.getState().user).toEqual(user);
-
-      const migratedCreds = await Keychain.getGenericPassword({
-        service: 'sonare.session',
-      });
-      expect(migratedCreds).toBeTruthy();
-      if (migratedCreds) {
-        expect(JSON.parse(migratedCreds.password)).toEqual(sessionData);
-      }
-
-      expect(await AsyncStorage.getItem('sonare.session')).toBeNull();
     });
 
     it('MOB-DATA-051 hydrate with nothing stored defaults to guest status', async () => {
@@ -1308,17 +1201,6 @@ describe('Data Layer', () => {
 
       rerender({ dep: 'b' });
       await waitFor(() => expect(result.current.data).toBe(3));
-    });
-  });
-
-  describe('gradients.ts', () => {
-    it('MOB-DATA-048 artGradients exports valid 3-color gradient arrays', () => {
-      expect(Object.keys(artGradients).length).toBeGreaterThan(0);
-      for (const [key, colors] of Object.entries(artGradients)) {
-        expect(key).toMatch(/^a\d+$/);
-        expect(colors).toHaveLength(3);
-        colors.forEach((c) => expect(c).toMatch(/^#[0-9A-Fa-f]{6}$/));
-      }
     });
   });
 

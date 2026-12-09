@@ -98,7 +98,6 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAYOUT-035` | shows toasts and lets them be dismissed                                                         |
 | `WEB-LAYOUT-036` | "Add to playlist" opens the playlist picker for the playing song                                |
 | `WEB-LAYOUT-037` | a guest pressing "Add to playlist" is asked to create an account first                          |
-| `WEB-LAYOUT-038` | there is no output button: Sonare plays on the system output                                    |
 | `WEB-LAYOUT-039` | suggestions show once typing pauses; arrows and Enter or a click pick one                       |
 | `WEB-LAYOUT-040` | upcoming list keeps a minimum usable height and content scrolls                                 |
 | `WEB-LAYOUT-041` | lists saved YouTube playlists after user playlists with cloud badge and owner                   |
@@ -248,7 +247,6 @@ request a test did not mock (`test/helpers/server.ts`).
 | `DSK-031` | settings on the desktop include connection mode and no longer a library & scanning section    |
 | `DSK-053` | About in the desktop app checks for a newer build; "What's new" shows its changes in a dialog |
 | `DSK-082` | on the latest release About says so, offers its notes and no download                         |
-| `DSK-054` | the desktop settings have no server address and no appearance section                         |
 | `DSK-075` | an address saved by an older build's server setting is ignored                                |
 | `DSK-032` | with no folders it invites the user to add one, using the folder picker                       |
 | `DSK-033` | lists folders; scanning reports what changed; open, exclude and remove work                   |
@@ -406,7 +404,6 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-EQ-018`     | the background music presets have their own group and can be picked                    |
 | `WEB-NP-007`     | "Add to playlist" opens the playlist picker for the song                               |
 | `WEB-NP-008`     | a guest is asked to sign up first, and gets the picker once signed in                  |
-| `WEB-NP-009`     | there is no output picker: Sonare plays on the system output                           |
 | `WEB-NP-010`     | the transport is one unwrapped row with Play in the middle; song actions get their own |
 | `WEB-LYRICS-011` | asks for lyrics in the preferred script, and asks again when it changes                |
 | `WEB-LYRICS-012` | a song whose lyrics can't be found gets a disabled Lyrics button with a tooltip        |

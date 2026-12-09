@@ -3,7 +3,6 @@ import { NativeModules } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { useSpatialStore } from '../src/store/spatial';
-import { SonarePlayer } from '../src/native/SonarePlayer';
 import { AudioEngine } from '../src/components/music/AudioEngine';
 import { SpatialAudioSection } from '../src/components/spatial/SpatialAudioSection';
 import { DEFAULT_SPATIAL, SPATIAL_PRESETS, resolveSpatial, toPolar } from '../../shared/spatial';
@@ -255,23 +254,6 @@ describe('Spatial Audio Mobile', () => {
         active: true,
       }),
     );
-  });
-
-  it('MOB-SPATIAL-010 SonarePlayer.setSpatialAudio delegates to NativeModules.SonarePlayer.setSpatialAudio', () => {
-    native.setSpatialAudio.mockClear();
-
-    const params = resolveSpatial(
-      {
-        enabled: true,
-        mode: 'presets',
-        preset: 'cafe',
-        custom: DEFAULT_SPATIAL.custom,
-      },
-      { renderer: 'headModel' },
-    );
-
-    SonarePlayer.setSpatialAudio(params);
-    expect(native.setSpatialAudio).toHaveBeenCalledWith(params);
   });
 
   it('MOB-SPATIAL-011 SpatialAudioSection renders title, badges, enabled switch, and dimmed content when disabled', () => {

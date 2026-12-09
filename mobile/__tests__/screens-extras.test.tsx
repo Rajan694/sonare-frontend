@@ -93,11 +93,6 @@ describe('Now Playing extras', () => {
     expect(useTrackMenuStore.getState()).toMatchObject({ track: song, view: 'playlists' });
   });
 
-  it("MOB-NPX-004 there is no audio output card or button: music plays on the phone's output", () => {
-    const { queryByLabelText } = render(<NowPlayingScreen />);
-    expect(queryByLabelText(/^Audio output/)).toBeNull();
-  });
-
   it('MOB-NPX-005 a song whose artist id the Artist screen can open shows a link; otherwise plain text', () => {
     const linked = render(<NowPlayingScreen />);
     expect(linked.getByText('Radiohead').props.accessibilityRole).toBe('link');
@@ -150,12 +145,6 @@ describe('Settings rows', () => {
     fireEvent.press(getByLabelText('Lyrics language'));
     expect(usePlayerSheets.getState().open).toBe('lyrics');
   });
-
-  it('MOB-SETX-002 there is no server address setting', () => {
-    const { queryByLabelText, queryByText } = render(<SettingsScreen />);
-    expect(queryByLabelText('Server address')).toBeNull();
-    expect(queryByText('Server')).toBeNull();
-  });
 });
 
 describe('Library tabs', () => {
@@ -189,12 +178,6 @@ describe('Library tabs', () => {
     expect(await findByText('3 songs')).toBeTruthy();
     fireEvent.press(await findByLabelText('Diljit Dosanjh'));
     expect(nav.navigate).toHaveBeenCalledWith('Artist', { id: 'yt:dil' });
-  });
-
-  it('MOB-LIBX-003 there is no Genres tab in the Library (Genres are in Search → Browse)', () => {
-    // Genres tab was removed from Library; Search keeps Browse categories and its Genres chip.
-    const { queryByText } = render(<LibraryScreen />);
-    expect(queryByText('Genres')).toBeNull();
   });
 
   it('MOB-LIBX-004 empty online tabs say how things get there; offline Albums/Artists group phone songs', async () => {

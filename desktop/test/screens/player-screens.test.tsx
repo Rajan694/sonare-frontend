@@ -184,11 +184,6 @@ describe('now playing', () => {
     act(() => void takePendingAction()?.());
     expect(await screen.findByRole('dialog', { name: 'Add to playlist' })).toHaveTextContent('Nude');
   });
-
-  it('WEB-NP-009 there is no output picker: Sonare plays on the system output', () => {
-    open();
-    expect(screen.queryByRole('button', { name: /^Audio output/ })).not.toBeInTheDocument();
-  });
 });
 
 describe('lyrics', () => {

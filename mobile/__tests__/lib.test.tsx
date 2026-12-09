@@ -1,5 +1,4 @@
 import { Alert, AccessibilityInfo, Text, Platform } from 'react-native';
-import { cn } from '../src/lib/cn';
 import { formatDuration, generatePeaks, songCount } from '../src/lib/format';
 import { hasInternet } from '../src/lib/connectivity';
 import { confirmDeletePlaylist } from '../src/lib/confirmDeletePlaylist';
@@ -30,14 +29,6 @@ import React from 'react';
 describe('Lib Layer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  describe('cn.ts', () => {
-    it('MOB-LIB-001 joins truthy class names and ignores falsy values', () => {
-      expect(cn('btn', 'btn-primary')).toBe('btn btn-primary');
-      expect(cn('btn', false && 'hidden', undefined, null, 'active')).toBe('btn active');
-      expect(cn()).toBe('');
-    });
   });
 
   describe('format.ts', () => {

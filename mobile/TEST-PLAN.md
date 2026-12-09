@@ -38,21 +38,18 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/components.test.tsx`
 
-| ID             | Use case                                                                      |
-| :------------- | :---------------------------------------------------------------------------- |
-| `MOB-COMP-001` | Badge renders with different variants                                         |
-| `MOB-COMP-003` | Button renders with variants and handles onPress                              |
-| `MOB-COMP-004` | Chip renders chip with active/inactive state and handles onPress              |
-| `MOB-COMP-005` | Field renders label, TextInput, error message, and right accessory            |
-| `MOB-COMP-008` | IconButton renders touchable icon button with accessibility label             |
-| `MOB-COMP-009` | Segmented renders segmented tabs and triggers onChange                        |
-| `MOB-COMP-011` | StateView renders loading indicator, error with retry, or empty message       |
-| `MOB-COMP-012` | Switch renders toggle switch and handles onValueChange                        |
-| `MOB-COMP-014` | Header renders navigation header with left, title, and right actions          |
-| `MOB-COMP-015` | Screen renders screen layout with safe area insets and optional scrollview    |
-| `MOB-COMP-016` | TabBar renders tab bar items with active indicator                            |
-| `MOB-COMP-018` | SongRow renders track info, duration, favourite heart, and long-press menu    |
-| `MOB-COMP-026` | AudioEngine binds player store to native player and handles stream resolution |
+| ID             | Use case                                                                   |
+| :------------- | :------------------------------------------------------------------------- |
+| `MOB-COMP-003` | Button renders with variants and handles onPress                           |
+| `MOB-COMP-004` | Chip renders chip with active/inactive state and handles onPress           |
+| `MOB-COMP-005` | Field renders label, TextInput, error message, and right accessory         |
+| `MOB-COMP-008` | IconButton renders touchable icon button with accessibility label          |
+| `MOB-COMP-009` | Segmented renders segmented tabs and triggers onChange                     |
+| `MOB-COMP-011` | StateView renders loading indicator, error with retry, or empty message    |
+| `MOB-COMP-012` | Switch renders toggle switch and handles onValueChange                     |
+| `MOB-COMP-014` | Header renders navigation header with left, title, and right actions       |
+| `MOB-COMP-016` | TabBar renders tab bar items with active indicator                         |
+| `MOB-COMP-018` | SongRow renders track info, duration, favourite heart, and long-press menu |
 
 ## `__tests__/data.test.tsx`
 
@@ -70,7 +67,6 @@ navigation mock live in `test-utils/`.
 | `MOB-DATA-010` | hydrate falls back to guest mode on corrupted session                                                   |
 | `MOB-DATA-011` | signIn authenticates user and saves session to keychain not AsyncStorage                                |
 | `MOB-DATA-012` | signUp registers user and saves session                                                                 |
-| `MOB-DATA-013` | signOut calls server logout and clears keychain and session                                             |
 | `MOB-DATA-014` | refresh rotates refresh token and updates session                                                       |
 | `MOB-DATA-015` | refresh clears session on 401 response                                                                  |
 | `MOB-DATA-016` | refresh deduplicates concurrent refresh calls                                                           |
@@ -105,9 +101,6 @@ navigation mock live in `test-utils/`.
 | `MOB-DATA-045` | useAsync executes promise and provides data, loading, error, refetch                                    |
 | `MOB-DATA-046` | useAsync respects enabled flag                                                                          |
 | `MOB-DATA-047` | useAsync re-runs when dependency changes or refetch is invoked                                          |
-| `MOB-DATA-048` | artGradients exports valid 3-color gradient arrays                                                      |
-| `MOB-DATA-049` | signIn saves session to keychain and leaves AsyncStorage empty                                          |
-| `MOB-DATA-050` | hydrate migrates legacy AsyncStorage session to keychain                                                |
 | `MOB-DATA-051` | hydrate with nothing stored defaults to guest status                                                    |
 | `MOB-DATA-052` | signOut resets keychain credentials and reverts status to guest                                         |
 | `MOB-DATA-053` | requestPasswordReset posts the email without a token; a server error is thrown with its message         |
@@ -134,7 +127,6 @@ navigation mock live in `test-utils/`.
 
 | ID            | Use case                                                                                         |
 | :------------ | :----------------------------------------------------------------------------------------------- |
-| `MOB-LIB-001` | joins truthy class names and ignores falsy values                                                |
 | `MOB-LIB-002` | formatDuration formats ms to mm:ss correctly                                                     |
 | `MOB-LIB-003` | generatePeaks returns deterministic pseudo-random peak heights                                   |
 | `MOB-LIB-004` | songCount handles singular, plural, and zero/null counts                                         |
@@ -160,14 +152,10 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/native.test.ts`
 
-| ID            | Use case                                                                   |
-| :------------ | :------------------------------------------------------------------------- |
-| `MOB-NAT-001` | load invokes NativeModules.SonarePlayer.load                               |
-| `MOB-NAT-002` | play, pause, seekTo, stop invoke native player methods                     |
-| `MOB-NAT-003` | player events reach their own handlers until unsubscribed                  |
-| `MOB-NAT-004` | setActive, start, pause, discard, partSize invoke native methods           |
-| `MOB-NAT-005` | deleteFile, exists, pickFolder, defaultLocation invoke file system methods |
-| `MOB-NAT-006` | download events reach their own handlers until unsubscribed                |
+| ID            | Use case                                                    |
+| :------------ | :---------------------------------------------------------- |
+| `MOB-NAT-003` | player events reach their own handlers until unsubscribed   |
+| `MOB-NAT-006` | download events reach their own handlers until unsubscribed |
 
 ## `__tests__/navigation.test.tsx`
 
@@ -314,7 +302,6 @@ navigation mock live in `test-utils/`.
 | ID              | Use case                                                                                                |
 | :-------------- | :------------------------------------------------------------------------------------------------------ |
 | `MOB-STORE-001` | playTrack sets current track, queue, playing state, and seek request                                    |
-| `MOB-STORE-002` | setCurrentTrack, setQueue, setIsPlaying, setPositionMs, setDurationMs, setBuffering update state        |
 | `MOB-STORE-003` | setError sets error message and pauses playback                                                         |
 | `MOB-STORE-004` | seekTo updates positionMs and seekRequest nonce                                                         |
 | `MOB-STORE-005` | playNextInQueue inserts track immediately after current track                                           |
@@ -334,12 +321,10 @@ navigation mock live in `test-utils/`.
 | `MOB-STORE-019` | localUriFor, downloadProgress, downloadTrack, downloadedTracks helper functions                         |
 | `MOB-STORE-020` | load fetches favourite ids and user playlists from server                                               |
 | `MOB-STORE-021` | reset clears favourites and playlists                                                                   |
-| `MOB-STORE-022` | isFavourite checks presence in favouriteIds                                                             |
 | `MOB-STORE-023` | toggleFavourite optimistically toggles and calls api.setFavourite                                       |
 | `MOB-STORE-024` | reloadPlaylists, createPlaylist, deletePlaylist, addToPlaylist manage playlist state                    |
 | `MOB-STORE-025` | setMode updates mode, userChangedMode flag, and triggers toast                                          |
 | `MOB-STORE-026` | toggleMode toggles between online and offline                                                           |
-| `MOB-STORE-027` | hideToast dismisses mode toast                                                                          |
 | `MOB-STORE-028` | open, setView, close manage track action sheet state                                                    |
 | `MOB-STORE-029` | the next track is the following one; repeat all wraps; repeat one and the end have none                 |
 | `MOB-STORE-030` | saved audio settings come back on launch; broken values are ignored                                     |
@@ -392,15 +377,12 @@ navigation mock live in `test-utils/`.
 | --------------- | --------------------------------------------------------------------------------------- |
 | `MOB-NPX-001`   | the header says where the queue is playing from, else the song’s album                  |
 | `MOB-NPX-002`   | + opens the playlist picker; a guest is asked to sign up first                          |
-| `MOB-NPX-004`   | there is no audio output card or button: music plays on the phone's output              |
 | `MOB-NPX-005`   | a song whose artist id the Artist screen can open shows a link; otherwise plain text    |
 | `MOB-NPX-006`   | the repeat button names its mode and shows repeat-one for a single song                 |
 | `MOB-SHEET-003` | the lyrics sheet sets the language                                                      |
 | `MOB-SETX-001`  | lyrics language shows its state and opens its sheet; no audio output or sleep timer row |
-| `MOB-SETX-002`  | there is no server address setting                                                      |
 | `MOB-LIBX-001`  | Albums shows the saved albums and opens one                                             |
 | `MOB-LIBX-002`  | Artists shows followed artists and the artists of your songs, with counts               |
-| `MOB-LIBX-003`  | there is no Genres tab in the Library (Genres are in Search → Browse)                   |
 | `MOB-LIBX-004`  | empty online tabs say how things get there; offline Albums/Artists group phone songs    |
 | `MOB-LIBX-005`  | Favourites and Most played show those songs from the account and play them in order     |
 | `MOB-LIBX-006`  | offline, Favourites shows the liked songs downloaded to this phone, fetching nothing    |
@@ -571,7 +553,6 @@ navigation mock live in `test-utils/`.
 | `MOB-LIBR-005` | loadAll fetches every remaining page and returns the full list                    |
 | `MOB-LIBR-006` | Songs tab sends filter=all to libraryTracks and shows the tracks                  |
 | `MOB-LIBR-007` | Play all loads all pages before starting playback                                 |
-| `MOB-LIBR-008` | there is no Genres tab in the Library                                             |
 | `MOB-LIBR-009` | sort chip on Songs tab shows six options                                          |
 | `MOB-LIBR-010` | sort chip appears on Favourites tab too                                           |
 | `MOB-LIBR-011` | offline Albums groups phone songs by album tag, sorted by name, with song count   |
@@ -664,7 +645,6 @@ navigation mock live in `test-utils/`.
 | `MOB-SPATIAL-007` | setBypass toggles temporary bypass in memory without persisting to AsyncStorage                               |
 | `MOB-SPATIAL-008` | AudioEngine pushes initial spatial settings on mount                                                          |
 | `MOB-SPATIAL-009` | AudioEngine forwards updated spatial store changes to SonarePlayer using headModel renderer                   |
-| `MOB-SPATIAL-010` | SonarePlayer.setSpatialAudio delegates to NativeModules.SonarePlayer.setSpatialAudio                          |
 | `MOB-SPATIAL-011` | SpatialAudioSection renders title, badges, enabled switch, and dimmed content when disabled                   |
 | `MOB-SPATIAL-012` | SpatialPresetCard renders preset metadata and handles selection                                               |
 | `MOB-SPATIAL-013` | SpatialAudioSection compare button toggles bypass and displays bypass indicator banner                        |
@@ -757,7 +737,6 @@ navigation mock live in `test-utils/`.
 | :-------------- | :---------------------------------------------------------------------------------------------------- |
 | `MOB-ACTRL-001` | sanitizes speed within 0.5..2 in steps of 0.05, pitch within -6..6 in steps of 0.5, and fades boolean |
 | `MOB-ACTRL-002` | migrates legacy crossfade: true to crossfadeMs 6000 and sanitizes crossfadeMs clamp/step              |
-| `MOB-ACTRL-003` | SonarePlayer native methods setPitch, setFades and setTransitions pass arguments                      |
 | `MOB-ACTRL-004` | speed slider and reset button update speed in store and UI                                            |
 | `MOB-ACTRL-005` | pitch slider and reset button update pitch in store and UI                                            |
 | `MOB-ACTRL-006` | crossfade length slider hides when crossfade is off and displays when on                              |

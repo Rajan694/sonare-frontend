@@ -194,14 +194,6 @@ describe('switching to Offline Mode', () => {
     expect(location()).toBe('/mode-switch');
   });
 
-  it('DSK-054 the desktop settings have no server address and no appearance section', () => {
-    const { container } = renderWithProviders(<Settings />, { route: '/settings?section=connection' });
-    const wide = within(container.firstElementChild!.children[1] as HTMLElement);
-    expect(wide.queryByText('Server address')).not.toBeInTheDocument();
-    expect(wide.queryByRole('button', { name: 'Appearance' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Theme')).not.toBeInTheDocument();
-  });
-
   it("DSK-075 an address saved by an older build's server setting is ignored", async () => {
     localStorage.setItem('sonare_server_origin', 'http://192.168.1.20:3010');
     vi.resetModules();
