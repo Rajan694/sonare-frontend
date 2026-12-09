@@ -5,7 +5,7 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
-    "lint": "eslint .",
+    "lint": "eslint . && node ../shared/i18n/check-keys.mjs",
     "pretest": "node scripts/check-test-plan.mjs",
     "test": "jest",
     "start": "react-native start",
@@ -55,6 +55,7 @@
     "@types/react": "^19.2.0",
     "eslint": "^8.19.0",
     "eslint-config-prettier": "^9.1.2",
+    "eslint-plugin-i18next": "6.1.5",
     "jest": "^30.5.2",
     "prettier": "^3.9.9",
     "react-test-renderer": "^19.2.3",

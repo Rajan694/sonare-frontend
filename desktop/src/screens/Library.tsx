@@ -681,6 +681,7 @@ const Library = () => {
               <span className="text-right">#</span>
             )}
             <span />
+            {/* eslint-disable i18next/no-literal-string -- headerCell's first argument is the sort key */}
             {headerCell('title', t('library:table.title'))}
             <span className="hidden @[720px]:inline">{headerCell('album', t('library:table.album'))}</span>
             <span>{t('library:table.source')}</span>
@@ -688,6 +689,7 @@ const Library = () => {
             <span className="text-right flex items-center justify-end">
               {headerCell('durationMs', <Icon name="clock" size={13} />, 'justify-end')}
             </span>
+            {/* eslint-enable i18next/no-literal-string */}
             <span />
           </SongTableHeader>
         )}
@@ -737,6 +739,7 @@ const Library = () => {
                 />
               ) : (
                 <div className="flex gap-4 flex-wrap">
+                  {/* eslint-disable-next-line i18next/no-literal-string -- the field to group by */}
                   {groupLocal(activeTab === 'Albums' ? 'album' : 'artist').map(([name, group], i) => (
                     <Card
                       key={name}
@@ -908,7 +911,7 @@ const Library = () => {
             aria-label={t('library:action.selectionActions')}
           >
             <span className="text-body-s font-semibold text-t1 whitespace-nowrap pl-[8px] pr-[4px] flex-none">
-              {selectedIds.size} selected
+              {t('library:selection.count', { count: selectedIds.size })}
             </span>
             <div className="h-[16px] w-[1px] bg-ln flex-none" />
             <Button

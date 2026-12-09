@@ -252,9 +252,7 @@ const AddToPlaylistBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'ad
               <Artwork src={p.thumbnail} alt="" variant={`a${(i % 12) + 1}` as 'a1'} size={36} radius="xs" />
               <span className="flex flex-col min-w-0 grow">
                 <span className="text-label-l text-t1 truncate">{p.name}</span>
-                <span className="text-label-s text-t3">
-                  {p.trackCount ?? 0} {p.trackCount === 1 ? 'song' : 'songs'}
-                </span>
+                <span className="text-label-s text-t3">{t('count.songs', { count: p.trackCount ?? 0 })}</span>
               </span>
               <Icon name="plus" size={16} className="text-t3 flex-none" />
             </button>

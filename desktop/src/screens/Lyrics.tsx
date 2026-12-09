@@ -17,13 +17,26 @@ import Icon from '../components/ui/Icon';
 import { Switch } from '../components/ui/Switch';
 import { EmptyState } from '../components/ui/EmptyState';
 import { cn } from '../lib/cn';
-import i18n from '../i18n';
+import i18n, { formatLocale } from '../i18n';
 import { formatDuration } from '../lib/format';
 
 const OFFSET_STEP_MS = 250;
 /** Earlier / Later move the lyrics at once; the new offset is saved this long after the last tap. */
 const OFFSET_SAVE_DELAY_MS = 600;
 const AUTOSCROLL_KEY = 'sonare_lyrics_autoscroll';
+
+/** The sync offset with the language's own seconds unit: "+1.5s" in English, "+1.5 से" in Hindi. */
+const offsetText = (offsetMs: number): string => {
+  const sign = offsetMs > 0 ? '+' : offsetMs < 0 ? '−' : '';
+  const seconds = new Intl.NumberFormat(formatLocale(), {
+    style: 'unit',
+    unit: 'second',
+    unitDisplay: 'narrow',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(Math.abs(offsetMs) / 1000);
+  return sign + seconds;
+};
 
 // Named only when the listener can act on it (their own files); catalog lyrics need no source name.
 const providerName = (provider: string): string | undefined =>
@@ -252,10 +265,7 @@ const Lyrics = () => {
               <div className="flex items-center justify-between gap-2 h-8.5 pl-3.5 pr-1 rounded-full border border-ln2 bg-s1/60">
                 <span className="text-label-s font-semibold text-t1 flex items-center gap-1.5">
                   <span>{t('lyrics.offset')}</span>
-                  <span className="text-mono-s text-t3">
-                    {offsetMs > 0 ? '+' : offsetMs < 0 ? '−' : ''}
-                    {(Math.abs(offsetMs) / 1000).toFixed(1)}s
-                  </span>
+                  <span className="text-mono-s text-t3">{offsetText(offsetMs)}</span>
                 </span>
                 <span className="flex items-center gap-0.5">
                   <IconButton
@@ -317,8 +327,7 @@ const Lyrics = () => {
                   <span className="chip chip-sm text-t3 flex-none shrink-0 h-8 whitespace-nowrap inline-flex items-center">
                     <Icon name="clock" size={13} />
                     <span>
-                      {t('lyrics.offset')} {offsetMs > 0 ? '+' : offsetMs < 0 ? '−' : ''}
-                      {(Math.abs(offsetMs) / 1000).toFixed(1)}s
+                      {t('lyrics.offset')} {offsetText(offsetMs)}
                     </span>
                   </span>
                 )}

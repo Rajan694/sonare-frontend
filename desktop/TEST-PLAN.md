@@ -1432,6 +1432,20 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-I18N-ERR-004` | a request that never got an answer says the server is unreachable                     |
 | `WEB-I18N-ERR-005` | the app's own English messages give way to the fallback in other languages            |
 
+## `test/unit/i18n-check-keys.test.ts`
+
+| ID                  | Use case                                                                                                                       |
+| :------------------ | :----------------------------------------------------------------------------------------------------------------------------- |
+| `WEB-I18N-KEYS-001` | the real catalogs pass every check: no missing, extra, empty or unused keys                                                    |
+| `WEB-I18N-KEYS-002` | a key a language lacks, a key English does not have, and a missing file are reported                                           |
+| `WEB-I18N-KEYS-003` | plural keys need each form the language's rules use (Spanish `_many`), and no others (Hindi `_few`)                            |
+| `WEB-I18N-KEYS-004` | an empty or blank value is reported, in English too, since i18next would show the key                                          |
+| `WEB-I18N-KEYS-005` | placeholders and `<tag>`s must match English; a plural form may leave out `{{count}}`                                          |
+| `WEB-I18N-KEYS-006` | an English key no source uses is reported; literals, template heads, plural bases and `$t()` count as use                      |
+| `WEB-I18N-KEYS-007` | the source scan reads strings inside template expressions and skips comments and regular expressions                           |
+| `WEB-I18N-LINT-001` | the lint rule reports JSX text, text in JSX expressions and shown props, and passes handlers, classes, symbols and brand names |
+| `WEB-I18N-LINT-002` | the landing site and the admin panel, which stay English, are not linted for literal text                                      |
+
 ## `test/unit/i18n-pseudo.test.ts`
 
 | ID                    | Use case                                                                                                    |

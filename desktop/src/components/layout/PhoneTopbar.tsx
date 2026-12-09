@@ -141,7 +141,7 @@ const HomeHeader = () => {
 const PhoneTopbar = () => {
   const { pathname } = useLocation();
   const { mode } = useModeStore();
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['common', 'search']);
 
   if (pathname === '/home') return <HomeHeader />;
 
@@ -152,7 +152,7 @@ const PhoneTopbar = () => {
           <div className="flex items-center gap-1 min-w-0">
             <BackButton />
             <span className="text-title-l text-t1 font-semibold truncate">
-              {mode === 'offline' ? 'Search device' : 'Search'}
+              {mode === 'offline' ? t('search:deviceTitle') : t('search:pageTitle')}
             </span>
           </div>
           <ModeChip />

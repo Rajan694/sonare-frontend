@@ -49,12 +49,12 @@ const CHIPS: { id: ChipFilter }[] = [
   { id: 'playlists' },
 ];
 
-const SeeAll = ({ label, onClick }: { label: SearchType; onClick: () => void }) => {
+const SeeAll = ({ type, onClick }: { type: SearchType; onClick: () => void }) => {
   const { t } = useTranslation(['common', 'search']);
   return (
     <button
       className="text-label-l text-t3 bg-transparent border-0 cursor-pointer hover:text-t1 inline-flex items-center gap-1"
-      aria-label={t(`search:seeAll.${label}`)}
+      aria-label={t(`search:seeAll.${type}`)}
       onClick={onClick}
     >
       <span>{t('actions.seeAll')}</span>
@@ -574,7 +574,7 @@ const Search = () => {
                                 <span className="text-overline text-t3 uppercase font-semibold">
                                   {t('chips.songs')}
                                 </span>
-                                <SeeAll label="songs" onClick={() => seeAll('songs')} />
+                                <SeeAll type="songs" onClick={() => seeAll('songs')} />
                               </div>
                               <div className="flex flex-col gap-0.5">
                                 {combinedTracks.slice(0, 4).map((track, i) => (
@@ -598,7 +598,7 @@ const Search = () => {
                         <div className="flex flex-col gap-3">
                           <div className="flex items-baseline justify-between">
                             <span className="text-overline text-t3 uppercase font-semibold">{t('chips.artists')}</span>
-                            <SeeAll label="artists" onClick={() => seeAll('artists')} />
+                            <SeeAll type="artists" onClick={() => seeAll('artists')} />
                           </div>
                           <div className="flex items-center gap-6 overflow-x-auto pb-2">
                             {artistHits.map((artist, i) => (
@@ -626,7 +626,7 @@ const Search = () => {
                         <div className="flex flex-col gap-3">
                           <div className="flex items-baseline justify-between">
                             <span className="text-overline text-t3 uppercase font-semibold">{t('chips.albums')}</span>
-                            <SeeAll label="albums" onClick={() => seeAll('albums')} />
+                            <SeeAll type="albums" onClick={() => seeAll('albums')} />
                           </div>
                           <div className="flex gap-4 flex-wrap">
                             {albumHits.map((album, i) => (
@@ -650,7 +650,7 @@ const Search = () => {
                             <span className="text-overline text-t3 uppercase font-semibold">
                               {t('chips.playlists')}
                             </span>
-                            <SeeAll label="playlists" onClick={() => seeAll('playlists')} />
+                            <SeeAll type="playlists" onClick={() => seeAll('playlists')} />
                           </div>
                           <div className="flex gap-4 flex-wrap">
                             {playlistHits.map((pl, i) => (

@@ -29,6 +29,9 @@ const COLOR = { played: { online: '#00E28A', offline: '#FFC24D' }, playhead: '#F
 
 type BarState = 'played' | 'playhead' | 'rest';
 
+const barState = (i: number, activeIndex: number): BarState =>
+  i < activeIndex ? 'played' : i === activeIndex ? 'playhead' : 'rest';
+
 /** One bar; memoised, so a position tick only redraws the one or two bars that change colour. */
 const Bar = React.memo(
   ({ height, state, color, dim }: { height: number; state: BarState; color: string; dim: boolean }) => (
@@ -74,7 +77,7 @@ export const Waveform = ({ trackId, progress, mode, peaks, real, onSeek, size = 
         pointerEvents="none"
       >
         {heights.map((height, i) => {
-          const state: BarState = i < activeIndex ? 'played' : i === activeIndex ? 'playhead' : 'rest';
+          const state = barState(i, activeIndex);
           const color = state === 'played' ? COLOR.played[mode] : state === 'playhead' ? COLOR.playhead : COLOR.rest;
           return <Bar key={i} height={height} state={state} color={color} dim={dimmable && !real![i]} />;
         })}
