@@ -34,9 +34,11 @@ describe('i18n plumbing and format helpers', () => {
   });
 
   it('WEB-I18N-003 missing keys in Hindi fall back to English text', async () => {
+    // A key only English has yet, the way a new string looks before it is translated.
+    i18n.addResource('en', 'common', 'testOnlyInEnglish', 'Only in English');
     await i18n.changeLanguage('hi');
-    expect(i18n.t('settings:language.section')).toBe('Language');
-    expect(i18n.t('errors:generic')).toBe('Something went wrong. Try again in a moment.');
+    expect(i18n.t('common:testOnlyInEnglish')).toBe('Only in English');
+    expect(i18n.t('settings:language.section')).toBe('भाषा');
   });
 
   it('WEB-I18N-004 account copy from loadSettings with language: "hi" switches the app', async () => {

@@ -1,1 +1,204 @@
-{}
+{
+  "actions": {
+    "addToQueue": "क़तार में जोड़ें",
+    "back": "वापस",
+    "cancel": "रद्द करें",
+    "clear": "साफ़ करें",
+    "close": "बंद करें",
+    "delete": "मिटाएँ",
+    "dismiss": "हटाएँ",
+    "download": "डाउनलोड करें",
+    "forward": "आगे",
+    "install": "इंस्टॉल करें",
+    "later": "बाद में",
+    "loadMore": "और लोड करें",
+    "next": "अगला",
+    "notNow": "अभी नहीं",
+    "ok": "ठीक है",
+    "play": "चलाएँ",
+    "playNext": "इसके बाद चलाएँ",
+    "remove": "हटाएँ",
+    "rename": "नाम बदलें",
+    "retry": "फिर कोशिश करें",
+    "save": "सेव करें",
+    "search": "खोजें",
+    "seeAll": "सभी देखें",
+    "shuffle": "शफ़ल करें",
+    "signIn": "साइन इन करें",
+    "signOut": "साइन आउट करें",
+    "startOver": "फिर से शुरू करें",
+    "tryAgain": "फिर कोशिश करें",
+    "unmute": "आवाज़ चालू करें",
+    "undo": "पहले जैसा करें",
+    "searchThisDevice": "इस डिवाइस में खोजें",
+    "pause": "रोकें",
+    "loadMoreRetry": "और लोड नहीं हो सका · फिर कोशिश करें",
+    "goBack": "वापस जाएँ"
+  },
+  "banner": {
+    "needsInternet": "गानों, खोज और बोल के लिए इंटरनेट चाहिए। दोबारा कनेक्ट होते ही Sonare वहीं से चलता रहेगा।",
+    "switchToOffline": "ऑफ़लाइन पर जाएँ",
+    "youreOffline": "आप ऑफ़लाइन हैं"
+  },
+  "connection": {
+    "listeningWithoutAccount": "बिना खाते के सुन रहे हैं",
+    "musicOnDevice": "इस डिवाइस का संगीत अब भी चलता है",
+    "musicOnDeviceOnly": "सिर्फ़ इस डिवाइस का संगीत",
+    "noInternet": "इंटरनेट नहीं",
+    "noInternetGuest": "इंटरनेट नहीं · मेहमान",
+    "offlineMode": "ऑफ़लाइन मोड",
+    "online": "ऑनलाइन",
+    "onlineGuest": "ऑनलाइन · मेहमान",
+    "playsWaiting_one": "{{count, number}} प्ले सिंक होने का इंतज़ार कर रहा है",
+    "playsWaiting_other": "{{count, number}} प्ले सिंक होने का इंतज़ार कर रहे हैं",
+    "playlistsNo": "कोई प्लेलिस्ट नहीं बनाई गई",
+    "songsNeedInternet": "गाने चलाने के लिए इंटरनेट चाहिए",
+    "songsOnDevice_one": "इस डिवाइस पर रखा {{count, number}} गाना अब भी चल सकता है।",
+    "songsOnDevice_other": "इस डिवाइस पर रखे {{count, number}} गाने अब भी चल सकते हैं।",
+    "noInternetTip": "इंटरनेट कनेक्शन नहीं है",
+    "onlineGuestTip": "ऑनलाइन · मेहमान",
+    "offlineModeTip": "ऑफ़लाइन मोड · इस डिवाइस का संगीत",
+    "tipSyncing": "ऑनलाइन · सिंक हो रहा है",
+    "tipSyncPending": "ऑनलाइन · सिंक बाकी है",
+    "tipSynced": "ऑनलाइन · सिंक हो गया",
+    "statusSyncing": "ऑनलाइन · सिंक हो रहा है",
+    "statusSyncPending": "ऑनलाइन · सिंक बाकी है",
+    "statusSynced": "ऑनलाइन · सिंक हो गया",
+    "connected": "कनेक्ट है",
+    "chipOffline": "ऑफ़लाइन",
+    "songsCanPlayOffline": "इस डिवाइस पर रखे गाने ऑफ़लाइन मोड में भी चल सकते हैं।"
+  },
+  "count": {
+    "albums_one": "{{count, number}} एल्बम",
+    "albums_other": "{{count, number}} एल्बम",
+    "downloads_one": "{{count, number}} डाउनलोड",
+    "downloads_other": "{{count, number}} डाउनलोड",
+    "playlists_one": "{{count, number}} प्लेलिस्ट",
+    "playlists_other": "{{count, number}} प्लेलिस्ट",
+    "plays_one": "{{count, number}} प्ले",
+    "plays_other": "{{count, number}} प्ले",
+    "results_one": "{{count, number}} नतीजा",
+    "results_other": "{{count, number}} नतीजे",
+    "songs_one": "{{count, number}} गाना",
+    "songs_other": "{{count, number}} गाने"
+  },
+  "dialog": {
+    "addToPlaylist": "प्लेलिस्ट में जोड़ें",
+    "changes": "बदलाव",
+    "create": "बनाएँ",
+    "done": "हो गया",
+    "loadingPlaylists": "प्लेलिस्ट लोड हो रही हैं…",
+    "newPlaylistName": "नई प्लेलिस्ट का नाम",
+    "noNotes": "इस रिलीज़ के साथ कोई नोट्स नहीं हैं।",
+    "noPlaylistsYet": "अभी कोई प्लेलिस्ट नहीं — ऊपर एक नाम लिखें।"
+  },
+  "nav": {
+    "albums": "एल्बम",
+    "artists": "कलाकार",
+    "downloads": "डाउनलोड",
+    "home": "होम",
+    "library": "लाइब्रेरी",
+    "likedSongs": "पसंद किए गाने",
+    "likedSongsSub": "आपके पसंदीदा",
+    "main": "मुख्य",
+    "mostPlayed": "सबसे ज़्यादा सुने गए",
+    "mostPlayedSub": "आपके टॉप ट्रैक",
+    "newPlaylist": "नई प्लेलिस्ट",
+    "playlists": "प्लेलिस्ट",
+    "search": "खोजें",
+    "songs": "गाने",
+    "musicFolders": "म्यूज़िक फ़ोल्डर",
+    "downloading_one": "{{count, number}} डाउनलोड हो रहा है",
+    "downloading_other": "{{count, number}} डाउनलोड हो रहे हैं"
+  },
+  "search": {
+    "placeholder": "गाने, एल्बम, कलाकार खोजें"
+  },
+  "mode": {
+    "offline": "ऑफ़लाइन",
+    "online": "ऑनलाइन"
+  },
+  "shell": {
+    "library": "लाइब्रेरी",
+    "settings": "सेटिंग",
+    "audio": "ऑडियो",
+    "album": "एल्बम",
+    "artist": "कलाकार",
+    "playlist": "प्लेलिस्ट",
+    "expandSidebar": "साइडबार फैलाएँ",
+    "collapseSidebar": "साइडबार छोटा करें",
+    "profileTip": "{{name}} · {{label}}",
+    "playlistKindCount": "{{kind}} · {{tracks}}"
+  },
+  "source": {
+    "onThisDevice": "इस डिवाइस पर",
+    "savedFromYoutube": "YouTube से सेव किया गया"
+  },
+  "status": {
+    "loading": "लोड हो रहा है…"
+  },
+  "toast": {
+    "addedToQueue": "क़तार में जोड़ा गया",
+    "alreadyInQueue": "पहले से क़तार में है",
+    "closeMessage": "संदेश बंद करें",
+    "alreadyPlaying": "पहले से चल रहा है",
+    "backOnline": "फिर से ऑनलाइन",
+    "backOnlineDesc": "आपका कनेक्शन वापस आ गया, इसलिए Sonare फिर से ऑनलाइन है",
+    "connected": "Sonare ऑनलाइन से कनेक्ट हो गया",
+    "muted": "Sonare की आवाज़ बंद है",
+    "mutedDesc": "गाना चल रहा है, पर कुछ सुनाई नहीं देगा",
+    "noDownloadedSongs": "क़तार में कोई डाउनलोड किया गाना नहीं बचा",
+    "noDownloadedSongsDesc": "बाकी गानों के लिए इंटरनेट चाहिए",
+    "noInternet": "इंटरनेट कनेक्शन नहीं है",
+    "noInternetDesc": "ऑफ़लाइन मोड पर आ गए - इस डिवाइस का संगीत दिखाया जा रहा है",
+    "playingNext": "इसके बाद चलेगा",
+    "queueCleared": "क़तार साफ़ कर दी गई",
+    "queueReplaced": "आपकी क़तार बदल दी गई",
+    "resumingFrom": "{{duration}} से फिर चल रहा है",
+    "resumingFromDesc": "जहाँ आपने पिछली बार छोड़ा था",
+    "showingMusicOnDevice": "इस डिवाइस का संगीत दिखाया जा रहा है",
+    "switchedToOffline": "ऑफ़लाइन मोड पर आ गए",
+    "songsRemoved_one": "{{count, number}} गाना हटाया गया",
+    "songsRemoved_other": "{{count, number}} गाने हटाए गए",
+    "playingFrom": "{{name}} चल रहा है",
+    "playingShuffled": "शफ़ल किए गाने चल रहे हैं",
+    "connectionReturned": "आपका कनेक्शन वापस आ गया",
+    "switchedToOnline": "ऑनलाइन मोड पर आ गए",
+    "serverContentHidden": "सर्वर का कॉन्टेंट छिपा दिया गया। इस डिवाइस से प्लेबैक जारी है।",
+    "serverContentRestored": "सर्वर का कॉन्टेंट वापस आ गया। प्लेबैक जारी है।"
+  },
+  "tray": {
+    "nothingPlaying": "कुछ नहीं चल रहा",
+    "next": "अगला",
+    "pause": "रोकें",
+    "play": "चलाएँ",
+    "previous": "पिछला",
+    "quit": "बंद करें"
+  },
+  "update": {
+    "profileAndSettings": "प्रोफ़ाइल और सेटिंग"
+  },
+  "wake": {
+    "desc": "कुछ देर बंद रहने के बाद इसे शुरू होने में एक मिनट तक लगता है।",
+    "title": "Sonare सर्वर को जगाया जा रहा है"
+  },
+  "card": {
+    "play": "{{title}} चलाएँ",
+    "pause": "{{title}} रोकें",
+    "moreOptionsFor": "{{title}} के और विकल्प",
+    "moreOptions": "और विकल्प"
+  },
+  "playlistKind": {
+    "local": "लोकल",
+    "synced": "सिंक की गई",
+    "online": "ऑनलाइन"
+  },
+  "duration": {
+    "underMinute": "एक मिनट से कम",
+    "minutes_one": "{{count, number}} मिनट",
+    "minutes_other": "{{count, number}} मिनट",
+    "hours_one": "{{count, number}} घंटा",
+    "hours_other": "{{count, number}} घंटे",
+    "hoursMinutes": "{{hours, number}} घंटे {{minutes, number}} मिनट"
+  }
+}

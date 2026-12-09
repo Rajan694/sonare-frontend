@@ -80,7 +80,7 @@ const groupByArtist = (tracks: Track[]): OfflineArtist[] => {
 export const LibraryScreen = () => {
   const grid = useGrid(150, 12);
   const artistGrid = useGrid(96, 8);
-  const { t } = useTranslation(['library', 'common']);
+  const { t } = useTranslation(['library', 'common', 'player']);
 
   const navigation = useNavigation<any>();
   const setMode = useModeStore((state) => state.setMode);
@@ -225,7 +225,7 @@ export const LibraryScreen = () => {
                       className="p-1 mb-3"
                       style={grid.cell}
                       accessibilityRole="button"
-                      accessibilityLabel={`${item.title} by ${item.artist}`}
+                      accessibilityLabel={t('player:queuePanel.trackBy', { title: item.title, artist: item.artist })}
                     >
                       <Artwork uri={artworkUrl(item, 300)} size={160} className="rounded-xl" />
                       <Text className="text-tm font-medium mt-2 text-t1" numberOfLines={1}>
@@ -281,7 +281,7 @@ export const LibraryScreen = () => {
                   className="p-1 mb-3"
                   style={grid.cell}
                   accessibilityRole="button"
-                  accessibilityLabel={`${item.title} by ${item.artist}`}
+                  accessibilityLabel={t('player:queuePanel.trackBy', { title: item.title, artist: item.artist })}
                 >
                   <Artwork uri={artworkUrl(item, 300)} size={160} className="rounded-xl" />
                   <Text className="text-tm font-medium mt-2 text-t1" numberOfLines={1}>

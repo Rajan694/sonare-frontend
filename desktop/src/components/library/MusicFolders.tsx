@@ -25,7 +25,10 @@ const scannedAgo = (ts: number, t: LibT) => {
 
 export const MusicFolders = () => {
   const { t } = useTranslation(['library', 'common']);
-  const { folders, ready, scanning } = useLocalLibrary();
+  const local = useLocalLibrary();
+  const { ready, scanning } = local;
+  // The downloads folder's saved name is English; it reads in the app language.
+  const folders = local.folders.map((f) => (f.id === 'downloads' ? { ...f, name: t('folder.sonareDownloads') } : f));
   const [busy, setBusy] = useState(false);
 
   const run = async (label: string, fn: () => Promise<unknown>) => {

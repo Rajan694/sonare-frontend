@@ -150,6 +150,7 @@ navigation mock live in `test-utils/`.
 | `MOB-LIB-014` | installErrorReporting reports uncaught errors and unhandled rejections, then hands them on       |
 | `MOB-LIB-044` | without Hermes promise tracking, uncaught errors are still reported                              |
 | `MOB-LIB-045` | names a saved queue one past the highest "Queue N"; other names are ignored                      |
+| `MOB-LIB-050` | a translated name counts only names in that language, wherever the number sits                   |
 | `MOB-LIB-046` | playShuffled turns shuffle on, keeps every song and starts from one of them                      |
 | `MOB-LIB-047` | matches title, artist and album ignoring case and accents, and needs every word                  |
 | `MOB-LIB-049` | groups the matches by artist and by album, keeping the order they came in                        |
@@ -266,6 +267,7 @@ navigation mock live in `test-utils/`.
 | `MOB-Q-009`      | 10 or more upcoming songs all render in the queue list                                             |
 | `MOB-Q-010`      | clearing the queue or removing a song can be undone                                                |
 | `MOB-Q-011`      | songs Autoplay added are labelled, with a switch to turn Autoplay off                              |
+| `MOB-Q-012`      | in Hindi the saved queue is named "क़तार N"; English "Queue N" names are not counted               |
 | `MOB-LYR-001`    | highlights the line being sung and taps jump to a line                                             |
 | `MOB-LYR-002`    | the offset shifts which line is current and where taps land                                        |
 | `MOB-LYR-003`    | plain text view shows the words without timing                                                     |
@@ -855,6 +857,12 @@ navigation mock live in `test-utils/`.
 | `MOB-I18N-ERR-003` | a server code and an app code read in the app language, with their values filled in       |
 | `MOB-I18N-ERR-004` | a request that never got an answer says the server is unreachable                         |
 | `MOB-I18N-ERR-005` | the app's own English gives way to the fallback; a list's error reads in the app language |
+
+## `__tests__/i18n-pseudo.test.ts`
+
+| ID                    | Use case                                                                                    |
+| :-------------------- | :------------------------------------------------------------------------------------------ |
+| `MOB-I18N-PSEUDO-001` | the dev menu toggle shows the pseudo-locale in place of the chosen language, then goes back |
 
 ## `__tests__/i18n-screens.test.tsx`
 

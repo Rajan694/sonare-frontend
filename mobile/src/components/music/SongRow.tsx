@@ -55,7 +55,7 @@ export const SongRow = ({
   onToggleSelect,
   showPlayCount = false,
 }: SongRowProps) => {
-  const { t } = useTranslation(['library', 'common']);
+  const { t } = useTranslation(['library', 'common', 'player']);
   const favourite = useLibraryStore((s) => !!s.favouriteIds[track.id]);
   // Only the active row cares, so the others never re-render on play/pause.
   const playing = usePlayerStore((s) => isActive && s.isPlaying);
@@ -88,7 +88,7 @@ export const SongRow = ({
         onLongPress={inSelectionMode ? onToggleSelect : () => useTrackMenuStore.getState().open(track, { extraAction })}
         accessibilityRole={inSelectionMode ? 'checkbox' : 'button'}
         accessibilityState={inSelectionMode ? { checked: !!selected } : undefined}
-        accessibilityLabel={`${track.title} by ${track.artist}`}
+        accessibilityLabel={t('player:queuePanel.trackBy', { title: track.title, artist: track.artist })}
         accessibilityHint={inSelectionMode ? undefined : t('row.longPressHint')}
         className={cn(
           'flex-row items-center px-2.5 py-2 rounded-md',

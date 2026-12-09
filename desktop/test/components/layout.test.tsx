@@ -13,6 +13,7 @@ import Topbar from '../../src/components/layout/Topbar';
 import AppShell from '../../src/components/layout/AppShell';
 import { usePlayerShortcuts } from '../../src/components/layout/usePlayerShortcuts';
 import { useToasts } from '../../src/store/toasts';
+import i18n from '../../src/i18n';
 import { bindAccountGateNavigator } from '../../src/api/accountGate';
 import { clearSession, setSession } from '../../src/api/auth';
 import { requestSync } from '../../src/api/sync';
@@ -570,6 +571,33 @@ describe('queue panel', () => {
     expect(added).toMatchObject({ trackIds: queue.map((t) => t.id) });
     expect(onClose).toHaveBeenCalled();
     expect(screen.getByText('Playlist saved')).toBeInTheDocument();
+  });
+
+  it('WEB-LAYOUT-046 in Hindi the saved queue is named "क़तार N"; English "Queue N" names are not counted', async () => {
+    setSession('a', 'r', testUser);
+    let created: unknown;
+    server.use(
+      http.get(`${API}/me/playlists`, () =>
+        HttpResponse.json({
+          items: [makePlaylist({ name: 'Queue 6' }), makePlaylist({ name: 'क़तार 2' })],
+          meta: { total: 2 },
+        }),
+      ),
+      http.post(`${API}/me/playlists`, async ({ request }) => {
+        created = await request.json();
+        return HttpResponse.json(makePlaylist({ id: 'sonare:hi', name: 'क़तार 3' }));
+      }),
+      http.post(`${API}/me/playlists/:id/tracks`, () => HttpResponse.json({ ok: true })),
+    );
+    await act(() => i18n.changeLanguage('hi'));
+    try {
+      const { user, location } = panel();
+      await user.click(screen.getByRole('button', { name: 'प्लेलिस्ट के रूप में सेव करें' }));
+      await waitFor(() => expect(location()).toBe('/playlist/sonare:hi'));
+      expect(created).toMatchObject({ name: 'क़तार 3' });
+    } finally {
+      await act(() => i18n.changeLanguage('en'));
+    }
   });
 
   it('WEB-LAYOUT-024 a guest is asked to sign in first; an empty queue cannot be saved', async () => {

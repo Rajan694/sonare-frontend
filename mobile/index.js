@@ -4,8 +4,8 @@
 
 import './src/youtube/polyfills';
 import './src/lib/intlPolyfills';
-import './src/i18n';
-import { AppRegistry, LogBox } from 'react-native';
+import { togglePseudoLocale } from './src/i18n';
+import { AppRegistry, DevSettings, LogBox } from 'react-native';
 import App from './App';
 import { name as appName } from './app.json';
 import { installErrorReporting } from './src/lib/errorReporting';
@@ -24,5 +24,8 @@ LogBox.ignoreLogs([
   'ImageBackground is deprecated',
   '[Reanimated] Dependencies should only be used on the web',
 ]);
+
+// Dev builds: the dev menu turns the pseudo-locale on and off, to find text that skipped i18n.
+if (__DEV__) DevSettings.addMenuItem('Pseudo-locale on/off', togglePseudoLocale);
 
 AppRegistry.registerComponent(appName, () => App);

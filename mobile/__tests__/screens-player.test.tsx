@@ -24,6 +24,7 @@ import { useTrackMenuStore } from '../src/store/trackMenu';
 import { useLyricsAvailabilityStore } from '../src/store/lyricsAvailability';
 import { useDevicePrefsStore } from '../src/store/devicePrefs';
 import { navigationRef } from '../src/data/accountGate';
+import i18n from '../src/i18n';
 import { alice, makeDownload, makePlaylist, makeTrack, nav, route, answerAccountPrompt } from '../test-utils';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
@@ -310,6 +311,27 @@ describe('Queue', () => {
     fireEvent.press(getByText('Save as playlist'));
     expect(await findByText(/Saved as "Queue 5"/)).toBeTruthy();
     expect(create).toHaveBeenCalledWith('Queue 5');
+  });
+
+  it('MOB-Q-012 in Hindi the saved queue is named "क़तार N"; English "Queue N" names are not counted', async () => {
+    signIn();
+    useLibraryStore.setState({
+      playlists: [makePlaylist({ name: 'Queue 4' }), makePlaylist({ name: 'क़तार 1' })],
+    });
+    const create = jest
+      .spyOn(useLibraryStore.getState(), 'createPlaylist')
+      .mockResolvedValue(makePlaylist({ id: 'sonare:q3', name: 'क़तार 2' }));
+    jest.spyOn(useLibraryStore.getState(), 'reloadPlaylists').mockResolvedValue();
+    jest.spyOn(api, 'addToPlaylist').mockResolvedValue({ ok: true } as never);
+    await act(() => i18n.changeLanguage('hi'));
+    try {
+      const { getByText, findByText } = render(<QueueScreen />);
+      fireEvent.press(getByText('प्लेलिस्ट के रूप में सेव करें'));
+      expect(await findByText(/"क़तार 2" नाम से सेव किया गया/)).toBeTruthy();
+      expect(create).toHaveBeenCalledWith('क़तार 2');
+    } finally {
+      await act(() => i18n.changeLanguage('en'));
+    }
   });
 
   it('MOB-Q-005 a failed save says why; shuffle and repeat work from here', async () => {

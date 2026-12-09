@@ -376,6 +376,17 @@ describe('Lib Layer', () => {
       expect(nextQueuePlaylistName(['Queue 009'])).toBe('Queue 10');
       expect(nextQueuePlaylistName(['Queue', 'Queue one', 'Queue 2 mix'])).toBe('Queue 1');
     });
+
+    it('MOB-LIB-050 a translated name counts only names in that language, wherever the number sits', () => {
+      const hindi = (n: string) => `क़तार ${n}`;
+      expect(nextQueuePlaylistName(['Queue 7', 'क़तार 2'], hindi)).toBe('क़तार 3');
+      expect(nextQueuePlaylistName(['Queue 7'], hindi)).toBe('क़तार 1');
+      // A language that puts the number first, with characters a pattern would read as special.
+      const numberFirst = (n: string) => `(${n}.) Warteschlange`;
+      expect(nextQueuePlaylistName(['(4.) Warteschlange', '(x.) Warteschlange'], numberFirst)).toBe(
+        '(5.) Warteschlange',
+      );
+    });
   });
 
   describe('playShuffled.ts', () => {

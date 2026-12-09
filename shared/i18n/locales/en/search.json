@@ -84,7 +84,11 @@
     "sad": "Sad",
     "lofi": "Lo-fi",
     "workout": "Workout",
-    "ghazal": "Ghazal"
+    "ghazal": "Ghazal",
+    "indie": "Indie",
+    "hip-hop": "Hip-hop",
+    "english-pop": "English pop",
+    "classical": "Classical"
   },
   "deviceTitle": "Search device",
   "placeholderOnline": "Search all music",

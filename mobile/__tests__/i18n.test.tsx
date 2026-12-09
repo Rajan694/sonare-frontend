@@ -40,11 +40,13 @@ describe('Mobile i18n plumbing', () => {
   });
 
   it('MOB-I18N-003 missing hi key falls back to English', () => {
+    // A key only English has yet, the way a new string looks before it is translated.
+    i18n.addResource('en', 'common', 'testOnlyInEnglish', 'Only in English');
     useSettingsStore.getState().update({ language: 'hi' });
     expect(i18n.language).toBe('hi');
-    // hi has no translation for settings:language.label; it falls back to en
-    expect(i18n.t('settings:language.label')).toBe('App language');
-    expect(i18n.t('errors:generic')).toBe('Something went wrong. Try again in a moment.');
+    // Not a typed key, so t is called as a plain function.
+    expect((i18n.t as (key: string) => string)('common:testOnlyInEnglish')).toBe('Only in English');
+    expect(i18n.t('settings:language.label')).toBe('ऐप की भाषा');
   });
 
   it("MOB-I18N-004 the account copy with language: 'hi' switches the app", async () => {

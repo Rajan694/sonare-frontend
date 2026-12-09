@@ -3,22 +3,47 @@ import { initReactI18next } from 'react-i18next';
 import { I18N_OPTIONS, resources } from '../../shared/i18n/resources';
 import { errorText as translateError, type Translator } from '../../shared/i18n/errorText';
 import { DEFAULT_LANGUAGE, isLanguageCode, type LanguageCode } from '../../shared/i18n/languages';
+import { PSEUDO_LANGUAGE, pseudoResources } from '../../shared/i18n/pseudo';
 
 // Starts in English; storage/settings.ts switches to the saved language as it loads and on every
 // change. This module imports nothing of the app's, so any module can import it without a cycle
 // (settings → api → … → neutralino → i18n).
 void i18n.use(initReactI18next).init({
   ...I18N_OPTIONS,
-  resources,
+  // Dev builds also carry the pseudo-locale (see setPseudoLocale).
+  supportedLngs: import.meta.env.DEV ? [...I18N_OPTIONS.supportedLngs, PSEUDO_LANGUAGE] : I18N_OPTIONS.supportedLngs,
+  resources: import.meta.env.DEV ? { ...resources, [PSEUDO_LANGUAGE]: pseudoResources() } : resources,
   lng: DEFAULT_LANGUAGE,
   initAsync: false,
 });
 
+let chosen: LanguageCode | null = null;
+let pseudo = false;
+
 /** Shows the app in this language (null: never picked, so English). */
 export const applyLanguage = (language: LanguageCode | null) => {
-  const lng = language ?? DEFAULT_LANGUAGE;
+  chosen = language;
+  const lng = pseudo ? PSEUDO_LANGUAGE : (language ?? DEFAULT_LANGUAGE);
   if (i18n.language !== lng) void i18n.changeLanguage(lng);
 };
+
+/**
+ * Dev builds only: shows the pseudo-locale (shared/i18n/pseudo.ts) in place of the chosen language,
+ * or goes back to it. Open the app with ?pseudo=1 to turn it on, ?pseudo=0 to turn it off; the
+ * choice stays across reloads.
+ */
+export const setPseudoLocale = (on: boolean) => {
+  if (!import.meta.env.DEV) return;
+  pseudo = on;
+  applyLanguage(chosen);
+};
+
+const PSEUDO_KEY = 'sonare.pseudoLocale';
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  const asked = new URLSearchParams(window.location.search).get('pseudo');
+  if (asked !== null) localStorage.setItem(PSEUDO_KEY, asked);
+  setPseudoLocale(localStorage.getItem(PSEUDO_KEY) === '1');
+}
 
 export const currentLanguage = (): LanguageCode => {
   const l = i18n.language;

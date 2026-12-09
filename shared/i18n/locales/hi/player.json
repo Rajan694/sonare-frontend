@@ -1,1 +1,357 @@
-{}
+{
+  "nowPlaying": {
+    "nothingPlaying": {
+      "title": "कुछ नहीं चल रहा",
+      "description": "प्लेबैक शुरू करने के लिए अपनी लाइब्रेरी या खोज से कोई गाना चुनें",
+      "goHome": "होम पर जाएँ"
+    },
+    "playingFrom": "{{kind}} से चल रहा है",
+    "playingFromKinds": {
+      "album": "एल्बम",
+      "playlist": "प्लेलिस्ट",
+      "artist": "कलाकार",
+      "search": "खोज",
+      "library": "लाइब्रेरी",
+      "home": "होम",
+      "thisPhone": "यह फ़ोन",
+      "folder": "फ़ोल्डर",
+      "recentlyPlayed": "हाल ही में चलाए गए"
+    },
+    "back": "वापस",
+    "exitFullScreen": "फ़ुल स्क्रीन से बाहर निकलें",
+    "status": {
+      "offline": "ऑफ़लाइन",
+      "online": "ऑनलाइन",
+      "noInternet": "इंटरनेट नहीं"
+    },
+    "onThisDevice": "इस डिवाइस पर",
+    "needsInternet": "इंटरनेट चाहिए",
+    "shuffleOn": "शफ़ल चालू",
+    "shuffleOff": "शफ़ल बंद",
+    "previousTrack": "पिछला ट्रैक",
+    "nextTrack": "अगला ट्रैक",
+    "pause": "रोकें",
+    "play": "चलाएँ",
+    "repeatOne": "एक गाना दोहराएँ",
+    "repeatAll": "सब दोहराएँ",
+    "repeatOff": "दोहराना बंद",
+    "removeFromFavourites": "पसंदीदा से हटाएँ",
+    "addToFavourites": "पसंदीदा में जोड़ें",
+    "addToPlaylist": "प्लेलिस्ट में जोड़ें",
+    "equalizer": "इक्वलाइज़र",
+    "unmute": "आवाज़ चालू करें",
+    "mute": "आवाज़ बंद करें",
+    "volume": "आवाज़",
+    "upNext": "इसके बाद",
+    "openQueue": "क़तार खोलें",
+    "closeNowPlaying": "अभी चल रहा बंद करें",
+    "toggleShuffle": "शफ़ल चालू/बंद करें",
+    "lyricsUnavailable": "बोल उपलब्ध नहीं हैं",
+    "playTrackBy": "{{artist}} का {{title}} चलाएँ",
+    "title": "अभी चल रहा है",
+    "upNextTitle": "इसके बाद"
+  },
+  "lyrics": {
+    "noTrack": {
+      "title": "कोई ट्रैक नहीं चुना गया",
+      "description": "बोल देखने के लिए कोई गाना चलाएँ"
+    },
+    "back": "वापस",
+    "title": "बोल",
+    "synced": "सिंक किए",
+    "plainText": "सादा टेक्स्ट",
+    "offset": "समय का अंतर",
+    "showEarlier": "बोल पहले दिखाएँ",
+    "showLater": "बोल बाद में दिखाएँ",
+    "autoScroll": "अपने आप स्क्रॉल",
+    "toggleAutoScroll": "अपने आप स्क्रॉल चालू/बंद करें",
+    "couldNotLoad": "बोल लोड नहीं हो सके",
+    "tryAgain": "फिर कोशिश करें",
+    "noLyrics": "इस ट्रैक के बोल उपलब्ध नहीं हैं",
+    "lrcFile": "बोल यहाँ देखने के लिए गाने के साथ उसी नाम की .lrc फ़ाइल रखें।",
+    "noLyricsYet": "इस गाने के बोल अभी नहीं हैं।",
+    "requireAccount": "बोल का समय ठीक करने के लिए मुफ़्त खाता बनाएँ।",
+    "jumpTo": "{{time}} पर जाएँ",
+    "fileTags": "फ़ाइल टैग",
+    "requireAccountFix": "बोल और उनका समय ठीक करने के लिए मुफ़्त खाता बनाएँ।",
+    "couldNotSaveTiming": "बोल का समय सेव नहीं हो सका",
+    "close": "बोल बंद करें",
+    "followPlayback": "प्लेबैक के साथ चलें",
+    "timing": "समय {{offset}}",
+    "earlier": "पहले",
+    "later": "बाद में",
+    "followLine": "गाई जा रही लाइन के साथ चलें",
+    "noLyricsFound": "इस गाने के बोल नहीं मिले।",
+    "jumpToLine": "इस लाइन पर जाएँ"
+  },
+  "equalizer": {
+    "audio": "ऑडियो",
+    "subtitle": "इक्वलाइज़र, इफ़ेक्ट और ऑडियो सेटिंग",
+    "equalizer": "इक्वलाइज़र",
+    "toggleEqualizer": "इक्वलाइज़र चालू/बंद करें",
+    "toggleCrossfade": "क्रॉसफ़ेड चालू/बंद करें",
+    "toggleGapless": "बिना रुकावट प्लेबैक चालू/बंद करें",
+    "toggleFade": "चलाने और रोकने पर फ़ेड चालू/बंद करें",
+    "toggleNormalization": "आवाज़ बराबर करना चालू/बंद करें",
+    "bandGraphic": "8-बैंड ग्राफ़िक इक्वलाइज़र",
+    "range": "रेंज ±12 dB",
+    "hzGain": "{{band}} Hz गेन",
+    "dragFader": "बदलने के लिए फ़ेडर खींचें · 0 dB पर लाने के लिए दो बार क्लिक करें",
+    "bassBoost": "बेस बूस्ट",
+    "virtualizer": "वर्चुअलाइज़र",
+    "crossfade": "क्रॉसफ़ेड",
+    "crossfadeBetweenTracks": "ट्रैक के बीच {{seconds}}",
+    "crossfadeLength": "क्रॉसफ़ेड की लंबाई",
+    "gapless": "बिना रुकावट प्लेबैक",
+    "gaplessCrossfade": "एक ही एल्बम के ट्रैक के बीच क्रॉसफ़ेड नहीं",
+    "gaplessSeamless": "एल्बम के गाने बिना रुकावट",
+    "fadePlayPause": "चलाने और रोकने पर फ़ेड",
+    "fadeDescription": "चलाने, रोकने और आगे बढ़ाने पर आवाज़ धीरे-धीरे बदलती है",
+    "volumeNormalization": "आवाज़ बराबर करें",
+    "normalizationDescription": "पूरी लाइब्रेरी में एक जैसी आवाज़",
+    "playbackSpeed": "प्लेबैक की रफ़्तार",
+    "pitchPreserved": "पिच वही रहती है",
+    "speedLabel": "{{s}}×",
+    "presets": {
+      "flat": "सपाट",
+      "sonare": "Sonare",
+      "bass": "बेस",
+      "vocal": "आवाज़",
+      "acoustic": "अकूस्टिक",
+      "lateNight": "देर रात",
+      "custom": "अपनी पसंद"
+    },
+    "spatial": {
+      "title": "स्पेशियल ऑडियो और साउंडस्टेज",
+      "subtitle": "बाइनॉरल 3D स्टेज और कमरे की आवाज़ का मॉडल",
+      "headphonesRecommended": "हेडफ़ोन लगाकर सुनें",
+      "ariaDisc": "साउंडस्टेज की 2D जगह वाली डिस्क। आवाज़ की जगह बदलने के लिए तीर वाली कुंजियाँ दबाएँ।",
+      "ariaPreset": "स्पेशियल प्रीसेट",
+      "quickPlacement": "झटपट जगह",
+      "resetPosition": "जगह रीसेट करें",
+      "distance": "दूरी",
+      "direction": {
+        "front": "सामने",
+        "frontright": "सामने-दाएँ",
+        "right": "दाएँ",
+        "backright": "पीछे-दाएँ",
+        "back": "पीछे",
+        "backleft": "पीछे-बाएँ",
+        "left": "बाएँ",
+        "frontleft": "सामने-बाएँ"
+      },
+      "distanceLabels": {
+        "close": "बहुत पास",
+        "near": "पास",
+        "mid": "बीच में",
+        "far": "दूर"
+      },
+      "distanceValue": {
+        "close": "बहुत पास",
+        "near": "पास",
+        "mid": "बीच में",
+        "far": "दूर"
+      },
+      "valueText": "{{direction}}, {{distance}}",
+      "cardinal": {
+        "front": "सामने",
+        "left": "बाएँ",
+        "right": "दाएँ",
+        "behind": "पीछे",
+        "nearField": "बिल्कुल पास"
+      },
+      "soundstageWidth": "साउंडस्टेज की चौड़ाई",
+      "intensity": "तीव्रता",
+      "ambience": "माहौल",
+      "renderer": {
+        "hrtF": "HRTF 3D",
+        "headModel": "सिर का मॉडल",
+        "unavailable": "उपलब्ध नहीं",
+        "startsOnPlay": "चलाने पर शुरू होगा",
+        "stereoStage": "स्टीरियो स्टेज"
+      },
+      "compare": "तुलना करें",
+      "compareTitle": "मूल आवाज़ से तुलना के लिए स्पेशियल प्रोसेसिंग कुछ देर बंद करें",
+      "hearingOriginal": "मूल आवाज़ सुन रहे हैं",
+      "enabled": "चालू",
+      "modes": {
+        "presets": "प्रीसेट",
+        "customSoundstage": "अपना साउंडस्टेज",
+        "customStage": "अपना स्टेज"
+      },
+      "playingOriginal": "तुलना के लिए मूल आवाज़ चल रही है",
+      "webAudioUnavailable": "स्पेशियल ऑडियो के लिए वेब ऑडियो चाहिए, जो यहाँ उपलब्ध नहीं है, इसलिए आवाज़ बिना बदलाव के चलेगी।",
+      "headModelNote": "इस सिस्टम पर बाइनॉरल (HRTF) डेटा उपलब्ध नहीं है, इसलिए सिर का एक आसान मॉडल इस्तेमाल हो रहा है: बाएँ और दाएँ ठीक काम करते हैं, आगे और पीछे का फ़र्क कम सुनाई देगा।",
+      "toggleSpatial": "स्पेशियल ऑडियो चालू/बंद करें",
+      "distanceAria": "साउंडस्टेज की दूरी",
+      "intensityAria": "स्पेशियल तीव्रता",
+      "ambienceAria": "कमरे का माहौल",
+      "titleShort": "स्पेशियल ऑडियो",
+      "headphones": "हेडफ़ोन",
+      "subtitleMobile": "बाइनॉरल 3D स्टेज और कमरे की आवाज़",
+      "compareAria": "स्पेशियल ऑडियो बंद करके तुलना करें",
+      "bypassed": "बंद है",
+      "enabledAria": "स्पेशियल ऑडियो चालू है",
+      "bypassedNote": "A/B तुलना के लिए स्पेशियल प्रोसेसिंग बंद है",
+      "placeAria": "साउंडस्टेज {{position}} रखें",
+      "ariaDiscMobile": "साउंडस्टेज की 2D जगह वाली डिस्क",
+      "directionReadout": "{{direction}} ({{degrees}}°)",
+      "distanceReadout": "{{distance}} ({{percent}}%)",
+      "discLabel": {
+        "front": "सामने",
+        "back": "पीछे",
+        "left": "L",
+        "right": "R"
+      }
+    },
+    "spatialPreset": {
+      "stage": "स्टेज",
+      "backgroundMusic": "बैकग्राउंड म्यूज़िक",
+      "backgroundHint": "ऐसा लगता है जैसे आपके आसपास कमरे में संगीत बज रहा हो, और धीमा बजता है",
+      "decay": "{{seconds}} s गूँज",
+      "concert": {
+        "label": "कॉन्सर्ट",
+        "description": "चौड़ा लाइव स्टेज, सहज मौजूदगी और बीच में आवाज़"
+      },
+      "cafe": {
+        "label": "कैफ़े",
+        "description": "आरामदायक अकूस्टिक जगह, पास की गर्म गूँज के साथ"
+      },
+      "hall": {
+        "label": "हॉल",
+        "description": "बड़ा कॉन्सर्ट हॉल, लंबी गूँज और गहरा साउंडस्टेज"
+      },
+      "myRoom": {
+        "label": "मेरा कमरा",
+        "description": "छोटे शांत कमरे में डेस्क पर रखा स्पीकर: पास, पर सिर के बाहर"
+      },
+      "livingRoom": {
+        "label": "लिविंग रूम",
+        "description": "लिविंग रूम में फैले स्पीकर, जो आपके दूसरे काम करते हुए साथ बजते हैं"
+      },
+      "bgmCafe": {
+        "label": "कैफ़े (बैकग्राउंड)",
+        "description": "कैफ़े की छत पर लगे स्पीकर: दूर, फैले हुए और आसानी से अनसुने"
+      },
+      "presetAria": "{{name}} स्पेशियल प्रीसेट"
+    },
+    "equalizerEnabled": "इक्वलाइज़र चालू है",
+    "bandShort": "8-बैंड इक्वलाइज़र",
+    "dbRange": "+12 / −12 dB",
+    "hzBand": "{{band}} Hz बैंड",
+    "normalizationDescriptionMobile": "पूरी लाइब्रेरी में एक जैसी आवाज़",
+    "resetSpeed": "प्लेबैक की रफ़्तार रीसेट करें",
+    "pitch": "पिच",
+    "resetPitch": "पिच रीसेट करें",
+    "semitones": "{{value}} st",
+    "secondsShort": "{{value}} s",
+    "fadeBetweenTracks": "ट्रैक के बीच फ़ेड",
+    "fadeDescriptionMobile": "चलाने, रोकने और आगे बढ़ाने पर आवाज़ धीरे-धीरे बदलती है"
+  },
+  "bottomPlayer": {
+    "openNowPlaying": "अभी चल रहा खोलें",
+    "retryPlayback": "फिर से चलाकर देखें",
+    "removeFromFavourites": "पसंदीदा से हटाएँ",
+    "addToFavourites": "पसंदीदा में जोड़ें",
+    "addToPlaylist": "प्लेलिस्ट में जोड़ें",
+    "shuffleOn": "शफ़ल चालू",
+    "shuffleOff": "शफ़ल बंद",
+    "previousTrack": "पिछला ट्रैक",
+    "nextTrack": "अगला ट्रैक",
+    "pause": "रोकें",
+    "play": "चलाएँ",
+    "repeatOne": "एक गाना दोहराएँ",
+    "repeatAll": "सब दोहराएँ",
+    "repeatOff": "दोहराना बंद",
+    "queue": "क़तार",
+    "equalizer": "इक्वलाइज़र",
+    "unmute": "आवाज़ चालू करें",
+    "mute": "आवाज़ बंद करें",
+    "volume": "आवाज़",
+    "fullScreenPlayer": "फ़ुल स्क्रीन प्लेयर"
+  },
+  "miniPlayer": {
+    "loading": "लोड हो रहा है"
+  },
+  "queuePanel": {
+    "title": "क़तार",
+    "shuffleOn": "शफ़ल चालू",
+    "shuffleQueue": "क़तार शफ़ल करें",
+    "repeatOne": "एक गाना दोहराएँ",
+    "repeatAll": "सब दोहराएँ",
+    "repeatOff": "दोहराना बंद",
+    "closeQueue": "क़तार बंद करें",
+    "offlineMode": "ऑफ़लाइन मोड",
+    "online": "ऑनलाइन",
+    "played": "चल चुके",
+    "nowPlaying": "अभी चल रहा है",
+    "pause": "रोकें",
+    "play": "चलाएँ",
+    "nextInQueue": "क़तार में आगे",
+    "clear": "साफ़ करें",
+    "noUpcomingSongs": "क़तार में आगे कोई गाना नहीं",
+    "removeFromQueue": "क़तार से हटाएँ",
+    "saveAsPlaylist": "प्लेलिस्ट के रूप में सेव करें",
+    "requireAccount": "अपनी क़तार को प्लेलिस्ट के रूप में सेव करने के लिए मुफ़्त खाता बनाएँ।",
+    "onThisDevice": "इस डिवाइस पर",
+    "savedAs": "\"{{name}}\" नाम से सेव किया गया",
+    "playlistName": "क़तार {{n}}",
+    "couldNotSave": "क़तार सेव नहीं हो सकी",
+    "empty": "क़तार खाली है",
+    "saveQueueAria": "क़तार को प्लेलिस्ट के रूप में सेव करें",
+    "onPhoneCount_one": "{{count, number}} इस फ़ोन पर",
+    "onPhoneCount_other": "{{count, number}} इस फ़ोन पर",
+    "repeatState": {
+      "off": "दोहराएँ: बंद",
+      "all": "दोहराएँ: सब",
+      "one": "दोहराएँ: एक"
+    },
+    "autoplayHint": "क़तार ख़त्म होने वाली हो तो मिलते-जुलते गाने जोड़ता है",
+    "clearQueue": "क़तार साफ़ करें",
+    "removedTitle": "\"{{title}}\" हटाया गया",
+    "endOfQueue": "क़तार का अंत",
+    "trackBy": "{{artist}} का {{title}}",
+    "autoplayPrefix": "ऑटोप्ले · ",
+    "removeTrack": "{{title}} को क़तार से हटाएँ"
+  },
+  "seekButton": {
+    "back": "{{seekStep}} सेकंड पीछे",
+    "forward": "{{seekStep}} सेकंड आगे"
+  },
+  "waveform": {
+    "seek": "आगे-पीछे करें"
+  },
+  "equalizerBars": {
+    "nowPlaying": "अभी चल रहा है",
+    "paused": "रुका हुआ"
+  },
+  "lyricsButton": {
+    "title": "बोल",
+    "unavailable": "इस गाने के बोल अभी उपलब्ध नहीं हैं"
+  },
+  "toasts": {
+    "playlistSaved": "प्लेलिस्ट सेव हो गई",
+    "couldNotSavePlaylist": "प्लेलिस्ट सेव नहीं हो सकी",
+    "couldNotSaveLyricOffset": "बोल का समय सेव नहीं हो सका"
+  },
+  "songs_one": "{{count, number}} गाना",
+  "songs_other": "{{count, number}} गाने",
+  "queue": {
+    "timeLeft": "{{duration}} बाकी"
+  },
+  "engine": {
+    "volumeOffTitle": "फ़ोन की आवाज़ बंद है",
+    "volumeOffBody": "Sonare चल रहा है, पर आवाज़ नहीं आ रही",
+    "turnUp": "आवाज़ बढ़ाएँ",
+    "offlineNotDownloaded": "आप ऑफ़लाइन हैं, और यह गाना डाउनलोड नहीं है",
+    "offlineNeedsInternet": "आप ऑफ़लाइन हैं। इस गाने को चलाने के लिए इंटरनेट चाहिए",
+    "cantReach": "Sonare से कनेक्ट नहीं हो सका। अपना कनेक्शन देखें और फिर कोशिश करें",
+    "couldNotLoad": "यह ट्रैक लोड नहीं हो सका",
+    "onAnotherDevice": "यह ट्रैक सिर्फ़ किसी दूसरे डिवाइस पर है",
+    "playbackFailed": "प्लेबैक नहीं हो सका",
+    "pressPlay": "आवाज़ शुरू करने के लिए चलाएँ दबाएँ",
+    "stoppedDownloading": "गाने का डाउनलोड रुक गया",
+    "addedToLiked": "पसंद किए गानों में जोड़ा गया",
+    "removedFromLiked": "पसंद किए गानों से हटाया गया"
+  }
+}

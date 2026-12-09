@@ -5,6 +5,7 @@ import i18n from '../../src/i18n';
 import Library from '../../src/screens/Library';
 import DownloadButton from '../../src/components/music/DownloadButton';
 import TrackDownloadButton from '../../src/components/music/TrackDownloadButton';
+import DownloadsView from '../../src/components/downloads/DownloadsView';
 import { clearSession, setSession } from '../../src/api/auth';
 import { showToast } from '../../src/store/toasts';
 import { renderWithProviders } from '../helpers/render';
@@ -84,6 +85,13 @@ describe('library and downloads in another language', () => {
     dl.one = { status: 'failed' };
     rerender(<TrackDownloadButton track={mine[0]} />);
     expect(screen.getByRole('button', { name: '«Download failed - retry»' })).toBeInTheDocument();
+  });
+
+  it('WEB-I18N-LIBRARY-006 the Downloads page says where songs go in the app language, hover text too', async () => {
+    renderWithProviders(<DownloadsView />, { route: '/downloads' });
+    const where = await screen.findByTitle("«your browser's Downloads folder»");
+    expect(where).toHaveTextContent("«saving to «your browser's Downloads folder»»");
+    expect(screen.queryByTitle('Browser downloads')).not.toBeInTheDocument();
   });
 
   it('WEB-I18N-LIBRARY-005 English library counts pick one or other from the base key', () => {

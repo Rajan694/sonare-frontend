@@ -2,6 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HomeScreen } from '../screens/Home';
 import { MiniPlayer } from '../components/music/MiniPlayer';
@@ -55,6 +56,7 @@ const PlaylistsStack = tabStack('PlaylistsRoot', () => require('../screens/Playl
 const SearchStack = tabStack('SearchRoot', () => require('../screens/Search').SearchScreen);
 
 export const TabNavigator = () => {
+  const { t } = useTranslation('common');
   const toastVisible = useModeStore((state) => state.toastVisible);
   const hideToast = useModeStore((state) => state.hideToast);
   // Clear the Android gesture bar / iOS home indicator; a fixed height alone puts labels under it.
@@ -123,6 +125,8 @@ export const TabNavigator = () => {
           name="Home"
           component={HomeStack}
           options={{
+            // Route names stay English (navigation uses them); the label reads in the app language.
+            tabBarLabel: t('nav.home'),
             tabBarIcon: ({ color }) => <Icon name="home" size={21} color={color} />,
           }}
         />
@@ -131,6 +135,7 @@ export const TabNavigator = () => {
           name="Search"
           component={SearchStack}
           options={{
+            tabBarLabel: t('nav.search'),
             tabBarIcon: ({ color }) => <Icon name="search" size={21} color={color} />,
           }}
         />
@@ -138,6 +143,7 @@ export const TabNavigator = () => {
           name="Library"
           component={LibraryStack}
           options={{
+            tabBarLabel: t('nav.library'),
             tabBarIcon: ({ color }) => <Icon name="library" size={21} color={color} />,
           }}
         />
@@ -145,6 +151,7 @@ export const TabNavigator = () => {
           name="Playlists"
           component={PlaylistsStack}
           options={{
+            tabBarLabel: t('nav.playlists'),
             tabBarIcon: ({ color }) => <Icon name="playlist" size={21} color={color} />,
           }}
         />

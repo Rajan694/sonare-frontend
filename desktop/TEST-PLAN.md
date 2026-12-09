@@ -106,6 +106,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAYOUT-043` | with no network the status says "No internet" and a banner says what still works                |
 | `WEB-LAYOUT-044` | the offline banner shows over every screen until the connection returns                         |
 | `WEB-LAYOUT-045` | the sidebar orders its sections Home, Search, Library, Playlists                                |
+| `WEB-LAYOUT-046` | in Hindi the saved queue is named "क़तार N"; English "Queue N" names are not counted            |
 
 ## `test/components/get-app-reminder.test.tsx`
 
@@ -1431,6 +1432,13 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-I18N-ERR-004` | a request that never got an answer says the server is unreachable                     |
 | `WEB-I18N-ERR-005` | the app's own English messages give way to the fallback in other languages            |
 
+## `test/unit/i18n-pseudo.test.ts`
+
+| ID                    | Use case                                                                                                    |
+| :-------------------- | :---------------------------------------------------------------------------------------------------------- |
+| `WEB-I18N-PSEUDO-001` | accents every letter, adds about 30% and brackets the text, keeping what i18next reads                      |
+| `WEB-I18N-PSEUDO-002` | turning it on shows every namespace in it, plurals too, and turning it off goes back to the chosen language |
+
 ## `test/unit/i18n-shell.test.tsx`
 
 | ID                   | Use case                                                                     |
@@ -1453,13 +1461,14 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/unit/i18n-library.test.tsx`
 
-| ID                     | Use case                                                                |
-| :--------------------- | :---------------------------------------------------------------------- |
-| `WEB-I18N-LIBRARY-001` | the songs library counts and labels its actions in the app language     |
-| `WEB-I18N-LIBRARY-002` | downloading an album: the button and its toast read in the app language |
-| `WEB-I18N-LIBRARY-003` | deleting downloads asks in the app language                             |
-| `WEB-I18N-LIBRARY-004` | one song's download control is labelled in the app language             |
-| `WEB-I18N-LIBRARY-005` | English library counts pick one or other from the base key              |
+| ID                     | Use case                                                                   |
+| :--------------------- | :------------------------------------------------------------------------- |
+| `WEB-I18N-LIBRARY-001` | the songs library counts and labels its actions in the app language        |
+| `WEB-I18N-LIBRARY-002` | downloading an album: the button and its toast read in the app language    |
+| `WEB-I18N-LIBRARY-003` | deleting downloads asks in the app language                                |
+| `WEB-I18N-LIBRARY-004` | one song's download control is labelled in the app language                |
+| `WEB-I18N-LIBRARY-005` | English library counts pick one or other from the base key                 |
+| `WEB-I18N-LIBRARY-006` | the Downloads page says where songs go in the app language, hover text too |
 
 ## `test/unit/i18n-player.test.tsx`
 

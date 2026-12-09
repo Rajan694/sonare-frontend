@@ -1,1 +1,79 @@
-{}
+{
+  "offlineMode": "ऑफ़लाइन मोड",
+  "greeting": {
+    "guest": "Sonare में आपका स्वागत है",
+    "user": "फिर से स्वागत है, {{name}}",
+    "offline": "आपके डिवाइस की लाइब्रेरी"
+  },
+  "tilesTitle": {
+    "jumpBackIn": "फिर से सुनें",
+    "popularNow": "अभी लोकप्रिय",
+    "onThisDevice": "इस डिवाइस पर"
+  },
+  "musicFolders": "म्यूज़िक फ़ोल्डर",
+  "pause": "रोकें",
+  "resume": "फिर चलाएँ",
+  "playTrending": "ट्रेंडिंग चलाएँ",
+  "playAll": "सब चलाएँ",
+  "offline": "आप ऑफ़लाइन हैं",
+  "guestBanner": {
+    "title": "आप मेहमान के तौर पर सुन रहे हैं",
+    "desc": "अपने पसंदीदा गाने सेव करने, प्लेलिस्ट बनाने और हर डिवाइस पर अपनी हिस्ट्री रखने के लिए मुफ़्त खाता बनाएँ।",
+    "create": "खाता बनाएँ",
+    "descMobile": "अपने पसंदीदा गाने सेव करने, प्लेलिस्ट बनाने और किसी भी डिवाइस पर वहीं से सुनने के लिए जहाँ आपने छोड़ा था, मुफ़्त खाता बनाएँ।"
+  },
+  "offlineBanner": {
+    "title": "आप ऑफ़लाइन हैं — इस डिवाइस पर मौजूद संगीत दिखाया जा रहा है।",
+    "desc": "ऑनलाइन होने तक सुझाव, ट्रेंडिंग और सर्वर पर खोज छिपे रहेंगे।",
+    "goOnline": "ऑनलाइन जाएँ"
+  },
+  "showLess": "कम दिखाएँ",
+  "recentlyPlayed": "हाल ही में चलाए गए",
+  "couldNotLoadRecently": "हाल ही में चलाए गए गाने लोड नहीं हो सके",
+  "couldNotLoadTrending": "ट्रेंडिंग लोड नहीं हो सका",
+  "notPlayedInAWhile": "काफ़ी समय से नहीं सुने",
+  "trendingLocally": "इस हफ़्ते आपके आसपास ट्रेंडिंग",
+  "trendingNow": "अभी ट्रेंडिंग",
+  "mostPlayed": "सबसे ज़्यादा सुने गए",
+  "songsOnDevice": "डिवाइस पर रखे गाने",
+  "noMusicTitle": "इस डिवाइस पर अभी कोई संगीत नहीं है",
+  "noMusicDesc": "म्यूज़िक फ़ाइलों वाला कोई फ़ोल्डर जोड़ें, या ऑनलाइन जाकर गाने डाउनलोड करें ताकि वे यहाँ रहें।",
+  "noMusicStored": "इस डिवाइस पर अभी कोई संगीत सेव नहीं है।",
+  "addMusicFolder": "म्यूज़िक फ़ोल्डर जोड़ें",
+  "resumeSection": {
+    "continueListening": "सुनना जारी रखें",
+    "resume": "फिर चलाएँ · इस डिवाइस पर",
+    "playAria": "{{title}} चलाएँ",
+    "pauseAria": "{{title}} रोकें",
+    "resumeAria": "{{title}} फिर चलाएँ"
+  },
+  "youMayLike": {
+    "title": "आपको ये पसंद आ सकते हैं",
+    "basedOn": "{{names}} के आधार पर"
+  },
+  "songsOnThisDevice_one": "इस डिवाइस पर {{count, number}} गाना",
+  "songsOnThisDevice_other": "इस डिवाइस पर {{count, number}} गाने",
+  "songsStoredOnDevice_one": "इस डिवाइस पर सेव {{count, number}} गाना दिखाया जा रहा है।",
+  "songsStoredOnDevice_other": "इस डिवाइस पर सेव {{count, number}} गाने दिखाए जा रहे हैं।",
+  "greetingDay": {
+    "morning": "{{day}} की सुबह",
+    "afternoon": "{{day}} की दोपहर",
+    "evening": "{{day}} की शाम",
+    "night": "{{day}} की रात"
+  },
+  "profileUpdate": "प्रोफ़ाइल और सेटिंग · अपडेट उपलब्ध है",
+  "songsCanStillPlay_one": "इस फ़ोन पर रखा {{count, number}} गाना अब भी चल सकता है",
+  "songsCanStillPlay_other": "इस फ़ोन पर रखे {{count, number}} गाने अब भी चल सकते हैं",
+  "songsNeedInternet": "दोबारा कनेक्ट होने तक गानों के लिए इंटरनेट चाहिए",
+  "loading": "लोड हो रहा है",
+  "continueListeningTo": "{{title}} सुनना जारी रखें",
+  "yourFavourites": "आपके पसंदीदा",
+  "seeAllFavourites": "सभी पसंदीदा देखें",
+  "all": "सभी",
+  "nothingTrending": "अभी कुछ भी ट्रेंडिंग नहीं है।",
+  "downloadedOnPhone_one": "इस फ़ोन पर {{count, number}} डाउनलोड किया गया गाना",
+  "downloadedOnPhone_other": "इस फ़ोन पर {{count, number}} डाउनलोड किए गए गाने",
+  "onThisPhone": "इस फ़ोन पर",
+  "downloadedSongs": "डाउनलोड किए गए गाने",
+  "offlineEmpty": "आप ऑफ़लाइन हैं। आपके डाउनलोड किए गाने यहाँ दिखेंगे।"
+}

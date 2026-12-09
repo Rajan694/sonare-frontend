@@ -65,7 +65,10 @@ export const QueueScreen = () => {
     requireAccount(t('queuePanel.requireAccount'), async () => {
       // Read the queue at run time: after a sign-in detour this runs later than the tap.
       const tracks = usePlayerStore.getState().queue;
-      const name = nextQueuePlaylistName(useLibraryStore.getState().playlists.map((p) => p.name));
+      const name = nextQueuePlaylistName(
+        useLibraryStore.getState().playlists.map((p) => p.name),
+        (n) => t('queuePanel.playlistName', { n }),
+      );
       try {
         const playlist = await useLibraryStore.getState().createPlaylist(name);
         await api.addToPlaylist(playlist.id, tracks);

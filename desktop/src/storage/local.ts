@@ -5,6 +5,7 @@ import { clean, readTags, tagsFromFileName } from './tags';
 import { idInFileName } from '../../../shared/downloads/fileNames';
 import type { Folder, Track } from '../types';
 import { AppError } from '../../../shared/i18n/errorText';
+import i18n from '../i18n';
 
 /**
  * Device-local library (contract §1 / §6.6) — desktop only, backed by Neutralino.
@@ -141,6 +142,9 @@ const hash = (s: string): string => {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
 };
 
+/** Saved in the index for files with no artist; shown in the app language. */
+const UNKNOWN_ARTIST = 'Unknown artist';
+
 const toTrack = (e: LocalEntry): Track => {
   return {
     id: e.id,
@@ -148,7 +152,7 @@ const toTrack = (e: LocalEntry): Track => {
     title: clean(e.title) ?? e.title,
     // Local artists/albums have no catalog page, so leave the ids empty (menus hide "Go to").
     artistId: '',
-    artist: clean(e.artist) ?? e.artist,
+    artist: e.artist === UNKNOWN_ARTIST ? i18n.t('library:empty.unknownArtist') : (clean(e.artist) ?? e.artist),
     albumId: null,
     album: clean(e.album ?? undefined) ?? e.album,
     durationMs: e.durationMs,
@@ -187,6 +191,10 @@ const rebuild = (patch: Partial<LocalSnapshot> = {}) => {
   snapshot = { ...snapshot, ready: true, folders, tracks, downloads, ...patch };
   for (const l of listeners) l();
 };
+// Unknown-artist labels follow the app language.
+i18n.on('languageChanged', () => {
+  if (index.entries.length) rebuild();
+});
 
 const persist = async () => {
   try {
@@ -332,7 +340,7 @@ const indexFile = async (path: string, folderId: string, previous?: LocalEntry):
     size: stats.size,
     mtime: stats.modifiedAt,
     title: previous?.serverId ? previous.title : (tags.title ?? fromName.title),
-    artist: previous?.serverId ? previous.artist : (tags.artist ?? fromName.artist ?? 'Unknown artist'),
+    artist: previous?.serverId ? previous.artist : (tags.artist ?? fromName.artist ?? UNKNOWN_ARTIST),
     album: previous?.serverId ? previous.album : (tags.album ?? fromName.album ?? null),
     year: tags.year,
     genre: tags.genre,

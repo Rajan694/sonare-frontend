@@ -59,7 +59,8 @@ export const resources: Record<LanguageCode, Record<Namespace, Record<string, un
 export const I18N_OPTIONS = {
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: [...LANGUAGE_CODES],
-  ns: NAMESPACES,
+  // A copy: i18next adds to and removes from its ns list (removeResourceBundle splices it).
+  ns: [...NAMESPACES],
   defaultNS: 'common' as const,
   // React escapes text itself.
   interpolation: { escapeValue: false },

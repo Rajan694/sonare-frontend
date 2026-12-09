@@ -79,7 +79,10 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
     setSaving(true);
     try {
       const existing = await api.getMyPlaylists();
-      const name = nextQueuePlaylistName(existing.items.map((p) => p.name));
+      const name = nextQueuePlaylistName(
+        existing.items.map((p) => p.name),
+        (n) => t('queuePanel.playlistName', { n }),
+      );
       const playlist = await api.createPlaylist({ name, kind: 'synced' });
       await api.addTracksToPlaylist(
         playlist.id,

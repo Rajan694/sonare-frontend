@@ -190,7 +190,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
               {t('library:downloads.title')}
             </h1>
           )}
-          <span className="text-body-m text-t2 truncate" title={location.label}>
+          <span className="text-body-m text-t2 truncate" title={where}>
             {t('library:downloads.all', { count: done.length })}
             {doneBytes > 0 && ` · ${formatBytes(doneBytes)}`} · {t('library:downloads.savingTo', { where })} ·{' '}
             <Link to="/settings?section=downloads" className="text-acc no-underline hover:underline">

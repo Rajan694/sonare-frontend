@@ -295,6 +295,7 @@
     "requireAccount": "Create a free account to save your queue as a playlist.",
     "onThisDevice": "on this device",
     "savedAs": "Saved as \"{{name}}\"",
+    "playlistName": "Queue {{n}}",
     "couldNotSave": "Could not save the queue",
     "empty": "Queue is empty",
     "saveQueueAria": "Save queue as a playlist",

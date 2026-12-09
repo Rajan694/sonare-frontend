@@ -253,6 +253,8 @@ describe('settings', () => {
     await user.click(screen.getByRole('option', { name: 'हिन्दी' }));
     await listGone();
     expect(getSettings().language).toBe('hi');
+    // Every later updateSettings applies the saved language again.
+    updateSettings({ language: null });
   });
 
   it('WEB-SETTINGS-013 phone layout renders quick-jump chips matching the active sections', () => {
