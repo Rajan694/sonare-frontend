@@ -26,41 +26,70 @@ import { appVersion, isLocalBuild } from '../native/SonareBuild';
 import { VerifyEmailCode } from '../components/account/VerifyEmailCode';
 import { ReleaseNotesSheet, formatSize } from '../components/ReleaseNotesSheet';
 import { installUpdate } from '../components/UpdatePrompt';
-import { SEEK_STEPS, sanitizeSeekStep, seekStepLabel } from '../../../shared/player/seek';
+import { SEEK_STEPS, sanitizeSeekStep } from '../../../shared/player/seek';
 import { SUPPORTED_LANGUAGES } from '../../../shared/i18n/languages';
 import { SonarePlayer } from '../native/SonarePlayer';
 import { formatBytes } from '../lib/format';
 import { musicFolders, useLocalMusicStore } from '../store/localMusic';
+import i18n from '../i18n';
 
-const plays = (n: number) => `${n} ${n === 1 ? 'play' : 'plays'}`;
-
+// Labels are getters, so they follow the app language.
 export const SETTINGS_SECTIONS = [
-  { id: 'connection', label: 'Connection mode' },
-  { id: 'playback', label: 'Playback' },
-  { id: 'library', label: 'Library' },
-  { id: 'account', label: 'Account' },
-  { id: 'language', label: 'Language' },
-  { id: 'about', label: 'About' },
+  {
+    id: 'connection',
+    get label() {
+      return i18n.t('settings:connection.section');
+    },
+  },
+  {
+    id: 'playback',
+    get label() {
+      return i18n.t('settings:playback.section');
+    },
+  },
+  {
+    id: 'library',
+    get label() {
+      return i18n.t('settings:library.section');
+    },
+  },
+  {
+    id: 'account',
+    get label() {
+      return i18n.t('settings:account.section');
+    },
+  },
+  {
+    id: 'language',
+    get label() {
+      return i18n.t('settings:language.section');
+    },
+  },
+  {
+    id: 'about',
+    get label() {
+      return i18n.t('settings:about.section');
+    },
+  },
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]['id'];
 
-export const SECTION_LABELS = Object.fromEntries(SETTINGS_SECTIONS.map((s) => [s.id, s.label])) as Record<
-  SettingsSectionId,
-  string
->;
+export const SECTION_LABELS = {} as Record<SettingsSectionId, string>;
+SETTINGS_SECTIONS.forEach((s) => Object.defineProperty(SECTION_LABELS, s.id, { get: () => s.label, enumerable: true }));
 
 export const SettingsScreen = () => {
+  const { t } = useTranslation(['settings', 'common', 'auth']);
   // Music folders: how many, or that Sonare may not read them yet.
   const musicPermission = useLocalMusicStore((state) => state.permission);
   const phoneSongs = useLocalMusicStore((state) => state.songs);
   const hiddenFolders = useLocalMusicStore((state) => state.hidden);
   const foldersSummary = React.useMemo(() => {
-    if (musicPermission !== 'granted') return 'Allow access to play the music on this phone';
+    if (musicPermission !== 'granted') return t('folders.allowAccess');
     const folders = musicFolders({ songs: phoneSongs, hidden: hiddenFolders });
     const shown = folders.filter((f) => !f.hidden).length;
-    return folders.length === 0 ? 'No music on this phone yet' : `${shown} of ${folders.length} folders shown`;
-  }, [musicPermission, phoneSongs, hiddenFolders]);
+    return folders.length === 0 ? t('folders.none') : t('folders.shown', { shown, count: folders.length });
+  }, [musicPermission, phoneSongs, hiddenFolders, t]);
   const sync = useSyncStatus();
   const navigation = useNavigation<any>();
   const user = useAuthStore((s) => s.user);
@@ -69,14 +98,10 @@ export const SettingsScreen = () => {
   const setMode = useModeStore((s) => s.setMode);
 
   const confirmSignOut = () =>
-    Alert.alert(
-      'Sign out?',
-      'Your favourites and playlists stay saved to your account. You can keep listening as a guest.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
-      ],
-    );
+    Alert.alert(t('signOut.title'), t('signOut.body'), [
+      { text: t('common:actions.cancel'), style: 'cancel' },
+      { text: t('signOut.confirm'), style: 'destructive', onPress: () => signOut() },
+    ]);
 
   const isGold = mode === 'offline';
   const connected = useNetworkStore((s) => s.connected);
@@ -90,14 +115,14 @@ export const SettingsScreen = () => {
   const headsetSummary = React.useMemo(
     () =>
       `${headsetActionLabel(headsetActions.single)} · ${headsetActionLabel(headsetActions.double)} · ${headsetActionLabel(headsetActions.triple)}`,
-    [headsetActions],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t changes with the language, so the labels do too
+    [headsetActions, t],
   );
   const streamQuality = useSettingsStore((s) => s.streamQuality);
   const downloadQuality = useSettingsStore((s) => s.downloadQuality);
   const downloadFormat = useSettingsStore((s) => s.downloadFormat);
   const language = useSettingsStore((s) => s.language);
   const updateSettings = useSettingsStore((s) => s.update);
-  const { t } = useTranslation('settings');
   const languageName = SUPPORTED_LANGUAGES.find((l) => l.code === (language ?? 'en'))?.name ?? 'English';
   const location = useDownloadsStore((s) => s.location);
   const doneCount = useDownloadsStore((s) => Object.values(s.items).filter((d) => d.status === 'done').length);
@@ -109,27 +134,23 @@ export const SettingsScreen = () => {
     try {
       await useDownloadsStore.getState().chooseLocation();
     } catch (e: any) {
-      Alert.alert('Could not change the folder', e?.message);
+      Alert.alert(t('downloads.couldNotChangeFolder'), e?.message);
     }
   };
 
   const locationOptions = () =>
-    Alert.alert(
-      'Download location',
-      `New downloads are saved to ${location.label}. Songs already downloaded stay where they are.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        ...(location.treeUri
-          ? [
-              {
-                text: 'Use Music/Sonare',
-                onPress: () => useDownloadsStore.getState().resetLocation(),
-              },
-            ]
-          : []),
-        { text: 'Choose folder', onPress: () => changeLocation() },
-      ],
-    );
+    Alert.alert(t('downloads.downloadLocation'), t('downloads.locationBody', { location: location.label }), [
+      { text: t('common:actions.cancel'), style: 'cancel' },
+      ...(location.treeUri
+        ? [
+            {
+              text: t('downloads.useFolder', { folder: 'Music/Sonare' }),
+              onPress: () => useDownloadsStore.getState().resetLocation(),
+            },
+          ]
+        : []),
+      { text: t('downloads.chooseFolder'), onPress: () => changeLocation() },
+    ]);
 
   // The Account section exists only when signed in; its chip with it.
   const signedIn = !!user;
@@ -143,12 +164,12 @@ export const SettingsScreen = () => {
     <Screen scrollable={false} className="bg-bg">
       <Header
         titleAlign="start"
-        title={<Text className="text-tl font-semibold text-t1">Settings</Text>}
+        title={<Text className="text-tl font-semibold text-t1">{t('title')}</Text>}
         left={
           <IconButton
             icon={<Icon name="back" size={20} color="#FFFFFF" />}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common:actions.goBack')}
           />
         }
       />
@@ -192,10 +213,10 @@ export const SettingsScreen = () => {
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tl font-semibold text-t1 truncate" numberOfLines={1}>
-              {user?.displayName || 'Listening as a guest'}
+              {user?.displayName || t('account.guestTitle')}
             </Text>
             <Text className="text-bs text-t2 truncate" numberOfLines={1}>
-              {user?.email || 'Sign in to sync your library across devices'}
+              {user?.email || t('account.guestSyncHint')}
             </Text>
           </View>
           <View
@@ -206,7 +227,11 @@ export const SettingsScreen = () => {
           >
             <View className={cn('w-1.5 h-1.5 rounded-full', isGold || !connected ? 'bg-gold' : 'bg-acc')} />
             <Text className={cn('text-ls font-semibold uppercase', isGold || !connected ? 'text-gold' : 'text-acc')}>
-              {isGold ? 'OFFLINE' : connected ? 'ONLINE' : 'NO INTERNET'}
+              {isGold
+                ? t('common:connection.chipOffline')
+                : connected
+                  ? t('common:connection.online')
+                  : t('common:connection.noInternet')}
             </Text>
           </View>
         </View>
@@ -220,7 +245,7 @@ export const SettingsScreen = () => {
               className="flex-1"
               onPress={() => navigation.navigate('SignIn', { mode: 'signup' })}
             >
-              Create account
+              {t('account.createAccount')}
             </Button>
             <Button
               variant="outline"
@@ -228,7 +253,7 @@ export const SettingsScreen = () => {
               className="flex-1"
               onPress={() => navigation.navigate('SignIn', { mode: 'signin' })}
             >
-              Sign in
+              {t('account.signIn')}
             </Button>
           </View>
         ) : null}
@@ -236,15 +261,14 @@ export const SettingsScreen = () => {
         {user?.emailVerified === false && (
           <View className="bg-s1 border border-ln rounded-lg p-3.5 gap-3">
             <View className="gap-0.5">
-              <Text className="text-tm font-semibold text-t1">Email not verified</Text>
-              <Text className="text-bs text-t3">
-                Enter the 6-digit code we emailed to {user.email}. A verified email lets you reset your password if you
-                forget it.
-              </Text>
+              <Text className="text-tm font-semibold text-t1">{t('account.emailNotVerified')}</Text>
+              <Text className="text-bs text-t3">{t('account.emailNotVerifiedCode', { email: user.email })}</Text>
             </View>
             <VerifyEmailCode
               email={user.email}
-              onVerified={() => Alert.alert('Email verified', `${user.email} is verified.`)}
+              onVerified={() =>
+                Alert.alert(t('auth:verifyEmailCode.verified'), t('account.emailVerifiedBody', { email: user.email }))
+              }
             />
           </View>
         )}
@@ -257,12 +281,12 @@ export const SettingsScreen = () => {
         >
           <View className="gap-0.5">
             <Text className="text-tm font-semibold text-t1">{SECTION_LABELS.connection}</Text>
-            <Text className="text-bs text-t3">Controls what the whole app shows</Text>
+            <Text className="text-bs text-t3">{t('connection.descriptionShort')}</Text>
           </View>
           <SegmentedControl
             options={[
-              { value: 'online', label: 'Online' },
-              { value: 'offline', label: 'Offline' },
+              { value: 'online', label: t('common:mode.online') },
+              { value: 'offline', label: t('common:mode.offline') },
             ]}
             value={mode}
             onChange={(value) => {
@@ -278,9 +302,7 @@ export const SettingsScreen = () => {
             <View className="flex-row items-center gap-2 p-2.5 px-3 bg-goldbg border border-[rgba(255,194,77,0.22)] rounded-md">
               <View className="w-1.5 h-1.5 rounded-full bg-gold" />
               <Text className="text-bs text-t2 flex-1">
-                {sync.pending
-                  ? `Offline mode active · ${plays(sync.pending)} will sync when you're back online`
-                  : 'Offline mode · only music on this phone plays'}
+                {sync.pending ? t('connection.offlinePending', { count: sync.pending }) : t('connection.offlinePhone')}
               </Text>
             </View>
           ) : (
@@ -288,10 +310,10 @@ export const SettingsScreen = () => {
               <View className="w-1.5 h-1.5 rounded-full bg-acc" />
               <Text className="text-bs text-t2 flex-1">
                 {sync.syncing
-                  ? `Online mode active · syncing ${plays(sync.pending)}`
+                  ? t('connection.onlineSyncing', { count: sync.pending })
                   : sync.pending
-                    ? `Online mode active · ${plays(sync.pending)} waiting to sync`
-                    : 'Online mode active · streaming & sync enabled'}
+                    ? t('connection.onlineWaiting', { count: sync.pending })
+                    : t('connection.onlineActive')}
               </Text>
             </View>
           )}
@@ -303,14 +325,14 @@ export const SettingsScreen = () => {
           <View className="bg-s1 border border-ln rounded-lg py-1 overflow-hidden">
             <View className="px-4 py-3.5 gap-2.5 border-b border-ln">
               <View className="gap-0.5">
-                <Text className="text-tm font-medium text-t1">Streaming quality</Text>
-                <Text className="text-bs text-t3">Applies from the next song · Low saves mobile data</Text>
+                <Text className="text-tm font-medium text-t1">{t('playback.streamingQuality')}</Text>
+                <Text className="text-bs text-t3">{t('playback.appliesNextSongLowSaves')}</Text>
               </View>
               <SegmentedControl
                 options={[
-                  { value: 'low', label: 'Low' },
-                  { value: 'normal', label: 'Normal' },
-                  { value: 'high', label: 'High' },
+                  { value: 'low', label: t('qualities.lowShort') },
+                  { value: 'normal', label: t('qualities.normal') },
+                  { value: 'high', label: t('qualities.high') },
                 ]}
                 value={streamQuality}
                 onChange={(v) => updateSettings({ streamQuality: v as AudioQuality })}
@@ -318,18 +340,25 @@ export const SettingsScreen = () => {
             </View>
             <View className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln">
               <View className="flex-1 gap-0.5 min-w-0">
-                <Text className="text-tm font-medium text-t1">Autoplay</Text>
-                <Text className="text-bs text-t3">Keeps at least 10 songs lined up with similar ones</Text>
+                <Text className="text-tm font-medium text-t1">{t('playback.autoplay')}</Text>
+                <Text className="text-bs text-t3">{t('playback.autoplayDescription')}</Text>
               </View>
-              <Switch value={autoplaySimilar} onValueChange={setAutoplaySimilar} accessibilityLabel="Autoplay" />
+              <Switch
+                value={autoplaySimilar}
+                onValueChange={setAutoplaySimilar}
+                accessibilityLabel={t('playback.autoplay')}
+              />
             </View>
             <View className="px-4 py-3.5 gap-2.5 border-b border-ln">
               <View className="gap-0.5">
-                <Text className="text-tm font-medium text-t1">Rewind & fast-forward</Text>
-                <Text className="text-bs text-t3">Buttons beside Play that jump back or ahead</Text>
+                <Text className="text-tm font-medium text-t1">{t('playback.rewindFastForward')}</Text>
+                <Text className="text-bs text-t3">{t('playback.rewindFastForwardDescription')}</Text>
               </View>
               <SegmentedControl
-                options={SEEK_STEPS.map((step) => ({ value: String(step), label: seekStepLabel(step) }))}
+                options={SEEK_STEPS.map((step) => ({
+                  value: String(step),
+                  label: step === 0 ? t('seekSteps.off') : t('seekSteps.seconds', { step }),
+                }))}
                 value={String(seekStep)}
                 onChange={(v) => setSeekStep(sanitizeSeekStep(Number(v)))}
               />
@@ -342,8 +371,8 @@ export const SettingsScreen = () => {
                 <Icon name="equalizer" size={18} color="#9A9AA8" />
               </View>
               <View className="flex-1 gap-0.5 min-w-0">
-                <Text className="text-tm font-medium text-t1">Equalizer & effects</Text>
-                <Text className="text-bs text-t3 truncate">8-band EQ, effects, speed & crossfade</Text>
+                <Text className="text-tm font-medium text-t1">{t('playback.equalizerEffects')}</Text>
+                <Text className="text-bs text-t3 truncate">{t('playback.equalizerEffectsDescription')}</Text>
               </View>
               <Icon name="chevron-right" size={16} color="#7E7E8C" />
             </Pressable>
@@ -352,13 +381,13 @@ export const SettingsScreen = () => {
               onPress={() => showSheet('lyrics')}
               className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln"
               accessibilityRole="button"
-              accessibilityLabel="Lyrics language"
+              accessibilityLabel={t('audio.lyricsLanguage')}
             >
               <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
                 <Icon name="lyrics" size={18} color="#9A9AA8" />
               </View>
               <View className="flex-1 gap-0.5 min-w-0">
-                <Text className="text-tm font-medium text-t1">Lyrics language</Text>
+                <Text className="text-tm font-medium text-t1">{t('audio.lyricsLanguage')}</Text>
                 <Text className="text-bs text-t3 truncate" numberOfLines={1}>
                   {lyricsScriptLabel(lyricsScript)}
                 </Text>
@@ -370,13 +399,13 @@ export const SettingsScreen = () => {
               onPress={() => showSheet('headset')}
               className="flex-row items-center gap-3.5 px-4 py-3.5"
               accessibilityRole="button"
-              accessibilityLabel="Headset buttons"
+              accessibilityLabel={t('headset.title')}
             >
               <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
                 <Icon name="headphones" size={18} color="#9A9AA8" />
               </View>
               <View className="flex-1 gap-0.5 min-w-0">
-                <Text className="text-tm font-medium text-t1">Headset buttons</Text>
+                <Text className="text-tm font-medium text-t1">{t('headset.title')}</Text>
                 <Text className="text-bs text-t3 truncate" numberOfLines={1}>
                   {headsetSummary}
                 </Text>
@@ -398,7 +427,7 @@ export const SettingsScreen = () => {
                 <Icon name="folder" size={18} color="#9A9AA8" />
               </View>
               <View className="flex-1 gap-0.5 min-w-0">
-                <Text className="text-tm font-medium text-t1">Music folders</Text>
+                <Text className="text-tm font-medium text-t1">{t('common:nav.musicFolders')}</Text>
                 <Text className="text-bs text-t3 truncate">{foldersSummary}</Text>
               </View>
               <Icon name="chevron-right" size={16} color="#7E7E8C" />
@@ -406,18 +435,16 @@ export const SettingsScreen = () => {
 
             <View className="px-4 py-3.5 gap-2.5 border-b border-ln">
               <View className="gap-0.5">
-                <Text className="text-tm font-medium text-t1">Download quality</Text>
+                <Text className="text-tm font-medium text-t1">{t('downloads.downloadQuality')}</Text>
                 <Text className="text-bs text-t3">
-                  {downloadFormat === 'm4a'
-                    ? 'Low ≈ 50 kbps · Normal and High = 128 kbps (AAC has two steps)'
-                    : 'Low ≈ 60 kbps · Normal ≈ 75 kbps · High ≈ 150 kbps'}
+                  {downloadFormat === 'm4a' ? t('downloads.qualityHintM4a') : t('downloads.qualityHintOpus')}
                 </Text>
               </View>
               <SegmentedControl
                 options={[
-                  { value: 'low', label: 'Low' },
-                  { value: 'normal', label: 'Normal' },
-                  { value: 'high', label: 'High' },
+                  { value: 'low', label: t('qualities.lowShort') },
+                  { value: 'normal', label: t('qualities.normal') },
+                  { value: 'high', label: t('qualities.high') },
                 ]}
                 value={downloadQuality}
                 onChange={(v) => updateSettings({ downloadQuality: v as AudioQuality })}
@@ -425,15 +452,13 @@ export const SettingsScreen = () => {
             </View>
             <View className="px-4 py-3.5 gap-2.5 border-b border-ln">
               <View className="gap-0.5">
-                <Text className="text-tm font-medium text-t1">File format</Text>
-                <Text className="text-bs text-t3">
-                  Saved as YouTube serves it, never re-encoded. AAC plays in more apps.
-                </Text>
+                <Text className="text-tm font-medium text-t1">{t('downloads.fileFormat')}</Text>
+                <Text className="text-bs text-t3">{t('downloads.fileFormatDescription')}</Text>
               </View>
               <SegmentedControl
                 options={[
-                  { value: 'opus', label: 'Opus (.opus)' },
-                  { value: 'm4a', label: 'AAC (.m4a)' },
+                  { value: 'opus', label: t('formats.opus') },
+                  { value: 'm4a', label: t('formats.m4a') },
                 ]}
                 value={downloadFormat}
                 onChange={(v) => updateSettings({ downloadFormat: v as DownloadFormat })}
@@ -443,32 +468,34 @@ export const SettingsScreen = () => {
               onPress={locationOptions}
               className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln"
               accessibilityRole="button"
-              accessibilityLabel="Download location"
+              accessibilityLabel={t('downloads.downloadLocation')}
             >
               <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
                 <Icon name="folder" size={18} color="#9A9AA8" />
               </View>
               <View className="flex-1 gap-0.5 min-w-0">
-                <Text className="text-tm font-medium text-t1">Download location</Text>
+                <Text className="text-tm font-medium text-t1">{t('downloads.downloadLocation')}</Text>
                 <Text className="text-bs text-t3" numberOfLines={1}>
                   {location.label}
                 </Text>
               </View>
-              <Text className="text-bs text-acc">Change</Text>
+              <Text className="text-bs text-acc">{t('downloads.changeFolder')}</Text>
             </Pressable>
             <Pressable
               onPress={() => navigation.navigate('Downloads')}
               className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln"
               accessibilityRole="button"
-              accessibilityLabel="Manage downloads"
+              accessibilityLabel={t('downloads.manageDownloads')}
             >
               <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
                 <Icon name="download" size={18} color="#9A9AA8" />
               </View>
               <View className="flex-1 gap-0.5 min-w-0">
-                <Text className="text-tm font-medium text-t1">Manage downloads</Text>
+                <Text className="text-tm font-medium text-t1">{t('downloads.manageDownloads')}</Text>
                 <Text className="text-bs text-t3">
-                  {activeCount > 0 ? `${activeCount} in progress · ${doneCount} downloaded` : `${doneCount} downloaded`}
+                  {activeCount > 0
+                    ? t('downloads.inProgressAndDownloaded', { activeCount, doneCount })
+                    : t('downloads.downloadedOnly', { doneCount })}
                 </Text>
               </View>
               <Icon name="chevron-right" size={16} color="#7E7E8C" />
@@ -485,15 +512,15 @@ export const SettingsScreen = () => {
                 onPress={() => navigation.navigate('Account')}
                 className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln"
                 accessibilityRole="button"
-                accessibilityLabel="Account details"
+                accessibilityLabel={t('account.details')}
               >
                 <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
                   <Icon name="user" size={18} color="#9A9AA8" />
                 </View>
                 <View className="flex-1 gap-0.5 min-w-0">
-                  <Text className="text-tm font-medium text-t1">Account details</Text>
+                  <Text className="text-tm font-medium text-t1">{t('account.details')}</Text>
                   <Text className="text-bs text-t3 truncate" numberOfLines={1}>
-                    Name, password, delete account
+                    {t('account.detailsDescription')}
                   </Text>
                 </View>
                 <Icon name="chevron-right" size={16} color="#7E7E8C" />
@@ -502,15 +529,15 @@ export const SettingsScreen = () => {
                 onPress={confirmSignOut}
                 className="flex-row items-center gap-3.5 px-4 py-3.5"
                 accessibilityRole="button"
-                accessibilityLabel="Sign out"
+                accessibilityLabel={t('signOut.confirm')}
               >
                 <View className="w-9 h-9 items-center justify-center rounded-sm bg-[rgba(255,77,94,0.12)]">
                   <Icon name="logout" size={18} color="#FF4D5E" />
                 </View>
                 <View className="flex-1 gap-0.5 min-w-0">
-                  <Text className="text-tm font-medium text-red">Sign out</Text>
+                  <Text className="text-tm font-medium text-red">{t('signOut.confirm')}</Text>
                   <Text className="text-bs text-t3 truncate" numberOfLines={1}>
-                    From this phone only
+                    {t('signOut.thisPhoneOnly')}
                   </Text>
                 </View>
               </Pressable>
@@ -553,6 +580,7 @@ export const SettingsScreen = () => {
 /** The app's version, and the update check against the builds uploaded on the admin page. */
 /** Songs played recently stay on the phone (300 MB, oldest first out), so a replay doesn't download. */
 const StreamCacheRow = () => {
+  const { t } = useTranslation('settings');
   const [bytes, setBytes] = useState<number | null>(null);
   const [clearing, setClearing] = useState(false);
   useFocusEffect(
@@ -575,11 +603,13 @@ const StreamCacheRow = () => {
         <Icon name="history" size={18} color="#9A9AA8" />
       </View>
       <View className="flex-1 gap-0.5 min-w-0">
-        <Text className="text-tm font-medium text-t1">Stream cache</Text>
+        <Text className="text-tm font-medium text-t1">{t('playback.streamCache')}</Text>
         <Text className="text-bs text-t3" numberOfLines={2}>
           {bytes === null
-            ? 'Songs you played recently'
-            : `${bytes > 0 ? `${formatBytes(bytes)} of 300 MB` : 'Empty'} · songs you played recently`}
+            ? t('playback.streamCacheRecent')
+            : bytes > 0
+              ? t('playback.streamCacheUsed', { used: formatBytes(bytes) })
+              : t('playback.streamCacheEmptyShort')}
         </Text>
       </View>
       <Button
@@ -587,15 +617,16 @@ const StreamCacheRow = () => {
         size="sm"
         onPress={clear}
         disabled={clearing || !bytes}
-        accessibilityLabel="Clear stream cache"
+        accessibilityLabel={t('playback.clearStreamCacheAria')}
       >
-        Clear
+        {t('playback.clearStreamCache')}
       </Button>
     </View>
   );
 };
 
 const AboutSection = ({ online }: { online: boolean }) => {
+  const { t } = useTranslation(['settings', 'common']);
   const { status, release, latest, progress, error, check, download } = useAppUpdateStore();
   const [notesOpen, setNotesOpen] = React.useState(false);
 
@@ -607,60 +638,60 @@ const AboutSection = ({ online }: { online: boolean }) => {
   const onInstall = installUpdate;
 
   let icon: React.ComponentProps<typeof Icon>['name'] = 'refresh';
-  let label = 'Checking for updates…';
+  let label = t('about.checkingForUpdates');
   let desc: string | undefined;
   let action: React.ReactNode = null;
   if (!online) {
     icon = 'wifi-off';
-    label = 'Updates need Online mode';
-    desc = 'Switch to Online to check for a newer version';
+    label = t('about.updatesNeedOnline');
+    desc = t('about.updatesNeedOnlineDescription');
   } else if (status === 'current') {
     icon = 'check';
-    label = latest?.version === appVersion ? "You're on the latest version" : 'Sonare is up to date';
-    desc = `Version ${appVersion} is the newest`;
+    label = latest?.version === appVersion ? t('about.onLatestVersion') : t('about.upToDate');
+    desc = t('about.versionIsNewest', { version: appVersion });
     action = (
       <Button variant="outline" size="sm" onPress={() => check()}>
-        Check again
+        {t('about.checkAgain')}
       </Button>
     );
   } else if (status === 'dev' && latest) {
     icon = 'info';
-    label = 'Development build';
-    desc = `Sonare ${latest.version} is the latest release · updates are off in local runs`;
+    label = t('about.devBuild');
+    desc = t('about.devBuildDescription', { version: latest.version });
     action = (
       <Button variant="outline" size="sm" onPress={() => check()}>
-        Check again
+        {t('about.checkAgain')}
       </Button>
     );
   } else if (status === 'available' && release) {
     icon = 'download';
-    label = `Sonare ${release.version} is available`;
-    desc = `${formatSize(release.sizeBytes)} · Tap to see what's new`;
+    label = t('about.updateAvailable', { version: release.version });
+    desc = t('about.availableTapForNotes', { size: formatSize(release.sizeBytes) });
     action = (
       <Button size="sm" onPress={() => download()}>
-        Download
+        {t('common:actions.download')}
       </Button>
     );
   } else if (status === 'downloading' && release) {
     icon = 'download';
-    label = `Downloading Sonare ${release.version}…`;
-    desc = `${Math.round(progress * 100)}% of ${formatSize(release.sizeBytes)}`;
+    label = t('about.downloading', { version: release.version });
+    desc = t('about.downloadProgress', { progress: Math.round(progress * 100), size: formatSize(release.sizeBytes) });
   } else if (status === 'downloaded' && release) {
     icon = 'check';
-    label = `Sonare ${release.version} is downloaded`;
-    desc = "Install it to update; your music and settings stay. Tap to see what's new";
+    label = t('about.downloaded', { version: release.version });
+    desc = t('about.downloadedInstall');
     action = (
       <Button size="sm" onPress={onInstall}>
-        Install
+        {t('common:actions.install')}
       </Button>
     );
   } else if (status === 'error') {
     icon = 'warning';
-    label = release ? "Couldn't download the update" : "Couldn't check for updates";
+    label = release ? t('about.couldNotDownloadUpdate') : t('about.couldNotCheckUpdates');
     desc = error ?? undefined;
     action = (
       <Button variant="outline" size="sm" onPress={() => (release ? download() : check())}>
-        Try again
+        {t('about.tryAgain')}
       </Button>
     );
   }
@@ -675,9 +706,9 @@ const AboutSection = ({ online }: { online: boolean }) => {
   const hasNotes = online && !!notesRelease;
   const notesAction =
     status === 'available'
-      ? { label: 'Download', run: () => download() }
+      ? { label: t('common:actions.download'), run: () => download() }
       : status === 'downloaded'
-        ? { label: 'Install', run: onInstall }
+        ? { label: t('common:actions.install'), run: onInstall }
         : null;
 
   return (
@@ -694,7 +725,7 @@ const AboutSection = ({ online }: { online: boolean }) => {
           onClose={() => setNotesOpen(false)}
         />
       )}
-      <Text className="text-ov font-semibold text-t3 uppercase pl-1">About</Text>
+      <Text className="text-ov font-semibold text-t3 uppercase pl-1">{t('about.section')}</Text>
       <View className="bg-s1 border border-ln rounded-lg overflow-hidden">
         <View className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln">
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
@@ -703,12 +734,13 @@ const AboutSection = ({ online }: { online: boolean }) => {
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">Sonare</Text>
             <Text className="text-bs text-t3">
-              Version {appVersion}
-              {isLocalBuild ? ' (development build)' : ''}
+              {isLocalBuild
+                ? t('about.versionDev', { version: appVersion })
+                : t('about.version', { version: appVersion })}
             </Text>
           </View>
         </View>
-        <View className="px-4 py-3.5 gap-2.5" accessibilityLabel="Updates">
+        <View className="px-4 py-3.5 gap-2.5" accessibilityLabel={t('about.updates')}>
           <View className="flex-row items-center gap-3.5">
             {/* A newer build: the row opens its changes. */}
             <Pressable
@@ -716,7 +748,7 @@ const AboutSection = ({ online }: { online: boolean }) => {
               disabled={!hasNotes}
               onPress={() => setNotesOpen(true)}
               accessibilityRole={hasNotes ? 'button' : undefined}
-              accessibilityLabel={hasNotes ? "What's new" : undefined}
+              accessibilityLabel={hasNotes ? t('about.whatsNew') : undefined}
             >
               <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
                 <Icon name={icon} size={18} color="#9A9AA8" />
@@ -734,7 +766,7 @@ const AboutSection = ({ online }: { online: boolean }) => {
           </View>
           {hasNotes && (
             <Button variant="outline" size="sm" className="self-start" onPress={() => setNotesOpen(true)}>
-              What's new
+              {t('about.whatsNew')}
             </Button>
           )}
           {status === 'downloading' && (

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
@@ -10,12 +11,6 @@ import { VerifyEmailCode } from '../components/account/VerifyEmailCode';
 import { ForgotPassword } from '../components/account/ForgotPassword';
 
 type Mode = 'signin' | 'signup' | 'forgot';
-
-const TITLES: Record<Mode, string> = {
-  signin: 'Sign in',
-  signup: 'Create account',
-  forgot: 'Reset password',
-};
 
 /**
  * Sign in, create an account, or set a new password with an emailed code. Reached from Settings / the
@@ -36,6 +31,7 @@ const FieldLabel = ({ id, label, children }: { id: string; label: string; childr
 const SignIn = () => {
   const navigate = useNavigate();
   const state = useLocation().state as { reason?: string; mode?: 'signin' | 'signup' } | null;
+  const { t } = useTranslation('auth');
   const [mode, setMode] = useState<Mode>(state?.mode === 'signup' ? 'signup' : 'signin');
   const succeeded = useRef(false);
 
@@ -72,11 +68,11 @@ const SignIn = () => {
           ? await signUp(email.trim(), password, name.trim() || email.split('@')[0], getSettings().language)
           : await signIn(email.trim(), password);
       succeeded.current = true;
-      showToast({ title: `Welcome, ${user.displayName}`, icon: 'check', variant: 'acc' });
+      showToast({ title: t('signIn.welcome', { name: user.displayName }), icon: 'check', variant: 'acc' });
       if (mode === 'signup' && user.emailVerified === false) setVerifying(user.email);
       else await carryOn();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not sign in');
+      setError(err instanceof Error ? err.message : t('signIn.errorCouldNotSignIn'));
     } finally {
       setBusy(false);
     }
@@ -95,31 +91,26 @@ const SignIn = () => {
       <div className="flex items-center justify-center h-full p-8">
         <div className="surf flex flex-col gap-4 p-8 w-full max-w-[400px]">
           <div className="flex flex-col gap-1">
-            <h1 className="text-h1 text-t1">Verify your email</h1>
-            <span className="text-body-m text-t2">
-              We sent a 6-digit code to {verifying}. Enter it here, or open the link in that email.
-            </span>
+            <h1 className="text-h1 text-t1">{t('verifyEmailCode.title')}</h1>
+            <span className="text-body-m text-t2">{t('verifyEmailCode.subtitle', { email: verifying })}</span>
           </div>
           <VerifyEmailCode email={verifying} onVerified={() => void carryOn()} />
           <Button variant="ghost" onClick={() => void carryOn()}>
-            Skip for now
+            {t('verifyEmailCode.skipForNow')}
           </Button>
         </div>
       </div>
     );
   }
 
-  const subtitle =
-    mode === 'forgot'
-      ? "Enter your account's email and we'll send a code to set a new password."
-      : (state?.reason ?? 'Your playlists, favourites and history sync to your Sonare account.');
+  const subtitle = mode === 'forgot' ? t('forgotPassword.subtitle') : (state?.reason ?? t('signIn.subtitle'));
 
   if (mode === 'forgot') {
     return (
       <div className="flex items-center justify-center h-full p-8">
         <div className="surf flex flex-col gap-4 p-8 w-full max-w-[400px]">
           <div className="flex flex-col gap-1">
-            <h1 className="text-h1 text-t1">{TITLES.forgot}</h1>
+            <h1 className="text-h1 text-t1">{t('forgotPassword.title')}</h1>
             <span className="text-body-m text-t2">{subtitle}</span>
           </div>
           <ForgotPassword
@@ -128,7 +119,7 @@ const SignIn = () => {
               setEmail(address);
               setPassword('');
               switchMode('signin');
-              setNotice('Password changed. Sign in with your new password.');
+              setNotice(t('forgotPassword.passwordChanged'));
             }}
           />
           <button
@@ -136,7 +127,7 @@ const SignIn = () => {
             className="text-body-s text-t3 bg-transparent border-0 cursor-pointer hover:text-t1"
             onClick={() => switchMode('signin')}
           >
-            Back to sign in
+            {t('forgotPassword.backToSignIn')}
           </button>
         </div>
       </div>
@@ -147,39 +138,43 @@ const SignIn = () => {
     <div className="flex items-center justify-center h-full p-8">
       <form onSubmit={submit} className="surf flex flex-col gap-4 p-8 w-full max-w-[400px]">
         <div className="flex flex-col gap-1">
-          <h1 className="text-h1 text-t1">{TITLES[mode]}</h1>
+          <h1 className="text-h1 text-t1">
+            {mode === 'signin' ? t('signIn.title') : mode === 'signup' ? t('signUp.title') : t('forgotPassword.title')}
+          </h1>
           <span className="text-body-m text-t2">{subtitle}</span>
         </div>
         {mode === 'signup' && (
-          <FieldLabel id="signin-name" label="Display name">
+          <FieldLabel id="signin-name" label={t('signIn.displayNameLabel')}>
             <Field
               id="signin-name"
               icon="user"
-              placeholder="What should we call you?"
+              placeholder={t('signIn.displayNamePlaceholder')}
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoComplete="nickname"
             />
           </FieldLabel>
         )}
-        <FieldLabel id="signin-email" label="Email">
+        <FieldLabel id="signin-email" label={t('signIn.emailLabel')}>
           <Field
             id="signin-email"
             icon="mail"
             type="email"
-            placeholder="you@example.com"
+            placeholder={t('signIn.emailPlaceholder')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
             required
           />
         </FieldLabel>
-        <FieldLabel id="signin-password" label="Password">
+        <FieldLabel id="signin-password" label={t('signIn.passwordLabel')}>
           <Field
             id="signin-password"
             icon="lock"
             type="password"
-            placeholder={mode === 'signup' ? 'At least 8 characters' : ''}
+            placeholder={
+              mode === 'signup' ? t('signIn.passwordPlaceholderSignup') : t('signIn.passwordPlaceholderSignin')
+            }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
@@ -198,7 +193,13 @@ const SignIn = () => {
           </span>
         )}
         <Button type="submit" variant="acc" disabled={busy || !email || !password}>
-          {busy ? 'Please wait…' : TITLES[mode]}
+          {busy
+            ? t('signIn.submitting')
+            : mode === 'signin'
+              ? t('signIn.title')
+              : mode === 'signup'
+                ? t('signUp.title')
+                : t('forgotPassword.title')}
         </Button>
         {mode === 'signin' && (
           <button
@@ -206,7 +207,7 @@ const SignIn = () => {
             className="text-body-s text-t3 bg-transparent border-0 cursor-pointer hover:text-t1"
             onClick={() => switchMode('forgot')}
           >
-            Forgot password?
+            {t('signIn.forgotPassword')}
           </button>
         )}
         <button
@@ -214,7 +215,7 @@ const SignIn = () => {
           className="text-body-s text-t3 bg-transparent border-0 cursor-pointer hover:text-t1"
           onClick={() => switchMode(mode === 'signin' ? 'signup' : 'signin')}
         >
-          {mode === 'signin' ? 'New to Sonare? Create an account' : 'Already have an account? Sign in'}
+          {mode === 'signin' ? t('signIn.switchToSignup') : t('signIn.switchToSignin')}
         </button>
       </form>
     </div>

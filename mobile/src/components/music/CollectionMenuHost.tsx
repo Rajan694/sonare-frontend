@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, ActivityIndicator } from 'react-native';
 import { Text } from '../ui/Text';
 import { Artwork } from './Artwork';
@@ -41,12 +42,11 @@ const MenuItem = ({
 );
 
 const CollectionMenu = ({ target }: { target: CollectionTarget }) => {
+  const { t } = useTranslation(['library', 'common']);
   const { close, tracks, loading, error, loadTracks } = useCollectionMenuStore();
 
   const isAlbum = target.kind === 'album';
-  const reason = isAlbum
-    ? 'Create a free account to save albums you love.'
-    : 'Create a free account to save playlists you love.';
+  const reason = isAlbum ? t('account.saveAlbums') : t('account.savePlaylists');
 
   const meta = isAlbum ? albumMeta(target.item) : playlistMeta(target.item);
 
@@ -78,7 +78,7 @@ const CollectionMenu = ({ target }: { target: CollectionTarget }) => {
     // Closes first so a guest's sign-in screen isn't hidden under this sheet; signed in,
     // it reopens straight away on the picker. Guests land back here after signing in.
     close();
-    requireAccount('Create a free account to make playlists.', () => {
+    requireAccount(t('account.createPlaylists'), () => {
       useCollectionMenuStore.getState().open(target, {
         view: 'playlists',
         tracks: tracks ?? undefined,
@@ -104,29 +104,29 @@ const CollectionMenu = ({ target }: { target: CollectionTarget }) => {
       {loading && (
         <View className="py-4 items-center justify-center flex-row gap-2">
           <ActivityIndicator color="#00E28A" />
-          <Text className="text-t2 text-bs">Loading tracks...</Text>
+          <Text className="text-t2 text-bs">{t('menu.loading')}</Text>
         </View>
       )}
       {error && (
         <View className="flex-row items-center justify-between py-2 px-1">
           <Text className="text-red text-bs flex-1 mr-2">{error}</Text>
-          <Button variant="ghost" size="sm" onPress={handleRetry} accessibilityLabel="Retry loading tracks">
-            Retry
+          <Button variant="ghost" size="sm" onPress={handleRetry} accessibilityLabel={t('menu.retryLoadingAria')}>
+            {t('common:actions.retry')}
           </Button>
         </View>
       )}
-      <MenuItem icon="playlist" label="Add to queue" disabled={loading} onPress={handleAddToQueue} />
-      <MenuItem icon="plus" label="Add to playlist" disabled={loading} onPress={handleAddToPlaylist} />
+      <MenuItem icon="playlist" label={t('menu.addToQueue')} disabled={loading} onPress={handleAddToQueue} />
+      <MenuItem icon="plus" label={t('common:dialog.addToPlaylist')} disabled={loading} onPress={handleAddToPlaylist} />
       <MenuItem
         icon="heart"
         label={
           isSaved
             ? isAlbum
-              ? 'Remove saved album'
-              : 'Remove saved playlist'
+              ? t('menu.removeSavedAlbum')
+              : t('menu.removeSavedPlaylist')
             : isAlbum
-              ? 'Save album'
-              : 'Save playlist'
+              ? t('menu.saveAlbum')
+              : t('menu.savePlaylist')
         }
         disabled={loading}
         onPress={handleSaveToggle}
@@ -144,6 +144,7 @@ const CollectionPlaylistPicker = ({
   tracks: Track[] | null;
   close: () => void;
 }) => {
+  const { t } = useTranslation(['library', 'common']);
   const loading = useCollectionMenuStore((s) => s.loading);
   const error = useCollectionMenuStore((s) => s.error);
   const loadTracks = useCollectionMenuStore((s) => s.loadTracks);
@@ -162,9 +163,9 @@ const CollectionPlaylistPicker = ({
           variant="ghost"
           size="sm"
           onPress={() => loadTracks().catch(() => {})}
-          accessibilityLabel="Retry loading tracks"
+          accessibilityLabel={t('menu.retryLoadingAria')}
         >
-          Retry
+          {t('common:actions.retry')}
         </Button>
       </View>
     );
@@ -174,7 +175,7 @@ const CollectionPlaylistPicker = ({
     return (
       <View className="py-8 items-center justify-center flex-row gap-2">
         <ActivityIndicator color="#00E28A" />
-        <Text className="text-t2 text-bs">Loading tracks...</Text>
+        <Text className="text-t2 text-bs">{t('menu.loading')}</Text>
       </View>
     );
   }
@@ -187,6 +188,7 @@ export const CollectionMenuHost = () => {
   const view = useCollectionMenuStore((s) => s.view);
   const tracks = useCollectionMenuStore((s) => s.tracks);
   const close = useCollectionMenuStore((s) => s.close);
+  const { t } = useTranslation('library');
 
   const last = React.useRef<CollectionTarget | null>(null);
   if (current) last.current = current;
@@ -194,9 +196,11 @@ export const CollectionMenuHost = () => {
 
   if (!target) return null;
 
-  const title = target.kind === 'album' ? target.item.title || 'Album' : target.item.name || 'Playlist';
+  const title =
+    target.kind === 'album' ? target.item.title || t('album.fallback') : target.item.name || t('playlist.fallback');
 
-  const subtitle = target.kind === 'album' ? target.item.artist || 'Album' : (target.item.owner ?? 'Playlist');
+  const subtitle =
+    target.kind === 'album' ? target.item.artist || t('album.fallback') : (target.item.owner ?? t('playlist.fallback'));
 
   return (
     <Sheet visible={!!current} onClose={close}>

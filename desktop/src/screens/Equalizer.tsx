@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../store/modeContext';
 import Icon from '../components/ui/Icon';
 import { Switch } from '../components/ui/Switch';
@@ -35,22 +36,44 @@ const Equalizer = () => {
   const dsp = useDsp();
   const settings = useSettings();
   const variant = isOffline ? 'gold' : 'acc';
+  const { t } = useTranslation('player');
+
+  const presetLabel = (name: string): string => {
+    switch (name) {
+      case 'Flat':
+        return t('equalizer.presets.flat');
+      case 'Sonare':
+        return t('equalizer.presets.sonare');
+      case 'Bass':
+        return t('equalizer.presets.bass');
+      case 'Vocal':
+        return t('equalizer.presets.vocal');
+      case 'Acoustic':
+        return t('equalizer.presets.acoustic');
+      case 'Late night':
+        return t('equalizer.presets.lateNight');
+      default:
+        return name;
+    }
+  };
 
   return (
     <div className="@container flex flex-col p-5 @sm:p-8 @3xl:p-10 pb-12 gap-6 min-h-full shrink-0 w-full max-w-[1280px] mx-auto select-none">
       {/* Header with Title and EQ Bypass Switch */}
       <div className="flex items-center justify-between gap-4 flex-none shrink-0">
         <div className="flex flex-col gap-1">
-          <h1 className="phone-shell-hide text-h2 @sm:text-display-m font-bold text-t1 tracking-tight">Audio</h1>
-          <span className="text-body-s @sm:text-body-m text-t2">Equalizer, effects and audio configuration</span>
+          <h1 className="phone-shell-hide text-h2 @sm:text-display-m font-bold text-t1 tracking-tight">
+            {t('equalizer.audio')}
+          </h1>
+          <span className="text-body-s @sm:text-body-m text-t2">{t('equalizer.subtitle')}</span>
         </div>
         <label className="flex items-center gap-3 cursor-pointer flex-none">
-          <span className="text-label-m @sm:text-title-m font-medium text-t2">Equalizer</span>
+          <span className="text-label-m @sm:text-title-m font-medium text-t2">{t('equalizer.equalizer')}</span>
           <Switch
             variant={variant}
             checked={dsp.enabled}
             onCheckedChange={(enabled) => setDsp({ enabled })}
-            aria-label="Toggle equalizer"
+            aria-label={t('equalizer.toggleEqualizer')}
           />
         </label>
       </div>
@@ -68,7 +91,7 @@ const Equalizer = () => {
             disabled={!dsp.enabled}
             onClick={() => applyPreset(name)}
           >
-            {name}
+            {presetLabel(name)}
           </button>
         ))}
         {dsp.preset === CUSTOM_PRESET && (
@@ -76,7 +99,7 @@ const Equalizer = () => {
             className="chip chip-sm chip-on flex-none shrink-0 h-8 whitespace-nowrap inline-flex items-center"
             aria-live="polite"
           >
-            {CUSTOM_PRESET}
+            {t('equalizer.presets.custom')}
           </span>
         )}
       </div>
@@ -86,8 +109,8 @@ const Equalizer = () => {
         {/* Left Column: Graphic EQ + Bass Boost & Virtualizer */}
         <div className="surf p-4 @sm:p-6 flex flex-col gap-6 w-full overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-title-m font-semibold text-t1">8-band graphic equalizer</span>
-            <span className="text-mono-s text-t3">Range ±12 dB</span>
+            <span className="text-title-m font-semibold text-t1">{t('equalizer.bandGraphic')}</span>
+            <span className="text-mono-s text-t3">{t('equalizer.range')}</span>
           </div>
 
           {/* Vertical EQ Sliders */}
@@ -108,7 +131,7 @@ const Equalizer = () => {
                   value={dsp.gains[i]}
                   resetValue={0}
                   label={formatDb(dsp.gains[i])}
-                  ariaLabel={`${band} Hz gain`}
+                  ariaLabel={t('equalizer.hzGain', { band })}
                   disabled={!dsp.enabled}
                   onChange={(v) => setBandGain(i, v)}
                   onCommit={commitPreset}
@@ -120,9 +143,7 @@ const Equalizer = () => {
             ))}
           </div>
 
-          <span className="text-caption text-t4 text-center">
-            Drag a fader to adjust · double-click to reset to 0 dB
-          </span>
+          <span className="text-caption text-t4 text-center">{t('equalizer.dragFader')}</span>
 
           <hr className="hr border-ln" />
 
@@ -130,13 +151,13 @@ const Equalizer = () => {
           <div className="grid grid-cols-1 @md:grid-cols-2 gap-6 pt-1">
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-label-m font-medium text-t2">Bass boost</span>
+                <span className="text-label-m font-medium text-t2">{t('equalizer.bassBoost')}</span>
                 <span className="text-mono-s text-t1">{Math.round(dsp.bassBoost)}%</span>
               </div>
               <Slider
                 value={dsp.bassBoost}
                 variant={variant}
-                ariaLabel="Bass boost"
+                ariaLabel={t('equalizer.bassBoost')}
                 disabled={!dsp.enabled}
                 onChange={(bassBoost) => setDsp({ bassBoost })}
                 className="w-full"
@@ -144,13 +165,13 @@ const Equalizer = () => {
             </div>
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-label-m font-medium text-t2">Virtualizer</span>
+                <span className="text-label-m font-medium text-t2">{t('equalizer.virtualizer')}</span>
                 <span className="text-mono-s text-t1">{Math.round(dsp.virtualizer)}%</span>
               </div>
               <Slider
                 value={dsp.virtualizer}
                 variant={variant}
-                ariaLabel="Virtualizer"
+                ariaLabel={t('equalizer.virtualizer')}
                 disabled={!dsp.enabled}
                 onChange={(virtualizer) => setDsp({ virtualizer })}
                 className="w-full"
@@ -168,21 +189,23 @@ const Equalizer = () => {
                 <Icon name="sync" size={16} />
               </span>
               <span className="flex flex-col grow min-w-0 pr-2">
-                <span className="text-body-m font-medium text-t1 truncate">Crossfade</span>
-                <span className="text-body-s text-t3 truncate">{formatSeconds(dsp.crossfadeMs)} between tracks</span>
+                <span className="text-body-m font-medium text-t1 truncate">{t('equalizer.crossfade')}</span>
+                <span className="text-body-s text-t3 truncate">
+                  {t('equalizer.crossfadeBetweenTracks', { seconds: formatSeconds(dsp.crossfadeMs) })}
+                </span>
               </span>
               <Switch
                 variant={variant}
                 checked={dsp.crossfade}
                 onCheckedChange={(crossfade) => setDsp({ crossfade })}
-                aria-label="Toggle crossfade"
+                aria-label={t('equalizer.toggleCrossfade')}
               />
             </label>
 
             {dsp.crossfade && (
               <div className="flex flex-col gap-2 p-4 bg-surf-sub/40">
                 <div className="flex items-center justify-between">
-                  <span className="text-label-m font-medium text-t2">Crossfade length</span>
+                  <span className="text-label-m font-medium text-t2">{t('equalizer.crossfadeLength')}</span>
                   <span className="text-mono-s text-t1">{formatSeconds(dsp.crossfadeMs)}</span>
                 </div>
                 <Slider
@@ -191,7 +214,7 @@ const Equalizer = () => {
                   step={500}
                   value={dsp.crossfadeMs}
                   variant={variant}
-                  ariaLabel="Crossfade length"
+                  ariaLabel={t('equalizer.crossfadeLength')}
                   onChange={(crossfadeMs) => setDsp({ crossfadeMs })}
                   className="w-full"
                 />
@@ -203,16 +226,16 @@ const Equalizer = () => {
                 <Icon name="music" size={16} />
               </span>
               <span className="flex flex-col grow min-w-0 pr-2">
-                <span className="text-body-m font-medium text-t1 truncate">Gapless playback</span>
+                <span className="text-body-m font-medium text-t1 truncate">{t('equalizer.gapless')}</span>
                 <span className="text-body-s text-t3 truncate">
-                  {dsp.crossfade ? 'No crossfade between tracks of one album' : 'Seamless album transitions'}
+                  {dsp.crossfade ? t('equalizer.gaplessCrossfade') : t('equalizer.gaplessSeamless')}
                 </span>
               </span>
               <Switch
                 variant={variant}
                 checked={settings.gapless}
                 onCheckedChange={(gapless) => updateSettings({ gapless })}
-                aria-label="Toggle gapless playback"
+                aria-label={t('equalizer.toggleGapless')}
               />
             </label>
 
@@ -221,14 +244,14 @@ const Equalizer = () => {
                 <Icon name="sliders" size={16} />
               </span>
               <span className="flex flex-col grow min-w-0 pr-2">
-                <span className="text-body-m font-medium text-t1 truncate">Fade on play & pause</span>
-                <span className="text-body-s text-t3 truncate">Gentle volume ramps on play, pause and skip</span>
+                <span className="text-body-m font-medium text-t1 truncate">{t('equalizer.fadePlayPause')}</span>
+                <span className="text-body-s text-t3 truncate">{t('equalizer.fadeDescription')}</span>
               </span>
               <Switch
                 variant={variant}
                 checked={dsp.fades}
                 onCheckedChange={(fades) => setDsp({ fades })}
-                aria-label="Toggle fade on play & pause"
+                aria-label={t('equalizer.toggleFade')}
               />
             </label>
 
@@ -237,14 +260,14 @@ const Equalizer = () => {
                 <Icon name="volume" size={16} />
               </span>
               <span className="flex flex-col grow min-w-0 pr-2">
-                <span className="text-body-m font-medium text-t1 truncate">Volume normalization</span>
-                <span className="text-body-s text-t3 truncate">Even loudness across library</span>
+                <span className="text-body-m font-medium text-t1 truncate">{t('equalizer.volumeNormalization')}</span>
+                <span className="text-body-s text-t3 truncate">{t('equalizer.normalizationDescription')}</span>
               </span>
               <Switch
                 variant={variant}
                 checked={settings.normalization}
                 onCheckedChange={(normalization) => updateSettings({ normalization })}
-                aria-label="Toggle volume normalization"
+                aria-label={t('equalizer.toggleNormalization')}
               />
             </label>
 
@@ -253,15 +276,15 @@ const Equalizer = () => {
                 <Icon name="play" size={16} />
               </span>
               <span className="flex flex-col grow min-w-0 pr-2">
-                <span className="text-body-m font-medium text-t1 truncate">Playback speed</span>
-                <span className="text-body-s text-t3 truncate">Pitch preserved</span>
+                <span className="text-body-m font-medium text-t1 truncate">{t('equalizer.playbackSpeed')}</span>
+                <span className="text-body-s text-t3 truncate">{t('equalizer.pitchPreserved')}</span>
               </span>
               <Select
                 size="sm"
                 align="end"
-                ariaLabel="Playback speed"
+                ariaLabel={t('equalizer.playbackSpeed')}
                 value={dsp.speed}
-                options={SPEEDS.map((s) => ({ value: s, label: `${s}×` }))}
+                options={SPEEDS.map((s) => ({ value: s, label: t('equalizer.speedLabel', { s }) }))}
                 onChange={(speed) => setDsp({ speed })}
               />
             </div>

@@ -6,7 +6,9 @@
     "clear": "Clear",
     "close": "Close",
     "delete": "Delete",
+    "dismiss": "Dismiss",
     "download": "Download",
+    "forward": "Forward",
     "install": "Install",
     "later": "Later",
     "loadMore": "Load more",
@@ -24,11 +26,47 @@
     "shuffle": "Shuffle",
     "signIn": "Sign in",
     "signOut": "Sign out",
+    "startOver": "Start over",
     "tryAgain": "Try again",
-    "undo": "Undo"
+    "unmute": "Unmute",
+    "undo": "Undo",
+    "searchThisDevice": "Search this device",
+    "pause": "Pause",
+    "loadMoreRetry": "Couldn't load more · Try again",
+    "goBack": "Go back"
   },
-  "status": {
-    "loading": "Loading…"
+  "banner": {
+    "needsInternet": "Songs, search and lyrics need internet. Sonare carries on when you reconnect.",
+    "switchToOffline": "Switch to Offline",
+    "youreOffline": "You're offline"
+  },
+  "connection": {
+    "listeningWithoutAccount": "Listening without an account",
+    "musicOnDevice": "Music on this device still plays",
+    "musicOnDeviceOnly": "Music on this device only",
+    "noInternet": "NO INTERNET",
+    "noInternetGuest": "NO INTERNET · GUEST",
+    "offlineMode": "OFFLINE MODE",
+    "online": "ONLINE",
+    "onlineGuest": "ONLINE · GUEST",
+    "playsWaiting_one": "{{count, number}} play waiting to sync",
+    "playsWaiting_other": "{{count, number}} plays waiting to sync",
+    "playlistsNo": "No playlists created",
+    "songsNeedInternet": "Songs need internet to play",
+    "songsOnDevice_one": "{{count, number}} song on this device can still play.",
+    "songsOnDevice_other": "{{count, number}} songs on this device can still play.",
+    "noInternetTip": "No internet connection",
+    "onlineGuestTip": "Online · Guest",
+    "offlineModeTip": "Offline Mode · music on this device",
+    "tipSyncing": "Online · Syncing",
+    "tipSyncPending": "Online · Sync pending",
+    "tipSynced": "Online · Synced",
+    "statusSyncing": "ONLINE · SYNCING",
+    "statusSyncPending": "ONLINE · SYNC PENDING",
+    "statusSynced": "ONLINE · SYNCED",
+    "connected": "Connected",
+    "chipOffline": "OFFLINE",
+    "songsCanPlayOffline": "Songs on this device can still play in Offline Mode."
   },
   "count": {
     "albums_one": "{{count, number}} album",
@@ -43,5 +81,124 @@
     "results_other": "{{count, number}} results",
     "songs_one": "{{count, number}} song",
     "songs_other": "{{count, number}} songs"
+  },
+  "dialog": {
+    "addToPlaylist": "Add to playlist",
+    "changes": "Changes",
+    "create": "Create",
+    "done": "Done",
+    "loadingPlaylists": "Loading playlists…",
+    "newPlaylistName": "New playlist name",
+    "noNotes": "This release has no notes.",
+    "noPlaylistsYet": "No playlists yet — name one above."
+  },
+  "nav": {
+    "albums": "Albums",
+    "artists": "Artists",
+    "downloads": "Downloads",
+    "home": "Home",
+    "library": "Library",
+    "likedSongs": "Liked Songs",
+    "likedSongsSub": "Your favourites",
+    "main": "Main",
+    "mostPlayed": "Most played",
+    "mostPlayedSub": "Your top tracks",
+    "newPlaylist": "New playlist",
+    "playlists": "Playlists",
+    "search": "Search",
+    "songs": "Songs",
+    "musicFolders": "Music folders",
+    "downloading_one": "{{count, number}} downloading",
+    "downloading_other": "{{count, number}} downloading"
+  },
+  "search": {
+    "placeholder": "Search songs, albums, artists"
+  },
+  "mode": {
+    "offline": "Offline",
+    "online": "Online"
+  },
+  "shell": {
+    "library": "Library",
+    "settings": "Settings",
+    "audio": "Audio",
+    "album": "Album",
+    "artist": "Artist",
+    "playlist": "Playlist",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "profileTip": "{{name}} · {{label}}",
+    "playlistKindCount": "{{kind}} · {{tracks}}"
+  },
+  "source": {
+    "onThisDevice": "On this device",
+    "savedFromYoutube": "Saved from YouTube"
+  },
+  "status": {
+    "loading": "Loading…"
+  },
+  "toast": {
+    "addedToQueue": "Added to queue",
+    "alreadyInQueue": "Already in queue",
+    "closeMessage": "Close message",
+    "alreadyPlaying": "Already playing",
+    "backOnline": "Back online",
+    "backOnlineDesc": "Your connection returned, so Sonare is online again",
+    "connected": "Connected to Sonare Online",
+    "muted": "Sonare is muted",
+    "mutedDesc": "Playing, but nothing can be heard",
+    "noDownloadedSongs": "No downloaded songs left in the queue",
+    "noDownloadedSongsDesc": "The rest need internet to play",
+    "noInternet": "No internet connection",
+    "noInternetDesc": "Switched to Offline Mode - showing music on this device",
+    "playingNext": "Playing next",
+    "queueCleared": "Queue cleared",
+    "queueReplaced": "Your queue was replaced",
+    "resumingFrom": "Resuming from {{duration}}",
+    "resumingFromDesc": "Where you left off last time",
+    "showingMusicOnDevice": "Showing music on this device",
+    "switchedToOffline": "Switched to Offline Mode",
+    "songsRemoved_one": "{{count, number}} song removed",
+    "songsRemoved_other": "{{count, number}} songs removed",
+    "playingFrom": "Playing {{name}}",
+    "playingShuffled": "Playing shuffled songs",
+    "connectionReturned": "Your connection returned",
+    "switchedToOnline": "Switched to Online Mode",
+    "serverContentHidden": "Server content hidden. Playback continues from this device.",
+    "serverContentRestored": "Server content restored. Playback continues."
+  },
+  "tray": {
+    "nothingPlaying": "Nothing playing",
+    "next": "Next",
+    "pause": "Pause",
+    "play": "Play",
+    "previous": "Previous",
+    "quit": "Quit"
+  },
+  "update": {
+    "profileAndSettings": "Profile and settings"
+  },
+  "wake": {
+    "desc": "After a quiet while it takes up to a minute to start.",
+    "title": "Waking up the Sonare server"
+  },
+  "card": {
+    "play": "Play {{title}}",
+    "pause": "Pause {{title}}",
+    "moreOptionsFor": "More options for {{title}}",
+    "moreOptions": "More options"
+  },
+  "playlistKind": {
+    "local": "Local",
+    "synced": "Synced",
+    "online": "Online"
+  },
+  "duration": {
+    "underMinute": "under a minute",
+    "minutes_one": "{{count, number}} min",
+    "minutes_other": "{{count, number}} min",
+    "hours_one": "{{count, number}} h",
+    "hours_other": "{{count, number}} h",
+    "hoursMinutes": "{{hours, number}} h {{minutes, number}} min"
   }
 }

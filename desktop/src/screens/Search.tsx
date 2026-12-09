@@ -15,11 +15,13 @@ import { openCollectionMenu, openTrackMenu } from '../components/music/TrackMenu
 import Icon from '../components/ui/Icon';
 import Button from '../components/ui/Button';
 import DownloadButton from '../components/music/DownloadButton';
-import { DEFAULT_GENRES, GenreCard, genreQuery, genreVariant } from '../components/music/GenreCard';
+import { DEFAULT_GENRES, GenreCard, genreName, genreQuery, genreVariant } from '../components/music/GenreCard';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { fadeRise, transition } from '../lib/motion';
 import { cn } from '../lib/cn';
+import i18n from '../i18n';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../store';
 import {
   addRecent,
@@ -39,40 +41,43 @@ import { parseYouTubeLink } from '../../../shared/catalog/ids';
 
 type ChipFilter = 'all' | SearchType;
 
-const CHIPS: { id: ChipFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'songs', label: 'Songs' },
-  { id: 'albums', label: 'Albums' },
-  { id: 'artists', label: 'Artists' },
-  { id: 'playlists', label: 'Playlists' },
+const CHIPS: { id: ChipFilter }[] = [
+  { id: 'all' },
+  { id: 'songs' },
+  { id: 'albums' },
+  { id: 'artists' },
+  { id: 'playlists' },
 ];
 
-const SeeAll = ({ label, onClick }: { label: string; onClick: () => void }) => (
-  <button
-    className="text-label-l text-t3 bg-transparent border-0 cursor-pointer hover:text-t1 inline-flex items-center gap-1"
-    aria-label={`See all ${label}`}
-    onClick={onClick}
-  >
-    <span>See all</span>
-    <Icon name="chevron-right" size={14} />
-  </button>
-);
+const SeeAll = ({ label, onClick }: { label: SearchType; onClick: () => void }) => {
+  const { t } = useTranslation(['common', 'search']);
+  return (
+    <button
+      className="text-label-l text-t3 bg-transparent border-0 cursor-pointer hover:text-t1 inline-flex items-center gap-1"
+      aria-label={t(`search:seeAll.${label}`)}
+      onClick={onClick}
+    >
+      <span>{t('actions.seeAll')}</span>
+      <Icon name="chevron-right" size={14} />
+    </button>
+  );
+};
 
 // A search hit for a playlist comes back album-shaped (`title`, with `artist` as the owner or
 // channel); a plain playlist fixture carries a `name`. Read whichever is there.
 const playlistTitle = (pl: Playlist | Album): string =>
-  'name' in pl && pl.name ? pl.name : 'title' in pl ? pl.title : 'Playlist';
+  'name' in pl && pl.name ? pl.name : 'title' in pl ? pl.title : i18n.t('search:sub.playlist');
 const playlistSubtitle = (pl: Playlist | Album): string => {
   const owner =
     ('owner' in pl && typeof pl.owner === 'string' && pl.owner) ||
     ('artist' in pl && typeof pl.artist === 'string' && pl.artist) ||
     null;
   const count =
-    'trackCount' in pl && pl.trackCount != null ? `${pl.trackCount} ${pl.trackCount === 1 ? 'song' : 'songs'}` : null;
-  if (owner && count) return `${owner} · ${count}`;
+    'trackCount' in pl && pl.trackCount != null ? i18n.t('common:count.songs', { count: pl.trackCount }) : null;
+  if (owner && count) return i18n.t('search:sub.ownerSongs', { owner, songs: count });
   if (count) return count;
-  if (owner) return `Playlist · ${owner}`;
-  return 'Playlist';
+  if (owner) return i18n.t('search:sub.playlistBy', { owner });
+  return i18n.t('search:sub.playlist');
 };
 
 /** The "more" menu of an album or playlist result: its songs are fetched when an action needs them. */
@@ -87,11 +92,12 @@ const playlistMenu = (pl: Playlist) => (e: React.MouseEvent) => {
 
 /** A failed search in the listener's words, not the browser's ("Failed to fetch"). */
 const searchErrorText = (message: string): string => {
-  if (/failed to fetch|networkerror|load failed/i.test(message)) return "Can't reach the Sonare server.";
+  if (/failed to fetch|networkerror|load failed/i.test(message)) return i18n.t('search:searchError');
   return message;
 };
 
 const Search = () => {
+  const { t } = useTranslation(['search', 'common', 'library']);
   const { mode, setMode } = useModeStore();
   const { currentTrack, playTrack } = usePlayerStore();
   const dispatch = useAppDispatch();
@@ -125,7 +131,7 @@ const Search = () => {
         next.delete(track.id);
         return next;
       });
-      showToast({ title: 'Could not add to playlist', description: track.title, icon: 'info' });
+      showToast({ title: t('library:playlist.couldNotAdd'), description: track.title, icon: 'info' });
     }
   };
 
@@ -258,17 +264,19 @@ const Search = () => {
 
   return (
     <div className="@container flex flex-col overflow-hidden h-full">
-      <h1 className="sr-only">Search</h1>
+      <h1 className="sr-only">{t('pageTitle')}</h1>
       {addTo && (
         <div className="onstrip mx-8 mt-6 gap-3 flex-none">
           <span className="flex flex-col grow gap-px">
-            <span className="text-label-l text-acc">Adding to {addToPlaylist?.name ?? 'playlist'}</span>
+            <span className="text-label-l text-acc">
+              {addToPlaylist?.name ? t('addingTo', { name: addToPlaylist.name }) : t('addingToPlaylist')}
+            </span>
             <span className="text-label-s text-t3">
-              {added.size > 0 ? `${added.size} added — search for more` : 'Search for songs and press + to add them'}
+              {added.size > 0 ? t('addedMore', { count: added.size }) : t('searchForMore')}
             </span>
           </span>
           <Link to={`/playlist/${addTo}`} className="btn btn-acc btn-sm no-underline">
-            Done
+            {t('done')}
           </Link>
         </div>
       )}
@@ -288,7 +296,7 @@ const Search = () => {
                   }
                 }}
               >
-                {chip.label}
+                {t(`chips.${chip.id}`)}
               </button>
             ))}
           </div>
@@ -299,15 +307,13 @@ const Search = () => {
                 <Icon name="cloud" size={15} />
                 {/* No count until the answer is in: "0 results" mid-search reads as "not found". */}
                 <span aria-live="polite">
-                  {searchLoading
-                    ? 'Searching…'
-                    : `${totalResultsCount.toLocaleString()} ${totalResultsCount === 1 ? 'result' : 'results'}`}
+                  {searchLoading ? t('searching') : t('resultCount', { count: totalResultsCount })}
                 </span>
               </>
             ) : (
               <>
                 <Icon name="smartphone" size={15} />
-                <span className="text-gold">This device only · {totalResultsCount.toLocaleString()} matches</span>
+                <span className="text-gold">{t('deviceOnlyMatches', { count: totalResultsCount })}</span>
               </>
             )}
           </div>
@@ -318,10 +324,10 @@ const Search = () => {
       {!isOnline && hasQuery && !parsedLink && CAPS.offlineMode && (
         <div className="mx-8 mt-4 offstrip flex-none">
           <Icon name="wifi-off" size={16} />
-          <span className="text-body-m text-gold grow">Online search is unavailable in Offline Mode.</span>
+          <span className="text-body-m text-gold grow">{t('offlineUnavailable')}</span>
           <button className="btn btn-sm btn-out" onClick={() => setMode('online')}>
             <Icon name="cloud" size={14} />
-            <span>Search online instead</span>
+            <span>{t('searchOnlineInstead')}</span>
           </button>
         </div>
       )}
@@ -354,11 +360,11 @@ const Search = () => {
                 ) : linkResult.error || !linkItem ? (
                   <EmptyState
                     icon="info"
-                    title="Couldn't open this link"
-                    description="This song or playlist might be private, deleted, or unavailable."
+                    title={t('couldntOpenLink')}
+                    description={t('linkUnavailable')}
                     action={
                       <Button variant="out" size="sm" icon="sync" onClick={linkResult.refetch}>
-                        Try again
+                        {t('common:actions.tryAgain')}
                       </Button>
                     }
                   />
@@ -380,7 +386,7 @@ const Search = () => {
                       title={playlistTitle(linkItem.playlist)}
                       subtitle={
                         linkItem.playlist.owner
-                          ? `Playlist · ${linkItem.playlist.owner}`
+                          ? t('sub.playlistBy', { owner: linkItem.playlist.owner })
                           : playlistSubtitle(linkItem.playlist)
                       }
                       artVariant="a1"
@@ -399,7 +405,7 @@ const Search = () => {
                     <AiSearchPicks
                       query={debouncedQuery}
                       currentTrackId={currentTrack?.id}
-                      onPlay={(track, queue) => playTrack(track, queue, { kind: 'Search', name: 'AI picks' })}
+                      onPlay={(track, queue) => playTrack(track, queue, { kind: 'Search', name: t('aiPicks.title') })}
                     />
                   )}
                   {waitingForNetwork ? null : searchLoading || extrasLoading ? (
@@ -418,16 +424,14 @@ const Search = () => {
                         icon="sync"
                         onClick={() => dispatch(runSearch({ query: debouncedQuery, type: querySearchType }))}
                       >
-                        Try again
+                        {t('common:actions.tryAgain')}
                       </Button>
                     </div>
                   ) : nothingFound ? (
                     <EmptyState
                       icon="search"
-                      title="No results found"
-                      description={
-                        isOnline ? `No results found matching "${query}"` : `Nothing on this device matches "${query}"`
-                      }
+                      title={t('noResults')}
+                      description={isOnline ? t('noResultsOnline', { query }) : t('noResultsDevice', { query })}
                     />
                   ) : activeChip === 'all' ? (
                     <div className="flex flex-col gap-8">
@@ -436,7 +440,7 @@ const Search = () => {
                         <div className="grid grid-cols-1 @4xl:grid-cols-[360px_minmax(0,1fr)] gap-7 items-start">
                           {topSong ? (
                             <div className="flex flex-col gap-3">
-                              <span className="text-overline text-t3 uppercase font-semibold">Top result</span>
+                              <span className="text-overline text-t3 uppercase font-semibold">{t('topResult')}</span>
                               <div
                                 className="surf flex flex-col gap-4 p-5 rounded-xl"
                                 onContextMenu={(e) => openTrackMenu(topSong, e)}
@@ -452,18 +456,20 @@ const Search = () => {
                                 <div className="flex flex-col gap-1.5">
                                   <span className="text-heading-m text-t1 font-semibold">{topSong.title}</span>
                                   <span className="text-body-m text-t2">
-                                    Song · {topSong.artist} {topSong.album ? `· ${topSong.album}` : ''}
+                                    {topSong.album
+                                      ? t('sub.songByAlbum', { artist: topSong.artist, album: topSong.album })
+                                      : t('sub.songBy', { artist: topSong.artist })}
                                   </span>
                                   <div className="flex items-center gap-2 mt-1">
                                     {topSong.source === 'local' || local.downloads.has(topSong.id) ? (
                                       <span className="badge bg-local inline-flex items-center gap-1">
                                         <Icon name="smartphone" size={9} />
-                                        <span>On this device</span>
+                                        <span>{t('onThisDevice')}</span>
                                       </span>
                                     ) : (
                                       <span className="badge bg-cloud inline-flex items-center gap-1">
                                         <Icon name="cloud" size={9} />
-                                        <span>Needs internet</span>
+                                        <span>{t('needsInternet')}</span>
                                       </span>
                                     )}
                                   </div>
@@ -471,7 +477,7 @@ const Search = () => {
                                 <div className="flex items-center gap-2.5 mt-2">
                                   <button
                                     className="playbtn playbtn-48"
-                                    aria-label={`Play ${topSong.title}`}
+                                    aria-label={t('playTrack', { title: topSong.title })}
                                     onClick={() => handlePlay(topSong)}
                                   >
                                     <Icon name="play" size={21} />
@@ -479,7 +485,7 @@ const Search = () => {
                                   <DownloadButton tracks={[topSong]} offline={!isOnline} />
                                   <button
                                     className="ib ib-32 text-t2 hover:text-t1"
-                                    aria-label={`More options for ${topSong.title}`}
+                                    aria-label={t('moreOptions', { title: topSong.title })}
                                     onClick={(e) => openTrackMenu(topSong, e)}
                                   >
                                     <Icon name="more" size={16} />
@@ -489,7 +495,7 @@ const Search = () => {
                             </div>
                           ) : topCollection ? (
                             <div className="flex flex-col gap-3">
-                              <span className="text-overline text-t3 uppercase font-semibold">Top result</span>
+                              <span className="text-overline text-t3 uppercase font-semibold">{t('topResult')}</span>
                               <div
                                 className="surf flex flex-col gap-4 p-5 rounded-xl cursor-pointer"
                                 onContextMenu={(e) =>
@@ -528,7 +534,7 @@ const Search = () => {
                                   </Link>
                                   <span className="text-body-m text-t2">
                                     {topCollection.kind === 'album'
-                                      ? `Album · ${(topCollection.item as Album).artist}`
+                                      ? t('sub.albumBy', { artist: (topCollection.item as Album).artist })
                                       : playlistSubtitle(topCollection.item as Playlist)}
                                   </span>
                                 </div>
@@ -540,21 +546,21 @@ const Search = () => {
                                         : `/playlist/${topCollection.item.id}`
                                     }
                                     className="playbtn playbtn-48 no-underline"
-                                    aria-label={`Open ${
+                                    aria-label={
                                       topCollection.kind === 'album'
-                                        ? (topCollection.item as Album).title
-                                        : playlistTitle(topCollection.item as Playlist)
-                                    }`}
+                                        ? t('openTrack', { title: (topCollection.item as Album).title })
+                                        : t('openTrack', { title: playlistTitle(topCollection.item as Playlist) })
+                                    }
                                   >
                                     <Icon name="play" size={21} />
                                   </Link>
                                   <button
                                     className="ib ib-32 text-t2 hover:text-t1"
-                                    aria-label={`More options for ${
+                                    aria-label={
                                       topCollection.kind === 'album'
-                                        ? (topCollection.item as Album).title
-                                        : playlistTitle(topCollection.item as Playlist)
-                                    }`}
+                                        ? t('moreOptions', { title: (topCollection.item as Album).title })
+                                        : t('moreOptions', { title: playlistTitle(topCollection.item as Playlist) })
+                                    }
                                     onClick={(e) =>
                                       (topCollection.kind === 'album'
                                         ? albumMenu(topCollection.item as Album)
@@ -571,7 +577,9 @@ const Search = () => {
                           {combinedTracks.length > 0 && (
                             <div className="@container flex flex-col gap-3 min-w-0">
                               <div className="flex items-baseline justify-between">
-                                <span className="text-overline text-t3 uppercase font-semibold">Songs</span>
+                                <span className="text-overline text-t3 uppercase font-semibold">
+                                  {t('chips.songs')}
+                                </span>
                                 <SeeAll label="songs" onClick={() => seeAll('songs')} />
                               </div>
                               <div className="flex flex-col gap-0.5">
@@ -595,7 +603,7 @@ const Search = () => {
                       {artistHits.length > 0 && (
                         <div className="flex flex-col gap-3">
                           <div className="flex items-baseline justify-between">
-                            <span className="text-overline text-t3 uppercase font-semibold">Artists</span>
+                            <span className="text-overline text-t3 uppercase font-semibold">{t('chips.artists')}</span>
                             <SeeAll label="artists" onClick={() => seeAll('artists')} />
                           </div>
                           <div className="flex items-center gap-6 overflow-x-auto pb-2">
@@ -613,7 +621,7 @@ const Search = () => {
                                   radius="circ"
                                 />
                                 <span className="text-label-m text-t1 truncate w-full">{artist.name}</span>
-                                <span className="text-label-s text-t3">Artist</span>
+                                <span className="text-label-s text-t3">{t('sub.artist')}</span>
                               </Link>
                             ))}
                           </div>
@@ -623,7 +631,7 @@ const Search = () => {
                       {albumHits.length > 0 && (
                         <div className="flex flex-col gap-3">
                           <div className="flex items-baseline justify-between">
-                            <span className="text-overline text-t3 uppercase font-semibold">Albums</span>
+                            <span className="text-overline text-t3 uppercase font-semibold">{t('chips.albums')}</span>
                             <SeeAll label="albums" onClick={() => seeAll('albums')} />
                           </div>
                           <div className="flex gap-4 flex-wrap">
@@ -631,7 +639,7 @@ const Search = () => {
                               <Card
                                 key={album.id}
                                 title={album.title}
-                                subtitle={`Album · ${album.artist}`}
+                                subtitle={t('sub.albumBy', { artist: album.artist })}
                                 artVariant={`a${(i % 12) + 1}` as any}
                                 thumbnail={album.thumbnail || `/api/v1/albums/${album.id}/artwork?size=140`}
                                 to={`/album/${album.id}`}
@@ -645,7 +653,9 @@ const Search = () => {
                       {playlistHits.length > 0 && (
                         <div className="flex flex-col gap-3">
                           <div className="flex items-baseline justify-between">
-                            <span className="text-overline text-t3 uppercase font-semibold">Playlists</span>
+                            <span className="text-overline text-t3 uppercase font-semibold">
+                              {t('chips.playlists')}
+                            </span>
                             <SeeAll label="playlists" onClick={() => seeAll('playlists')} />
                           </div>
                           <div className="flex gap-4 flex-wrap">
@@ -672,14 +682,12 @@ const Search = () => {
                               <Icon name="cloud" size={18} />
                             </span>
                             <div className="flex flex-col gap-0.5">
-                              <span className="text-body-l text-t1 font-medium">Not on this device</span>
-                              <span className="text-body-s text-t3">
-                                Go online to search and stream the full catalog.
-                              </span>
+                              <span className="text-body-l text-t1 font-medium">{t('notOnThisDevice')}</span>
+                              <span className="text-body-s text-t3">{t('goOnlineCatalog')}</span>
                             </div>
                           </div>
                           <Button variant="acc" size="sm" icon="cloud" onClick={() => setMode('online')}>
-                            Go online
+                            {t('goOnline')}
                           </Button>
                         </div>
                       )}
@@ -711,7 +719,7 @@ const Search = () => {
                             <Card
                               key={album.id}
                               title={album.title}
-                              subtitle={`Album · ${album.artist}`}
+                              subtitle={t('sub.albumBy', { artist: album.artist })}
                               artVariant={`a${(i % 12) + 1}` as any}
                               thumbnail={album.thumbnail || `/api/v1/albums/${album.id}/artwork?size=140`}
                               to={`/album/${album.id}`}
@@ -740,7 +748,7 @@ const Search = () => {
                                 radius="circ"
                               />
                               <span className="text-label-l text-t1 truncate mt-2 w-full">{artist.name}</span>
-                              <span className="text-label-s text-t3 truncate">Artist</span>
+                              <span className="text-label-s text-t3 truncate">{t('sub.artist')}</span>
                             </Link>
                           ))}
                       </div>
@@ -774,12 +782,12 @@ const Search = () => {
               {recent.length > 0 && (
                 <div className="flex flex-col gap-3">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-title-l text-t1 font-semibold">Recent searches</span>
+                    <span className="text-title-l text-t1 font-semibold">{t('recentSearches')}</span>
                     <button
                       className="text-label-l text-t3 bg-transparent border-0 cursor-pointer hover:text-t1"
                       onClick={() => dispatch(clearRecent())}
                     >
-                      Clear
+                      {t('common:actions.clear')}
                     </button>
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -787,7 +795,7 @@ const Search = () => {
                       <div key={entry} className="flex items-center gap-1">
                         <button
                           className="flex items-center gap-3 grow h-11 px-3 rounded-lg bg-transparent border-0 cursor-pointer text-left hover:bg-s2"
-                          aria-label={`Search for ${entry}`}
+                          aria-label={t('searchForEntry', { entry })}
                           onClick={() => runRecent(entry)}
                         >
                           <Icon name="clock" size={15} className="text-t3 flex-none" />
@@ -795,8 +803,8 @@ const Search = () => {
                         </button>
                         <button
                           className="ib ib-28 flex-none"
-                          aria-label={`Remove ${entry} from recent searches`}
-                          data-tip="Remove"
+                          aria-label={t('removeFromRecent', { entry })}
+                          data-tip={t('common:actions.remove')}
                           onClick={() => dispatch(removeRecent(entry))}
                         >
                           <Icon name="close" size={14} />
@@ -806,13 +814,13 @@ const Search = () => {
                   </div>
                 </div>
               )}
-              <span className="text-title-l text-t1 font-semibold">Browse categories</span>
+              <span className="text-title-l text-t1 font-semibold">{t('browseCategories')}</span>
               <div className="grid grid-cols-2 @md:grid-cols-4 gap-3">
                 {(genres ?? DEFAULT_GENRES).map((g, i) => (
                   <GenreCard
                     key={g.id}
                     id={g.id}
-                    name={g.name}
+                    name={genreName(g)}
                     variant={genreVariant(i)}
                     onClick={() => dispatch(setQuery(genreQuery(g)))}
                   />

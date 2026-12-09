@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn';
 import { formatDuration } from '../../lib/format';
 import Icon from '../ui/Icon';
@@ -51,6 +52,7 @@ export const SongTableHeader = ({
   className?: string;
   showPlays?: boolean;
 }) => {
+  const { t } = useTranslation('library');
   return (
     <div
       className={cn(
@@ -66,10 +68,10 @@ export const SongTableHeader = ({
         <>
           <span className="text-right">#</span>
           <span />
-          <span>TITLE</span>
-          <span className="hidden @[720px]:inline">ALBUM</span>
-          <span>SOURCE</span>
-          {showPlays && <span className="hidden @[720px]:inline text-right">PLAYS</span>}
+          <span>{t('table.title')}</span>
+          <span className="hidden @[720px]:inline">{t('table.album')}</span>
+          <span>{t('table.source')}</span>
+          {showPlays && <span className="hidden @[720px]:inline text-right">{t('table.plays')}</span>}
           <span className="text-right flex items-center justify-end">
             <Icon name="clock" size={13} />
           </span>
@@ -95,6 +97,7 @@ const SongRow = ({
   selected,
   onToggleSelect,
 }: SongRowProps) => {
+  const { t } = useTranslation(['library', 'common']);
   const { favourite, toggle: toggleFavourite } = useFavourite(track);
   const { isPlaying } = usePlayerStore();
   const { downloads } = useLocalLibrary();
@@ -143,7 +146,7 @@ const SongRow = ({
             type="checkbox"
             className="cursor-pointer accent-acc w-4 h-4 rounded border-ln"
             checked={!!selected}
-            aria-label={`Select ${track.title}`}
+            aria-label={t('library:row.select', { title: track.title })}
             onClick={(e) => {
               e.stopPropagation();
               onToggleSelect(e);
@@ -177,7 +180,7 @@ const SongRow = ({
               'text-title-m font-medium truncate text-left bg-transparent border-0 p-0 cursor-pointer hover:underline',
               isActive ? 'text-acc' : 'text-t1',
             )}
-            aria-label={`Play ${track.title}`}
+            aria-label={t('library:row.play', { title: track.title })}
           >
             {track.title}
           </button>
@@ -191,9 +194,7 @@ const SongRow = ({
           {showPlaysSubtitle && (
             <span className="inline @[720px]:hidden text-t3">
               {' · '}
-              <span>
-                {(track.playCount ?? 0).toLocaleString()} {(track.playCount ?? 0) === 1 ? 'play' : 'plays'}
-              </span>
+              <span>{t('common:count.plays', { count: track.playCount ?? 0 })}</span>
             </span>
           )}
         </span>
@@ -215,7 +216,7 @@ const SongRow = ({
         ) : isLocal ? (
           <span className="badge bg-local inline-flex items-center gap-1">
             <Icon name="smartphone" size={9} />
-            <span>On this device</span>
+            <span>{t('library:source.local')}</span>
           </span>
         ) : null}
       </div>
@@ -224,7 +225,7 @@ const SongRow = ({
       {showPlays && (
         <span
           className="hidden @[720px]:block text-mono-s text-t3 text-right"
-          aria-label={`${track.playCount ?? 0} plays`}
+          aria-label={t('library:row.playsAria', { count: track.playCount ?? 0 })}
         >
           {(track.playCount ?? 0).toLocaleString()}
         </span>
@@ -237,7 +238,7 @@ const SongRow = ({
       <div className="flex items-center justify-end gap-0.5 flex-none">
         <IconButton
           icon="heart"
-          label={favourite ? 'Remove from favourites' : 'Add to favourites'}
+          label={favourite ? t('library:row.removeFavourite') : t('library:row.addFavourite')}
           size={28}
           active={favourite}
           className={cn(
@@ -251,7 +252,7 @@ const SongRow = ({
         />
         <IconButton
           icon="more"
-          label="More options"
+          label={t('library:row.more')}
           size={28}
           className="opacity-80 @[480px]:opacity-0 group-hover:opacity-100 transition-opacity"
           onClick={(e) => openTrackMenu(track, e)}
@@ -259,8 +260,8 @@ const SongRow = ({
         {onRemove && (
           <IconButton
             icon="close"
-            label={`Remove ${track.title}`}
-            tip="Remove"
+            label={t('library:row.remove', { title: track.title })}
+            tip={t('library:row.removeTip')}
             size={28}
             className="opacity-0 group-hover:opacity-100 transition-opacity"
             onClick={(e) => {
@@ -272,8 +273,12 @@ const SongRow = ({
         {onAdd && (
           <IconButton
             icon={added ? 'check' : 'plus'}
-            label={added ? `${track.title} added` : `Add ${track.title} to playlist`}
-            tip={added ? 'Added' : 'Add to playlist'}
+            label={
+              added
+                ? t('library:row.added', { title: track.title })
+                : t('library:row.addToPlaylist', { title: track.title })
+            }
+            tip={added ? t('library:row.addedTip') : t('library:row.addToPlaylistTip')}
             size={28}
             active={added}
             disabled={added}

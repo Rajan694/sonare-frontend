@@ -65,18 +65,18 @@ describe('Now Playing extras', () => {
   it('MOB-NPX-001 the header says where the queue is playing from, else the song’s album', () => {
     usePlayerStore.setState({ playingFrom: { kind: 'Playlist', name: 'Gym' } });
     const first = render(<NowPlayingScreen />);
-    expect(first.getByText('PLAYING FROM Playlist')).toBeTruthy();
+    expect(first.getByText('Playing from Playlist')).toBeTruthy();
     expect(first.getByText('Gym')).toBeTruthy();
     first.unmount();
 
     usePlayerStore.setState({ playingFrom: null });
     const second = render(<NowPlayingScreen />);
-    expect(second.getByText('PLAYING FROM Album')).toBeTruthy();
+    expect(second.getByText('Playing from Album')).toBeTruthy();
     expect(second.getByText('In Rainbows')).toBeTruthy();
     second.unmount();
 
     usePlayerStore.setState({ currentTrack: { ...song, album: null } });
-    expect(render(<NowPlayingScreen />).queryByText(/PLAYING FROM/)).toBeNull();
+    expect(render(<NowPlayingScreen />).queryByText(/Playing from/)).toBeNull();
   });
 
   it('MOB-NPX-002 + opens the playlist picker; a guest is asked to sign up first', () => {

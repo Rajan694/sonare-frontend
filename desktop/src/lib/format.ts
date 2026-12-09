@@ -1,4 +1,5 @@
-import { formatLocale } from '../i18n';
+import i18n, { formatLocale } from '../i18n';
+import { roughDurationParts } from '../../../shared/player/queueTime';
 
 export const formatDuration = (ms: number | null | undefined): string => {
   if (ms === undefined || ms === null || isNaN(ms) || ms < 0) return '0:00';
@@ -74,4 +75,14 @@ export const generatePeaks = (count: number, seed = 0): number[] => {
     peaks.push(smoothed);
   }
   return peaks;
+};
+
+/** "12 min", "1 h 5 min", "2 h": a length to take in at a glance. */
+export const roughDuration = (ms: number): string => {
+  const d = roughDurationParts(ms);
+  if (d.unit === 'underMinute') return i18n.t('common:duration.underMinute');
+  if (d.unit === 'minutes') return i18n.t('common:duration.minutes', { count: d.minutes });
+  return d.minutes
+    ? i18n.t('common:duration.hoursMinutes', { hours: d.hours, minutes: d.minutes })
+    : i18n.t('common:duration.hours', { count: d.hours });
 };

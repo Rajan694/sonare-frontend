@@ -26,6 +26,7 @@ import { useDevicePrefsStore } from '../store/devicePrefs';
 import { useWaveform } from '../store/waveforms';
 import { requireAccount } from '../data/accountGate';
 import type { Track } from '../data/types';
+import { useTranslation } from 'react-i18next';
 
 /** One tap of "earlier" / "later" (the desktop app's step too). */
 const OFFSET_STEP_MS = 250;
@@ -41,6 +42,7 @@ const stamp = (ms: number) => {
 
 export const LyricsScreen = () => {
   const navigation = useNavigation<any>();
+  const { t } = useTranslation('player');
   const currentTrack = usePlayerStore((state) => state.currentTrack);
   const seekTo = usePlayerStore((state) => state.seekTo);
   const mode = useModeStore((state) => state.mode);
@@ -76,7 +78,7 @@ export const LyricsScreen = () => {
     const pending = pendingOffset.current;
     if (!pending) return;
     pendingOffset.current = null;
-    api.updateLyricsOffset(pending.trackId, pending.value).catch(() => Alert.alert('Could not save the lyric timing'));
+    api.updateLyricsOffset(pending.trackId, pending.value).catch(() => Alert.alert(t('lyrics.couldNotSaveTiming')));
   };
   // A save still waiting when the screen closes goes out now.
   useEffect(() => {
@@ -87,7 +89,7 @@ export const LyricsScreen = () => {
   }, []);
 
   const changeOffset = (delta: number) =>
-    requireAccount('Create a free account to fix lyrics and their timing.', () => {
+    requireAccount(t('lyrics.requireAccountFix'), () => {
       const next = offsetMs + delta;
       setOffsetMs(next);
       pendingOffset.current = { trackId: currentTrack!.id, value: next };
@@ -123,16 +125,16 @@ export const LyricsScreen = () => {
     return (
       <Screen>
         <Header
-          title="Lyrics"
+          title={t('lyrics.title')}
           left={
             <IconButton
               icon={<Icon name="chevron-down" size={20} color="#FFFFFF" />}
               onPress={() => navigation.goBack()}
-              accessibilityLabel="Close lyrics"
+              accessibilityLabel={t('lyrics.close')}
             />
           }
         />
-        <StateView empty="Nothing playing" />
+        <StateView empty={t('nowPlaying.nothingPlaying.title')} />
       </Screen>
     );
   }
@@ -143,12 +145,12 @@ export const LyricsScreen = () => {
     <Screen scrollable={false} className="bg-bg">
       <Ambient uri={artUri} color={artColor} />
       <Header
-        title={<Text className="text-ll font-semibold text-t1">Lyrics</Text>}
+        title={<Text className="text-ll font-semibold text-t1">{t('lyrics.title')}</Text>}
         left={
           <IconButton
             icon={<Icon name="chevron-down" size={22} color="#FFFFFF" />}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Close lyrics"
+            accessibilityLabel={t('lyrics.close')}
           />
         }
       />
@@ -165,7 +167,7 @@ export const LyricsScreen = () => {
             </Text>
           </View>
           {data?.synced ? (
-            <Badge label="Synced" variant="local" icon={<Icon name="lyrics" size={10} color="#FFC24D" />} />
+            <Badge label={t('lyrics.synced')} variant="local" icon={<Icon name="lyrics" size={10} color="#FFC24D" />} />
           ) : data?.provider ? (
             <Badge label={data.provider} variant="neutral" />
           ) : null}
@@ -176,31 +178,31 @@ export const LyricsScreen = () => {
             {hasSynced && (
               <Chip
                 size="sm"
-                label="Synced"
+                label={t('lyrics.synced')}
                 active={view === 'synced'}
                 icon={<Icon name="refresh" size={13} color={view === 'synced' ? '#00E28A' : '#7E7E8C'} />}
                 onPress={() => setView('synced')}
               />
             )}
-            <Chip size="sm" label="Plain text" active={!showSynced} onPress={() => setView('plain')} />
+            <Chip size="sm" label={t('lyrics.plainText')} active={!showSynced} onPress={() => setView('plain')} />
             {userScrolling && showSynced && (
-              <Chip size="sm" label="Follow playback" onPress={() => setUserScrolling(false)} />
+              <Chip size="sm" label={t('lyrics.followPlayback')} onPress={() => setUserScrolling(false)} />
             )}
           </View>
         )}
 
         {showSynced && (
           <View className="flex-row items-center gap-2 mt-3">
-            <Text className="text-bs text-t3 flex-1">Timing {offsetLabel(offsetMs)}</Text>
+            <Text className="text-bs text-t3 flex-1">{t('lyrics.timing', { offset: offsetLabel(offsetMs) })}</Text>
             <Chip
               size="sm"
-              label="Earlier"
+              label={t('lyrics.earlier')}
               icon={<Icon name="minus" size={13} color="#7E7E8C" />}
               onPress={() => changeOffset(-OFFSET_STEP_MS)}
             />
             <Chip
               size="sm"
-              label="Later"
+              label={t('lyrics.later')}
               icon={<Icon name="plus" size={13} color="#7E7E8C" />}
               onPress={() => changeOffset(OFFSET_STEP_MS)}
             />
@@ -212,12 +214,12 @@ export const LyricsScreen = () => {
             <Switch
               value={lyricsAutoScroll}
               onValueChange={setLyricsAutoScroll}
-              accessibilityLabel="Auto-scroll"
+              accessibilityLabel={t('lyrics.autoScroll')}
               variant={isGold ? 'gold' : 'default'}
             />
             <View className="flex-1">
-              <Text className="text-tm font-medium text-t1">Auto-scroll</Text>
-              <Text className="text-bs text-t3">Follow the line being sung</Text>
+              <Text className="text-tm font-medium text-t1">{t('lyrics.autoScroll')}</Text>
+              <Text className="text-bs text-t3">{t('lyrics.followLine')}</Text>
             </View>
           </View>
         )}
@@ -229,7 +231,7 @@ export const LyricsScreen = () => {
             loading={lyrics.loading}
             error={lyrics.error?.message?.includes('not found') ? null : lyrics.error}
             onRetry={lyrics.refetch}
-            empty="No lyrics found for this song."
+            empty={t('lyrics.noLyricsFound')}
           />
         </View>
       ) : (
@@ -261,7 +263,7 @@ export const LyricsScreen = () => {
                     }}
                     className="flex-1"
                     accessibilityRole="button"
-                    accessibilityHint="Jump to this line"
+                    accessibilityHint={t('lyrics.jumpToLine')}
                   >
                     <Text
                       className={`text-h2 font-semibold ${isActive ? 'text-t1' : 'text-t3 opacity-55'}`}
@@ -283,7 +285,7 @@ export const LyricsScreen = () => {
           ) : plain ? (
             <Text className="text-t1 text-tl leading-7">{plain}</Text>
           ) : (
-            <StateView empty="No lyrics found for this song." />
+            <StateView empty={t('lyrics.noLyricsFound')} />
           )}
         </ScrollView>
       )}
@@ -300,6 +302,7 @@ export const LyricsScreen = () => {
  */
 const LyricsPlayerBar = ({ track, isGold }: { track: Track; isGold: boolean }) => {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation('player');
   const wave = useWaveform(track, 76);
   const positionMs = usePlayerStore((state) => state.positionMs);
   const durationMs = usePlayerStore((state) => state.durationMs);
@@ -329,12 +332,12 @@ const LyricsPlayerBar = ({ track, isGold }: { track: Track; isGold: boolean }) =
             icon={<Icon name="skip-back" size={18} color="#FFFFFF" />}
             size={32}
             onPress={playPrevious}
-            accessibilityLabel="Previous track"
+            accessibilityLabel={t('nowPlaying.previousTrack')}
           />
           <Pressable
             onPress={() => setIsPlaying(!isPlaying)}
             accessibilityRole="button"
-            accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
+            accessibilityLabel={isPlaying ? t('nowPlaying.pause') : t('nowPlaying.play')}
             className={cn(
               'w-10 h-10 rounded-full items-center justify-center',
               isGold ? 'bg-gold shadow-glow-gold' : 'bg-acc shadow-glow-acc',
@@ -346,7 +349,7 @@ const LyricsPlayerBar = ({ track, isGold }: { track: Track; isGold: boolean }) =
             icon={<Icon name="skip-forward" size={18} color="#FFFFFF" />}
             size={32}
             onPress={playNext}
-            accessibilityLabel="Next track"
+            accessibilityLabel={t('nowPlaying.nextTrack')}
           />
         </View>
         <Text className="text-mono-s font-mono text-t3 w-12 text-right">

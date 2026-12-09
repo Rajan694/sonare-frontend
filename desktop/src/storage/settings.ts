@@ -9,6 +9,7 @@ import {
   type DownloadFormat,
   type UserSettings,
 } from '../../../shared/settings';
+import { applyLanguage } from '../i18n';
 
 /**
  * Preferences, kept on this device (guests and offline included) and, signed in, in the
@@ -61,7 +62,11 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let sending = false;
 let loaded = false;
 
+// The app language is this setting: as soon as the saved one is read, and on every change.
+applyLanguage(settings.language);
+
 const emit = () => {
+  applyLanguage(settings.language);
   for (const l of listeners) l();
 };
 

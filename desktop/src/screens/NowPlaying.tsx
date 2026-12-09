@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../store/modeContext';
 import { useNetworkUp } from '../lib/network';
 import { usePlayerStore } from '../store/playerContext';
@@ -27,6 +28,23 @@ export const UP_NEXT_COUNT = 10;
 
 const NowPlaying = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation(['player', 'common']);
+  const kindLabel = (kind: string): string => {
+    switch (kind) {
+      case 'Album':
+        return t('player:nowPlaying.playingFromKinds.album');
+      case 'Playlist':
+        return t('player:nowPlaying.playingFromKinds.playlist');
+      case 'Artist':
+        return t('player:nowPlaying.playingFromKinds.artist');
+      case 'Search':
+        return t('player:nowPlaying.playingFromKinds.search');
+      case 'Library':
+        return t('player:nowPlaying.playingFromKinds.library');
+      default:
+        return kind;
+    }
+  };
   // Leave full screen: back where the user came from, or Home on a direct visit.
   const exit = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/home'));
   const { mode } = useModeStore();
@@ -62,11 +80,11 @@ const NowPlaying = () => {
       <div className="@container flex items-center justify-center h-full p-8">
         <EmptyState
           icon="music"
-          title="Nothing playing"
-          description="Choose a song from your library or search to start playback"
+          title={t('player:nowPlaying.nothingPlaying.title')}
+          description={t('player:nowPlaying.nothingPlaying.description')}
           action={
             <Link to="/home" className="btn btn-acc">
-              Go to Home
+              {t('player:nowPlaying.nothingPlaying.goHome')}
             </Link>
           }
         />
@@ -89,7 +107,9 @@ const NowPlaying = () => {
   const from = state.playingFrom ?? (currentTrack.album ? { kind: 'Album', name: currentTrack.album } : null);
   const sourceEyebrow = from ? (
     <span className="flex flex-col items-center justify-center gap-0.5 min-w-0">
-      <span className="text-overline text-t3 uppercase tracking-wider">Playing from {from.kind}</span>
+      <span className="text-overline text-t3 uppercase tracking-wider">
+        {t('player:nowPlaying.playingFrom', { kind: kindLabel(from.kind) })}
+      </span>
       <span className="text-label-m text-t1 truncate max-w-[200px] @sm:max-w-[320px] font-medium">{from.name}</span>
     </span>
   ) : null;
@@ -146,10 +166,10 @@ const NowPlaying = () => {
         <button
           onClick={exit}
           className="flex items-center gap-2 min-h-11 min-w-11 -ml-2 px-2 text-t2 hover:text-t1 transition-colors text-label-m cursor-pointer group"
-          aria-label="Back"
+          aria-label={t('player:nowPlaying.back')}
         >
           <Icon name="chevron-down" size={18} className="rotate-90 group-hover:-translate-x-0.5 transition-transform" />
-          <span className="hidden @sm:inline">Back</span>
+          <span className="hidden @sm:inline">{t('player:nowPlaying.back')}</span>
         </button>
 
         {sourceEyebrow}
@@ -162,13 +182,19 @@ const NowPlaying = () => {
             )}
           >
             <Icon name={isOffline ? 'smartphone' : networkUp ? 'cloud' : 'wifi-off'} size={12} />
-            <span className="tracking-wide">{isOffline ? 'OFFLINE' : networkUp ? 'ONLINE' : 'NO INTERNET'}</span>
+            <span className="tracking-wide">
+              {isOffline
+                ? t('player:nowPlaying.status.offline')
+                : networkUp
+                  ? t('player:nowPlaying.status.online')
+                  : t('player:nowPlaying.status.noInternet')}
+            </span>
           </span>
           <button
             onClick={exit}
             className="ib ib-32 text-t2 hover:text-t1 hover:bg-s3 rounded-full flex items-center justify-center transition-colors"
-            aria-label="Exit full screen"
-            data-tip="Exit full screen"
+            aria-label={t('player:nowPlaying.exitFullScreen')}
+            data-tip={t('player:nowPlaying.exitFullScreen')}
             data-tip-kbd="Esc"
           >
             <Icon name="minimize" size={16} />
@@ -228,7 +254,7 @@ const NowPlaying = () => {
                 <div className="flex items-center gap-2 mt-1" role="alert">
                   <span className="text-body-m text-red">{playbackError}</span>
                   <button className="btn btn-out btn-sm" onClick={() => player.retry().catch(() => {})}>
-                    Retry
+                    {t('common:actions.retry')}
                   </button>
                 </div>
               )}
@@ -242,7 +268,7 @@ const NowPlaying = () => {
                   )}
                 >
                   <Icon name={onDevice ? 'smartphone' : 'cloud'} size={12} />
-                  <span>{onDevice ? 'ON THIS DEVICE' : 'NEEDS INTERNET'}</span>
+                  <span>{onDevice ? t('player:nowPlaying.onThisDevice') : t('player:nowPlaying.needsInternet')}</span>
                 </span>
                 {metaParts.length > 0 && <span className="text-mono-s text-t3 truncate">{metaParts.join(' · ')}</span>}
               </div>
@@ -276,7 +302,7 @@ const NowPlaying = () => {
               >
                 <IconButton
                   icon="shuffle"
-                  label={state.shuffle ? 'Shuffle on' : 'Shuffle off'}
+                  label={state.shuffle ? t('player:nowPlaying.shuffleOn') : t('player:nowPlaying.shuffleOff')}
                   size={40}
                   active={state.shuffle}
                   onClick={toggleShuffle}
@@ -284,7 +310,7 @@ const NowPlaying = () => {
                 />
                 <IconButton
                   icon="skip-back"
-                  label="Previous track"
+                  label={t('player:nowPlaying.previousTrack')}
                   kbd="←←"
                   size={44}
                   onClick={previous}
@@ -298,8 +324,8 @@ const NowPlaying = () => {
                     'playbtn playbtn-56 flex-none transition-transform active:scale-95',
                     isOffline ? 'bg-gold text-black shadow-glow-g' : 'bg-acc text-black shadow-glow-s',
                   )}
-                  aria-label={isPlaying ? 'Pause' : 'Play'}
-                  data-tip={isPlaying ? 'Pause' : 'Play'}
+                  aria-label={isPlaying ? t('player:nowPlaying.pause') : t('player:nowPlaying.play')}
+                  data-tip={isPlaying ? t('player:nowPlaying.pause') : t('player:nowPlaying.play')}
                   data-tip-kbd="Space"
                   onClick={togglePlay}
                   disabled={isLoading}
@@ -315,7 +341,7 @@ const NowPlaying = () => {
                 </span>
                 <IconButton
                   icon="skip-forward"
-                  label="Next track"
+                  label={t('player:nowPlaying.nextTrack')}
                   kbd="→→"
                   size={44}
                   onClick={next}
@@ -323,7 +349,13 @@ const NowPlaying = () => {
                 />
                 <IconButton
                   icon={state.repeat === 'one' ? 'repeat-one' : 'repeat'}
-                  label={state.repeat === 'one' ? 'Repeat one' : state.repeat === 'all' ? 'Repeat all' : 'Repeat off'}
+                  label={
+                    state.repeat === 'one'
+                      ? t('player:nowPlaying.repeatOne')
+                      : state.repeat === 'all'
+                        ? t('player:nowPlaying.repeatAll')
+                        : t('player:nowPlaying.repeatOff')
+                  }
                   size={40}
                   active={state.repeat !== 'off'}
                   onClick={cycleRepeat}
@@ -336,7 +368,9 @@ const NowPlaying = () => {
                 <div className="flex items-center gap-1 @[330px]:gap-2">
                   <IconButton
                     icon="heart"
-                    label={favourite ? 'Remove from favourites' : 'Add to favourites'}
+                    label={
+                      favourite ? t('player:nowPlaying.removeFromFavourites') : t('player:nowPlaying.addToFavourites')
+                    }
                     size={40}
                     active={favourite}
                     onClick={toggleFavourite}
@@ -344,7 +378,7 @@ const NowPlaying = () => {
                   />
                   <IconButton
                     icon="playlist-add"
-                    label="Add to playlist"
+                    label={t('player:nowPlaying.addToPlaylist')}
                     size={40}
                     onClick={() => addCurrentToPlaylist(currentTrack)}
                     className="text-t2"
@@ -358,8 +392,8 @@ const NowPlaying = () => {
                   <Link
                     to="/equalizer"
                     className="ib ib-40 flex items-center justify-center text-t2 hover:text-t1 hover:bg-s3 rounded-full transition-colors"
-                    aria-label="Equalizer"
-                    data-tip="Equalizer"
+                    aria-label={t('player:nowPlaying.equalizer')}
+                    data-tip={t('player:nowPlaying.equalizer')}
                   >
                     <Icon name="sliders" size={20} />
                   </Link>
@@ -369,8 +403,8 @@ const NowPlaying = () => {
                 <div className="hidden @[400px]:flex items-center gap-2 flex-none w-[130px] pr-1.5">
                   <button
                     className="ib ib-28 flex-none text-t2 hover:text-t1"
-                    aria-label={volume === 0 ? 'Unmute' : 'Mute'}
-                    data-tip={volume === 0 ? 'Unmute' : 'Mute'}
+                    aria-label={volume === 0 ? t('player:nowPlaying.unmute') : t('player:nowPlaying.mute')}
+                    data-tip={volume === 0 ? t('player:nowPlaying.unmute') : t('player:nowPlaying.mute')}
                     onClick={toggleMute}
                   >
                     <Icon name={volume === 0 ? 'mute' : 'volume'} size={16} />
@@ -378,7 +412,7 @@ const NowPlaying = () => {
                   <Slider
                     value={volume * 100}
                     variant={isOffline ? 'gold' : 'acc'}
-                    ariaLabel="Volume"
+                    ariaLabel={t('player:nowPlaying.volume')}
                     onChange={(v) => setVolume(v / 100)}
                     className="w-full"
                   />
@@ -390,12 +424,14 @@ const NowPlaying = () => {
             {upcomingQueue.length > 0 && (
               <div className="flex flex-col gap-2.5 mt-2 pt-2 border-t border-ln/60 min-h-0 landscape-short:hidden">
                 <div className="flex items-center justify-between">
-                  <span className="text-overline text-t3 uppercase font-semibold tracking-wider">UP NEXT</span>
+                  <span className="text-overline text-t3 uppercase font-semibold tracking-wider">
+                    {t('player:nowPlaying.upNext')}
+                  </span>
                   <Link
                     to="/queue"
                     className="inline-flex items-center min-h-11 -my-3 px-2 -mr-2 text-label-s text-t2 hover:text-t1 transition-colors"
                   >
-                    Open queue
+                    {t('player:nowPlaying.openQueue')}
                   </Link>
                 </div>
 

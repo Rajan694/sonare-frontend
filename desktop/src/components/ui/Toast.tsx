@@ -1,6 +1,7 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '../../lib/cn';
+import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from './Icon';
 
 interface ToastProps {
@@ -27,6 +28,7 @@ const iconVariants = {
 };
 
 export const Toast = ({ show, title, description, icon, variant = 'neutral', onClose, action }: ToastProps) => {
+  const { t } = useTranslation('common');
   return (
     <AnimatePresence>
       {show && (
@@ -64,7 +66,12 @@ export const Toast = ({ show, title, description, icon, variant = 'neutral', onC
             </button>
           )}
           {onClose && (
-            <button onClick={onClose} className="ib ib-28 flex-none ml-2" aria-label="Close message" data-tip="Dismiss">
+            <button
+              onClick={onClose}
+              className="ib ib-28 flex-none ml-2"
+              aria-label={t('toast.closeMessage')}
+              data-tip={t('actions.dismiss')}
+            >
               <Icon name="close" size={14} />
             </button>
           )}

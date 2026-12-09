@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, LayoutChangeEvent } from 'react-native';
 import Svg, {
   Circle,
@@ -15,14 +16,8 @@ import Svg, {
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { Text } from '../ui/Text';
 import { cn } from '../../lib/cn';
-import {
-  toPolar,
-  directionLabel,
-  distanceLabel,
-  pointToPosition,
-  stageGeometry,
-  type SpatialCustom,
-} from '../../../../shared/spatial';
+import { directionText, distanceText } from '../../lib/spatialText';
+import { toPolar, pointToPosition, stageGeometry, type SpatialCustom } from '../../../../shared/spatial';
 
 interface SoundstageProps {
   custom: SpatialCustom;
@@ -35,6 +30,7 @@ const DISC_RADIUS = 95; // SVG coordinate units (-120..120 viewBox)
 const VIEW_HALF = 120;
 
 export const Soundstage = ({ custom, disabled = false, variant = 'default', onChange }: SoundstageProps) => {
+  const { t } = useTranslation('player');
   const [size, setSize] = useState(240);
   const accent = variant === 'gold' ? '#FFC24D' : '#00E28A';
 
@@ -89,8 +85,13 @@ export const Soundstage = ({ custom, disabled = false, variant = 'default', onCh
           style={{ width: 240, height: 240 }}
           accessible={true}
           accessibilityRole="adjustable"
-          accessibilityLabel="Soundstage 2D position disc"
-          accessibilityValue={{ text: `${directionLabel(polar.azimuth)}, ${distanceLabel(polar.distance)}` }}
+          accessibilityLabel={t('equalizer.spatial.ariaDiscMobile')}
+          accessibilityValue={{
+            text: t('equalizer.spatial.valueText', {
+              direction: directionText(polar.azimuth),
+              distance: distanceText(polar.distance),
+            }),
+          }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(e) => {
             if (disabled) return;
@@ -149,16 +150,16 @@ export const Soundstage = ({ custom, disabled = false, variant = 'default', onCh
 
             {/* Cardinal direction labels */}
             <SvgText x={0} y={-DISC_RADIUS - 6} textAnchor="middle" fill="#7E7E8C" fontSize={8} fontWeight="bold">
-              FRONT
+              {t('equalizer.spatial.discLabel.front')}
             </SvgText>
             <SvgText x={0} y={DISC_RADIUS + 13} textAnchor="middle" fill="#7E7E8C" fontSize={8} fontWeight="bold">
-              BACK
+              {t('equalizer.spatial.discLabel.back')}
             </SvgText>
             <SvgText x={-DISC_RADIUS - 6} y={3} textAnchor="end" fill="#7E7E8C" fontSize={8} fontWeight="bold">
-              L
+              {t('equalizer.spatial.discLabel.left')}
             </SvgText>
             <SvgText x={DISC_RADIUS + 6} y={3} textAnchor="start" fill="#7E7E8C" fontSize={8} fontWeight="bold">
-              R
+              {t('equalizer.spatial.discLabel.right')}
             </SvgText>
 
             {/* Speaker beam triangle from center to L & R speakers */}
@@ -201,10 +202,16 @@ export const Soundstage = ({ custom, disabled = false, variant = 'default', onCh
       {/* Polar readout info */}
       <View className="flex-row items-center justify-between w-full px-2 mt-2 pt-2 border-t border-ln">
         <Text className="text-mono-s font-mono text-t2">
-          {directionLabel(polar.azimuth)} ({Math.round(polar.azimuthDeg)}°)
+          {t('equalizer.spatial.directionReadout', {
+            direction: directionText(polar.azimuth),
+            degrees: Math.round(polar.azimuthDeg),
+          })}
         </Text>
         <Text className="text-mono-s font-mono text-t3">
-          {distanceLabel(polar.distance)} ({Math.round(polar.distance * 100)}%)
+          {t('equalizer.spatial.distanceReadout', {
+            distance: distanceText(polar.distance),
+            percent: Math.round(polar.distance * 100),
+          })}
         </Text>
       </View>
     </View>

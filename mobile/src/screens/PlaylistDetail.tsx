@@ -28,7 +28,7 @@ import { artworkUrl } from '../data/config';
 import { useAsync } from '../data/hooks';
 import { usePagedList } from '../hooks/usePagedList';
 import { useSavedAlbum } from '../data/savedAlbums';
-import { songCount } from '../lib/format';
+import { roughDuration, songCount } from '../lib/format';
 import { playShuffled } from '../lib/playShuffled';
 import { confirmDeletePlaylist } from '../lib/confirmDeletePlaylist';
 import { DragHandle } from '../components/music/DragHandle';
@@ -37,9 +37,11 @@ import { requireAccount } from '../data/accountGate';
 import { useCollectionMenuStore, queueCollection } from '../store/collectionMenu';
 import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
-import { listMs, roughDuration } from '../../../shared/player/queueTime';
+import { listMs } from '../../../shared/player/queueTime';
+import { useTranslation } from 'react-i18next';
 
 export const PlaylistDetailScreen = () => {
+  const { t } = useTranslation(['library', 'common']);
   const navigation = useNavigation<any>();
   const { id } = useRoute<any>().params as { id: string };
   const own = isOwnPlaylist(id);
@@ -70,7 +72,7 @@ export const PlaylistDetailScreen = () => {
     [offlineOwn, savedTracks, id, phoneTracks],
   );
   // "2 songs need the internet", but "1 song needs the internet".
-  const needsInternet = `${songCount(offline.hidden)} ${offline.hidden === 1 ? 'needs' : 'need'} the internet`;
+  const needsInternet = t('playlist.needsInternet', { count: offline.hidden });
 
   const playlist = useAsync(() => api.myPlaylist(id), [id], { enabled: own && online, refetchOnFocus: true });
   const publicPlaylist = useAsync(() => api.playlist(id), [id], { enabled: !own });
@@ -79,7 +81,7 @@ export const PlaylistDetailScreen = () => {
   // YouTube playlists are saved to the library the same way albums are.
   const { isSaved, toggle: toggleSaved } = useSavedAlbum(
     id,
-    'Create a free account to save playlists you love.',
+    t('account.savePlaylists'),
     info && !own ? playlistMeta(info) : undefined,
   );
   const from = info ? { kind: 'Playlist', name: info.name } : undefined;
@@ -99,7 +101,7 @@ export const PlaylistDetailScreen = () => {
   const [dragging, setDragging] = useState(false);
   const allTracks = own ? (offlineOwn ? offline.playable : entries) : pagedTracks.items;
   // Offline the phone's own copies play; a stream needs the server.
-  const tracks = offlineOwn ? allTracks : allTracks.filter((t) => t.source === 'server');
+  const tracks = offlineOwn ? allTracks : allTracks.filter((track) => track.source === 'server');
 
   // The same "3 h 9 min" as the queue and the desktop app.
   const totalDurationMs = listMs(tracks);
@@ -119,7 +121,7 @@ export const PlaylistDetailScreen = () => {
         .catch(() => {});
     } catch (e: any) {
       setEntries(previous);
-      Alert.alert("Couldn't remove the song", e?.message || 'Check your connection and try again.');
+      Alert.alert(t('playlist.couldNotRemoveSong'), e?.message || t('trackList.checkConnection'));
     }
   };
 
@@ -135,7 +137,7 @@ export const PlaylistDetailScreen = () => {
     setEntries(next);
     api.reorderPlaylist(id, { entryId: track.entryId, to }).catch((e: any) => {
       setEntries(previous);
-      Alert.alert("Couldn't move the song", e?.message || 'Check your connection and try again.');
+      Alert.alert(t('playlist.couldNotMoveSong'), e?.message || t('trackList.checkConnection'));
     });
   };
 
@@ -168,7 +170,7 @@ export const PlaylistDetailScreen = () => {
         .reloadPlaylists()
         .catch(() => {});
     } catch (e: any) {
-      setRenameError(e?.message ?? 'Could not rename the playlist');
+      setRenameError(e?.message ?? t('playlist.couldNotRenameShort'));
     } finally {
       setSaving(false);
     }
@@ -184,7 +186,7 @@ export const PlaylistDetailScreen = () => {
     playTrack(tracks[0], tracks, from);
   };
 
-  const isCurrentPlaylistPlaying = isPlaying && currentTrack && tracks.some((t) => t.id === currentTrack.id);
+  const isCurrentPlaylistPlaying = isPlaying && currentTrack && tracks.some((track) => track.id === currentTrack.id);
 
   return (
     <Screen scrollable={false}>
@@ -195,12 +197,12 @@ export const PlaylistDetailScreen = () => {
         }
       />
       <Header
-        title={<Text className="text-ll font-medium text-t2">Playlist</Text>}
+        title={<Text className="text-ll font-medium text-t2">{t('playlist.fallback')}</Text>}
         left={
           <IconButton
             icon={<Icon name="back" size={20} color="#FFFFFF" />}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common:actions.goBack')}
           />
         }
         right={
@@ -211,16 +213,16 @@ export const PlaylistDetailScreen = () => {
                 size="sm"
                 icon={<Icon name="plus" size={16} color="#FFFFFF" />}
                 onPress={addSongs}
-                accessibilityLabel="Add songs"
+                accessibilityLabel={t('playlist.addSongs')}
               >
-                Add songs
+                {t('playlist.addSongs')}
               </Button>
             )}
             {own && online && (
               <IconButton
                 icon={<Icon name="more" size={20} color="#FFFFFF" />}
                 onPress={() => setMenuOpen(true)}
-                accessibilityLabel="Playlist options"
+                accessibilityLabel={t('playlist.options')}
               />
             )}
           </View>
@@ -252,20 +254,28 @@ export const PlaylistDetailScreen = () => {
                   {songCount(offlineOwn ? tracks.length : (info?.trackCount ?? tracks.length))}
                   {totalDurationMs > 0 ? ` · ${roughDuration(totalDurationMs)}` : ''}
                 </Text>
-                <Text className="text-t3 text-bs">{own ? 'Made by you' : 'Online playlist'}</Text>
+                <Text className="text-t3 text-bs">{own ? t('playlist.madeByYou') : t('playlist.onlinePlaylist')}</Text>
                 <View className="flex-row items-center gap-1.5 flex-wrap mt-0.5">
                   {info?.kind === 'synced' && (
-                    <Badge label="Synced" variant="download" icon={<Icon name="refresh" size={10} color="#4DA3FF" />} />
+                    <Badge
+                      label={t('playlist.badgeSynced')}
+                      variant="download"
+                      icon={<Icon name="refresh" size={10} color="#4DA3FF" />}
+                    />
                   )}
                   {own && info?.downloadedCount ? (
                     <Badge
-                      label="On this device"
+                      label={t('playlist.onThisDevice')}
                       variant="local"
                       icon={<Icon name="smartphone" size={10} color="#FFC24D" />}
                     />
                   ) : null}
                   {!own && (
-                    <Badge label="Online" variant="cloud" icon={<Icon name="cloud" size={10} color="#00E28A" />} />
+                    <Badge
+                      label={t('common:mode.online')}
+                      variant="cloud"
+                      icon={<Icon name="cloud" size={10} color="#00E28A" />}
+                    />
                   )}
                 </View>
               </View>
@@ -285,7 +295,7 @@ export const PlaylistDetailScreen = () => {
                     }
                     size={44}
                     onPress={toggleSaved}
-                    accessibilityLabel="Favourite playlist"
+                    accessibilityLabel={t('playlist.favourite')}
                   />
                 )}
                 <IconButton
@@ -296,7 +306,7 @@ export const PlaylistDetailScreen = () => {
                       await queueCollection({ kind: 'playlist', item: info }, tracks, !own && pagedTracks.hasMore);
                     }
                   }}
-                  accessibilityLabel="Add to queue"
+                  accessibilityLabel={t('action.addToQueue')}
                 />
                 <IconButton
                   icon={<Icon name="plus" size={20} color="#9A9AA8" />}
@@ -304,7 +314,7 @@ export const PlaylistDetailScreen = () => {
                   disabled={!tracks.length}
                   onPress={() => {
                     if (info && tracks.length > 0) {
-                      requireAccount('Create a free account to make playlists.', () => {
+                      requireAccount(t('account.createPlaylists'), () => {
                         const hasRemainingPages = !own && pagedTracks.hasMore;
                         useCollectionMenuStore.getState().open(
                           { kind: 'playlist', item: info },
@@ -316,7 +326,7 @@ export const PlaylistDetailScreen = () => {
                       });
                     }
                   }}
-                  accessibilityLabel="Add to playlist"
+                  accessibilityLabel={t('row.addToPlaylistTip')}
                 />
                 <DownloadAllButton tracks={tracks} />
               </View>
@@ -327,7 +337,7 @@ export const PlaylistDetailScreen = () => {
                   variant="bordered"
                   onPress={() => playShuffled(tracks, from)}
                   disabled={!tracks.length}
-                  accessibilityLabel="Shuffle"
+                  accessibilityLabel={t('action.shuffle')}
                 />
                 <Pressable
                   onPress={() => {
@@ -339,7 +349,7 @@ export const PlaylistDetailScreen = () => {
                   }}
                   disabled={!tracks.length}
                   accessibilityRole="button"
-                  accessibilityLabel="Play playlist"
+                  accessibilityLabel={t('playlist.play')}
                   className="w-14 h-14 rounded-full items-center justify-center bg-acc shadow-glow-acc"
                 >
                   <Icon name={isCurrentPlaylistPlaying ? 'pause' : 'play'} size={24} color="#000000" />
@@ -380,13 +390,7 @@ export const PlaylistDetailScreen = () => {
             loading={own ? tracksQuery.loading && !tracksQuery.data : pagedTracks.loading}
             error={own ? tracksQuery.error : pagedTracks.error}
             onRetry={own ? tracksQuery.refetch : pagedTracks.refetch}
-            empty={
-              own
-                ? offlineOwn
-                  ? "None of this playlist's songs are on this phone."
-                  : 'This playlist is empty. Tap Add songs to find some.'
-                : 'No playable songs in this playlist.'
-            }
+            empty={own ? (offlineOwn ? t('playlist.onPhoneDesc') : t('playlist.emptyOwn')) : t('playlist.noPlayable')}
           />
         }
         ListFooterComponent={
@@ -404,52 +408,52 @@ export const PlaylistDetailScreen = () => {
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)}>
         <View className="px-6 pb-6 gap-2">
           <Text className="text-t1 text-h2 font-medium" numberOfLines={1}>
-            {info?.name ?? 'Playlist'}
+            {info?.name ?? t('playlist.fallback')}
           </Text>
           <Button
             variant="ghost"
             className="justify-start px-2 py-3"
             onPress={startRename}
-            accessibilityLabel="Rename playlist"
+            accessibilityLabel={t('playlist.renameTitle')}
           >
-            <Text className="text-t1 text-tm">Rename</Text>
+            <Text className="text-t1 text-tm">{t('common:actions.rename')}</Text>
           </Button>
           <Button
             variant="ghost"
             className="justify-start px-2 py-3"
             onPress={deletePlaylist}
-            accessibilityLabel="Delete playlist"
+            accessibilityLabel={t('menu.deletePlaylist')}
           >
-            <Text className="text-red text-tm">Delete playlist</Text>
+            <Text className="text-red text-tm">{t('menu.deletePlaylist')}</Text>
           </Button>
         </View>
       </Sheet>
 
       <Sheet visible={renameOpen} onClose={() => setRenameOpen(false)}>
         <View className="px-6 pb-6 gap-4">
-          <Text className="text-t1 text-h2 font-medium">Rename playlist</Text>
+          <Text className="text-t1 text-h2 font-medium">{t('playlist.renameTitle')}</Text>
           <Field
-            placeholder="Playlist name"
+            placeholder={t('playlist.nameField')}
             value={name}
             onChangeText={setName}
             maxLength={100}
             autoFocus
             returnKeyType="done"
             onSubmitEditing={() => saveRename()}
-            accessibilityLabel="Playlist name"
+            accessibilityLabel={t('playlist.nameField')}
           />
           <Field
-            placeholder="Description (optional)"
+            placeholder={t('playlist.descriptionPlaceholder')}
             value={description}
             onChangeText={setDescription}
             maxLength={500}
             returnKeyType="done"
             onSubmitEditing={() => saveRename()}
-            accessibilityLabel="Playlist description"
+            accessibilityLabel={t('playlist.descriptionLabel')}
           />
           {renameError && <Text className="text-red text-bs">{renameError}</Text>}
           <Button variant="accent" onPress={() => saveRename()} disabled={saving || !name.trim()}>
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? t('playlist.saving') : t('action.save')}
           </Button>
         </View>
       </Sheet>
@@ -477,6 +481,7 @@ const OwnRow = ({
   onMove: (by: number) => void;
   onDraggingChange: (dragging: boolean) => void;
 }) => {
+  const { t } = useTranslation('library');
   const { gesture, style, dragging } = useRowDrag(ROW_HEIGHT, onMove);
   // The list turns its scrolling off while a row is being dragged.
   useEffect(() => onDraggingChange(dragging), [dragging, onDraggingChange]);
@@ -489,8 +494,14 @@ const OwnRow = ({
         isActive={isActive}
         index={index}
         showIndex
-        extraAction={{ label: 'Remove from playlist', onPress: onRemove }}
-        trailing={<DragHandle gesture={gesture} accessibilityLabel={`Reorder ${track.title}`} onMove={onMove} />}
+        extraAction={{ label: t('playlist.removeFromPlaylist'), onPress: onRemove }}
+        trailing={
+          <DragHandle
+            gesture={gesture}
+            accessibilityLabel={t('playlist.reorderTrack', { title: track.title })}
+            onMove={onMove}
+          />
+        }
       />
     </Animated.View>
   );

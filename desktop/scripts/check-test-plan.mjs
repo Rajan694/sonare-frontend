@@ -14,8 +14,9 @@ if (!fs.existsSync(testPlanPath)) {
 
 const testPlanContent = fs.readFileSync(testPlanPath, 'utf-8');
 
-// Match test IDs in TEST-PLAN.md: `(WEB|DSK)-[A-Za-z0-9]+-[0-9]{3}`
-const planIdMatches = testPlanContent.match(/`(WEB-[A-Za-z0-9]+-[0-9]{3}|DSK-[0-9]{3})`/g) || [];
+// Match test IDs in TEST-PLAN.md: `WEB-AREA-001`, `WEB-AREA-PART-001` or `DSK-001`
+const planIdMatches =
+  testPlanContent.match(/`(WEB-[A-Za-z0-9]+(?:-[A-Za-z][A-Za-z0-9]*)?-[0-9]{3}|DSK-[0-9]{3})`/g) || [];
 const planIds = new Set(planIdMatches.map((m) => m.replace(/`/g, '')));
 
 // Expand range notations if any: e.g. `WEB-UI-001` to `WEB-UI-010`
@@ -60,7 +61,7 @@ for (const file of testFiles) {
   const content = fs.readFileSync(file, 'utf-8');
   // Match string literals
   const literalMatches = content.matchAll(
-    /(?:it|test)(?:\.\w+)?\s*\(\s*['"`]((?:WEB-[A-Za-z0-9]+-[0-9]{3}|DSK-[0-9]{3}))/g,
+    /(?:it|test)(?:\.\w+)?\s*\(\s*['"`]((?:WEB-[A-Za-z0-9]+(?:-[A-Za-z][A-Za-z0-9]*)?-[0-9]{3}|DSK-[0-9]{3}))/g,
   );
   for (const match of literalMatches) {
     const id = match[1];

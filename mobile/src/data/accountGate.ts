@@ -1,6 +1,7 @@
 import { Alert } from 'react-native';
 import { createNavigationContainerRef } from '@react-navigation/native';
 import { useAuthStore } from './auth';
+import i18n from '../i18n';
 
 /** Lets code outside components (stores, gates) navigate. */
 export const navigationRef = createNavigationContainerRef<Record<string, object | undefined>>();
@@ -19,10 +20,10 @@ export const requireAccount = (reason: string, action: () => unknown): void => {
     return;
   }
   // Asked in place first: "Not now" leaves the guest where they were.
-  Alert.alert('Create a free account', reason, [
-    { text: 'Not now', style: 'cancel' },
+  Alert.alert(i18n.t('auth:accountGate.title'), reason, [
+    { text: i18n.t('common:actions.notNow'), style: 'cancel' },
     {
-      text: 'Create account',
+      text: i18n.t('auth:accountGate.confirmLabel'),
       onPress: () => {
         pending = action;
         if (navigationRef.isReady()) navigationRef.navigate('SignIn', { reason });

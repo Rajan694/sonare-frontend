@@ -21,6 +21,7 @@ import * as player from './audio/player';
 import { maybeRecordPlay, resetPlay } from './api/plays';
 import { setSyncOnline, startBackgroundSync } from './api/sync';
 import { loadSettings, updateSettings, useSettings } from './storage/settings';
+import i18n from './i18n';
 import { showToast } from './store/toasts';
 import { noteResume, resumeAt } from './storage/resumePoints';
 import { formatDuration } from './lib/format';
@@ -111,6 +112,10 @@ const samePlayback = (a: Playback, b: player.PlaybackStatus): boolean => {
   );
 };
 
+// App's toasts come from effects and callbacks that live as long as the app: a fixed `t` with no
+// language looks the language up at each call, so they follow a language change.
+const t = i18n.getFixedT(null, 'common');
+
 const App = () => {
   const [mode, setModeRaw] = useState<Mode>('online');
   const effectiveMode: Mode = CAPS.offlineMode ? mode : 'online';
@@ -130,11 +135,11 @@ const App = () => {
     setModeRaw(m);
     if (m === 'online') {
       updateSettings({ stayOffline: false });
-      showToast({ title: 'Connected to Sonare Online', icon: 'cloud', variant: 'acc' });
+      showToast({ title: t('toast.connected'), icon: 'cloud', variant: 'acc' });
     } else {
       showToast({
-        title: 'Switched to Offline Mode',
-        description: 'Showing music on this device',
+        title: t('toast.switchedToOffline'),
+        description: t('toast.showingMusicOnDevice'),
         icon: 'smartphone',
         variant: 'gold',
       });
@@ -154,8 +159,8 @@ const App = () => {
       if (online || userChangedMode.current || stayOfflineRef.current) return;
       setModeRaw('offline');
       showToast({
-        title: 'No internet connection',
-        description: 'Switched to Offline Mode - showing music on this device',
+        title: t('toast.noInternet'),
+        description: t('toast.noInternetDesc'),
         icon: 'smartphone',
         variant: 'gold',
       });
@@ -170,11 +175,11 @@ const App = () => {
         if (!online || modeRef.current !== 'offline' || stayOfflineRef.current) return;
         setModeRaw('online');
         showToast({
-          title: 'Back online',
-          description: 'Your connection returned, so Sonare is online again',
+          title: t('toast.backOnline'),
+          description: t('toast.backOnlineDesc'),
           icon: 'cloud',
           variant: 'acc',
-          action: { label: 'Undo', onClick: () => setModeRaw('offline') },
+          action: { label: t('actions.undo'), onClick: () => setModeRaw('offline') },
         });
       });
     };
@@ -358,10 +363,10 @@ const App = () => {
       if (s.playing && !wasPlaying.current && s.volume === 0 && Date.now() - mutedHintAt.current >= 20_000) {
         mutedHintAt.current = Date.now();
         showToast({
-          title: 'Sonare is muted',
-          description: 'Playing, but nothing can be heard',
+          title: t('toast.muted'),
+          description: t('toast.mutedDesc'),
           icon: 'mute',
-          action: { label: 'Unmute', onClick: () => player.getVolume() === 0 && player.toggleMute() },
+          action: { label: t('actions.unmute'), onClick: () => player.getVolume() === 0 && player.toggleMute() },
         });
       }
       wasPlaying.current = s.playing;
@@ -398,11 +403,11 @@ const App = () => {
     if (asked === null && at > 0) {
       const id = currentTrack.id;
       showToast({
-        title: `Resuming from ${formatDuration(at)}`,
-        description: 'Where you left off last time',
+        title: t('toast.resumingFrom', { duration: formatDuration(at) }),
+        description: t('toast.resumingFromDesc'),
         icon: 'play',
         action: {
-          label: 'Start over',
+          label: t('actions.startOver'),
           onClick: () => {
             const track = currentTrackRef.current;
             if (track?.id !== id) return;
@@ -477,8 +482,8 @@ const App = () => {
     // Offline, every song left may be one that needs internet: say so instead of doing nothing.
     if (modeRef.current !== 'online' && stepOnce(prev, 1) !== prev && stepQueue(prev, 1) === prev) {
       showToast({
-        title: 'No downloaded songs left in the queue',
-        description: 'The rest need internet to play',
+        title: t('toast.noDownloadedSongs'),
+        description: t('toast.noDownloadedSongsDesc'),
         icon: 'smartphone',
         variant: 'gold',
       });
@@ -572,14 +577,14 @@ const App = () => {
   const playNext = (track: Track) => {
     const now = playerStateRef.current;
     if (now.queue[now.index]?.id === track.id) {
-      showToast({ title: 'Already playing', description: track.title, icon: 'list' });
+      showToast({ title: t('toast.alreadyPlaying'), description: track.title, icon: 'list' });
       return;
     }
     setPlayerState((prev) => {
       const next = queueOps.insertNext(prev, [track]);
       return prev.queue.length ? next : { ...next, playId: prev.playId + 1 };
     });
-    showToast({ title: 'Playing next', description: track.title, icon: 'list' });
+    showToast({ title: t('toast.playingNext'), description: track.title, icon: 'list' });
   };
 
   const enqueue = (tracks: Track[]) => {
@@ -593,13 +598,13 @@ const App = () => {
     showToast(
       added.length === 0
         ? {
-            title: 'Already in queue',
-            description: tracks.length === 1 ? tracks[0].title : `${tracks.length} songs`,
+            title: t('toast.alreadyInQueue'),
+            description: tracks.length === 1 ? tracks[0].title : t('count.songs', { count: tracks.length }),
             icon: 'list',
           }
         : {
-            title: 'Added to queue',
-            description: added.length === 1 ? added[0].title : `${added.length} songs`,
+            title: t('toast.addedToQueue'),
+            description: added.length === 1 ? added[0].title : t('count.songs', { count: added.length }),
             icon: 'list',
           },
     );
@@ -624,10 +629,10 @@ const App = () => {
     if (!dropped.length) return;
     setPlayerState((prev) => queueOps.clearUpcoming(prev));
     showToast({
-      title: 'Queue cleared',
-      description: dropped.length === 1 ? '1 song removed' : `${dropped.length} songs removed`,
+      title: t('toast.queueCleared'),
+      description: t('toast.songsRemoved', { count: dropped.length }),
       icon: 'list',
-      action: { label: 'Undo', onClick: () => actionsRef.current.undoClear(before.playId, dropped) },
+      action: { label: t('actions.undo'), onClick: () => actionsRef.current.undoClear(before.playId, dropped) },
     });
   };
 
@@ -662,9 +667,9 @@ const App = () => {
     replaced.current = { state: prev, positionMs, playId: prev.playId + 1 };
     showToast({
       title,
-      description: 'Your queue was replaced',
+      description: t('toast.queueReplaced'),
       icon: 'list',
-      action: { label: 'Undo', onClick: () => actionsRef.current.undoReplace() },
+      action: { label: t('actions.undo'), onClick: () => actionsRef.current.undoReplace() },
     });
   };
 
@@ -680,7 +685,7 @@ const App = () => {
   };
 
   const playTrack = (track: Track, newQueue?: Track[], from?: PlayingFrom) => {
-    if (newQueue) offerUndo(newQueue, `Playing ${from?.name ?? track.title}`, from ?? null);
+    if (newQueue) offerUndo(newQueue, t('toast.playingFrom', { name: from?.name ?? track.title }), from ?? null);
     setPlayerState((prev) => {
       if (newQueue) {
         return { ...queueOps.startQueue(prev, newQueue, track), playId: prev.playId + 1, playingFrom: from ?? null };
@@ -695,7 +700,11 @@ const App = () => {
   const playShuffled = (tracks: Track[], from?: PlayingFrom) => {
     if (!tracks.length) return;
     const first = tracks[Math.floor(Math.random() * tracks.length)];
-    offerUndo(tracks, from?.name ? `Playing ${from.name}` : 'Playing shuffled songs', from ?? null);
+    offerUndo(
+      tracks,
+      from?.name ? t('toast.playingFrom', { name: from.name }) : t('toast.playingShuffled'),
+      from ?? null,
+    );
     setPlayerState((prev) => ({
       ...queueOps.startQueue({ ...prev, shuffle: true }, tracks, first),
       playId: prev.playId + 1,

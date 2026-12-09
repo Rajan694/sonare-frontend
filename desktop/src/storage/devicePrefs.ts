@@ -10,17 +10,20 @@ import { DEFAULT_SEEK_STEP, sanitizeSeekStep, type SeekStep } from '../../../sha
 export type LyricsScript =
   'original' | 'latin' | 'devanagari' | 'gurmukhi' | 'arabic' | 'bengali' | 'gujarati' | 'tamil' | 'telugu';
 
-/** Settings labels; the server matches LRCLIB versions by script (GET /tracks/:id/lyrics?script=). */
-export const LYRICS_SCRIPTS: { value: LyricsScript; label: string }[] = [
-  { value: 'original', label: 'Original (as released)' },
-  { value: 'latin', label: 'English / Romanised' },
-  { value: 'devanagari', label: 'Hindi / Bhojpuri (Devanagari)' },
-  { value: 'gurmukhi', label: 'Punjabi (Gurmukhi)' },
-  { value: 'arabic', label: 'Urdu (Arabic script)' },
-  { value: 'bengali', label: 'Bengali' },
-  { value: 'gujarati', label: 'Gujarati' },
-  { value: 'tamil', label: 'Tamil' },
-  { value: 'telugu', label: 'Telugu' },
+/**
+ * The scripts Settings offers (labels: settings:audio.lyricsScripts.*); the server matches
+ * LRCLIB versions by script (GET /tracks/:id/lyrics?script=).
+ */
+export const LYRICS_SCRIPTS: { value: LyricsScript }[] = [
+  { value: 'original' },
+  { value: 'latin' },
+  { value: 'devanagari' },
+  { value: 'gurmukhi' },
+  { value: 'arabic' },
+  { value: 'bengali' },
+  { value: 'gujarati' },
+  { value: 'tamil' },
+  { value: 'telugu' },
 ];
 
 export interface DevicePrefs {

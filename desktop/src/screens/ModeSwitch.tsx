@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { useModeStore } from '../store/modeContext';
 import { updateSettings, useSettings } from '../storage/settings';
@@ -13,6 +14,7 @@ import { fadeRise, transition } from '../lib/motion';
 const ModeSwitch = () => {
   const navigate = useNavigate();
   const { setMode } = useModeStore();
+  const { t } = useTranslation(['settings', 'common']);
   const settings = useSettings();
   const [stay, setStay] = useState(settings.stayOffline);
   const local = useLocalLibrary();
@@ -38,30 +40,31 @@ const ModeSwitch = () => {
         <div className="flex flex-col items-center text-center gap-3">
           <Segmented
             options={[
-              { id: 'online', label: 'Online', icon: 'cloud' },
-              { id: 'offline', label: 'Offline', icon: 'smartphone' },
+              { id: 'online', label: t('common:mode.online'), icon: 'cloud' },
+              { id: 'offline', label: t('common:mode.offline'), icon: 'smartphone' },
             ]}
             value="offline"
             onChange={() => {}}
             color="gold"
           />
-          <h1 className="text-h1 text-t1 font-bold">Switch to Offline Mode?</h1>
-          <p className="text-body-m text-t2 max-w-[440px]">
-            Sonare will use only the music stored on this device. Nothing will be requested from the server until you
-            switch back.
-          </p>
+          <h1 className="text-h1 text-t1 font-bold">{t('modeSwitch.title')}</h1>
+          <p className="text-body-m text-t2 max-w-[440px]">{t('modeSwitch.description')}</p>
         </div>
 
         <div className="grid grid-cols-1 @[480px]:grid-cols-2 gap-4">
           {/* Stays available */}
           <div className="inset flex flex-col p-4 gap-3 rounded-xl bg-s0 border border-ln">
-            <span className="text-overline text-gold font-semibold tracking-wider">Stays available</span>
+            <span className="text-overline text-gold font-semibold tracking-wider">
+              {t('connection.staysAvailable')}
+            </span>
             <div className="flex items-center gap-2.5">
               <span className="src src-local flex items-center justify-center w-5 h-5 rounded flex-none">
                 <Icon name="smartphone" size={13} />
               </span>
               <span className="text-body-s text-t1 leading-snug">
-                {totalTracks > 0 ? `${totalTracks.toLocaleString()} songs on device` : 'Songs stored on device'}
+                {totalTracks > 0
+                  ? t('connection.songsOnDevice', { count: totalTracks })
+                  : t('connection.noSongsOnDevice')}
               </span>
             </div>
             <div className="flex items-center gap-2.5">
@@ -69,64 +72,69 @@ const ModeSwitch = () => {
                 <Icon name="folder" size={13} />
               </span>
               <span className="text-body-s text-t1 leading-snug">
-                {totalFolders > 0 ? `${totalFolders} music folders & local lists` : 'Music folders and local playlists'}
+                {totalFolders > 0
+                  ? t('connection.foldersAndLists', { count: totalFolders })
+                  : t('connection.noFolders')}
               </span>
             </div>
             <div className="flex items-center gap-2.5">
               <span className="src src-local flex items-center justify-center w-5 h-5 rounded flex-none">
                 <Icon name="heart" size={13} />
               </span>
-              <span className="text-body-s text-t1 leading-snug">Favourites, history & equalizer</span>
+              <span className="text-body-s text-t1 leading-snug">{t('connection.favouritesHistoryEqualizer')}</span>
             </div>
           </div>
 
           {/* Hidden while offline */}
           <div className="inset flex flex-col p-4 gap-3 rounded-xl bg-s0 border border-ln">
-            <span className="text-overline text-t3 font-semibold tracking-wider">Hidden while offline</span>
+            <span className="text-overline text-t3 font-semibold tracking-wider">
+              {t('connection.hiddenWhileOffline')}
+            </span>
             <div className="flex items-center gap-2.5">
               <span className="src flex items-center justify-center w-5 h-5 rounded bg-s3 text-t4 flex-none">
                 <Icon name="cloud" size={13} />
               </span>
-              <span className="text-body-s text-t3 leading-snug">Server library & recommendations</span>
+              <span className="text-body-s text-t3 leading-snug">{t('connection.serverLibrary')}</span>
             </div>
             <div className="flex items-center gap-2.5">
               <span className="src flex items-center justify-center w-5 h-5 rounded bg-s3 text-t4 flex-none">
                 <Icon name="search" size={13} />
               </span>
-              <span className="text-body-s text-t3 leading-snug">Online search & trending</span>
+              <span className="text-body-s text-t3 leading-snug">{t('connection.onlineSearch')}</span>
             </div>
             <div className="flex items-center gap-2.5">
               <span className="src flex items-center justify-center w-5 h-5 rounded bg-s3 text-t4 flex-none">
                 <Icon name="music" size={13} />
               </span>
-              <span className="text-body-s text-t3 leading-snug">Online-only playlists & streams</span>
+              <span className="text-body-s text-t3 leading-snug">{t('connection.onlinePlaylists')}</span>
             </div>
           </div>
         </div>
 
         <label className="flex items-center justify-between gap-4 p-3 surf rounded-xl cursor-pointer">
           <div className="flex flex-col gap-0.5">
-            <span className="text-body-m text-t1 font-medium">Stay offline until I switch back</span>
-            <span className="text-body-s text-t3">Ignore the network even when Wi-Fi returns</span>
+            <span className="text-body-m text-t1 font-medium">{t('connection.stayOffline')}</span>
+            <span className="text-body-s text-t3">{t('connection.ignoreNetwork')}</span>
           </div>
           <Switch
             variant="gold"
             checked={stay}
             onCheckedChange={setStay}
-            aria-label="Stay offline until manual switch"
+            aria-label={t('connection.stayOfflineSwitchAria')}
           />
         </label>
 
         <div className="flex items-center gap-3 justify-end pt-1">
           <Button variant="out" onClick={() => navigate(-1)}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button variant="gold" onClick={confirm}>
-            Go offline
+            {t('modeSwitch.goOffline')}
           </Button>
         </div>
       </motion.div>
     </div>
   );
 };
+
 export default ModeSwitch;

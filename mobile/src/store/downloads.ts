@@ -12,6 +12,7 @@ import { useAiStore } from './ai';
 import { useModeStore } from './mode';
 import { refreshInAppSession } from '../youtube/inApp';
 import { downloadName, idInFileName } from '../../../shared/downloads/fileNames';
+import i18n from '../i18n';
 
 export { downloadName, idInFileName };
 
@@ -249,7 +250,7 @@ export const useDownloadsStore = create<DownloadsStore>((set, get, store) => {
         treeUri: item.treeUri,
       });
     } catch (e: any) {
-      fail(id, e?.message || 'Download failed');
+      fail(id, e?.message || i18n.t('library:download.failed'));
     }
   };
 
@@ -307,7 +308,7 @@ export const useDownloadsStore = create<DownloadsStore>((set, get, store) => {
         return;
       }
       // E_NETWORK arrives only after the native side has given up retrying.
-      fail(e.id, e.code === 'E_URL' ? 'The server keeps refusing this download. Try again later.' : e.message);
+      fail(e.id, e.code === 'E_URL' ? i18n.t('library:download.serverRefusing') : e.message);
     });
   };
 
@@ -468,8 +469,8 @@ export const useDownloadsStore = create<DownloadsStore>((set, get, store) => {
             fileDeleted: false,
             reason:
               e?.code === 'E_MISSING'
-                ? 'The file is no longer where it was downloaded'
-                : e?.message || "Couldn't delete the file",
+                ? i18n.t('library:download.fileMoved')
+                : e?.message || i18n.t('library:download.couldNotDeleteFileShort'),
           };
         }
       }

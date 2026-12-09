@@ -12,10 +12,12 @@ import { useAuthStore } from '../data/auth';
 import { api } from '../data/api';
 import { dropPendingPlays } from '../data/sync';
 import { useAiStore } from '../store/ai';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 
 const messageOf = (e: unknown, fallback: string): string => {
   const message = e instanceof Error ? e.message : '';
-  if (message === 'Network request failed') return "Can't reach the Sonare server";
+  if (message === 'Network request failed') return i18n.t('errors:network');
   return message || fallback;
 };
 
@@ -39,6 +41,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 );
 
 const NameSection = () => {
+  const { t } = useTranslation('settings');
   const user = useAuthStore((s) => s.user);
   const updateDisplayName = useAuthStore((s) => s.updateDisplayName);
   const [name, setName] = useState(user?.displayName ?? '');
@@ -55,40 +58,41 @@ const NameSection = () => {
     setDone(null);
     try {
       await updateDisplayName(trimmed);
-      setDone('Saved');
+      setDone(t('account.name.saved'));
     } catch (e) {
-      setError(messageOf(e, 'Could not save the name'));
+      setError(messageOf(e, t('account.name.couldNotSave')));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Section title="Name">
+    <Section title={t('account.name.title')}>
       <Field
         value={name}
-        onChangeText={(t) => {
-          setName(t);
+        onChangeText={(value) => {
+          setName(value);
           setDone(null);
           setError(null);
         }}
-        placeholder="Your name"
+        placeholder={t('account.name.aria')}
         autoCapitalize="words"
         autoComplete="name"
         maxLength={100}
         returnKeyType="done"
         onSubmitEditing={save}
-        accessibilityLabel="Your name"
+        accessibilityLabel={t('account.name.aria')}
       />
       <Status error={error} done={done} />
       <Button variant="solid" size="sm" className="self-start" onPress={save} disabled={!trimmed || !changed || busy}>
-        {busy ? <ActivityIndicator color="#FFFFFF" /> : 'Save name'}
+        {busy ? <ActivityIndicator color="#FFFFFF" /> : t('account.name.save')}
       </Button>
     </Section>
   );
 };
 
 const PasswordSection = () => {
+  const { t } = useTranslation('settings');
   const changePassword = useAuthStore((s) => s.changePassword);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -101,9 +105,9 @@ const PasswordSection = () => {
   const save = async (typedConfirm: string = confirm) => {
     if (busy) return;
     setDone(null);
-    if (!current) return setError('Enter your current password');
-    if (next.length < 8) return setError('Use at least 8 characters for the new password');
-    if (typedConfirm !== next) return setError("The new passwords don't match");
+    if (!current) return setError(t('account.password.enterCurrent'));
+    if (next.length < 8) return setError(t('account.password.minLengthError'));
+    if (typedConfirm !== next) return setError(t('account.password.passwordsDontMatch'));
     setBusy(true);
     setError(null);
     try {
@@ -111,59 +115,60 @@ const PasswordSection = () => {
       setCurrent('');
       setNext('');
       setConfirm('');
-      setDone('Password changed. Your other devices are signed out.');
+      setDone(t('account.password.changed'));
     } catch (e) {
-      setError(messageOf(e, 'Could not change the password'));
+      setError(messageOf(e, t('account.password.couldNotChange')));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Section title="Password">
+    <Section title={t('account.password.title')}>
       <Field
         value={current}
         onChangeText={setCurrent}
-        placeholder="Current password"
+        placeholder={t('account.password.currentPassword')}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="current-password"
         textContentType="password"
         returnKeyType="next"
-        accessibilityLabel="Current password"
+        accessibilityLabel={t('account.password.currentPassword')}
       />
       <Field
         value={next}
         onChangeText={setNext}
-        placeholder="New password (8+ characters)"
+        placeholder={t('account.password.newPassword')}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="new-password"
         textContentType="newPassword"
         returnKeyType="next"
-        accessibilityLabel="New password"
+        accessibilityLabel={t('account.password.newPasswordLabel')}
       />
       <Field
         value={confirm}
         onChangeText={setConfirm}
-        placeholder="New password again"
+        placeholder={t('account.password.repeatNewPassword')}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="new-password"
         textContentType="newPassword"
         returnKeyType="go"
         onSubmitEditing={(e) => save(e.nativeEvent.text)}
-        accessibilityLabel="Repeat new password"
+        accessibilityLabel={t('account.password.repeatNewPasswordLabel')}
       />
       <Status error={error} done={done} />
       <Button variant="solid" size="sm" className="self-start" onPress={() => save()} disabled={busy}>
-        {busy ? <ActivityIndicator color="#FFFFFF" /> : 'Change password'}
+        {busy ? <ActivityIndicator color="#FFFFFF" /> : t('account.password.change')}
       </Button>
     </Section>
   );
 };
 
 const DeleteSection = () => {
+  const { t } = useTranslation(['settings', 'common']);
   const deleteAccount = useAuthStore((s) => s.deleteAccount);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -175,41 +180,34 @@ const DeleteSection = () => {
     try {
       await deleteAccount(password);
     } catch (e) {
-      setError(messageOf(e, 'Could not delete the account'));
+      setError(messageOf(e, t('account.delete.couldNotDelete')));
       setBusy(false);
     }
   };
 
   const confirmDelete = () => {
-    if (!password) return setError('Enter your password to delete the account');
-    Alert.alert(
-      'Delete your account?',
-      "Your favourites, playlists, history and settings are deleted for good. This can't be undone.",
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete account', style: 'destructive', onPress: () => void remove() },
-      ],
-    );
+    if (!password) return setError(t('account.delete.errorPasswordRequired'));
+    Alert.alert(t('account.delete.confirmTitle'), t('account.delete.confirmDescription'), [
+      { text: t('common:actions.cancel'), style: 'cancel' },
+      { text: t('account.delete.confirmLabel'), style: 'destructive', onPress: () => void remove() },
+    ]);
   };
 
   return (
-    <Section title="Delete account">
-      <Text className="text-bs text-t3">
-        Deletes your account and everything saved to it. Songs downloaded to this phone stay, and you can keep listening
-        as a guest.
-      </Text>
+    <Section title={t('account.delete.title')}>
+      <Text className="text-bs text-t3">{t('account.delete.descriptionPhone')}</Text>
       <Field
         value={password}
-        onChangeText={(t) => {
-          setPassword(t);
+        onChangeText={(value) => {
+          setPassword(value);
           setError(null);
         }}
-        placeholder="Your password"
+        placeholder={t('account.delete.passwordPlaceholder')}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="current-password"
         textContentType="password"
-        accessibilityLabel="Password to delete the account"
+        accessibilityLabel={t('account.delete.passwordLabel')}
       />
       <Status error={error} done={null} />
       <Pressable
@@ -217,16 +215,17 @@ const DeleteSection = () => {
         disabled={busy}
         className="self-start flex-row items-center gap-2 h-9 px-3.5 rounded-md bg-[rgba(255,77,94,0.12)]"
         accessibilityRole="button"
-        accessibilityLabel="Delete account"
+        accessibilityLabel={t('account.delete.delete')}
       >
         {busy ? <ActivityIndicator color="#FF4D5E" /> : <Icon name="trash" size={16} color="#FF4D5E" />}
-        <Text className="text-bm font-medium text-red">Delete account</Text>
+        <Text className="text-bm font-medium text-red">{t('account.delete.delete')}</Text>
       </Pressable>
     </Section>
   );
 };
 
 const HistorySection = () => {
+  const { t } = useTranslation(['settings', 'common']);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -239,10 +238,10 @@ const HistorySection = () => {
       await api.clearHistory();
       await dropPendingPlays();
       useAiStore.getState().setYouMayLike(null);
-      setDone('Play history cleared');
-      Alert.alert('Play history cleared');
+      setDone(t('account.history.cleared'));
+      Alert.alert(t('account.history.cleared'));
     } catch (e) {
-      setError(messageOf(e, 'Could not clear play history'));
+      setError(messageOf(e, t('account.history.couldNotClear')));
     } finally {
       setBusy(false);
     }
@@ -251,37 +250,31 @@ const HistorySection = () => {
   const confirmClear = () => {
     setError(null);
     setDone(null);
-    Alert.alert(
-      'Clear play history?',
-      'Recently played, Most played, play counts and suggestions start fresh on all your devices. Liked songs and playlists stay.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Clear',
-          style: 'destructive',
-          onPress: () => {
-            clear();
-          },
+    Alert.alert(t('account.history.confirmTitle'), t('account.history.confirmDescription'), [
+      { text: t('common:actions.cancel'), style: 'cancel' },
+      {
+        text: t('account.history.confirmLabel'),
+        style: 'destructive',
+        onPress: () => {
+          clear();
         },
-      ],
-    );
+      },
+    ]);
   };
 
   return (
-    <Section title="Play history">
-      <Text className="text-bs text-t3">
-        Clear recently played, most played and suggestions across all your devices. Liked songs and playlists stay.
-      </Text>
+    <Section title={t('account.history.title')}>
+      <Text className="text-bs text-t3">{t('account.history.description')}</Text>
       <Status error={error} done={done} />
       <Pressable
         onPress={confirmClear}
         disabled={busy}
         className="self-start flex-row items-center gap-2 h-9 px-3.5 rounded-md bg-s2 border border-ln"
         accessibilityRole="button"
-        accessibilityLabel="Clear play history"
+        accessibilityLabel={t('account.history.clear')}
       >
         {busy ? <ActivityIndicator color="#FFFFFF" /> : <Icon name="trash" size={16} color="#7E7E8C" />}
-        <Text className="text-bm font-medium text-t1">Clear play history</Text>
+        <Text className="text-bm font-medium text-t1">{t('account.history.clear')}</Text>
       </Pressable>
     </Section>
   );
@@ -289,6 +282,7 @@ const HistorySection = () => {
 
 /** The signed-in account: name, email, password, and deleting it. */
 export const AccountScreen = () => {
+  const { t } = useTranslation(['settings', 'common']);
   const navigation = useNavigation<any>();
   const user = useAuthStore((s) => s.user);
 
@@ -301,12 +295,12 @@ export const AccountScreen = () => {
     <Screen scrollable={false} className="bg-s0">
       <Header
         titleAlign="start"
-        title="Account"
+        title={t('account.section')}
         left={
           <IconButton
             icon={<Icon name="back" size={20} color="#FFFFFF" />}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common:actions.goBack')}
           />
         }
       />
@@ -316,12 +310,14 @@ export const AccountScreen = () => {
           contentContainerStyle={{ paddingBottom: 160, gap: 18 }}
           keyboardShouldPersistTaps="handled"
         >
-          <Section title="Email">
+          <Section title={t('account.email.title')}>
             <View className="gap-0.5">
               <Text className="text-tm text-t1" numberOfLines={1}>
                 {user.email}
               </Text>
-              <Text className="text-bs text-t3">{user.emailVerified === false ? 'Not verified yet' : 'Verified'}</Text>
+              <Text className="text-bs text-t3">
+                {user.emailVerified === false ? t('account.email.notVerifiedYet') : t('account.email.verified')}
+              </Text>
             </View>
           </Section>
           <NameSection />

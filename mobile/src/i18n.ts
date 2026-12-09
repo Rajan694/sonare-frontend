@@ -2,21 +2,14 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { DEFAULT_LANGUAGE, isLanguageCode, type LanguageCode } from '../../shared/i18n/languages';
 import { I18N_OPTIONS, resources } from '../../shared/i18n/resources';
-import { useSettingsStore } from './data/settings';
 
-const initialLanguage = useSettingsStore.getState().language ?? DEFAULT_LANGUAGE;
-
+// Starts in English; data/settings.ts switches to the saved language as it loads and on every
+// change. This module imports nothing of the app's, so any module can import it without a cycle.
 i18n.use(initReactI18next).init({
   ...I18N_OPTIONS,
   resources,
-  lng: initialLanguage,
+  lng: DEFAULT_LANGUAGE,
   initAsync: false,
-});
-
-useSettingsStore.subscribe((state, prev) => {
-  if (state.language !== prev.language) {
-    i18n.changeLanguage(state.language ?? DEFAULT_LANGUAGE);
-  }
 });
 
 export const currentLanguage = (): LanguageCode => {

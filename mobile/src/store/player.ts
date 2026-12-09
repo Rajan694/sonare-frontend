@@ -12,6 +12,7 @@ import {
   upcomingIndex,
 } from '../../../shared/player/queue';
 import { showSnackbar } from './snackbar';
+import i18n from '../i18n';
 
 /**
  * Whether a song can play right now. AudioEngine sets it: offline, only songs on the phone
@@ -41,8 +42,8 @@ const nothingPlayableAhead = (state: Stepping): boolean => stepIndex(state, 1) >
 
 const sayNothingPlayable = () =>
   showSnackbar({
-    title: 'No downloaded songs left in the queue',
-    subtitle: 'The rest need internet to play',
+    title: i18n.t('common:toast.noDownloadedSongs'),
+    subtitle: i18n.t('common:toast.noDownloadedSongsDesc'),
     icon: 'download',
   });
 
@@ -187,10 +188,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       : null;
     if (replaced) {
       showSnackbar({
-        title: from?.name ? `Playing ${from.name}` : `Playing ${track.title}`,
-        subtitle: 'Your queue was replaced',
+        title: i18n.t('common:toast.playingFrom', { name: from?.name || track.title }),
+        subtitle: i18n.t('common:toast.queueReplaced'),
         icon: 'queue',
-        action: { label: 'Undo', onPress: () => get().undoReplace() },
+        action: { label: i18n.t('common:actions.undo'), onPress: () => get().undoReplace() },
       });
     }
     set({

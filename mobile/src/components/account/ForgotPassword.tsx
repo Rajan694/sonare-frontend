@@ -5,6 +5,8 @@ import { Field } from '../ui/Field';
 import { Button } from '../ui/Button';
 import Icon from '../ui/Icon';
 import { AuthError, useAuthStore } from '../../data/auth';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -12,7 +14,7 @@ type Step = 'email' | 'code' | 'password';
 
 const messageOf = (e: unknown, fallback: string): string => {
   const message = e instanceof Error ? e.message : '';
-  if (message === 'Network request failed') return "Can't reach the Sonare server";
+  if (message === 'Network request failed') return i18n.t('errors:network');
   return message || fallback;
 };
 
@@ -21,6 +23,7 @@ const messageOf = (e: unknown, fallback: string): string => {
  * then the new password is set. `onDone` gets the email back so sign-in can be filled in.
  */
 export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string; onDone: (email: string) => void }) => {
+  const { t } = useTranslation(['auth', 'common', 'errors']);
   const requestPasswordReset = useAuthStore((s) => s.requestPasswordReset);
   const verifyResetCode = useAuthStore((s) => s.verifyResetCode);
   const resetPassword = useAuthStore((s) => s.resetPassword);
@@ -38,7 +41,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
 
   const sendCode = async (again = false) => {
     if (!EMAIL_RE.test(address)) {
-      setError('Enter a valid email address');
+      setError(t('errors.invalidEmail'));
       return;
     }
     setBusy('send');
@@ -49,7 +52,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
       setResent(again);
       setStep('code');
     } catch (e) {
-      setError(messageOf(e, 'Could not send the email'));
+      setError(messageOf(e, t('forgotPassword.errorCouldNotSendEmail')));
     } finally {
       setBusy(null);
     }
@@ -63,7 +66,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
       setResetToken(await verifyResetCode(address, digits));
       setStep('password');
     } catch (e) {
-      setError(messageOf(e, 'Could not check the code'));
+      setError(messageOf(e, t('forgotPassword.errorCouldNotCheckCode')));
     } finally {
       setBusy(null);
     }
@@ -72,11 +75,11 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
   // The confirm field submits its own text: state can lag the last keystrokes.
   const save = async (typedConfirm: string = confirm) => {
     if (password.length < 8) {
-      setError('Use at least 8 characters for your password');
+      setError(t('forgotPassword.minLengthError'));
       return;
     }
     if (typedConfirm !== password) {
-      setError("The passwords don't match");
+      setError(t('resetPassword.passwordsDontMatch'));
       return;
     }
     setBusy('save');
@@ -88,9 +91,9 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
       if (e instanceof AuthError && e.code === 'INVALID_TOKEN') {
         // The 15 minutes after the code ran out: start again with a new code.
         setStep('email');
-        setError('That took too long. Ask for a new code.');
+        setError(t('forgotPassword.errorTokenExpired'));
       } else {
-        setError(messageOf(e, 'Could not set the password'));
+        setError(messageOf(e, t('forgotPassword.errorCouldNotSetPassword')));
       }
     } finally {
       setBusy(null);
@@ -107,7 +110,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
     return (
       <View>
         <Field
-          placeholder="Email"
+          placeholder={t('forgotPassword.emailLabel')}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -116,7 +119,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           textContentType="emailAddress"
           returnKeyType="go"
           onSubmitEditing={() => sendCode()}
-          accessibilityLabel="Email"
+          accessibilityLabel={t('forgotPassword.emailLabel')}
         />
         {errorText}
         <Button
@@ -125,9 +128,9 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           onPress={() => sendCode()}
           disabled={busy !== null}
           className="mt-6"
-          accessibilityLabel="Send code"
+          accessibilityLabel={t('forgotPassword.sendCode')}
         >
-          {busy === 'send' ? <ActivityIndicator color="#000000" /> : 'Send code'}
+          {busy === 'send' ? <ActivityIndicator color="#000000" /> : t('forgotPassword.sendCode')}
         </Button>
       </View>
     );
@@ -138,23 +141,23 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
       <View>
         <Text className="text-t2 text-bm mb-4">
           {resent
-            ? `A new code is on its way to ${address}. Only the newest one works.`
-            : `If an account exists for ${address}, a 6-digit code is on its way. It works for 30 minutes.`}
+            ? t('forgotPassword.codeResent', { email: address })
+            : t('forgotPassword.codeSent', { email: address })}
         </Text>
         <Field
           icon={<Icon name="check" size={18} color="#7E7E8C" />}
           value={code}
-          onChangeText={(t) => {
-            setCode(t.replace(/[^\d\s]/g, '').slice(0, 7));
+          onChangeText={(v) => {
+            setCode(v.replace(/[^\d\s]/g, '').slice(0, 7));
             setError(null);
           }}
-          placeholder="6-digit code"
+          placeholder={t('forgotPassword.codeLabel')}
           keyboardType="number-pad"
           autoComplete="one-time-code"
           textContentType="oneTimeCode"
           returnKeyType="go"
           onSubmitEditing={verify}
-          accessibilityLabel="Reset code"
+          accessibilityLabel={t('forgotPassword.codeAriaLabel')}
         />
         {errorText}
         <Button
@@ -163,9 +166,9 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           onPress={verify}
           disabled={digits.length !== 6 || busy !== null}
           className="mt-6"
-          accessibilityLabel="Check code"
+          accessibilityLabel={t('forgotPassword.checkCode')}
         >
-          {busy === 'verify' ? <ActivityIndicator color="#000000" /> : 'Check code'}
+          {busy === 'verify' ? <ActivityIndicator color="#000000" /> : t('forgotPassword.checkCode')}
         </Button>
         <View className="flex-row justify-between mt-4">
           <Pressable
@@ -173,9 +176,11 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
             disabled={busy !== null}
             className="py-1"
             accessibilityRole="button"
-            accessibilityLabel="Send a new code"
+            accessibilityLabel={t('forgotPassword.sendNewCode')}
           >
-            <Text className="text-acc text-bs font-medium">{busy === 'send' ? 'Sending…' : 'Send a new code'}</Text>
+            <Text className="text-acc text-bs font-medium">
+              {busy === 'send' ? t('forgotPassword.sendingNewCode') : t('forgotPassword.sendNewCode')}
+            </Text>
           </Pressable>
           <Pressable
             onPress={() => {
@@ -185,7 +190,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
             className="py-1"
             accessibilityRole="button"
           >
-            <Text className="text-t2 text-bs">Use another email</Text>
+            <Text className="text-t2 text-bs">{t('forgotPassword.useAnotherEmail')}</Text>
           </Pressable>
         </View>
       </View>
@@ -194,10 +199,10 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
 
   return (
     <View>
-      <Text className="text-t2 text-bm mb-4">Choose a new password for {address}.</Text>
+      <Text className="text-t2 text-bm mb-4">{t('forgotPassword.newPasswordFor', { email: address })}</Text>
       <View className="gap-3">
         <Field
-          placeholder="New password (8+ characters)"
+          placeholder={t('forgotPassword.newPasswordPlaceholder')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -205,10 +210,10 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           autoComplete="new-password"
           textContentType="newPassword"
           returnKeyType="next"
-          accessibilityLabel="New password"
+          accessibilityLabel={t('resetPassword.newPasswordLabel')}
         />
         <Field
-          placeholder="New password again"
+          placeholder={t('forgotPassword.repeatNewPasswordPlaceholder')}
           value={confirm}
           onChangeText={setConfirm}
           secureTextEntry
@@ -217,7 +222,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           textContentType="newPassword"
           returnKeyType="go"
           onSubmitEditing={(e) => save(e.nativeEvent.text)}
-          accessibilityLabel="Repeat new password"
+          accessibilityLabel={t('resetPassword.repeatNewPasswordLabel')}
         />
       </View>
       {errorText}
@@ -227,9 +232,9 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
         onPress={() => save()}
         disabled={busy !== null}
         className="mt-6"
-        accessibilityLabel="Set new password"
+        accessibilityLabel={t('forgotPassword.setNewPassword')}
       >
-        {busy === 'save' ? <ActivityIndicator color="#000000" /> : 'Set new password'}
+        {busy === 'save' ? <ActivityIndicator color="#000000" /> : t('forgotPassword.setNewPassword')}
       </Button>
     </View>
   );

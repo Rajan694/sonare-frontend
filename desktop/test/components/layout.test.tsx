@@ -368,8 +368,8 @@ describe('sidebar', () => {
     );
     renderWithProviders(<Sidebar />);
     expect(await screen.findByRole('link', { name: /Gym/ })).toHaveAttribute('href', '/playlist/sonare:1');
-    expect(screen.getByText('synced · 12')).toBeInTheDocument();
-    expect(screen.getByText('online')).toBeInTheDocument();
+    expect(screen.getByText('Synced · 12')).toBeInTheDocument();
+    expect(screen.getByText('Online')).toBeInTheDocument();
     expect(screen.getByText('ONLINE · SYNCED')).toBeInTheDocument();
   });
 

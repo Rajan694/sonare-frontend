@@ -26,13 +26,14 @@ import { cn } from '../lib/cn';
 import Icon from '../components/ui/Icon';
 import { YouMayLike } from '../components/ai/YouMayLike';
 import { useUpdateWaiting } from '../components/UpdatePrompt';
-
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 
 const greeting = (now = new Date()) => {
   const h = now.getHours();
   const part = h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
-  return `${DAYS[now.getDay()]} ${part}`;
+  const day = new Intl.DateTimeFormat(i18n.language, { weekday: 'long' }).format(now);
+  return i18n.t(`home:greetingDay.${part}`, { day });
 };
 
 /** Recently played can include another device's local files; only server tracks play here. */
@@ -42,6 +43,7 @@ const playable = (tracks: Track[] | undefined): Track[] => {
 };
 
 export const HomeScreen = () => {
+  const { t } = useTranslation(['home', 'common']);
   const navigation = useNavigation<any>();
   const mode = useModeStore((state) => state.mode);
   const setMode = useModeStore((state) => state.setMode);
@@ -82,7 +84,7 @@ export const HomeScreen = () => {
   const trendingTracks = trending.data?.items ?? [];
   const resume = currentTrack ?? (online ? recentTracks[0] : null);
   // Continue listening already shows `resume`: Jump back in starts with the next song.
-  const jumpBackIn = recentTracks.filter((t) => t.id !== resume?.id).slice(0, 4);
+  const jumpBackIn = recentTracks.filter((track) => track.id !== resume?.id).slice(0, 4);
   // History still on its way (a cold start on a slow connection): its sections keep their place,
   // so Trending doesn't jump down the screen when it lands.
   const recentPending = online && signedIn && recent.loading && !recent.data;
@@ -99,7 +101,7 @@ export const HomeScreen = () => {
   const onResume = () => {
     if (!resume) return;
     if (currentTrack?.id === resume.id) setIsPlaying(!isPlaying);
-    else playTrack(resume, recentTracks, { kind: 'Recently played', name: 'Jump back in' });
+    else playTrack(resume, recentTracks, { kind: 'Recently played', name: t('tilesTitle.jumpBackIn') });
   };
 
   const firstName = user?.displayName?.split(' ')[0] || (signedIn ? user?.displayName : null);
@@ -110,8 +112,8 @@ export const HomeScreen = () => {
         left={
           <SegmentedControl
             options={[
-              { value: 'online', label: 'Online' },
-              { value: 'offline', label: 'Offline' },
+              { value: 'online', label: t('common:mode.online') },
+              { value: 'offline', label: t('common:mode.offline') },
             ]}
             value={mode}
             onChange={(value) => {
@@ -130,21 +132,21 @@ export const HomeScreen = () => {
               icon={<Icon name="search" size={20} color="#9A9AA8" />}
               size={40}
               onPress={() => navigation.navigate('Search')}
-              accessibilityLabel={online ? 'Search' : 'Search this device'}
+              accessibilityLabel={online ? t('common:actions.search') : t('common:actions.searchThisDevice')}
             />
             {!online && (
               <IconButton
                 icon={<Icon name="folder" size={20} color="#9A9AA8" />}
                 size={40}
                 onPress={() => navigation.navigate('Folders')}
-                accessibilityLabel="Music folders"
+                accessibilityLabel={t('musicFolders')}
               />
             )}
             {/* Profile and settings in one place; for guests Settings starts with Sign in / Create account. */}
             <Pressable
               onPress={() => navigation.navigate('Settings')}
               accessibilityRole="button"
-              accessibilityLabel={updateWaiting ? 'Profile and settings · Update available' : 'Profile and settings'}
+              accessibilityLabel={updateWaiting ? t('profileUpdate') : t('common:update.profileAndSettings')}
               hitSlop={9}
               className={cn(
                 'w-[30px] h-[30px] rounded-full items-center justify-center ml-1',
@@ -185,16 +187,16 @@ export const HomeScreen = () => {
                 >
                   <Icon name="wifi-off" size={18} color="#FFC24D" />
                   <View className="flex-1 gap-0.5">
-                    <Text className="text-ll font-semibold text-gold">You're offline</Text>
+                    <Text className="text-ll font-semibold text-gold">{t('offline')}</Text>
                     <Text className="text-t2 text-bs">
                       {offlineTracks.length
-                        ? `${offlineTracks.length} ${offlineTracks.length === 1 ? 'song' : 'songs'} on this phone can still play`
-                        : 'Songs need internet until you reconnect'}
+                        ? t('songsCanStillPlay', { count: offlineTracks.length })
+                        : t('songsNeedInternet')}
                     </Text>
                   </View>
                   {offlineTracks.length > 0 && (
                     <Button variant="outline" size="sm" onPress={() => setMode('offline')}>
-                      Switch to Offline
+                      {t('common:banner.switchToOffline')}
                     </Button>
                   )}
                 </View>
@@ -203,12 +205,15 @@ export const HomeScreen = () => {
               <View className="gap-0.5">
                 <Text className="text-t3 text-bs">{greeting()}</Text>
                 <Text className="text-h1 font-semibold text-t1">
-                  {firstName ? `Welcome back, ${firstName}` : 'Welcome to Sonare'}
+                  {firstName ? t('greeting.user', { name: firstName }) : t('greeting.guest')}
                 </Text>
               </View>
 
               {!resume && recentPending && (
-                <View className="bg-s1 border border-ln rounded-lg h-[94px] opacity-60" accessibilityLabel="Loading" />
+                <View
+                  className="bg-s1 border border-ln rounded-lg h-[94px] opacity-60"
+                  accessibilityLabel={t('loading')}
+                />
               )}
 
               {resume && (
@@ -216,11 +221,13 @@ export const HomeScreen = () => {
                   onPress={onResume}
                   className="bg-s1 border border-ln rounded-lg p-3 flex-row items-center gap-3.5"
                   accessibilityRole="button"
-                  accessibilityLabel={`Continue listening to ${resume.title}`}
+                  accessibilityLabel={t('continueListeningTo', { title: resume.title })}
                 >
                   <Artwork uri={artworkUrl(resume, 140)} size={68} rings className="rounded-sm" />
                   <View className="flex-1 gap-1.5 justify-center min-w-0">
-                    <Text className="text-t3 text-ov font-semibold uppercase">Continue listening</Text>
+                    <Text className="text-t3 text-ov font-semibold uppercase">
+                      {t('resumeSection.continueListening')}
+                    </Text>
                     <Text className="text-t1 text-tm font-medium truncate" numberOfLines={1}>
                       {resume.title}
                     </Text>
@@ -238,25 +245,22 @@ export const HomeScreen = () => {
 
               {!signedIn && (
                 <View className="bg-s1 rounded-lg p-4 border border-ln">
-                  <Text className="text-t1 text-tm font-semibold mb-1">You're listening as a guest</Text>
-                  <Text className="text-t2 text-bs mb-3">
-                    Create a free account to save songs you love, build playlists and pick up where you left off on any
-                    device.
-                  </Text>
+                  <Text className="text-t1 text-tm font-semibold mb-1">{t('guestBanner.title')}</Text>
+                  <Text className="text-t2 text-bs mb-3">{t('guestBanner.descMobile')}</Text>
                   <View className="flex-row gap-2">
                     <Button
                       variant="accent"
                       size="sm"
                       onPress={() => navigation.navigate('SignIn', { mode: 'signup' })}
                     >
-                      Create account
+                      {t('guestBanner.create')}
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
                       onPress={() => navigation.navigate('SignIn', { mode: 'signin' })}
                     >
-                      Sign in
+                      {t('common:actions.signIn')}
                     </Button>
                   </View>
                 </View>
@@ -265,7 +269,7 @@ export const HomeScreen = () => {
               {/* Jump back in (2x2 grid) */}
               {recentPending && (
                 <View className="gap-3">
-                  <Text className="text-h2 font-semibold text-t1">Jump back in</Text>
+                  <Text className="text-h2 font-semibold text-t1">{t('tilesTitle.jumpBackIn')}</Text>
                   <View className="flex-row flex-wrap justify-between" style={{ rowGap: 10 }}>
                     {[0, 1, 2, 3].map((i) => (
                       <View key={i} className="w-[48.5%] h-[58px] bg-s2 border border-ln rounded-sm opacity-60" />
@@ -275,23 +279,28 @@ export const HomeScreen = () => {
               )}
               {jumpBackIn.length > 0 && (
                 <View className="gap-3">
-                  <Text className="text-h2 font-semibold text-t1">Jump back in</Text>
+                  <Text className="text-h2 font-semibold text-t1">{t('tilesTitle.jumpBackIn')}</Text>
                   <View className="flex-row flex-wrap justify-between" style={{ rowGap: 10 }}>
-                    {jumpBackIn.map((t, i) => (
-                      <Animated.View key={t.id} entering={FadeIn.delay(i * 30)} className="w-[48.5%]">
+                    {jumpBackIn.map((track, i) => (
+                      <Animated.View key={track.id} entering={FadeIn.delay(i * 30)} className="w-[48.5%]">
                         <Pressable
-                          onPress={() => playTrack(t, recentTracks, { kind: 'Recently played', name: 'Jump back in' })}
+                          onPress={() =>
+                            playTrack(track, recentTracks, {
+                              kind: 'Recently played',
+                              name: t('tilesTitle.jumpBackIn'),
+                            })
+                          }
                           className="bg-s2 border border-ln rounded-sm p-2 pr-3.5 flex-row items-center gap-3"
                           accessibilityRole="button"
-                          accessibilityLabel={`Play ${t.title}`}
+                          accessibilityLabel={t('resumeSection.playAria', { title: track.title })}
                         >
-                          <Artwork uri={artworkUrl(t, 64)} size={40} className="rounded-sm" />
+                          <Artwork uri={artworkUrl(track, 64)} size={40} className="rounded-sm" />
                           <View className="flex-1 gap-0.5 min-w-0">
                             <Text className="text-t1 text-ll font-medium truncate" numberOfLines={1}>
-                              {t.title}
+                              {track.title}
                             </Text>
                             <Text className="text-t3 text-ls truncate" numberOfLines={1}>
-                              {t.artist}
+                              {track.artist}
                             </Text>
                           </View>
                         </Pressable>
@@ -307,7 +316,7 @@ export const HomeScreen = () => {
               {/* Haven't played in a while shelf */}
               {notPlayedTracks.length > 0 && (
                 <View className="gap-3">
-                  <Text className="text-h2 font-semibold text-t1">Haven't played in a while</Text>
+                  <Text className="text-h2 font-semibold text-t1">{t('notPlayedInAWhile')}</Text>
                   <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -320,7 +329,7 @@ export const HomeScreen = () => {
                           onPress={() =>
                             playTrack(item, notPlayedTracks, {
                               kind: 'Home',
-                              name: "Haven't played in a while",
+                              name: t('notPlayedInAWhile'),
                             })
                           }
                           accessibilityRole="button"
@@ -344,14 +353,14 @@ export const HomeScreen = () => {
               {favouriteTracks.length > 0 && (
                 <View className="gap-3">
                   <View className="flex-row items-baseline justify-between">
-                    <Text className="text-h2 font-semibold text-t1">Your favourites</Text>
+                    <Text className="text-h2 font-semibold text-t1">{t('yourFavourites')}</Text>
                     <Pressable
                       onPress={() => navigation.navigate('TrackList', { kind: 'liked' })}
                       className="flex-row items-center gap-0.5"
                       accessibilityRole="button"
-                      accessibilityLabel="See all favourites"
+                      accessibilityLabel={t('seeAllFavourites')}
                     >
-                      <Text className="text-t2 text-ll">All</Text>
+                      <Text className="text-t2 text-ll">{t('all')}</Text>
                       <Icon name="chevron-right" size={14} color="#9A9AA8" />
                     </Pressable>
                   </View>
@@ -364,7 +373,9 @@ export const HomeScreen = () => {
                     {favouriteTracks.slice(0, 10).map((item, idx) => (
                       <Animated.View key={item.id} entering={FadeIn.delay(idx * 40)} className="w-[132px]">
                         <Pressable
-                          onPress={() => playTrack(item, favouriteTracks, { kind: 'Library', name: 'Your favourites' })}
+                          onPress={() =>
+                            playTrack(item, favouriteTracks, { kind: 'Library', name: t('yourFavourites') })
+                          }
                           accessibilityRole="button"
                           accessibilityLabel={`Play ${item.title}`}
                         >
@@ -385,13 +396,13 @@ export const HomeScreen = () => {
               {/* Trending now */}
               <View className="gap-3">
                 <View className="flex-row items-baseline justify-between">
-                  <Text className="text-h2 font-semibold text-t1">Trending now</Text>
+                  <Text className="text-h2 font-semibold text-t1">{t('trendingNow')}</Text>
                   <Pressable
                     onPress={() => navigation.navigate('Search')}
                     className="flex-row items-center gap-0.5"
                     accessibilityRole="button"
                   >
-                    <Text className="text-t2 text-ll">All</Text>
+                    <Text className="text-t2 text-ll">{t('all')}</Text>
                     <Icon name="chevron-right" size={14} color="#9A9AA8" />
                   </Pressable>
                 </View>
@@ -401,7 +412,7 @@ export const HomeScreen = () => {
                       loading={trending.loading}
                       error={trending.error}
                       onRetry={refresh}
-                      empty="Nothing trending right now."
+                      empty={t('nothingTrending')}
                     />
                   ) : (
                     trendingTracks
@@ -413,7 +424,7 @@ export const HomeScreen = () => {
                           index={index}
                           showIndex
                           isActive={currentTrack?.id === item.id}
-                          onPress={() => playTrack(item, trendingTracks, { kind: 'Home', name: 'Trending now' })}
+                          onPress={() => playTrack(item, trendingTracks, { kind: 'Home', name: t('trendingNow') })}
                         />
                       ))
                   )}
@@ -427,28 +438,30 @@ export const HomeScreen = () => {
               <View className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-[rgba(255,194,77,0.22)] rounded-md">
                 <Icon name="wifi-off" size={18} color="#FFC24D" />
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-ll font-semibold text-gold">You're offline</Text>
+                  <Text className="text-ll font-semibold text-gold">{t('offline')}</Text>
                   <Text className="text-t2 text-bs">
                     {offlineTracks.length
-                      ? `${offlineTracks.length} downloaded ${
-                          offlineTracks.length === 1 ? 'song' : 'songs'
-                        } on this phone`
-                      : 'No music stored on this device yet.'}
+                      ? t('downloadedOnPhone', { count: offlineTracks.length })
+                      : t('noMusicStored')}
                   </Text>
                 </View>
               </View>
 
               {/* M02: pick up the song that was playing, when it is on this phone */}
-              {currentTrack && offlineTracks.some((t) => t.id === currentTrack.id) && (
+              {currentTrack && offlineTracks.some((track) => track.id === currentTrack.id) && (
                 <Pressable
                   onPress={() => setIsPlaying(!isPlaying)}
                   className="bg-s1 border border-ln rounded-lg p-3 flex-row items-center gap-3.5"
                   accessibilityRole="button"
-                  accessibilityLabel={`${isPlaying ? 'Pause' : 'Resume'} ${currentTrack.title}`}
+                  accessibilityLabel={
+                    isPlaying
+                      ? t('resumeSection.pauseAria', { title: currentTrack.title })
+                      : t('resumeSection.resumeAria', { title: currentTrack.title })
+                  }
                 >
                   <Artwork uri={artworkUrl(currentTrack, 140)} size={68} rings className="rounded-sm" />
                   <View className="flex-1 gap-1.5 justify-center min-w-0">
-                    <Text className="text-t3 text-ov uppercase">Resume · On this device</Text>
+                    <Text className="text-t3 text-ov uppercase">{t('resumeSection.resume')}</Text>
                     <Text className="text-t1 text-tm font-medium" numberOfLines={1}>
                       {currentTrack.title}
                     </Text>
@@ -462,7 +475,7 @@ export const HomeScreen = () => {
 
               {offlineTracks.length > 0 ? (
                 <View className="gap-3">
-                  <Text className="text-h2 font-semibold text-t1">On this phone</Text>
+                  <Text className="text-h2 font-semibold text-t1">{t('onThisPhone')}</Text>
                   <View className="-mx-2.5">
                     {offlineTracks.map((item, index) => (
                       <SongRow
@@ -470,13 +483,15 @@ export const HomeScreen = () => {
                         track={item}
                         index={index}
                         isActive={currentTrack?.id === item.id}
-                        onPress={() => playTrack(item, offlineTracks, { kind: 'This phone', name: 'Downloaded songs' })}
+                        onPress={() =>
+                          playTrack(item, offlineTracks, { kind: 'This phone', name: t('downloadedSongs') })
+                        }
                       />
                     ))}
                   </View>
                 </View>
               ) : (
-                <StateView empty="You're offline. Songs you download show up here." />
+                <StateView empty={t('offlineEmpty')} />
               )}
             </>
           )}

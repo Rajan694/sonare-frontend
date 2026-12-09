@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, Pressable } from 'react-native';
 import { Text } from '../ui/Text';
 import { Switch } from '../ui/Switch';
 import { SegmentedControl } from '../ui/Segmented';
 import Icon from '../ui/Icon';
 import { cn } from '../../lib/cn';
+import { presetGroupText } from '../../lib/spatialText';
 import { useSpatialStore } from '../../store/spatial';
 import { SpatialPresetCard } from './SpatialPresetCard';
 import { Soundstage } from './Soundstage';
@@ -17,6 +19,7 @@ interface SpatialAudioSectionProps {
 }
 
 export const SpatialAudioSection = ({ variant = 'default', className }: SpatialAudioSectionProps) => {
+  const { t } = useTranslation('player');
   const enabled = useSpatialStore((s) => s.enabled);
   const mode = useSpatialStore((s) => s.mode);
   const preset = useSpatialStore((s) => s.preset);
@@ -34,7 +37,7 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
       <View className="flex-row items-start justify-between gap-2">
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-2 flex-wrap">
-            <Text className="text-ll font-semibold text-t1">Spatial audio</Text>
+            <Text className="text-ll font-semibold text-t1">{t('equalizer.spatial.titleShort')}</Text>
             {/* Renderer badge */}
             <View
               className={cn(
@@ -58,24 +61,24 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
                   enabled ? (variant === 'gold' ? 'text-gold' : 'text-acc') : 'text-t3',
                 )}
               >
-                Stereo Stage
+                {t('equalizer.spatial.renderer.stereoStage')}
               </Text>
             </View>
 
             {/* Headphones badge */}
             <View className="flex-row items-center gap-1 px-2 py-0.5 rounded-full bg-s3 border border-ln">
               <Icon name="headphones" size={11} color="#9A9AA8" />
-              <Text className="text-mono-s text-t3">Headphones</Text>
+              <Text className="text-mono-s text-t3">{t('equalizer.spatial.headphones')}</Text>
             </View>
           </View>
-          <Text className="text-bs text-t3">Binaural 3D stage and acoustic modeling</Text>
+          <Text className="text-bs text-t3">{t('equalizer.spatial.subtitleMobile')}</Text>
         </View>
 
         <View className="flex-row items-center gap-2.5">
           {enabled && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Compare spatial audio bypass"
+              accessibilityLabel={t('equalizer.spatial.compareAria')}
               onPress={() => setBypass(!bypass)}
               className={cn(
                 'px-2.5 py-1 rounded-full border',
@@ -83,7 +86,7 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
               )}
             >
               <Text className={cn('text-mono-s font-medium', bypass ? 'text-amber-400' : 'text-t2')}>
-                {bypass ? 'Bypassed' : 'Compare'}
+                {bypass ? t('equalizer.spatial.bypassed') : t('equalizer.spatial.compare')}
               </Text>
             </Pressable>
           )}
@@ -91,7 +94,7 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
           <Switch
             value={enabled}
             onValueChange={setEnabled}
-            accessibilityLabel="Spatial audio enabled"
+            accessibilityLabel={t('equalizer.spatial.enabledAria')}
             variant={variant}
           />
         </View>
@@ -101,8 +104,8 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
       <View className="gap-2">
         <SegmentedControl
           options={[
-            { value: 'presets', label: 'Presets' },
-            { value: 'custom', label: 'Custom Stage' },
+            { value: 'presets', label: t('equalizer.spatial.modes.presets') },
+            { value: 'custom', label: t('equalizer.spatial.modes.customStage') },
           ]}
           value={mode}
           onChange={(val) => setMode(val as SpatialMode)}
@@ -110,36 +113,37 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
         />
 
         {enabled && bypass && (
-          <Text className="text-bs text-amber-400 text-center font-medium">
-            Spatial processing bypassed for A/B comparison
-          </Text>
+          <Text className="text-bs text-amber-400 text-center font-medium">{t('equalizer.spatial.bypassedNote')}</Text>
         )}
       </View>
 
       {/* Mode Content */}
       <View className={cn(!enabled && 'opacity-50')}>
         {mode === 'presets' ? (
-          <View className="gap-3" accessibilityRole="radiogroup" accessibilityLabel="Spatial preset">
-            {SPATIAL_PRESET_GROUPS.map((group) => (
-              <View key={group.id} className="gap-1">
-                <View className="gap-0.5 mb-1.5">
-                  <Text className="text-ll text-t2" accessibilityRole="header">
-                    {group.label}
-                  </Text>
-                  {group.hint && <Text className="text-mono-s text-t3">{group.hint}</Text>}
+          <View className="gap-3" accessibilityRole="radiogroup" accessibilityLabel={t('equalizer.spatial.ariaPreset')}>
+            {SPATIAL_PRESET_GROUPS.map((group) => {
+              const text = presetGroupText(group.id);
+              return (
+                <View key={group.id} className="gap-1">
+                  <View className="gap-0.5 mb-1.5">
+                    <Text className="text-ll text-t2" accessibilityRole="header">
+                      {text.label}
+                    </Text>
+                    {text.hint && <Text className="text-mono-s text-t3">{text.hint}</Text>}
+                  </View>
+                  {group.presets.map((id) => (
+                    <SpatialPresetCard
+                      key={id}
+                      preset={id}
+                      active={preset === id}
+                      disabled={!enabled}
+                      variant={variant}
+                      onSelect={setPreset}
+                    />
+                  ))}
                 </View>
-                {group.presets.map((id) => (
-                  <SpatialPresetCard
-                    key={id}
-                    preset={id}
-                    active={preset === id}
-                    disabled={!enabled}
-                    variant={variant}
-                    onSelect={setPreset}
-                  />
-                ))}
-              </View>
-            ))}
+              );
+            })}
           </View>
         ) : (
           <View className="gap-4">

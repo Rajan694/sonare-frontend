@@ -1,1 +1,79 @@
-{}
+{
+  "offlineMode": "OFFLINE MODE",
+  "greeting": {
+    "guest": "Welcome to Sonare",
+    "user": "Welcome back, {{name}}",
+    "offline": "Your device library"
+  },
+  "tilesTitle": {
+    "jumpBackIn": "Jump back in",
+    "popularNow": "Popular right now",
+    "onThisDevice": "On this device"
+  },
+  "musicFolders": "Music folders",
+  "pause": "Pause",
+  "resume": "Resume",
+  "playTrending": "Play trending",
+  "playAll": "Play all",
+  "offline": "You're offline",
+  "guestBanner": {
+    "title": "You're listening as a guest",
+    "desc": "Create a free account to save songs you love, build playlists and keep your history across devices.",
+    "create": "Create account",
+    "descMobile": "Create a free account to save songs you love, build playlists and pick up where you left off on any device."
+  },
+  "offlineBanner": {
+    "title": "You're offline — showing music available on this device.",
+    "desc": "Recommendations, trending and server search are hidden until you go online.",
+    "goOnline": "Go online"
+  },
+  "showLess": "Show less",
+  "recentlyPlayed": "Recently played",
+  "couldNotLoadRecently": "Could not load recently played",
+  "couldNotLoadTrending": "Could not load trending",
+  "notPlayedInAWhile": "Haven't played in a while",
+  "trendingLocally": "Trending locally this week",
+  "trendingNow": "Trending now",
+  "mostPlayed": "Most played",
+  "songsOnDevice": "Songs on device",
+  "noMusicTitle": "No music on this device yet",
+  "noMusicDesc": "Add a folder of music files, or go online and download songs to keep them here.",
+  "noMusicStored": "No music stored on this device yet.",
+  "addMusicFolder": "Add music folder",
+  "resumeSection": {
+    "continueListening": "Continue listening",
+    "resume": "Resume · On this device",
+    "playAria": "Play {{title}}",
+    "pauseAria": "Pause {{title}}",
+    "resumeAria": "Resume {{title}}"
+  },
+  "youMayLike": {
+    "title": "You may like",
+    "basedOn": "Based on {{names}}"
+  },
+  "songsOnThisDevice_one": "{{count, number}} song on this device",
+  "songsOnThisDevice_other": "{{count, number}} songs on this device",
+  "songsStoredOnDevice_one": "Showing the {{count, number}} song stored on this device.",
+  "songsStoredOnDevice_other": "Showing the {{count, number}} songs stored on this device.",
+  "greetingDay": {
+    "morning": "{{day}} morning",
+    "afternoon": "{{day}} afternoon",
+    "evening": "{{day}} evening",
+    "night": "{{day}} night"
+  },
+  "profileUpdate": "Profile and settings · Update available",
+  "songsCanStillPlay_one": "{{count, number}} song on this phone can still play",
+  "songsCanStillPlay_other": "{{count, number}} songs on this phone can still play",
+  "songsNeedInternet": "Songs need internet until you reconnect",
+  "loading": "Loading",
+  "continueListeningTo": "Continue listening to {{title}}",
+  "yourFavourites": "Your favourites",
+  "seeAllFavourites": "See all favourites",
+  "all": "All",
+  "nothingTrending": "Nothing trending right now.",
+  "downloadedOnPhone_one": "{{count, number}} downloaded song on this phone",
+  "downloadedOnPhone_other": "{{count, number}} downloaded songs on this phone",
+  "onThisPhone": "On this phone",
+  "downloadedSongs": "Downloaded songs",
+  "offlineEmpty": "You're offline. Songs you download show up here."
+}

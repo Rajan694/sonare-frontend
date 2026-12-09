@@ -1,5 +1,6 @@
 import React, { useRef, useCallback, useState } from 'react';
 import { cn } from '../../lib/cn';
+import { useTranslation } from 'react-i18next';
 import {
   DEFAULT_SPATIAL,
   toPolar,
@@ -24,6 +25,57 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
   const accent = variant === 'gold' ? 'var(--color-gold)' : 'var(--color-acc)';
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const { t } = useTranslation('player');
+
+  const directionText = (azimuthRad: number): string => {
+    switch (directionLabel(azimuthRad)) {
+      case 'Front':
+        return t('equalizer.spatial.direction.front');
+      case 'Front-right':
+        return t('equalizer.spatial.direction.frontright');
+      case 'Right':
+        return t('equalizer.spatial.direction.right');
+      case 'Back-right':
+        return t('equalizer.spatial.direction.backright');
+      case 'Back':
+        return t('equalizer.spatial.direction.back');
+      case 'Back-left':
+        return t('equalizer.spatial.direction.backleft');
+      case 'Left':
+        return t('equalizer.spatial.direction.left');
+      case 'Front-left':
+        return t('equalizer.spatial.direction.frontleft');
+      default:
+        return t('equalizer.spatial.direction.front');
+    }
+  };
+
+  const distanceText = (distance: number): string => {
+    switch (distanceLabel(distance)) {
+      case 'Close':
+        return t('equalizer.spatial.distanceLabels.close');
+      case 'Near':
+        return t('equalizer.spatial.distanceLabels.near');
+      case 'Mid':
+        return t('equalizer.spatial.distanceLabels.mid');
+      case 'Far':
+        return t('equalizer.spatial.distanceLabels.far');
+    }
+  };
+
+  // The same distance, lower case, after the direction in the screen reader's value.
+  const distanceValue = (distance: number): string => {
+    switch (distanceLabel(distance)) {
+      case 'Close':
+        return t('equalizer.spatial.distanceValue.close');
+      case 'Near':
+        return t('equalizer.spatial.distanceValue.near');
+      case 'Mid':
+        return t('equalizer.spatial.distanceValue.mid');
+      case 'Far':
+        return t('equalizer.spatial.distanceValue.far');
+    }
+  };
 
   // Math coordinates: x right (+), y front (+)
   // SVG coordinates: cx + x * R, cy - y * R
@@ -119,9 +171,12 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
       tabIndex={disabled ? -1 : 0}
       onKeyDown={handleKeyDown}
       role="application"
-      aria-label="Soundstage 2D position disc. Use arrow keys to reposition sound source."
+      aria-label={t('equalizer.spatial.ariaDisc')}
       aria-roledescription="position"
-      aria-valuetext={`${directionLabel(polar.azimuth)}, ${distanceLabel(polar.distance).toLowerCase()}`}
+      aria-valuetext={t('equalizer.spatial.valueText', {
+        direction: directionText(polar.azimuth),
+        distance: distanceValue(polar.distance),
+      })}
     >
       <div className="relative w-full max-w-[280px] aspect-square flex items-center justify-center">
         <svg
@@ -180,7 +235,7 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
             textAnchor="middle"
             className="text-[9px] font-bold fill-t3 uppercase tracking-wider select-none"
           >
-            Front
+            {t('equalizer.spatial.cardinal.front')}
           </text>
           <text
             x="0"
@@ -188,7 +243,7 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
             textAnchor="middle"
             className="text-[9px] font-bold fill-t3 uppercase tracking-wider select-none"
           >
-            Back
+            {t('equalizer.spatial.direction.back')}
           </text>
           <text
             x={-DISC_RADIUS - 8}
@@ -253,10 +308,10 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
       {/* Polar readout info */}
       <div className="flex items-center justify-between w-full px-2 mt-2 pt-2 border-t border-ln/50 text-mono-s">
         <span className="text-t2 font-medium">
-          {directionLabel(polar.azimuth)} ({Math.round(polar.azimuthDeg) % 360}°)
+          {directionText(polar.azimuth)} ({Math.round(polar.azimuthDeg) % 360}°)
         </span>
         <span className="text-t3">
-          {distanceLabel(polar.distance)} ({Math.round(polar.distance * 100)}%)
+          {distanceText(polar.distance)} ({Math.round(polar.distance * 100)}%)
         </span>
       </div>
     </div>

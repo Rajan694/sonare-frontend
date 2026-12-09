@@ -26,6 +26,7 @@ import type { Track } from '../types';
 import { downloadName } from '../../../shared/downloads/fileNames';
 import { shortTitlesFor } from '../../../shared/ai/downloadTitles';
 import { store } from '../store';
+import i18n from '../i18n';
 
 /**
  * Download manager (desktop and web).
@@ -168,7 +169,7 @@ const load = (): Promise<void> => {
     for (const i of items) {
       if (i.status === 'queued' && !(await targetFor(i).ready(false))) {
         i.status = 'paused';
-        i.error = 'Press resume to let Sonare use the download folder again';
+        i.error = i18n.t('library:download.pressResume');
       }
     }
     emit();
@@ -223,8 +224,8 @@ const pump = () => {
     const n = finishedInBatch;
     finishedInBatch = 0;
     showToast({
-      title: 'Downloads finished',
-      description: n === 1 ? '1 song saved' : `${n} songs saved`,
+      title: i18n.t('library:download.finished'),
+      description: i18n.t('library:download.songsSaved', { count: n }),
       icon: 'download',
       variant: 'gold',
     });
@@ -478,9 +479,13 @@ const run = async (id: string, signal: AbortSignal): Promise<void> => {
   } catch (e) {
     await part?.flush().catch(() => {});
     if (signal.aborted) return;
-    const message = e instanceof Error ? e.message : 'Download failed';
+    const message = e instanceof Error ? e.message : i18n.t('library:download.failed');
     patch(id, { status: 'failed', error: message });
-    showToast({ title: 'Download failed', description: `${get(id)?.title ?? ''}: ${message}`, icon: 'info' });
+    showToast({
+      title: i18n.t('library:download.failed'),
+      description: i18n.t('library:download.failedDesc', { title: get(id)?.title ?? '', message }),
+      icon: 'info',
+    });
   }
 };
 
@@ -537,8 +542,8 @@ export const downloads = {
     const fresh = tracks.filter((t) => t.source !== 'local' && !known.has(t.id));
     if (fresh.length > 0 && (await askForWebFolderOnce()) === 'browser') {
       showToast({
-        title: "Saving to your browser's Downloads",
-        description: 'You can choose a folder in Settings › Downloads',
+        title: i18n.t('library:download.browserTitle'),
+        description: i18n.t('library:download.browserDesc'),
         icon: 'folder',
       });
     }
@@ -640,7 +645,9 @@ export const downloads = {
           reason:
             e instanceof FileMissingError
               ? e.message
-              : `Couldn't delete the file: ${e instanceof Error ? e.message : 'unknown error'}`,
+              : i18n.t('library:download.couldNotDeleteFile', {
+                  reason: e instanceof Error ? e.message : i18n.t('library:download.unknownError'),
+                }),
         };
       }
     } else {

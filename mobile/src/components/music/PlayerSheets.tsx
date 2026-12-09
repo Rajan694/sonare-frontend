@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Pressable } from 'react-native';
 import { create } from 'zustand';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import { Text } from '../ui/Text';
 import { Sheet } from '../ui/Sheet';
 import Icon from '../ui/Icon';
@@ -30,13 +31,14 @@ export const usePlayerSheets = create<{
 
 const LyricsSheet = ({ visible, onClose, gold }: { visible: boolean; onClose: () => void; gold: boolean }) => {
   const script = useDevicePrefsStore((s) => s.lyricsScript);
+  const { t } = useTranslation('settings');
   return (
     <OptionSheet
       visible={visible}
       onClose={onClose}
       gold={gold}
-      title="Lyrics language"
-      description="When a song's lyrics exist in this script they're shown; otherwise the song's own."
+      title={t('audio.lyricsLanguage')}
+      description={t('audio.lyricsLanguageMobile')}
       value={script}
       onSelect={(v) => useDevicePrefsStore.getState().setLyricsScript(v)}
       options={LYRICS_SCRIPTS.map((s) => ({ value: s.value, label: s.label }))}
@@ -44,15 +46,31 @@ const LyricsSheet = ({ visible, onClose, gold }: { visible: boolean; onClose: ()
   );
 };
 
-const HEADSET_PRESSES: { slot: keyof HeadsetActions; label: string }[] = [
-  { slot: 'single', label: 'Press once' },
-  { slot: 'double', label: 'Press twice' },
-  { slot: 'triple', label: 'Press three times' },
+const HEADSET_PRESSES: { slot: keyof HeadsetActions; readonly label: string }[] = [
+  {
+    slot: 'single',
+    get label() {
+      return i18n.t('settings:headset.pressOnce');
+    },
+  },
+  {
+    slot: 'double',
+    get label() {
+      return i18n.t('settings:headset.pressTwice');
+    },
+  },
+  {
+    slot: 'triple',
+    get label() {
+      return i18n.t('settings:headset.pressThree');
+    },
+  },
 ];
 
 /** The three press counts; picking one opens the actions for it, and picking an action comes back here. */
 const HeadsetSheet = ({ visible, onClose, gold }: { visible: boolean; onClose: () => void; gold: boolean }) => {
   const actions = useDevicePrefsStore((s) => s.headsetActions);
+  const { t } = useTranslation('settings');
   const [slot, setSlot] = React.useState<keyof HeadsetActions | null>(null);
   const picking = HEADSET_PRESSES.find((p) => p.slot === slot);
 
@@ -65,8 +83,8 @@ const HeadsetSheet = ({ visible, onClose, gold }: { visible: boolean; onClose: (
       <Sheet visible={visible && !picking} onClose={onClose}>
         <View className="px-5 pb-4 gap-3">
           <View className="gap-1 px-1">
-            <Text className="text-h2 font-semibold text-t1">Headset buttons</Text>
-            <Text className="text-bs text-t3">What quick presses of your headset's button do.</Text>
+            <Text className="text-h2 font-semibold text-t1">{t('headset.title')}</Text>
+            <Text className="text-bs text-t3">{t('headset.description')}</Text>
           </View>
           {HEADSET_PRESSES.map(({ slot: s, label }) => (
             <Pressable
@@ -74,7 +92,7 @@ const HeadsetSheet = ({ visible, onClose, gold }: { visible: boolean; onClose: (
               onPress={() => setSlot(s)}
               className="flex-row items-center justify-between px-3 py-3 rounded-lg active:bg-s2"
               accessibilityRole="button"
-              accessibilityLabel={`${label}, ${headsetActionLabel(actions[s])}`}
+              accessibilityLabel={t('headset.slotAria', { press: label, action: headsetActionLabel(actions[s]) })}
             >
               <View className="gap-0.5">
                 <Text className="text-bm text-t1">{label}</Text>

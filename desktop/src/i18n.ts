@@ -2,23 +2,22 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { I18N_OPTIONS, resources } from '../../shared/i18n/resources';
 import { DEFAULT_LANGUAGE, isLanguageCode, type LanguageCode } from '../../shared/i18n/languages';
-import { getSettings, subscribeSettings } from './storage/settings';
 
-const lng = getSettings().language ?? DEFAULT_LANGUAGE;
-
+// Starts in English; storage/settings.ts switches to the saved language as it loads and on every
+// change. This module imports nothing of the app's, so any module can import it without a cycle
+// (settings → api → … → neutralino → i18n).
 void i18n.use(initReactI18next).init({
   ...I18N_OPTIONS,
   resources,
-  lng,
+  lng: DEFAULT_LANGUAGE,
   initAsync: false,
 });
 
-subscribeSettings(() => {
-  const newLng = getSettings().language ?? DEFAULT_LANGUAGE;
-  if (i18n.language !== newLng) {
-    void i18n.changeLanguage(newLng);
-  }
-});
+/** Shows the app in this language (null: never picked, so English). */
+export const applyLanguage = (language: LanguageCode | null) => {
+  const lng = language ?? DEFAULT_LANGUAGE;
+  if (i18n.language !== lng) void i18n.changeLanguage(lng);
+};
 
 export const currentLanguage = (): LanguageCode => {
   const l = i18n.language;

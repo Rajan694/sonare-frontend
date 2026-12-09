@@ -10,9 +10,9 @@ import { useModeStore } from '../store/mode';
 import { useSettingsStore } from '../data/settings';
 import { usePhoneTracks } from '../store/localMusic';
 import { offerMusicAccess } from '../lib/musicAccess';
-import { songCount } from '../lib/format';
 import Animated, { FadeIn, FadeOut, Layout, ReduceMotion, SlideInDown } from 'react-native-reanimated';
 import Icon, { type IconName } from '../components/ui/Icon';
+import { useTranslation } from 'react-i18next';
 
 /** A line of the "stays / hidden" list (design M14): tinted icon box, text, ✓ or ×. */
 const Item = ({ icon, label, kept }: { icon: IconName; label: string; kept: boolean }) => {
@@ -28,6 +28,7 @@ const Item = ({ icon, label, kept }: { icon: IconName; label: string; kept: bool
 };
 
 export const ModeSwitchScreen = () => {
+  const { t } = useTranslation(['settings', 'common']);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const insets = useSafeAreaInsets();
@@ -56,7 +57,7 @@ export const ModeSwitchScreen = () => {
         className="absolute inset-0 bg-[rgba(0,0,0,0.62)]"
         onPress={() => navigation.goBack()}
         accessibilityRole="button"
-        accessibilityLabel="Cancel"
+        accessibilityLabel={t('common:actions.cancel')}
       />
       <Animated.View
         entering={SlideInDown.springify().damping(22).reduceMotion(ReduceMotion.System)}
@@ -71,19 +72,17 @@ export const ModeSwitchScreen = () => {
             value={localMode}
             onChange={(val) => setLocalMode(val as 'online' | 'offline')}
             options={[
-              { value: 'online', label: 'Online' },
-              { value: 'offline', label: 'Offline' },
+              { value: 'online', label: t('common:mode.online') },
+              { value: 'offline', label: t('common:mode.offline') },
             ]}
             variant="cloud-device"
             className="w-[200px] mb-2"
           />
           <Text className="text-h2 font-semibold text-t1 text-center">
-            Switch to {offline ? 'Offline' : 'Online'} Mode?
+            {offline ? t('modeSwitch.title') : t('modeSwitch.titleOnline')}
           </Text>
           <Text className="text-t2 text-bm text-center max-w-[300px]">
-            {offline
-              ? 'Sonare will use only the music stored on this device. Nothing is fetched from the server.'
-              : 'Reconnect to the Sonare server for the full library, sync and recommendations.'}
+            {offline ? t('modeSwitch.descriptionMobile') : t('modeSwitch.descriptionOnline')}
           </Text>
         </View>
 
@@ -91,16 +90,18 @@ export const ModeSwitchScreen = () => {
           layout={Layout.springify().damping(20).reduceMotion(ReduceMotion.System)}
           className="bg-s0 border border-ln2 rounded-lg px-3.5 py-3 mb-5"
         >
-          <Text className="text-t3 text-ov uppercase mb-1.5">{offline ? 'Stays available' : 'Comes back'}</Text>
+          <Text className="text-t3 text-ov uppercase mb-1.5">
+            {offline ? t('connection.staysAvailable') : t('modeSwitch.comesBack')}
+          </Text>
           {offline ? (
             <>
-              <Item icon="smartphone" label={`${songCount(onPhone)} downloaded on this phone`} kept />
-              <Item icon="heart-filled" label="Favourites, play counts and history" kept />
+              <Item icon="smartphone" label={t('modeSwitch.downloadedOnPhone', { count: onPhone })} kept />
+              <Item icon="heart-filled" label={t('modeSwitch.favouritesPlayCounts')} kept />
             </>
           ) : (
             <>
-              <Item icon="cloud" label="The full server library and trending" kept />
-              <Item icon="search" label="Online search results" kept />
+              <Item icon="cloud" label={t('modeSwitch.fullLibrary')} kept />
+              <Item icon="search" label={t('modeSwitch.onlineSearchResults')} kept />
             </>
           )}
 
@@ -110,10 +111,10 @@ export const ModeSwitchScreen = () => {
               exiting={FadeOut.duration(200).reduceMotion(ReduceMotion.System)}
             >
               <View className="h-px bg-ln my-2.5" />
-              <Text className="text-t3 text-ov uppercase mb-1.5">Hidden while offline</Text>
-              <Item icon="cloud" label="Server library, recommendations and trending" kept={false} />
-              <Item icon="search" label="Online search results" kept={false} />
-              <Item icon="refresh" label="Playlist sync with your account" kept={false} />
+              <Text className="text-t3 text-ov uppercase mb-1.5">{t('connection.hiddenWhileOffline')}</Text>
+              <Item icon="cloud" label={t('modeSwitch.serverLibraryTrending')} kept={false} />
+              <Item icon="search" label={t('modeSwitch.onlineSearchResults')} kept={false} />
+              <Item icon="refresh" label={t('modeSwitch.playlistSync')} kept={false} />
             </Animated.View>
           )}
         </Animated.View>
@@ -127,19 +128,19 @@ export const ModeSwitchScreen = () => {
             <Switch
               value={stayOffline}
               onValueChange={setStayOffline}
-              accessibilityLabel="Stay offline automatically"
+              accessibilityLabel={t('modeSwitch.stayOfflineAutoAria')}
               variant="gold"
             />
             <View className="flex-1">
-              <Text className="text-t1 text-tm font-medium">Stay offline until I switch back</Text>
-              <Text className="text-t3 text-bs">Otherwise Sonare reconnects when Wi-Fi returns</Text>
+              <Text className="text-t1 text-tm font-medium">{t('connection.stayOffline')}</Text>
+              <Text className="text-t3 text-bs">{t('modeSwitch.reconnectsOnWifi')}</Text>
             </View>
           </Animated.View>
         )}
 
         <View className="flex-row gap-3">
           <Button onPress={() => navigation.goBack()} variant="outline" size="lg" className="flex-1">
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button
             onPress={confirm}
@@ -148,7 +149,7 @@ export const ModeSwitchScreen = () => {
             className="flex-1"
             icon={<Icon name={offline ? 'smartphone' : 'cloud'} size={18} color="#000000" />}
           >
-            {offline ? 'Go offline' : 'Go online'}
+            {offline ? t('modeSwitch.goOffline') : t('modeSwitch.goOnline')}
           </Button>
         </View>
       </Animated.View>

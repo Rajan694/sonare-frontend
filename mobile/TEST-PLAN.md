@@ -845,3 +845,19 @@ navigation mock live in `test-utils/`.
 | `MOB-I18N-007` | the Settings row opens the sheet and picking हिन्दी saves language: hi |
 | `MOB-I18N-008` | register sends language only when set                                  |
 | `MOB-I18N-009` | dates and numbers use the phone variant of the app language (en-IN)    |
+
+## `__tests__/i18n-screens.test.tsx`
+
+Each test in the first group runs in a stand-in Hindi (`test-utils/fakeHindi.ts`): every English value wrapped in «», so text that skipped i18n shows up bare.
+
+| ID                      | Use case                                                                          |
+| :---------------------- | :-------------------------------------------------------------------------------- |
+| `MOB-I18N-SHELL-001`    | the Downloads screen header reads in the app language                             |
+| `MOB-I18N-HOME-001`     | a guest Home greets and explains guest mode in the app language                   |
+| `MOB-I18N-SEARCH-001`   | our genres read in the app language; a genre only the server knows keeps its name |
+| `MOB-I18N-LIBRARY-001`  | one song's download control is labelled in the app language                       |
+| `MOB-I18N-LIBRARY-002`  | downloading an album: the button and its alert read in the app language           |
+| `MOB-I18N-LIBRARY-003`  | English counts pick one or other from the base key                                |
+| `MOB-I18N-PLAYER-001`   | the waveform and the on-this-phone mark are labelled in the app language          |
+| `MOB-I18N-SETTINGS-001` | Settings reads in the app language                                                |
+| `MOB-I18N-SETTINGS-002` | Sign in reads and checks the form in the app language                             |

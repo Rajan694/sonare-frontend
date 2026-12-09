@@ -5,6 +5,7 @@ import { Card } from '../ui/Card';
 import { trackArtwork } from '../music/Artwork';
 import { staggerItem, transition } from '../../lib/motion';
 import { cn } from '../../lib/cn';
+import { useTranslation } from 'react-i18next';
 import { joinNames, useYouMayLike } from './useAi';
 import type { Track } from '../../types';
 
@@ -19,6 +20,7 @@ interface YouMayLikeProps {
 /** Home's "You may like" shelf: songs the AI picked from the listening history. Nothing until found. */
 export const YouMayLike = ({ exclude, onPlay, phone = false }: YouMayLikeProps) => {
   const found = useYouMayLike(exclude);
+  const { t } = useTranslation('home');
   if (!found) return null;
   const queue = found.songs.map((s) => s.track);
 
@@ -27,16 +29,18 @@ export const YouMayLike = ({ exclude, onPlay, phone = false }: YouMayLikeProps) 
       className={cn('flex flex-col', phone ? 'gap-3' : 'gap-3.5')}
       variants={staggerItem}
       transition={transition.normal}
-      aria-label="You may like"
+      aria-label={t('youMayLike.title')}
     >
       <div className="shead">
         <span className="flex flex-col gap-px min-w-0">
           <span className="inline-flex items-center gap-2 text-h2 text-t1 font-semibold">
             <Icon name="sparkles" size={18} className="text-acc flex-none" />
-            You may like
+            {t('youMayLike.title')}
           </span>
           {found.basedOn.length > 0 && (
-            <span className="text-body-s text-t3 truncate">Based on {joinNames(found.basedOn)}</span>
+            <span className="text-body-s text-t3 truncate">
+              {t('youMayLike.basedOn', { names: joinNames(found.basedOn) })}
+            </span>
           )}
         </span>
       </div>

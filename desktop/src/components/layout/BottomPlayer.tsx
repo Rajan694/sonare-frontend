@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { cn } from '../../lib/cn';
+import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../../store/modeContext';
 import { usePlayerStore } from '../../store/playerContext';
 import { usePlaybackPosition } from '../../store/playbackPosition';
@@ -22,11 +23,12 @@ import { toggleQueue } from '../../store/uiSlice';
 import { playsFrom, useLocalLibrary } from '../../storage/local';
 import { addToPlaylistDialog } from '../../store/dialogs';
 import { requireAccount } from '../../api/accountGate';
+import i18n from '../../i18n';
 import type { Track } from '../../types';
 
 /** Playlists live in the account: a guest signs in first, then the picker opens. */
 export const addCurrentToPlaylist = (track: Track): void => {
-  requireAccount('Create a free account to make playlists.', () => addToPlaylistDialog([track]));
+  requireAccount(i18n.t('library:account.createPlaylists'), () => addToPlaylistDialog([track]));
 };
 
 const BottomPlayer = () => {
@@ -34,6 +36,7 @@ const BottomPlayer = () => {
   const queueOpen = useAppSelector((s) => s.ui.queueOpen);
   const { pathname } = useLocation();
   const { mode } = useModeStore();
+  const { t } = useTranslation('player');
   const {
     state,
     currentTrack,
@@ -74,7 +77,7 @@ const BottomPlayer = () => {
         <Link
           to="/now-playing"
           className="flex items-center gap-3 min-w-0 no-underline text-inherit"
-          aria-label="Open now playing"
+          aria-label={t('bottomPlayer.openNowPlaying')}
         >
           <motion.div layoutId="now-playing-artwork" className="flex-none">
             <Artwork
@@ -102,11 +105,16 @@ const BottomPlayer = () => {
         </Link>
         <span className="flex items-center gap-0.5 flex-none">
           {playbackError && (
-            <IconButton icon="sync" label="Retry playback" size={32} onClick={() => player.retry().catch(() => {})} />
+            <IconButton
+              icon="sync"
+              label={t('bottomPlayer.retryPlayback')}
+              size={32}
+              onClick={() => player.retry().catch(() => {})}
+            />
           )}
           <IconButton
             icon="heart"
-            label={favourite ? 'Remove from favourites' : 'Add to favourites'}
+            label={favourite ? t('bottomPlayer.removeFromFavourites') : t('bottomPlayer.addToFavourites')}
             size={32}
             active={favourite}
             onClick={toggleFavourite}
@@ -116,7 +124,7 @@ const BottomPlayer = () => {
               keeps room to be read: at 1100 px it was down to about 68 px. */}
           <IconButton
             icon="playlist-add"
-            label="Add to playlist"
+            label={t('bottomPlayer.addToPlaylist')}
             size={32}
             onClick={() => addCurrentToPlaylist(currentTrack)}
             className="hidden min-[1280px]:inline-flex"
@@ -129,17 +137,17 @@ const BottomPlayer = () => {
         <div className="flex items-center justify-center gap-2 sm:gap-3.5">
           <IconButton
             icon="shuffle"
-            label={state.shuffle ? 'Shuffle on' : 'Shuffle off'}
+            label={state.shuffle ? t('bottomPlayer.shuffleOn') : t('bottomPlayer.shuffleOff')}
             size={28}
             active={state.shuffle}
             onClick={toggleShuffle}
           />
-          <IconButton icon="skip-back" label="Previous track" kbd="←←" size={32} onClick={previous} />
+          <IconButton icon="skip-back" label={t('bottomPlayer.previousTrack')} kbd="←←" size={32} onClick={previous} />
           <SeekButton direction="back" size={32} />
           <button
             className={cn('playbtn playbtn-40 flex-none', isOffline ? 'bg-gold shadow-glow-g' : 'bg-acc shadow-glow-s')}
-            aria-label={isPlaying ? 'Pause' : 'Play'}
-            data-tip={isPlaying ? 'Pause' : 'Play'}
+            aria-label={isPlaying ? t('bottomPlayer.pause') : t('bottomPlayer.play')}
+            data-tip={isPlaying ? t('bottomPlayer.pause') : t('bottomPlayer.play')}
             data-tip-kbd="Space"
             onClick={togglePlay}
             disabled={isLoading}
@@ -151,10 +159,16 @@ const BottomPlayer = () => {
             />
           </button>
           <SeekButton direction="forward" size={32} />
-          <IconButton icon="skip-forward" label="Next track" kbd="→→" size={32} onClick={next} />
+          <IconButton icon="skip-forward" label={t('bottomPlayer.nextTrack')} kbd="→→" size={32} onClick={next} />
           <IconButton
             icon={state.repeat === 'one' ? 'repeat-one' : 'repeat'}
-            label={state.repeat === 'one' ? 'Repeat one' : state.repeat === 'all' ? 'Repeat all' : 'Repeat off'}
+            label={
+              state.repeat === 'one'
+                ? t('bottomPlayer.repeatOne')
+                : state.repeat === 'all'
+                  ? t('bottomPlayer.repeatAll')
+                  : t('bottomPlayer.repeatOff')
+            }
             size={28}
             active={state.repeat !== 'off'}
             onClick={cycleRepeat}
@@ -187,8 +201,8 @@ const BottomPlayer = () => {
         />
         <button
           className={cn('ib ib-32', queueOpen && 'text-acc bg-accbg')}
-          aria-label="Queue"
-          data-tip="Queue"
+          aria-label={t('bottomPlayer.queue')}
+          data-tip={t('bottomPlayer.queue')}
           data-tip-kbd="Ctrl Q"
           onClick={() => dispatch(toggleQueue())}
         >
@@ -197,16 +211,16 @@ const BottomPlayer = () => {
         <Link
           to="/equalizer"
           className={cn('ib ib-32 hidden min-[900px]:inline-flex', pathname === '/equalizer' && 'text-acc bg-accbg')}
-          aria-label="Equalizer"
-          data-tip="Equalizer"
+          aria-label={t('bottomPlayer.equalizer')}
+          data-tip={t('bottomPlayer.equalizer')}
         >
           <Icon name="sliders" size={16} />
         </Link>
         <div className="hidden lg:flex items-center gap-1.5 flex-none w-24 xl:w-28">
           <button
             className={cn('ib ib-28 flex-none', volume === 0 ? 'text-t4' : 'text-t3')}
-            aria-label={volume === 0 ? 'Unmute' : 'Mute'}
-            data-tip={volume === 0 ? 'Unmute' : 'Mute'}
+            aria-label={volume === 0 ? t('bottomPlayer.unmute') : t('bottomPlayer.mute')}
+            data-tip={volume === 0 ? t('bottomPlayer.unmute') : t('bottomPlayer.mute')}
             onClick={toggleMute}
           >
             <Icon name={volume === 0 ? 'mute' : 'volume'} size={14} />
@@ -214,13 +228,18 @@ const BottomPlayer = () => {
           <Slider
             value={volume * 100}
             variant={isOffline ? 'gold' : 'acc'}
-            ariaLabel="Volume"
+            ariaLabel={t('bottomPlayer.volume')}
             valueText={`${Math.round(volume * 100)}%`}
             onChange={(v) => setVolume(v / 100)}
             className="w-full"
           />
         </div>
-        <Link to="/now-playing" className="ib ib-32" aria-label="Full screen player" data-tip="Full screen player">
+        <Link
+          to="/now-playing"
+          className="ib ib-32"
+          aria-label={t('bottomPlayer.fullScreenPlayer')}
+          data-tip={t('bottomPlayer.fullScreenPlayer')}
+        >
           <Icon name="maximize" size={16} />
         </Link>
       </div>

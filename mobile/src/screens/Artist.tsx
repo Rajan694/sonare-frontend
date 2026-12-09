@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, FlatList, ScrollView, Pressable } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -21,6 +22,7 @@ import Icon from '../components/ui/Icon';
 
 export const ArtistScreen = () => {
   const navigation = useNavigation<any>();
+  const { t } = useTranslation(['library', 'common']);
   const { id } = useRoute<any>().params as { id: string };
   const playTrack = usePlayerStore((state) => state.playTrack);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
@@ -41,7 +43,7 @@ export const ArtistScreen = () => {
   useEffect(() => setFollowing(!!info?.following), [info?.following]);
 
   const toggleFollow = () =>
-    requireAccount('Create a free account to follow artists.', async () => {
+    requireAccount(t('account.followArtists'), async () => {
       const next = !following;
       setFollowing(next);
       await api.setFollowing(id, next, info ?? undefined).catch(() => setFollowing(!next));
@@ -51,18 +53,18 @@ export const ArtistScreen = () => {
     playShuffled(tracks, from);
   };
 
-  const isCurrentArtistPlaying = isPlaying && currentTrack && tracks.some((t) => t.id === currentTrack.id);
+  const isCurrentArtistPlaying = isPlaying && currentTrack && tracks.some((x) => x.id === currentTrack.id);
 
   return (
     <Screen scrollable={false}>
       <Ambient uri={artworkUrl(info, 64)} />
       <Header
-        title={<Text className="text-ll font-medium text-t2">Artist</Text>}
+        title={<Text className="text-ll font-medium text-t2">{t('artist.fallback')}</Text>}
         left={
           <IconButton
             icon={<Icon name="back" size={20} color="#FFFFFF" />}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common:actions.goBack')}
           />
         }
       />
@@ -77,9 +79,7 @@ export const ArtistScreen = () => {
               <View className="items-center gap-1 mb-3">
                 <Text className="text-h1 font-semibold text-t1 text-center">{info?.name ?? ' '}</Text>
                 {info?.albumCount ? (
-                  <Text className="text-t3 text-bs">
-                    {info.albumCount} {info.albumCount === 1 ? 'album' : 'albums'}
-                  </Text>
+                  <Text className="text-t3 text-bs">{t('artist.albumsCount', { count: info.albumCount })}</Text>
                 ) : null}
               </View>
 
@@ -88,10 +88,10 @@ export const ArtistScreen = () => {
                   variant={following ? 'outline' : 'accent'}
                   size="sm"
                   onPress={toggleFollow}
-                  accessibilityLabel={following ? 'Unfollow' : 'Follow'}
+                  accessibilityLabel={following ? t('artist.unfollow') : t('artist.follow')}
                   icon={following ? <Icon name="heart-filled" size={14} color="#00E28A" /> : undefined}
                 >
-                  {following ? 'Following' : 'Follow'}
+                  {following ? t('artist.following') : t('artist.follow')}
                 </Button>
                 <IconButton
                   icon={<Icon name="shuffle" size={19} color={shuffle ? '#00E28A' : '#FFFFFF'} />}
@@ -99,7 +99,7 @@ export const ArtistScreen = () => {
                   variant="bordered"
                   onPress={shufflePlay}
                   disabled={!tracks.length}
-                  accessibilityLabel="Shuffle"
+                  accessibilityLabel={t('action.shuffle')}
                 />
                 <Pressable
                   onPress={() => {
@@ -111,7 +111,7 @@ export const ArtistScreen = () => {
                   }}
                   disabled={!tracks.length}
                   accessibilityRole="button"
-                  accessibilityLabel="Play artist"
+                  accessibilityLabel={t('artist.play')}
                   className="w-12 h-12 rounded-full items-center justify-center bg-acc shadow-glow-acc"
                 >
                   <Icon name={isCurrentArtistPlaying ? 'pause' : 'play'} size={21} color="#000000" />
@@ -121,7 +121,7 @@ export const ArtistScreen = () => {
 
             {/* The list is inset 12px; 8 more puts headings on the 20px page margin. */}
             <View className="px-2 pt-3 pb-1">
-              <Text className="text-h2 font-semibold text-t1">Popular</Text>
+              <Text className="text-h2 font-semibold text-t1">{t('artist.popular')}</Text>
             </View>
           </View>
         }
@@ -138,7 +138,7 @@ export const ArtistScreen = () => {
           (albums.data?.items.length ?? 0) > 0 ? (
             <View className="mt-4 mb-8">
               <View className="flex-row items-baseline justify-between px-2 mb-3">
-                <Text className="text-h2 font-semibold text-t1">Albums</Text>
+                <Text className="text-h2 font-semibold text-t1">{t('artist.albums')}</Text>
               </View>
               <ScrollView
                 horizontal
@@ -173,7 +173,7 @@ export const ArtistScreen = () => {
             loading={top.loading}
             error={top.error || artist.error}
             onRetry={top.refetch}
-            empty="No songs found for this artist."
+            empty={t('artist.noSongs')}
           />
         }
         contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 160 }}

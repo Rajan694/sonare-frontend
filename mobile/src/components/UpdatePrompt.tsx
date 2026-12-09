@@ -3,6 +3,8 @@ import { Alert, AppState } from 'react-native';
 import { useAppUpdateStore } from '../store/appUpdate';
 import { useModeStore } from '../store/mode';
 import { ReleaseNotesSheet } from './ReleaseNotesSheet';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 
 /** Back in the app after this long counts as opening it again. */
 const REOPEN_MS = 12 * 60 * 60 * 1000;
@@ -19,10 +21,7 @@ export const useUpdateWaiting = (): boolean =>
 /** Hands the downloaded APK to Android's installer, explaining the one-time permission. */
 export const installUpdate = async () => {
   if ((await useAppUpdateStore.getState().install()) === 'permission') {
-    Alert.alert(
-      'Allow Sonare to install the update',
-      'Turn on "Allow from this source", come back, and tap Install again.',
-    );
+    Alert.alert(i18n.t('settings:about.installPermissionTitle'), i18n.t('settings:about.installPermissionBody'));
   }
 };
 
@@ -32,6 +31,7 @@ export const installUpdate = async () => {
  * on the phone). "Later" leaves the red dot on the profile button; Settings → About has the rest.
  */
 export const UpdatePrompt = () => {
+  const { t } = useTranslation(['settings', 'common']);
   const online = useModeStore((s) => s.mode === 'online');
   const release = useAppUpdateStore((s) => s.release);
   const status = useAppUpdateStore((s) => s.status);
@@ -57,12 +57,17 @@ export const UpdatePrompt = () => {
   }, [online]);
 
   if (!release) return null;
-  const action = status === 'downloaded' ? 'Install' : status === 'available' ? 'Download' : undefined;
+  const action =
+    status === 'downloaded'
+      ? t('common:actions.install')
+      : status === 'available'
+        ? t('common:actions.download')
+        : undefined;
   return (
     <ReleaseNotesSheet
       visible={open && !!action}
       release={release}
-      title={`Sonare ${release.version} is available`}
+      title={t('about.updateAvailable', { version: release.version })}
       action={action}
       onAction={() => {
         setOpen(false);

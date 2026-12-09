@@ -1,5 +1,6 @@
 import React from 'react';
 import { useReducedMotion } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 
 interface EqualizerBarsProps {
   playing?: boolean;
@@ -12,11 +13,12 @@ interface EqualizerBarsProps {
  */
 const EqualizerBars = ({ playing = true }: EqualizerBarsProps) => {
   const reduceMotion = useReducedMotion();
+  const { t } = useTranslation('player');
 
   // Paused (or reduced motion): the bars hold still at a fixed shape.
   if (reduceMotion || !playing) {
     return (
-      <span className="eqbars" aria-label={playing ? 'Now playing' : 'Paused'}>
+      <span className="eqbars" aria-label={playing ? t('equalizerBars.nowPlaying') : t('equalizerBars.paused')}>
         <i className="h-[10px]" />
         <i className="h-[6px]" />
         <i className="h-[14px]" />
@@ -25,7 +27,7 @@ const EqualizerBars = ({ playing = true }: EqualizerBarsProps) => {
   }
 
   return (
-    <span className="eqbars eqbars-live" aria-label="Now playing">
+    <span className="eqbars eqbars-live" aria-label={t('equalizerBars.nowPlaying')}>
       <i />
       <i />
       <i />

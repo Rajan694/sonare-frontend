@@ -18,24 +18,32 @@ import {
 } from '../../store/downloads';
 import { cn } from '../../lib/cn';
 import { confirmRemoveDownloads } from '../../lib/confirmRemoveDownloads';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 const statusLine = (d: DownloadItem): string => {
   const pct = downloadProgress(d);
   const size =
     d.totalBytes > 0
-      ? `${formatBytes(d.receivedBytes)} of ${formatBytes(d.totalBytes)} · ${Math.round((pct ?? 0) * 100)}%`
+      ? i18n.t('library:download.sizeLine', {
+          received: formatBytes(d.receivedBytes),
+          total: formatBytes(d.totalBytes),
+          pct: Math.round((pct ?? 0) * 100),
+        })
       : d.receivedBytes > 0
         ? formatBytes(d.receivedBytes)
         : '';
   switch (d.status) {
     case 'queued':
-      return size ? `Waiting · ${size}` : 'Waiting';
+      return size ? i18n.t('library:download.state.waitingSize', { size }) : i18n.t('library:download.state.waiting');
     case 'downloading':
-      return size || 'Starting…';
+      return size || i18n.t('library:download.starting');
     case 'paused':
-      return size ? `Paused · ${size}` : 'Paused';
+      return size ? i18n.t('library:download.state.pausedSize', { size }) : i18n.t('library:download.paused');
     case 'failed':
-      return d.error ? `Failed · ${d.error}` : 'Failed';
+      return d.error
+        ? i18n.t('library:download.state.failedReason', { reason: d.error })
+        : i18n.t('library:download.state.failed');
     default:
       return '';
   }
@@ -96,6 +104,7 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
   const { pause, resume, pauseAll, resumeAll } = useDownloadsStore.getState();
   const mode = useModeStore((s) => s.mode);
   const currentId = usePlayerStore((s) => s.currentTrack?.id);
+  const { t } = useTranslation('library');
 
   useEffect(() => {
     useDownloadsStore.getState().checkFiles();
@@ -110,11 +119,11 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
 
   const play = (d: DownloadItem) => {
     const queue = downloadedTracks(items);
-    const track = queue.find((t) => t.id === d.id) ?? (mode === 'online' ? downloadTrack(d) : null);
+    const track = queue.find((track) => track.id === d.id) ?? (mode === 'online' ? downloadTrack(d) : null);
     if (track)
-      usePlayerStore.getState().playTrack(track, queue.some((t) => t.id === track.id) ? queue : [track], {
+      usePlayerStore.getState().playTrack(track, queue.some((queued) => queued.id === track.id) ? queue : [track], {
         kind: 'Library',
-        name: 'Downloads',
+        name: t('downloads.title'),
       });
   };
 
@@ -129,11 +138,11 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
     >
       <View className="gap-1 pt-1">
         <Text className="text-t2 text-bm">
-          {done.length} {done.length === 1 ? 'song' : 'songs'}
+          {t('downloads.all', { count: done.length })}
           {doneBytes > 0 ? ` · ${formatBytes(doneBytes)}` : ''}
         </Text>
         <Text className="text-t3 text-bs" numberOfLines={1}>
-          Saving to {location.label}
+          {t('downloads.savingToMobile', { where: location.label })}
         </Text>
       </View>
 
@@ -147,7 +156,7 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
               onPress={() => pauseAll()}
               icon={<Icon name="pause" size={15} color="#FFFFFF" />}
             >
-              Pause all
+              {t('downloads.pauseAll')}
             </Button>
           )}
           {stopped.length > 0 && (
@@ -158,7 +167,7 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
               onPress={resumeAll}
               icon={<Icon name="play" size={15} color="#000000" />}
             >
-              Resume all
+              {t('downloads.resumeAll')}
             </Button>
           )}
         </View>
@@ -167,16 +176,14 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
       {ready && list.length === 0 && (
         <View className="items-center justify-center py-16 gap-2">
           <Icon name="download" size={32} color="#5A5A66" />
-          <Text className="text-t1 text-tl">No downloads yet</Text>
-          <Text className="text-t3 text-bm text-center max-w-[300px]">
-            Long-press a song and choose Download, or use the download button on an album or playlist.
-          </Text>
+          <Text className="text-t1 text-tl">{t('downloads.empty')}</Text>
+          <Text className="text-t3 text-bm text-center max-w-[300px]">{t('downloads.emptyDescMobile')}</Text>
         </View>
       )}
 
       {active.length > 0 && (
         <View className="gap-2">
-          <Text className="text-t3 text-ov uppercase ml-1">In progress</Text>
+          <Text className="text-t3 text-ov uppercase ml-1">{t('downloads.inProgress')}</Text>
           <View className="bg-s1 border border-ln rounded-lg overflow-hidden">
             {active.map((d, i) => {
               const pct = downloadProgress(d) ?? 0;
@@ -209,21 +216,25 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
                         icon={<Icon name="pause" size={18} color="#FFFFFF" />}
                         size={40}
                         onPress={() => pause(d.id)}
-                        accessibilityLabel={`Pause ${d.title}`}
+                        accessibilityLabel={t('downloads.pauseTitle', { title: d.title })}
                       />
                     ) : (
                       <IconButton
                         icon={<Icon name={d.status === 'failed' ? 'refresh' : 'play'} size={18} color="#FFFFFF" />}
                         size={40}
                         onPress={() => resume(d.id)}
-                        accessibilityLabel={`${d.status === 'failed' ? 'Retry' : 'Resume'} ${d.title}`}
+                        accessibilityLabel={
+                          d.status === 'failed'
+                            ? t('downloads.retryTitle', { title: d.title })
+                            : t('downloads.resumeTitle', { title: d.title })
+                        }
                       />
                     )}
                     <IconButton
                       icon={<Icon name="close" size={18} color="#9A9AA8" />}
                       size={40}
                       onPress={() => confirmRemoveDownloads([d])}
-                      accessibilityLabel={`Cancel ${d.title}`}
+                      accessibilityLabel={t('downloads.cancelTitle', { title: d.title })}
                     />
                   </Row>
                 </View>
@@ -236,14 +247,14 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
       {done.length > 0 && (
         <View className="gap-2">
           <View className="flex-row items-center justify-between">
-            <Text className="text-t3 text-ov uppercase ml-1">Downloaded</Text>
+            <Text className="text-t3 text-ov uppercase ml-1">{t('downloads.downloaded')}</Text>
             <Pressable
               onPress={() => confirmRemoveDownloads(done)}
               accessibilityRole="button"
-              accessibilityLabel="Delete all downloads"
+              accessibilityLabel={t('downloads.deleteAllAria')}
               className="px-2 py-1"
             >
-              <Text className="text-t2 text-bs">Delete all</Text>
+              <Text className="text-t2 text-bs">{t('downloads.deleteAll')}</Text>
             </Pressable>
           </View>
           <View className="bg-s1 border border-ln rounded-lg overflow-hidden">
@@ -253,13 +264,13 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
                   d={d}
                   onPress={!d.missing || mode === 'online' ? () => play(d) : undefined}
                   subClass={d.missing ? 'text-gold' : currentId === d.id ? 'text-acc' : undefined}
-                  sub={d.missing ? 'File moved or deleted outside Sonare' : fileLine(d)}
+                  sub={d.missing ? t('downloads.fileMissing') : fileLine(d)}
                 >
                   <IconButton
                     icon={<Icon name="trash" size={18} color="#9A9AA8" />}
                     size={40}
                     onPress={() => confirmRemoveDownloads([d])}
-                    accessibilityLabel={`Delete ${d.title}`}
+                    accessibilityLabel={t('downloads.deleteTitle', { title: d.title })}
                   />
                 </Row>
               </View>

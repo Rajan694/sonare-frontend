@@ -1,6 +1,7 @@
 import { Alert, Platform } from 'react-native';
 import { useLocalMusicStore } from '../store/localMusic';
 import { openAppSettings } from './musicPermission';
+import i18n from '../i18n';
 
 // Asked at most once per app session, so saying "Not now" isn't nagged again
 // on the next tap.
@@ -17,18 +18,17 @@ export const offerMusicAccess = (): void => {
   const { permission, requestAccess } = useLocalMusicStore.getState();
   if (permission === 'granted' || permission === 'unknown') return;
   offeredOffline = true;
-  const message =
-    'Allow access to music and audio so Offline Mode can play the songs in your music folders, not only your downloads.';
+  const message = i18n.t('settings:musicAccess.message');
   if (permission === 'blocked') {
-    Alert.alert('Music on this phone', `${message} Turn it on in Sonare's app settings (Permissions).`, [
-      { text: 'Not now', style: 'cancel' },
-      { text: 'Open settings', onPress: () => void openAppSettings() },
+    Alert.alert(i18n.t('settings:musicAccess.title'), i18n.t('settings:musicAccess.blocked', { message }), [
+      { text: i18n.t('common:actions.notNow'), style: 'cancel' },
+      { text: i18n.t('settings:musicAccess.openSettings'), onPress: () => void openAppSettings() },
     ]);
     return;
   }
-  Alert.alert('Music on this phone', message, [
-    { text: 'Not now', style: 'cancel' },
-    { text: 'Allow', onPress: () => void requestAccess() },
+  Alert.alert(i18n.t('settings:musicAccess.title'), message, [
+    { text: i18n.t('common:actions.notNow'), style: 'cancel' },
+    { text: i18n.t('settings:musicAccess.allow'), onPress: () => void requestAccess() },
   ]);
 };
 

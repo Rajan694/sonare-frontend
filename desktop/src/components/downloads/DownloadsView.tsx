@@ -14,30 +14,38 @@ import Button, { IconButton } from '../ui/Button';
 import Icon from '../ui/Icon';
 import { EmptyState } from '../ui/EmptyState';
 import { confirmDialog } from '../../store/dialogs';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+
+type LibT = TFunction<['library', 'common']>;
 
 /**
  * Downloads list and manager (desktop and web build): in-progress items with
  * pause / resume / delete, and completed downloads.
  */
 
-const sizeLine = (d: DownloadItem): string => {
+const sizeLine = (d: DownloadItem, t: LibT): string => {
   const pct = downloadProgress(d);
   if (d.totalBytes > 0)
-    return `${formatBytes(d.receivedBytes)} of ${formatBytes(d.totalBytes)} · ${Math.round((pct ?? 0) * 100)}%`;
+    return t('library:download.sizeLine', {
+      received: formatBytes(d.receivedBytes),
+      total: formatBytes(d.totalBytes),
+      pct: Math.round((pct ?? 0) * 100),
+    });
   return d.receivedBytes > 0 ? formatBytes(d.receivedBytes) : '';
 };
 
-const statusLine = (d: DownloadItem): string => {
-  const size = sizeLine(d);
+const statusLine = (d: DownloadItem, t: LibT): string => {
+  const size = sizeLine(d, t);
   switch (d.status) {
     case 'queued':
-      return size ? `Waiting · ${size}` : 'Waiting';
+      return size ? t('download.state.waitingSize', { size }) : t('download.state.waiting');
     case 'downloading':
-      return size || 'Starting…';
+      return size || t('download.starting');
     case 'paused':
-      return d.error ?? (size ? `Paused · ${size}` : 'Paused');
+      return d.error ?? (size ? t('download.state.pausedSize', { size }) : t('download.paused'));
     case 'failed':
-      return d.error ? `Failed · ${d.error}` : 'Failed';
+      return d.error ? t('download.state.failedReason', { reason: d.error }) : t('download.state.failed');
     default:
       return '';
   }
@@ -52,19 +60,21 @@ const fileLine = (d: DownloadItem): string => {
   return parts.filter(Boolean).join(' · ');
 };
 
-const confirmDelete = async (items: DownloadItem[]) => {
+const confirmDelete = async (items: DownloadItem[], t: LibT) => {
   const done = items.filter((d) => d.status === 'done');
-  const what = items.length === 1 ? `"${items[0].title}"` : `${items.length} downloads`;
   const note =
     done.length === 0
       ? ''
       : done.every((d) => d.target === 'browser')
-        ? " Sonare can't delete files the browser saved; remove them from your Downloads folder."
-        : ' The file will be deleted from the folder it was saved to.';
+        ? t('library:download.browserNote')
+        : t('library:download.fileNote');
   const ok = await confirmDialog({
-    title: `Delete ${what}?`,
+    title:
+      items.length === 1
+        ? t('library:download.deleteOneTitle', { title: items[0].title })
+        : t('library:download.deleteManyTitle', { count: items.length }),
     description: note.trim() || undefined,
-    confirmLabel: 'Delete',
+    confirmLabel: t('library:download.confirmDelete'),
     danger: true,
   });
   if (!ok) return;
@@ -77,21 +87,25 @@ const confirmDelete = async (items: DownloadItem[]) => {
       reason = r.reason;
     }
   }
-  if (kept === 0) showToast({ title: items.length === 1 ? 'Download deleted' : 'Downloads deleted', icon: 'trash' });
-  else if (items.length === 1) showToast({ title: 'Removed from downloads', description: reason, icon: 'info' });
+  if (kept === 0)
+    showToast({
+      title: items.length === 1 ? t('library:download.deleted') : t('library:download.allDeleted'),
+      icon: 'trash',
+    });
+  else if (items.length === 1) showToast({ title: t('library:download.removed'), description: reason, icon: 'info' });
   else
     showToast({
-      title: 'Downloads removed',
-      description: `${kept} files had moved or couldn't be deleted, so they were only removed from the list`,
+      title: t('library:download.allRemoved'),
+      description: t('library:download.keptNote', { count: kept }),
       icon: 'info',
     });
 };
 
-const saveAgain = async (d: DownloadItem) => {
+const saveAgain = async (d: DownloadItem, t: LibT) => {
   if (!(await downloads.saveAgain(d.id))) {
     showToast({
-      title: "Couldn't save it again",
-      description: 'This browser no longer has a copy. Delete it here and download it again.',
+      title: t('library:download.removeFailed'),
+      description: t('library:download.removeFailedDesc'),
       icon: 'info',
     });
   }
@@ -134,6 +148,7 @@ export interface DownloadsViewProps {
 }
 
 export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
+  const { t } = useTranslation(['library', 'common']);
   const { ready, items } = useDownloads();
   const local = useLocalLibrary();
   const { playTrack, currentTrack } = usePlayerStore();
@@ -159,7 +174,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
     if (track) playTrack(track, queue);
   };
 
-  const where = location.kind === 'browser' ? "your browser's Downloads folder" : location.label;
+  const where = location.kind === 'browser' ? t('library:download.browserFolder') : location.label;
 
   return (
     <div
@@ -172,26 +187,26 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
         <div className="flex flex-col gap-1 min-w-0">
           {!embedded && (
             <h1 className="phone-shell-hide text-display-s @[600px]:text-display-m text-t1 font-bold tracking-tight">
-              Downloads
+              {t('library:downloads.title')}
             </h1>
           )}
           <span className="text-body-m text-t2 truncate" title={location.label}>
-            {done.length} {done.length === 1 ? 'song' : 'songs'}
-            {doneBytes > 0 && ` · ${formatBytes(doneBytes)}`} · saving to {where} ·{' '}
+            {t('library:downloads.all', { count: done.length })}
+            {doneBytes > 0 && ` · ${formatBytes(doneBytes)}`} · {t('library:downloads.savingTo', { where })} ·{' '}
             <Link to="/settings?section=downloads" className="text-acc no-underline hover:underline">
-              Change
+              {t('library:downloads.change')}
             </Link>
           </span>
         </div>
         <div className="flex items-center gap-2.5 flex-none">
           {running.length > 0 && (
             <Button variant="out" icon="pause" onClick={() => void downloads.pauseAll()}>
-              Pause all
+              {t('library:downloads.pauseAll')}
             </Button>
           )}
           {stopped.length > 0 && (
             <Button variant="gold" icon="play" onClick={() => void downloads.resumeAll()}>
-              Resume all
+              {t('library:downloads.resumeAll')}
             </Button>
           )}
         </div>
@@ -206,11 +221,9 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
       ) : items.length === 0 ? (
         <EmptyState
           icon="download"
-          title="No downloads yet"
+          title={t('library:downloads.empty')}
           description={
-            CAPS.offlineDownloads
-              ? 'Download songs, albums and playlists from their menu to play them offline.'
-              : 'Download songs, albums and playlists from their menu to save the audio files.'
+            CAPS.offlineDownloads ? t('library:downloads.emptyDesc') : t('library:downloads.emptyDescBrowser')
           }
         />
       ) : (
@@ -218,9 +231,9 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
           {active.length > 0 && (
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="text-title-l text-t1 font-bold">In progress</span>
+                <span className="text-title-l text-t1 font-bold">{t('library:downloads.inProgress')}</span>
                 <span className="text-body-s text-t3">
-                  {running.length} active · {stopped.length} paused
+                  {t('library:downloads.active', { running: running.length, stopped: stopped.length })}
                 </span>
               </div>
               <div className="surf flex flex-col rounded-2xl divide-y divide-ln overflow-hidden">
@@ -234,7 +247,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
                       subClass={d.status === 'failed' ? 'text-red' : undefined}
                       sub={
                         <span className="flex flex-col gap-1.5">
-                          <span className="truncate">{statusLine(d)}</span>
+                          <span className="truncate">{statusLine(d, t)}</span>
                           {d.status !== 'failed' && (
                             <span
                               className={cn(
@@ -251,26 +264,30 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
                       {d.status === 'queued' || d.status === 'downloading' ? (
                         <IconButton
                           icon="pause"
-                          label={`Pause ${d.title}`}
-                          tip="Pause"
+                          label={t('library:downloads.pauseTitle', { title: d.title })}
+                          tip={t('library:downloads.pause')}
                           size={32}
                           onClick={() => void downloads.pause(d.id)}
                         />
                       ) : (
                         <IconButton
                           icon={d.status === 'failed' ? 'sync' : 'play'}
-                          label={`${d.status === 'failed' ? 'Retry' : 'Resume'} ${d.title}`}
-                          tip={d.status === 'failed' ? 'Retry' : 'Resume'}
+                          label={
+                            d.status === 'failed'
+                              ? t('library:downloads.retryTitle', { title: d.title })
+                              : t('library:downloads.resumeTitle', { title: d.title })
+                          }
+                          tip={d.status === 'failed' ? t('library:downloads.retry') : t('library:downloads.resume')}
                           size={32}
                           onClick={() => void downloads.resume(d.id)}
                         />
                       )}
                       <IconButton
                         icon="close"
-                        label={`Cancel ${d.title}`}
-                        tip="Cancel and delete"
+                        label={t('library:downloads.cancelTitle', { title: d.title })}
+                        tip={t('library:downloads.cancelDelete')}
                         size={32}
-                        onClick={() => void confirmDelete([d])}
+                        onClick={() => void confirmDelete([d], t)}
                       />
                     </Row>
                   );
@@ -282,9 +299,9 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
           {done.length > 0 && (
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="text-title-l text-t1 font-bold">Downloaded</span>
-                <Button variant="ghost" size="sm" icon="trash" onClick={() => void confirmDelete(done)}>
-                  Delete all
+                <span className="text-title-l text-t1 font-bold">{t('library:downloads.downloaded')}</span>
+                <Button variant="ghost" size="sm" icon="trash" onClick={() => void confirmDelete(done, t)}>
+                  {t('library:downloads.deleteAll')}
                 </Button>
               </div>
               <div className="surf flex flex-col rounded-2xl divide-y divide-ln overflow-hidden">
@@ -298,16 +315,16 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
                       subClass={gone ? 'text-gold' : undefined}
                       sub={
                         gone
-                          ? 'File moved or deleted outside Sonare'
+                          ? t('library:downloads.fileMissing')
                           : d.target === 'browser'
-                            ? `${fileLine(d)} · saved by the browser`
+                            ? `${fileLine(d)} · ${t('library:downloads.savedByBrowser')}`
                             : fileLine(d)
                       }
                     >
                       <IconButton
                         icon={currentTrack?.id === d.id ? 'music' : 'play'}
-                        label={`Play ${d.title}`}
-                        tip="Play"
+                        label={t('library:row.play', { title: d.title })}
+                        tip={t('common:actions.play')}
                         size={32}
                         disabled={!playable(d)}
                         onClick={() => play(d)}
@@ -315,8 +332,8 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
                       {d.target === 'native' && d.path && !gone && (
                         <IconButton
                           icon="folder"
-                          label={`Show ${d.title} in folder`}
-                          tip="Show in folder"
+                          label={t('library:downloads.showInFolderTitle', { title: d.title })}
+                          tip={t('library:downloads.showInFolder')}
                           size={32}
                           onClick={() => void showPathInFolder(d.path!)}
                         />
@@ -324,19 +341,19 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
                       {d.target === 'browser' && d.copyKept && (
                         <IconButton
                           icon="download"
-                          label={`Save ${d.title} again`}
-                          tip="Save again"
+                          label={t('library:downloads.saveAgainTitle', { title: d.title })}
+                          tip={t('library:downloads.saveAgain')}
                           size={32}
-                          onClick={() => void saveAgain(d)}
+                          onClick={() => void saveAgain(d, t)}
                         />
                       )}
                       <IconButton
                         icon="trash"
-                        label={`Delete ${d.title}`}
-                        tip="Delete"
+                        label={t('library:downloads.deleteTitle', { title: d.title })}
+                        tip={t('common:actions.delete')}
                         size={32}
                         className="hover:text-red"
-                        onClick={() => void confirmDelete([d])}
+                        onClick={() => void confirmDelete([d], t)}
                       />
                     </Row>
                   );
@@ -345,9 +362,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
               {done.some((d) => d.target === 'browser') && (
                 <span className="text-body-s text-t4 pl-1">
                   <Icon name="info" size={12} className="inline -mt-0.5 mr-1" />
-                  If a song didn't reach your Downloads folder (the browser can block several downloads in a row), use
-                  Save again. Sonare keeps a copy in this browser until you delete the song here; the saved file itself
-                  has to be deleted from your Downloads folder.
+                  {t('library:downloads.browserNote')}
                 </span>
               )}
             </div>

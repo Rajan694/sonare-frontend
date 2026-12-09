@@ -1420,3 +1420,53 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-I18N-005` | sanitizeSettings keeps null and known language code and drops unknown codes             |
 | `WEB-I18N-006` | formatDate and formatRelativeTime output matches Intl formats in the active language    |
 | `WEB-I18N-007` | dates and numbers use the device variant of the app language (en-IN), else the language |
+
+## `test/unit/i18n-shell.test.tsx`
+
+| ID                   | Use case                                                                     |
+| :------------------- | :--------------------------------------------------------------------------- |
+| `WEB-I18N-SHELL-001` | the sidebar nav, library links and connection strip read in the app language |
+| `WEB-I18N-SHELL-002` | a playlist's kind is translated, not the raw server value                    |
+| `WEB-I18N-SHELL-003` | the top bar and the phone tab bar read in the app language                   |
+| `WEB-I18N-SHELL-004` | the offline banner reads in the app language                                 |
+| `WEB-I18N-SHELL-005` | changing the language redraws the shell at once                              |
+| `WEB-I18N-SHELL-006` | English counts pick one or other from the base key, with grouped digits      |
+
+## `test/unit/i18n-home-search.test.tsx`
+
+| ID                    | Use case                                                                            |
+| :-------------------- | :---------------------------------------------------------------------------------- |
+| `WEB-I18N-HOME-001`   | a guest home greets, explains guest mode and titles its shelves in the app language |
+| `WEB-I18N-SEARCH-001` | our genres read in the app language; a genre only the server knows keeps its name   |
+| `WEB-I18N-SEARCH-002` | the results page labels, sub-lines and count read in the app language               |
+| `WEB-I18N-SEARCH-003` | English result counts pick one or other from the base key                           |
+
+## `test/unit/i18n-library.test.tsx`
+
+| ID                     | Use case                                                                |
+| :--------------------- | :---------------------------------------------------------------------- |
+| `WEB-I18N-LIBRARY-001` | the songs library counts and labels its actions in the app language     |
+| `WEB-I18N-LIBRARY-002` | downloading an album: the button and its toast read in the app language |
+| `WEB-I18N-LIBRARY-003` | deleting downloads asks in the app language                             |
+| `WEB-I18N-LIBRARY-004` | one song's download control is labelled in the app language             |
+| `WEB-I18N-LIBRARY-005` | English library counts pick one or other from the base key              |
+
+## `test/unit/i18n-player.test.tsx`
+
+| ID                    | Use case                                                    |
+| :-------------------- | :---------------------------------------------------------- |
+| `WEB-I18N-PLAYER-001` | SpatialPresetCard renders translated preset text and decay  |
+| `WEB-I18N-PLAYER-002` | Soundstage readout and aria-valuetext use translated labels |
+| `WEB-I18N-PLAYER-003` | Waveform seek slider is labelled from the player bundle     |
+| `WEB-I18N-PLAYER-004` | EqualizerBars announces playing and paused states           |
+| `WEB-I18N-PLAYER-005` | songs plural resolves one and other in English              |
+
+## `test/unit/i18n-settings.test.tsx`
+
+| ID                      | Use case                                                                                     |
+| :---------------------- | :------------------------------------------------------------------------------------------- |
+| `WEB-I18N-SETTINGS-001` | Settings screen renders the fake Hindi settings bundle                                       |
+| `WEB-I18N-SETTINGS-002` | Sign in screen renders the fake Hindi auth bundle                                            |
+| `WEB-I18N-SETTINGS-003` | Reset password screen renders the fake Hindi auth bundle                                     |
+| `WEB-I18N-SETTINGS-004` | account gate dialog copy comes from the fake Hindi auth/common bundles                       |
+| `WEB-I18N-SETTINGS-005` | picking a language in Settings redraws the app in it at once; names stay in their own script |

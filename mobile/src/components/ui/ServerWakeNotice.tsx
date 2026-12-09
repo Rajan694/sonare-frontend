@@ -3,12 +3,14 @@ import { ActivityIndicator, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './Text';
+import { useTranslation } from 'react-i18next';
 import { isServerWaking, subscribeServerWaking } from '../../../../shared/net/serverWake';
 
 /** Shown while a request waits for the sleeping server to start (shared/net/serverWake.ts). */
 export const ServerWakeNotice = () => {
   const waking = useSyncExternalStore(subscribeServerWaking, isServerWaking);
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation('common');
   if (!waking) return null;
   return (
     <Animated.View
@@ -20,8 +22,8 @@ export const ServerWakeNotice = () => {
     >
       <ActivityIndicator size="small" color="#00E28A" />
       <View className="flex-1 gap-0.5">
-        <Text className="text-ll text-acc">Waking up the Sonare server</Text>
-        <Text className="text-t2 text-bs">After a quiet while it takes up to a minute to start.</Text>
+        <Text className="text-ll text-acc">{t('wake.title')}</Text>
+        <Text className="text-t2 text-bs">{t('wake.desc')}</Text>
       </View>
     </Animated.View>
   );

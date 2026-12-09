@@ -3,6 +3,7 @@ import { notifyPlaylistsChanged } from './hooks';
 import { promptDialog } from '../store/dialogs';
 import { showToast } from '../store/toasts';
 import type { Playlist, Track } from '../types';
+import i18n from '../i18n';
 
 const failure = (e: unknown, fallback: string): string => (e instanceof Error && e.message) || fallback;
 
@@ -15,18 +16,18 @@ export const createPlaylistWithPrompt = async (
 ): Promise<Playlist | null> => {
   const made: { playlist?: Playlist } = {};
   const name = await promptDialog({
-    title: options.title ?? 'New playlist',
-    label: 'Name',
-    placeholder: 'My playlist',
+    title: options.title ?? i18n.t('library:playlist.new'),
+    label: i18n.t('library:playlist.nameLabel'),
+    placeholder: i18n.t('library:playlist.namePlaceholder'),
     initialValue: options.initialValue,
-    confirmLabel: options.confirmLabel ?? 'Create',
+    confirmLabel: options.confirmLabel ?? i18n.t('common:dialog.create'),
     submit: async (text) => {
       try {
         made.playlist = await api.createPlaylist({ name: text, kind: 'synced' });
         notifyPlaylistsChanged();
         return null;
       } catch (e) {
-        return failure(e, 'Could not create the playlist. Try again.');
+        return failure(e, i18n.t('library:playlist.couldNotCreatePrompt'));
       }
     },
   });
@@ -39,11 +40,11 @@ export const createPlaylistWithPrompt = async (
  */
 export const renamePlaylistWithPrompt = async (playlist: { id: string; name: string }): Promise<string | null> => {
   const name = await promptDialog({
-    title: 'Rename playlist',
-    label: 'Name',
-    placeholder: 'My playlist',
+    title: i18n.t('library:playlist.renameTitle'),
+    label: i18n.t('library:playlist.nameLabel'),
+    placeholder: i18n.t('library:playlist.namePlaceholder'),
     initialValue: playlist.name,
-    confirmLabel: 'Rename',
+    confirmLabel: i18n.t('common:actions.rename'),
     maxLength: 100,
     submit: async (text) => {
       if (text === playlist.name) return null;
@@ -52,12 +53,12 @@ export const renamePlaylistWithPrompt = async (playlist: { id: string; name: str
         notifyPlaylistsChanged();
         return null;
       } catch (e) {
-        return failure(e, 'Could not rename the playlist. Try again.');
+        return failure(e, i18n.t('library:playlist.couldNotRename'));
       }
     },
   });
   if (!name || name === playlist.name) return null;
-  showToast({ title: 'Playlist renamed', description: name, icon: 'check' });
+  showToast({ title: i18n.t('library:playlist.renamed'), description: name, icon: 'check' });
   return name;
 };
 
@@ -69,7 +70,7 @@ export const createPlaylistNamed = async (name: string): Promise<Playlist | null
     return created;
   } catch (e) {
     showToast({
-      title: 'Could not create playlist',
+      title: i18n.t('library:playlist.couldNotCreate'),
       description: e instanceof Error ? e.message : undefined,
       icon: 'info',
     });
@@ -83,14 +84,14 @@ export const addTracksWithToast = async (playlist: { id: string; name: string },
     await api.addTracksToPlaylist(playlist.id, tracks);
     notifyPlaylistsChanged();
     showToast({
-      title: `Added to ${playlist.name}`,
-      description: tracks.length === 1 ? tracks[0].title : `${tracks.length} songs`,
+      title: i18n.t('library:playlist.addedTo', { name: playlist.name }),
+      description: tracks.length === 1 ? tracks[0].title : i18n.t('common:count.songs', { count: tracks.length }),
       icon: 'playlist',
       variant: 'acc',
     });
     return true;
   } catch {
-    showToast({ title: 'Could not add to playlist', icon: 'info' });
+    showToast({ title: i18n.t('library:playlist.couldNotAdd'), icon: 'info' });
     return false;
   }
 };

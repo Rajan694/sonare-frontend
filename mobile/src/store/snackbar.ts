@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { IconName } from '../components/ui/Icon';
 import type { Track } from '../data/types';
+import i18n from '../i18n';
 
 /**
  * The short message above the mini player after Add to queue, Play next or Add to playlist
@@ -64,12 +65,12 @@ export const hideSnackbar = (): void => {
 
 /** The song's title for one song, "N songs" for more. */
 export const songsSubtitle = (tracks: Pick<Track, 'title'>[]): string =>
-  tracks.length === 1 ? tracks[0].title : `${tracks.length} songs`;
+  tracks.length === 1 ? tracks[0].title : i18n.t('common:count.songs', { count: tracks.length });
 
 /** After Add to queue: counts only the songs that really went in, and says when none did. */
 export const showQueuedSnackbar = (requested: Pick<Track, 'title'>[], added: Pick<Track, 'title'>[]): void =>
   showSnackbar(
     added.length
-      ? { title: 'Added to queue', subtitle: songsSubtitle(added), icon: 'list' }
-      : { title: 'Already in queue', subtitle: songsSubtitle(requested), icon: 'list' },
+      ? { title: i18n.t('common:toast.addedToQueue'), subtitle: songsSubtitle(added), icon: 'list' }
+      : { title: i18n.t('common:toast.alreadyInQueue'), subtitle: songsSubtitle(requested), icon: 'list' },
   );

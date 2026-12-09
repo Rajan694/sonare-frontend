@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import i18n from '../i18n';
 import { useDownloadsStore, type DownloadItem } from '../store/downloads';
 
 /**
@@ -8,11 +9,14 @@ import { useDownloadsStore, type DownloadItem } from '../store/downloads';
  */
 export const confirmRemoveDownloads = (items: DownloadItem[]) => {
   const done = items.some((d) => d.status === 'done');
-  const what = items.length === 1 ? `"${items[0].title}"` : `${items.length} downloads`;
-  Alert.alert(`Delete ${what}?`, done ? 'The file is deleted from the folder it was saved to.' : undefined, [
-    { text: 'Cancel', style: 'cancel' },
+  const title =
+    items.length === 1
+      ? i18n.t('library:download.deleteOneTitle', { title: items[0].title })
+      : i18n.t('library:download.deleteManyTitle', { count: items.length });
+  Alert.alert(title, done ? i18n.t('library:download.fileDeletedNote') : undefined, [
+    { text: i18n.t('common:actions.cancel'), style: 'cancel' },
     {
-      text: 'Delete',
+      text: i18n.t('common:actions.delete'),
       style: 'destructive',
       onPress: async () => {
         let kept = 0;
@@ -26,10 +30,12 @@ export const confirmRemoveDownloads = (items: DownloadItem[]) => {
         }
         if (kept > 0) {
           Alert.alert(
-            'Removed from downloads',
+            i18n.t('library:download.removed'),
             items.length === 1
-              ? `${reason ?? "The file couldn't be deleted"}, so it was only removed from the list.`
-              : `${kept} files had moved or couldn't be deleted, so they were only removed from the list.`,
+              ? i18n.t('library:download.onlyRemovedReason', {
+                  reason: reason ?? i18n.t('library:download.fileCouldNotBeDeleted'),
+                })
+              : i18n.t('library:download.keptSentence', { count: kept }),
           );
         }
       },

@@ -6,6 +6,7 @@ import { useModeStore } from '../store/modeContext';
 import { usePlayerStore } from '../store/playerContext';
 import { useTrending, useRecentlyPlayed, useNotPlayedLately, useMostPlayed, useAuth } from '../api/hooks';
 import { loadErrorMessage } from '../api/api';
+import { useTranslation } from 'react-i18next';
 import { useLocalLibrary, resolveLocalRefs } from '../storage/local';
 import { useRecentPlays } from '../storage/recentPlays';
 import Icon from '../components/ui/Icon';
@@ -25,6 +26,7 @@ import type { Track } from '../types';
 import { YouMayLike } from '../components/ai/YouMayLike';
 
 const Home = () => {
+  const { t } = useTranslation(['home', 'common']);
   const { mode, setMode } = useModeStore();
   const isOnline = mode === 'online';
   const { currentTrack, playTrack, isPlaying, togglePlay } = usePlayerStore();
@@ -77,7 +79,7 @@ const Home = () => {
   };
   const retryButton = (
     <Button variant="out" size="sm" icon="sync" onClick={retry}>
-      Try again
+      {t('common:actions.tryAgain')}
     </Button>
   );
 
@@ -92,7 +94,12 @@ const Home = () => {
   }));
 
   // Says where the tiles come from: your own plays, else what's popular (or, offline, this device).
-  const tilesTitle = tileSource === recentTracks ? 'Jump back in' : isOnline ? 'Popular right now' : 'On this device';
+  const tilesTitle =
+    tileSource === recentTracks
+      ? t('tilesTitle.jumpBackIn')
+      : isOnline
+        ? t('tilesTitle.popularNow')
+        : t('tilesTitle.onThisDevice');
 
   // The shelves skip the songs already shown as tiles above.
   const recentShelf = tileSource === recentTracks ? recentTracks.slice(tiles.length) : recentTracks;
@@ -114,7 +121,11 @@ const Home = () => {
   // Greeting based on real user or generic
   const userName = user?.displayName || user?.email?.split('@')[0] || '';
   // A guest may be here for the first time; only an account is greeted as returning.
-  const greeting = isOnline ? (userName ? `Welcome back, ${userName}` : 'Welcome to Sonare') : 'Your device library';
+  const greeting = isOnline
+    ? userName
+      ? t('greeting.user', { name: userName })
+      : t('greeting.guest')
+    : t('greeting.offline');
 
   // Phones get the M01 / M02 composition rather than the desktop one squeezed down.
   if (layout === 'phone') {
@@ -152,24 +163,24 @@ const Home = () => {
           {!isOnline && (
             <span className="inline-flex items-center gap-2 text-label-s text-gold font-semibold uppercase">
               <span className="w-2 h-2 rounded-full bg-gold" />
-              <span>OFFLINE MODE</span>
+              <span>{t('offlineMode')}</span>
             </span>
           )}
           <h1 className="text-display-m text-t1 font-semibold">{greeting}</h1>
           {!isOnline && local.tracks.length > 0 && (
-            <span className="text-body-m text-t2">{local.tracks.length.toLocaleString()} songs on this device</span>
+            <span className="text-body-m text-t2">{t('songsOnThisDevice', { count: local.tracks.length })}</span>
           )}
         </div>
         <div className="flex items-center gap-2.5">
           {!isOnline && CAPS.localLibrary && (
             <Link to="/settings?section=connection" className="btn btn-out">
               <Icon name="folder" size={16} />
-              <span>Music folders</span>
+              <span>{t('musicFolders')}</span>
             </Link>
           )}
           {currentTrack ? (
             <Button variant={isOnline ? 'acc' : 'gold'} icon={isPlaying ? 'pause' : 'play'} onClick={togglePlay}>
-              {isPlaying ? 'Pause' : 'Resume'}
+              {isPlaying ? t('pause') : t('resume')}
             </Button>
           ) : (
             trendingTracks.length > 0 && (
@@ -178,7 +189,7 @@ const Home = () => {
                 icon="play"
                 onClick={() => handlePlay(trendingTracks[0], trendingTracks)}
               >
-                {isOnline ? 'Play trending' : 'Play all'}
+                {isOnline ? t('playTrending') : t('playAll')}
               </Button>
             )
           )}
@@ -190,19 +201,17 @@ const Home = () => {
         <motion.div className="onstrip gap-3" variants={staggerItem} transition={transition.normal}>
           <Icon name="info" size={16} className="text-acc flex-none" />
           <span className="flex flex-col grow gap-px">
-            <span className="text-label-l text-acc">You're listening as a guest</span>
-            <span className="text-body-s text-t2">
-              Create a free account to save songs you love, build playlists and keep your history across devices.
-            </span>
+            <span className="text-label-l text-acc">{t('guestBanner.title')}</span>
+            <span className="text-body-s text-t2">{t('guestBanner.desc')}</span>
           </span>
           <Link to="/signin" state={{ mode: 'signup' }} className="no-underline">
             <Button variant="acc" size="sm">
-              Create account
+              {t('guestBanner.create')}
             </Button>
           </Link>
           <Link to="/signin" state={{ mode: 'signin' }} className="no-underline">
             <Button variant="out" size="sm">
-              Sign in
+              {t('common:actions.signIn')}
             </Button>
           </Link>
         </motion.div>
@@ -213,14 +222,12 @@ const Home = () => {
         <motion.div className="offstrip gap-3" variants={staggerItem} transition={transition.normal}>
           <Icon name="smartphone" size={16} className="text-gold flex-none" />
           <span className="flex flex-col grow gap-px">
-            <span className="text-label-l text-gold">You're offline — showing music available on this device.</span>
-            <span className="text-body-s text-t3">
-              Recommendations, trending and server search are hidden until you go online.
-            </span>
+            <span className="text-label-l text-gold">{t('offlineBanner.title')}</span>
+            <span className="text-body-s text-t3">{t('offlineBanner.desc')}</span>
           </span>
           <button className="btn btn-sm btn-out flex-none" onClick={() => setMode('online')}>
             <Icon name="cloud" size={14} />
-            <span>Go online</span>
+            <span>{t('offlineBanner.goOnline')}</span>
           </button>
         </motion.div>
       )}
@@ -256,13 +263,13 @@ const Home = () => {
       {(recentShelf.length > 0 || recentFailed) && (
         <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <h2 className="text-h2 text-t1 font-semibold">Recently played</h2>
+            <h2 className="text-h2 text-t1 font-semibold">{t('recentlyPlayed')}</h2>
             {recentShelf.length > 8 && (
               <button
                 className="text-label-l text-t3 bg-transparent border-0 cursor-pointer hover:text-t1 inline-flex items-center gap-1"
                 onClick={() => setAllRecent((v) => !v)}
               >
-                <span>{allRecent ? 'Show less' : 'See all'}</span>
+                <span>{allRecent ? t('showLess') : t('common:actions.seeAll')}</span>
                 <Icon name="chevron-right" size={14} />
               </button>
             )}
@@ -270,7 +277,7 @@ const Home = () => {
           {recentFailed ? (
             <EmptyState
               icon="wifi-off"
-              title="Could not load recently played"
+              title={t('couldNotLoadRecently')}
               description={loadErrorMessage(recentError)}
               action={retryButton}
             />
@@ -299,7 +306,7 @@ const Home = () => {
       {isOnline && notPlayedTracks.length > 0 && (
         <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <h2 className="text-h2 text-t1 font-semibold">Haven't played in a while</h2>
+            <h2 className="text-h2 text-t1 font-semibold">{t('notPlayedInAWhile')}</h2>
           </div>
           <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
             {notPlayedTracks.map((track, i) => (
@@ -320,13 +327,13 @@ const Home = () => {
       {isOnline && (
         <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <h2 className="text-h2 text-t1 font-semibold">Trending locally this week</h2>
+            <h2 className="text-h2 text-t1 font-semibold">{t('trendingLocally')}</h2>
             {trendingShelf.length > 10 && (
               <button
                 className="text-label-l text-t3 bg-transparent border-0 cursor-pointer hover:text-t1 inline-flex items-center gap-1"
                 onClick={() => setAllTrending((v) => !v)}
               >
-                <span>{allTrending ? 'Show less' : 'See all'}</span>
+                <span>{allTrending ? t('showLess') : t('common:actions.seeAll')}</span>
                 <Icon name="chevron-right" size={14} />
               </button>
             )}
@@ -334,7 +341,7 @@ const Home = () => {
           {trendingFailed ? (
             <EmptyState
               icon="wifi-off"
-              title="Could not load trending"
+              title={t('couldNotLoadTrending')}
               description={loadErrorMessage(trendingError)}
               action={retryButton}
             />
@@ -366,7 +373,7 @@ const Home = () => {
         mostPlayed.length > 0 && (
           <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
             <div className="shead">
-              <h2 className="text-h2 text-t1 font-semibold">Most played</h2>
+              <h2 className="text-h2 text-t1 font-semibold">{t('mostPlayed')}</h2>
             </div>
             <div className="flex flex-col gap-0.5">
               <SongTableHeader showPlays />
@@ -386,24 +393,24 @@ const Home = () => {
       ) : (
         <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <h2 className="text-h2 text-t1 font-semibold">Songs on device</h2>
+            <h2 className="text-h2 text-t1 font-semibold">{t('songsOnDevice')}</h2>
           </div>
           {trendingTracks.length === 0 ? (
             <EmptyState
               icon="folder"
-              title="No music on this device yet"
-              description="Add a folder of music files, or go online and download songs to keep them here."
+              title={t('noMusicTitle')}
+              description={t('noMusicDesc')}
               action={
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   {CAPS.localLibrary && (
                     <Link to="/settings?section=connection" className="btn btn-gold">
                       <Icon name="folder" size={16} />
-                      <span>Add music folder</span>
+                      <span>{t('addMusicFolder')}</span>
                     </Link>
                   )}
                   <button className="btn btn-out" onClick={() => setMode('online')}>
                     <Icon name="cloud" size={16} />
-                    <span>Go online</span>
+                    <span>{t('offlineBanner.goOnline')}</span>
                   </button>
                 </div>
               }
@@ -464,6 +471,7 @@ const PhoneHome = ({
   onPlay: (track: Track, queue: Track[]) => void;
   retry: React.ReactNode;
 }) => {
+  const { t } = useTranslation(['home', 'common']);
   const { currentTrack, isPlaying, togglePlay, durationMs } = usePlayerStore();
   const position = usePlaybackPosition();
   const resume = currentTrack ?? recent[0] ?? null;
@@ -485,18 +493,16 @@ const PhoneHome = ({
         <motion.div className="flex flex-col gap-0.5" variants={staggerItem} transition={transition.normal}>
           <span className="text-body-s text-t3">{dayPart()}</span>
           <h1 className="text-h1 text-t1 font-semibold">
-            {userName ? `Welcome back, ${userName}` : 'Welcome to Sonare'}
+            {userName ? t('greeting.user', { name: userName }) : t('greeting.guest')}
           </h1>
         </motion.div>
       ) : (
         <motion.div className="offstrip gap-2.5" variants={staggerItem} transition={transition.normal}>
           <Icon name="wifi-off" size={18} className="text-gold flex-none" />
           <span className="flex flex-col gap-px">
-            <span className="text-label-l text-gold">You&apos;re offline</span>
+            <span className="text-label-l text-gold">{t('offline')}</span>
             <span className="text-body-s text-t2">
-              {localCount
-                ? `Showing the ${localCount.toLocaleString()} songs stored on this device.`
-                : 'No music stored on this device yet.'}
+              {localCount ? t('songsStoredOnDevice', { count: localCount }) : t('noMusicStored')}
             </span>
           </span>
         </motion.div>
@@ -508,12 +514,12 @@ const PhoneHome = ({
           variants={staggerItem}
           transition={transition.normal}
           onClick={() => (currentTrack ? togglePlay() : onPlay(resume, recent))}
-          aria-label={`${currentTrack && isPlaying ? 'Pause' : 'Play'} ${resume.title}`}
+          aria-label={`${currentTrack && isPlaying ? t('resumeSection.pauseAria', { title: resume.title }) : t('resumeSection.playAria', { title: resume.title })}`}
         >
           <Artwork src={trackArtwork(resume, 140)} size={68} radius="sm" rings alt="" />
           <span className="flex flex-col gap-1.5 grow min-w-0">
             <span className="text-overline text-t3 uppercase">
-              {isOnline ? 'Continue listening' : 'Resume · On this device'}
+              {isOnline ? t('resumeSection.continueListening') : t('resumeSection.resume')}
             </span>
             <span className="text-title-m text-t1 truncate">{resume.title}</span>
             <span className="flex items-center gap-2">
@@ -535,20 +541,20 @@ const PhoneHome = ({
       {jumpBackIn.length > 0 && (
         <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <h2 className="text-h2 text-t1 font-semibold">Jump back in</h2>
+            <h2 className="text-h2 text-t1 font-semibold">{t('tilesTitle.jumpBackIn')}</h2>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
-            {jumpBackIn.map((t) => (
+            {jumpBackIn.map((track) => (
               <button
-                key={t.id}
+                key={track.id}
                 className="tile text-left cursor-pointer min-w-0"
-                onClick={() => onPlay(t, recent)}
-                aria-label={`Play ${t.title}`}
+                onClick={() => onPlay(track, recent)}
+                aria-label={t('common:card.play', { title: track.title })}
               >
-                <Artwork src={trackArtwork(t, 64)} size={40} radius="sm" alt="" />
+                <Artwork src={trackArtwork(track, 64)} size={40} radius="sm" alt="" />
                 <span className="flex flex-col gap-px grow min-w-0">
-                  <span className="text-label-l text-t1 truncate">{t.title}</span>
-                  <span className="text-label-s text-t3 truncate">{t.artist}</span>
+                  <span className="text-label-l text-t1 truncate">{track.title}</span>
+                  <span className="text-label-s text-t3 truncate">{track.artist}</span>
                 </span>
               </button>
             ))}
@@ -559,7 +565,7 @@ const PhoneHome = ({
       {isOnline && shelf.length > 0 && (
         <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <h2 className="text-h2 text-t1 font-semibold">Recently played</h2>
+            <h2 className="text-h2 text-t1 font-semibold">{t('recentlyPlayed')}</h2>
           </div>
           <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5">
             {shelf.map((t, i) => (
@@ -582,7 +588,7 @@ const PhoneHome = ({
       {isOnline && notPlayed.length > 0 && (
         <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
           <div className="shead">
-            <h2 className="text-h2 text-t1 font-semibold">Haven't played in a while</h2>
+            <h2 className="text-h2 text-t1 font-semibold">{t('notPlayedInAWhile')}</h2>
           </div>
           <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5">
             {notPlayed.map((t, i) => (
@@ -602,12 +608,14 @@ const PhoneHome = ({
 
       <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
         <div className="shead">
-          <h2 className="text-h2 text-t1 font-semibold">{isOnline ? 'Trending now' : 'On this device'}</h2>
+          <h2 className="text-h2 text-t1 font-semibold">
+            {isOnline ? t('trendingNow') : t('tilesTitle.onThisDevice')}
+          </h2>
         </div>
         {trendingFailed ? (
           <EmptyState
             icon="wifi-off"
-            title="Could not load trending"
+            title={t('couldNotLoadTrending')}
             description={loadErrorMessage(trendingError)}
             action={retry}
           />

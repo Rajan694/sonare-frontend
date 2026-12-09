@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { View, FlatList, RefreshControl, Pressable, ScrollView } from 'react-native';
 import { useGrid } from '../hooks/useGrid';
 import { Text } from '../components/ui/Text';
@@ -27,12 +29,12 @@ import type { Track } from '../data/types';
 
 type Tab = 'songs' | 'albums' | 'artists' | 'downloads';
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'songs', label: 'Songs' },
-  { id: 'albums', label: 'Albums' },
-  { id: 'artists', label: 'Artists' },
-  { id: 'downloads', label: 'Downloads' },
-];
+const TABS = [
+  { id: 'songs', label: 'tab.songs' },
+  { id: 'albums', label: 'tab.albums' },
+  { id: 'artists', label: 'tab.artists' },
+  { id: 'downloads', label: 'tab.downloads' },
+] as const satisfies readonly { id: Tab; label: string }[];
 
 // ---- Offline album/artist grouping ----
 
@@ -54,7 +56,7 @@ interface OfflineArtist {
 const groupByAlbum = (tracks: Track[]): OfflineAlbum[] => {
   const map = new Map<string, OfflineAlbum>();
   for (const t of tracks) {
-    const key = t.album || 'Unknown album';
+    const key = t.album || i18n.t('library:empty.unknownAlbum');
     if (!map.has(key)) {
       map.set(key, { id: key, title: key, artist: t.artist, thumbnail: t.thumbnail, tracks: [] });
     }
@@ -66,7 +68,7 @@ const groupByAlbum = (tracks: Track[]): OfflineAlbum[] => {
 const groupByArtist = (tracks: Track[]): OfflineArtist[] => {
   const map = new Map<string, OfflineArtist>();
   for (const t of tracks) {
-    const key = t.artist || 'Unknown artist';
+    const key = t.artist || i18n.t('library:empty.unknownArtist');
     if (!map.has(key)) {
       map.set(key, { id: key, name: key, thumbnail: t.thumbnail, tracks: [] });
     }
@@ -78,6 +80,7 @@ const groupByArtist = (tracks: Track[]): OfflineArtist[] => {
 export const LibraryScreen = () => {
   const grid = useGrid(150, 12);
   const artistGrid = useGrid(96, 8);
+  const { t } = useTranslation(['library', 'common']);
 
   const navigation = useNavigation<any>();
   const setMode = useModeStore((state) => state.setMode);
@@ -122,21 +125,26 @@ export const LibraryScreen = () => {
         <Header
           left={
             <Text className="text-h1 font-semibold text-t1" numberOfLines={1}>
-              {`${songsState.selectedCount} selected`}
+              {t('selection.count', { count: songsState.selectedCount })}
             </Text>
           }
           right={
             <View className="flex-row items-center gap-2">
-              <Button variant="ghost" size="sm" onPress={songsState.onSelectAll} accessibilityLabel="Select all">
-                Select all
+              <Button
+                variant="ghost"
+                size="sm"
+                onPress={songsState.onSelectAll}
+                accessibilityLabel={t('action.selectAll')}
+              >
+                {t('action.selectAll')}
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onPress={songsState.onCancelSelection}
-                accessibilityLabel="Cancel selection"
+                accessibilityLabel={t('selection.cancelAria')}
               >
-                Cancel
+                {t('common:actions.cancel')}
               </Button>
             </View>
           }
@@ -145,14 +153,14 @@ export const LibraryScreen = () => {
         <Header
           left={
             <Text className="text-h1 font-semibold text-t1" numberOfLines={1}>
-              Library
+              {t('common:nav.library')}
             </Text>
           }
           right={
             <SegmentedControl
               options={[
-                { value: 'online', label: 'Online' },
-                { value: 'offline', label: 'Offline' },
+                { value: 'online', label: t('common:mode.online') },
+                { value: 'offline', label: t('common:mode.offline') },
               ]}
               value={mode}
               onChange={(value) => {
@@ -169,11 +177,7 @@ export const LibraryScreen = () => {
       )}
 
       {online && !userId ? (
-        <GuestPrompt
-          icon="heart"
-          title="Your library lives in your account"
-          body="Create a free account and every song you favourite is saved here, on this phone and your other devices."
-        />
+        <GuestPrompt icon="heart" title={t('guest.libraryTitle')} body={t('guest.libraryBody')} />
       ) : (
         <View className="flex-1">
           {/* Sub-tabs row */}
@@ -193,7 +197,7 @@ export const LibraryScreen = () => {
                   accessibilityState={{ selected: isActive }}
                   className="h-[40px] px-3.5 justify-center relative"
                 >
-                  <Text className={cn('text-bm font-medium', isActive ? 'text-t1' : 'text-t3')}>{tab.label}</Text>
+                  <Text className={cn('text-bm font-medium', isActive ? 'text-t1' : 'text-t3')}>{t(tab.label)}</Text>
                   {isActive && <View className="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-acc rounded-t-xs" />}
                 </Pressable>
               );
@@ -207,7 +211,7 @@ export const LibraryScreen = () => {
           ) : !online ? (
             activeTab === 'albums' ? (
               offlineAlbums.length === 0 ? (
-                <StateView empty="No music on this phone yet. Songs you download show up here." />
+                <StateView empty={t('trackList.emptyOfflineAll')} />
               ) : (
                 <FlatList
                   key={`offline-albums-${grid.columns}`}
@@ -236,7 +240,7 @@ export const LibraryScreen = () => {
                 />
               )
             ) : offlineArtists.length === 0 ? (
-              <StateView empty="No music on this phone yet. Songs you download show up here." />
+              <StateView empty={t('trackList.emptyOfflineAll')} />
             ) : (
               <FlatList
                 key={`offline-artists-${artistGrid.columns}`}
@@ -301,7 +305,7 @@ export const LibraryScreen = () => {
                   loading={albums.loading && !albums.data}
                   error={albums.error}
                   onRetry={albums.refetch}
-                  empty="Albums you save (the heart on an album) show up here."
+                  empty={t('empty.albumsMobile')}
                 />
               }
               contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 140 }}
@@ -326,7 +330,11 @@ export const LibraryScreen = () => {
                     {item.name}
                   </Text>
                   <Text className="text-bs text-t3 text-center" numberOfLines={1}>
-                    {item.following ? 'Following' : item.songCount ? songCount(item.songCount) : 'Artist'}
+                    {item.following
+                      ? t('artist.following')
+                      : item.songCount
+                        ? songCount(item.songCount)
+                        : t('artist.fallback')}
                   </Text>
                 </Pressable>
               )}
@@ -343,7 +351,7 @@ export const LibraryScreen = () => {
                   loading={artists.loading && !artists.data}
                   error={artists.error}
                   onRetry={artists.refetch}
-                  empty="Follow artists, like songs or add them to a playlist, and their artists show up here."
+                  empty={t('empty.artistsMobile')}
                 />
               }
               contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 140 }}

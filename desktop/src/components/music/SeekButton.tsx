@@ -1,4 +1,5 @@
 import { IconButton } from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 import { usePlayerStore } from '../../store/playerContext';
 import { getPlaybackPosition } from '../../store/playbackPosition';
 import { useDevicePrefs } from '../../storage/devicePrefs';
@@ -14,12 +15,13 @@ interface SeekButtonProps {
 const SeekButton = ({ direction, size = 32, className }: SeekButtonProps) => {
   const { seek, durationMs, currentTrack } = usePlayerStore();
   const { seekStep } = useDevicePrefs();
+  const { t } = useTranslation('player');
   if (!seekStep) return null;
   const back = direction === 'back';
   return (
     <IconButton
       icon={back ? 'rewind' : 'fast-forward'}
-      label={`${back ? 'Back' : 'Forward'} ${seekStep} seconds`}
+      label={back ? t('seekButton.back', { seekStep }) : t('seekButton.forward', { seekStep })}
       size={size}
       onClick={() =>
         seek(

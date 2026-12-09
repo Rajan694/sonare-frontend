@@ -12,6 +12,7 @@ import {
   type FoundDownload,
 } from './downloads';
 import type { Track } from '../data/types';
+import i18n from '../i18n';
 import { parseDownloadName } from '../../../shared/downloads/fileNames';
 
 /**
@@ -117,7 +118,7 @@ const toFound = (s: DeviceSong): FoundDownload => {
   return {
     id: named.id,
     title: untagged ? named.title : s.title,
-    artist: s.artist ?? named.artist ?? 'Unknown artist',
+    artist: s.artist ?? named.artist ?? i18n.t('library:empty.unknownArtist'),
     album: s.album,
     durationMs: s.durationMs || null,
     uri: s.uri,
@@ -131,7 +132,7 @@ export const deviceTrack = (s: DeviceSong): Track => ({
   id: localId(s),
   title: s.title || s.fileName.replace(/\.[^.]+$/, ''),
   artistId: '',
-  artist: s.artist ?? 'Unknown artist',
+  artist: s.artist ?? i18n.t('library:empty.unknownArtist'),
   albumId: null,
   album: s.album,
   durationMs: s.durationMs || null,
@@ -174,7 +175,7 @@ export const useLocalMusicStore = create<LocalMusicStore>((set, get) => ({
       if (found.length) useDownloadsStore.getState().adoptFound(found);
     } catch (e: any) {
       if (e?.code === 'E_PERMISSION') set({ permission: 'denied' });
-      else set({ error: e?.message || 'Could not read the music on this phone' });
+      else set({ error: e?.message || i18n.t('library:localMusic.couldNotRead') });
     } finally {
       set({ scanning: false });
     }
@@ -212,6 +213,14 @@ export const musicFolders = (state: Pick<LocalMusicStore, 'songs' | 'hidden'>): 
   }
   return [...byPath.values()].sort((a, b) => a.path.localeCompare(b.path));
 };
+
+/** A folder's name as shown: Sonare's own downloads folder and songs with no folder get a label. */
+export const folderLabel = (folder: Pick<MusicFolder, 'path' | 'name'>): string =>
+  folder.path === DOWNLOADS_FOLDER
+    ? i18n.t('library:folder.sonareDownloads')
+    : folder.path === 'Internal storage'
+      ? i18n.t('library:folder.internalStorage')
+      : folder.name;
 
 /**
  * The phone's songs in folders that aren't hidden, newest first. Sonare's own downloads are

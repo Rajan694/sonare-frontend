@@ -1,6 +1,8 @@
 import type { Track } from '../data/types';
 import type { WidgetQueue } from '../native/SonarePlayer';
-import { roughDuration, upcomingMs } from '../../../shared/player/queueTime';
+import { upcomingMs } from '../../../shared/player/queueTime';
+import i18n from '../i18n';
+import { roughDuration } from './format';
 
 /** Songs after the playing one the widget lists; past that, the app's queue screen is the place. */
 export const WIDGET_UPCOMING = 100;
@@ -45,7 +47,7 @@ export const widgetQueue = ({
     offset,
     index,
     total: queue.length,
-    timeLeft: left > 0 ? `${roughDuration(left)} left` : '',
+    timeLeft: left > 0 ? i18n.t('player:queue.timeLeft', { duration: roughDuration(left) }) : '',
     ...settings,
   };
 };

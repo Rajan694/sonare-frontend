@@ -24,12 +24,14 @@ import { useLibraryStore } from '../store/library';
 import { api } from '../data/api';
 import { requireAccount } from '../data/accountGate';
 import { AnimatedView } from '../lib/motion';
-import { formatDuration, songCount } from '../lib/format';
+import { formatDuration, roughDuration, songCount } from '../lib/format';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { useTrackArtwork } from '../store/deviceArt';
 import { useArtColor } from '../hooks/useArtColor';
 import { cn } from '../lib/cn';
 import { nextQueuePlaylistName } from '../../../shared/player/playlistNames';
-import { roughDuration, upcomingMs } from '../../../shared/player/queueTime';
+import { upcomingMs } from '../../../shared/player/queueTime';
 import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
 
@@ -37,6 +39,7 @@ export const QueueScreen = () => {
   const navigation = useNavigation<any>();
   const mode = useModeStore((state) => state.mode);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
+  const { t } = useTranslation(['player', 'library', 'settings', 'common']);
   const queue = usePlayerStore((state) => state.queue);
   // The playing entry's position: the same song can be in the queue twice.
   const currentIndex = usePlayerStore((state) => state.index);
@@ -59,7 +62,7 @@ export const QueueScreen = () => {
   const artColor = useArtColor(artUri);
 
   const saveAsPlaylist = () =>
-    requireAccount('Create a free account to save your queue as a playlist.', async () => {
+    requireAccount(t('queuePanel.requireAccount'), async () => {
       // Read the queue at run time: after a sign-in detour this runs later than the tap.
       const tracks = usePlayerStore.getState().queue;
       const name = nextQueuePlaylistName(useLibraryStore.getState().playlists.map((p) => p.name));
@@ -67,9 +70,9 @@ export const QueueScreen = () => {
         const playlist = await useLibraryStore.getState().createPlaylist(name);
         await api.addToPlaylist(playlist.id, tracks);
         await useLibraryStore.getState().reloadPlaylists();
-        setSaved(`Saved as "${name}"`);
+        setSaved(t('queuePanel.savedAs', { name }));
       } catch (e: any) {
-        setSaved(e?.message || 'Could not save the queue');
+        setSaved(e?.message || t('queuePanel.couldNotSave'));
       }
     });
 
@@ -77,17 +80,17 @@ export const QueueScreen = () => {
     return (
       <Screen>
         <Header
-          title="Queue"
+          title={t('queuePanel.title')}
           left={
             <IconButton
               icon={<Icon name="chevron-down" size={20} color="#FFFFFF" />}
               onPress={() => navigation.goBack()}
-              accessibilityLabel="Close queue"
+              accessibilityLabel={t('queuePanel.closeQueue')}
             />
           }
         />
         <View className="flex-1 items-center justify-center">
-          <Text className="text-t3 text-bm">Queue is empty</Text>
+          <Text className="text-t3 text-bm">{t('queuePanel.empty')}</Text>
         </View>
       </Screen>
     );
@@ -99,7 +102,7 @@ export const QueueScreen = () => {
   const upcomingQueue = queue.slice(currentIndex + 1);
   const upcomingTime = upcomingMs(queue, currentIndex);
   // Only the exception is counted: songs that would still play with no internet.
-  const onPhoneCount = queue.filter((t) => t.source !== 'server' || !!localUriFor(t.id)).length;
+  const onPhoneCount = queue.filter((track) => track.source !== 'server' || !!localUriFor(track.id)).length;
 
   const accent = isGold ? '#FFC24D' : '#00E28A';
   const footerHeight = 72 + insets.bottom;
@@ -118,19 +121,19 @@ export const QueueScreen = () => {
     <Screen scrollable={false} className="bg-bg">
       <Ambient uri={artUri} color={artColor} />
       <Header
-        title={<Text className="text-ll font-semibold text-t1">Queue</Text>}
+        title={<Text className="text-ll font-semibold text-t1">{t('queuePanel.title')}</Text>}
         left={
           <IconButton
             icon={<Icon name="chevron-down" size={22} color="#FFFFFF" />}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Close queue"
+            accessibilityLabel={t('queuePanel.closeQueue')}
           />
         }
         right={
           <IconButton
             icon={<Icon name="more" size={20} color="#FFFFFF" />}
             onPress={saveAsPlaylist}
-            accessibilityLabel="Save queue as a playlist"
+            accessibilityLabel={t('queuePanel.saveQueueAria')}
           />
         }
       />
@@ -155,12 +158,16 @@ export const QueueScreen = () => {
               >
                 <Icon name={isGold ? 'smartphone' : 'cloud'} size={13} color={accent} />
                 <Text className={cn('text-ls font-semibold uppercase', isGold ? 'text-gold' : 'text-acc')}>
-                  {mode === 'offline' ? 'OFFLINE MODE' : isGold ? 'ON THIS DEVICE' : 'ONLINE'}
+                  {mode === 'offline'
+                    ? t('queuePanel.offlineMode')
+                    : isGold
+                      ? t('nowPlaying.onThisDevice')
+                      : t('queuePanel.online')}
                 </Text>
               </View>
               <Text className="text-t3 text-bs flex-1 ml-2.5" numberOfLines={1}>
                 {songCount(queue.length)}
-                {onPhoneCount > 0 ? ` · ${onPhoneCount} on this phone` : ''}
+                {onPhoneCount > 0 ? ` · ${t('queuePanel.onPhoneCount', { count: onPhoneCount })}` : ''}
                 {saved ? ` · ${saved}` : ''}
               </Text>
               <View className="flex-row items-center gap-1">
@@ -168,7 +175,7 @@ export const QueueScreen = () => {
                   icon={<Icon name="shuffle" size={18} color={shuffle ? accent : '#9A9AA8'} />}
                   size={32}
                   onPress={toggleShuffle}
-                  accessibilityLabel="Shuffle queue"
+                  accessibilityLabel={t('queuePanel.shuffleQueue')}
                 />
                 <IconButton
                   icon={
@@ -180,7 +187,7 @@ export const QueueScreen = () => {
                   }
                   size={32}
                   onPress={cycleRepeat}
-                  accessibilityLabel={`Repeat: ${repeat}`}
+                  accessibilityLabel={t(`queuePanel.repeatState.${repeat}`)}
                 />
               </View>
             </View>
@@ -188,7 +195,7 @@ export const QueueScreen = () => {
             {/* Previously played: the entries just before the current one (up to PLAYED_COUNT) */}
             {playedQueue.length > 0 && (
               <View className="mb-4">
-                <Text className="text-t3 text-ov uppercase mb-2">Played</Text>
+                <Text className="text-t3 text-ov uppercase mb-2">{t('queuePanel.played')}</Text>
                 <View className="gap-0.5">
                   {playedQueue.map((track, i) => (
                     <PlayedRow
@@ -202,7 +209,7 @@ export const QueueScreen = () => {
             )}
 
             {/* Now playing (design M12): the current song with its progress and a pause button */}
-            <Text className="text-t3 text-ov uppercase mb-2">Now playing</Text>
+            <Text className="text-t3 text-ov uppercase mb-2">{t('queuePanel.nowPlaying')}</Text>
             <View className="-mx-2 flex-row items-center gap-3 p-2 bg-s2 border border-ln2 rounded-md mb-6">
               <Artwork uri={artUri} size={48} className="rounded-sm" />
               <View className="flex-1 gap-1.5 min-w-0">
@@ -218,7 +225,7 @@ export const QueueScreen = () => {
                 icon={<Icon name={isPlaying ? 'pause' : 'play'} size={18} color="#FFFFFF" />}
                 size={40}
                 onPress={() => setIsPlaying(!isPlaying)}
-                accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
+                accessibilityLabel={isPlaying ? t('queuePanel.pause') : t('queuePanel.play')}
               />
             </View>
 
@@ -226,17 +233,21 @@ export const QueueScreen = () => {
             {upcomingQueue.some(isAutoplayAdded) && (
               <View className="flex-row items-center gap-3 mb-3 p-3 rounded-md bg-s1 border border-ln">
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-ll font-semibold text-t1">Autoplay</Text>
-                  <Text className="text-bs text-t3">Adds similar songs when the queue runs low</Text>
+                  <Text className="text-ll font-semibold text-t1">{t('settings:playback.autoplay')}</Text>
+                  <Text className="text-bs text-t3">{t('queuePanel.autoplayHint')}</Text>
                 </View>
-                <Switch value={autoplayOn} onValueChange={setAutoplayOn} accessibilityLabel="Autoplay" />
+                <Switch
+                  value={autoplayOn}
+                  onValueChange={setAutoplayOn}
+                  accessibilityLabel={t('settings:playback.autoplay')}
+                />
               </View>
             )}
 
             {/* Next in queue, and how long it runs */}
             <View className="flex-row justify-between items-center mb-2">
               <View className="flex-row items-baseline gap-2 shrink">
-                <Text className="text-t3 text-ov uppercase">Next in queue</Text>
+                <Text className="text-t3 text-ov uppercase">{t('queuePanel.nextInQueue')}</Text>
                 {upcomingQueue.length > 0 && (
                   <Text className="text-t3 text-bs shrink" numberOfLines={1}>
                     {songCount(upcomingQueue.length)}
@@ -246,11 +257,11 @@ export const QueueScreen = () => {
               </View>
               {upcomingQueue.length > 0 && (
                 <Pressable
-                  onPress={() => changeQueueWithUndo([currentTrack], 'Queue cleared')}
+                  onPress={() => changeQueueWithUndo([currentTrack], t('common:toast.queueCleared'))}
                   accessibilityRole="button"
                   hitSlop={12}
                 >
-                  <Text className={cn('text-ll', isGold ? 'text-gold' : 'text-acc')}>Clear queue</Text>
+                  <Text className={cn('text-ll', isGold ? 'text-gold' : 'text-acc')}>{t('queuePanel.clearQueue')}</Text>
                 </Pressable>
               )}
             </View>
@@ -266,7 +277,7 @@ export const QueueScreen = () => {
                 onRemove={() =>
                   changeQueueWithUndo(
                     queue.filter((_, j) => j !== at),
-                    `Removed "${item.title}"`,
+                    t('queuePanel.removedTitle', { title: item.title }),
                   )
                 }
                 onMove={(by) => move(at, by)}
@@ -275,7 +286,7 @@ export const QueueScreen = () => {
             </AnimatedView>
           );
         }}
-        ListEmptyComponent={<Text className="text-t3 text-bs py-4 px-2">End of queue</Text>}
+        ListEmptyComponent={<Text className="text-t3 text-bs py-4 px-2">{t('queuePanel.endOfQueue')}</Text>}
       />
 
       {/* Footer actions, clear of the system navigation bar */}
@@ -289,7 +300,7 @@ export const QueueScreen = () => {
           icon={<Icon name="plus" size={16} color="#FFFFFF" />}
           onPress={saveAsPlaylist}
         >
-          Save as playlist
+          {t('queuePanel.saveAsPlaylist')}
         </Button>
         <Button
           variant="outline"
@@ -297,7 +308,7 @@ export const QueueScreen = () => {
           icon={<Icon name="playlist-add" size={16} color="#FFFFFF" />}
           onPress={() => navigation.navigate('Tabs', { screen: 'Search' })}
         >
-          Add songs
+          {t('library:playlist.addSongs')}
         </Button>
       </View>
     </Screen>
@@ -344,7 +355,7 @@ const changeQueueWithUndo = (next: Track[], title: string) => {
     title,
     icon: 'queue',
     action: {
-      label: 'Undo',
+      label: i18n.t('common:actions.undo'),
       onPress: () => {
         const now = usePlayerStore.getState();
         if (now.playId === playId) now.setQueue(queue, index);
@@ -371,6 +382,7 @@ const QueueRow = ({
   /** Reports the drag to the list, which turns its own scrolling off while it lasts. */
   onDraggingChange: (dragging: boolean) => void;
 }) => {
+  const { t } = useTranslation(['player', 'library']);
   const { gesture, style, dragging } = useRowDrag(ROW_HEIGHT, onMove);
   const rowArtUri = useTrackArtwork(track, 140);
 
@@ -381,7 +393,7 @@ const QueueRow = ({
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${track.title} by ${track.artist}`}
+        accessibilityLabel={t('queuePanel.trackBy', { title: track.title, artist: track.artist })}
         className={cn('flex-row items-center gap-3 px-2 rounded-md', dragging && 'bg-s2 border border-ln2')}
         style={{ height: ROW_HEIGHT }}
       >
@@ -394,7 +406,7 @@ const QueueRow = ({
             <SourceGlyph source={sourceOf(track)} />
           </View>
           <Text className="text-bs text-t2" numberOfLines={1}>
-            {isAutoplayAdded(track) && <Text className="text-bs text-t3">Autoplay · </Text>}
+            {isAutoplayAdded(track) && <Text className="text-bs text-t3">{t('queuePanel.autoplayPrefix')}</Text>}
             {track.album ? `${track.artist} · ${track.album}` : track.artist}
           </Text>
         </View>
@@ -402,9 +414,13 @@ const QueueRow = ({
           icon={<Icon name="close" size={16} color="#7E7E8C" />}
           size={32}
           onPress={onRemove}
-          accessibilityLabel={`Remove ${track.title} from the queue`}
+          accessibilityLabel={t('queuePanel.removeTrack', { title: track.title })}
         />
-        <DragHandle gesture={gesture} accessibilityLabel={`Reorder ${track.title}`} onMove={onMove} />
+        <DragHandle
+          gesture={gesture}
+          accessibilityLabel={t('library:playlist.reorderTrack', { title: track.title })}
+          onMove={onMove}
+        />
       </Pressable>
     </Animated.View>
   );
@@ -412,13 +428,14 @@ const QueueRow = ({
 
 /** A previously played queue entry: dimmed, tap to play again, no drag handle or remove. */
 const PlayedRow = ({ track, onPress }: { track: Track; onPress: () => void }) => {
+  const { t } = useTranslation('player');
   const rowArtUri = useTrackArtwork(track, 140);
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${track.title} by ${track.artist}`}
+      accessibilityLabel={t('queuePanel.trackBy', { title: track.title, artist: track.artist })}
       className="flex-row items-center gap-3 px-2 rounded-md opacity-60"
       style={{ height: ROW_HEIGHT }}
     >

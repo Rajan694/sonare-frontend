@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { usePlayerStore } from '../store/playerContext';
 import { usePlaybackPosition } from '../store/playbackPosition';
 import { useModeStore } from '../store/modeContext';
@@ -16,6 +17,7 @@ import Icon from '../components/ui/Icon';
 import { Switch } from '../components/ui/Switch';
 import { EmptyState } from '../components/ui/EmptyState';
 import { cn } from '../lib/cn';
+import i18n from '../i18n';
 import { formatDuration } from '../lib/format';
 
 const OFFSET_STEP_MS = 250;
@@ -24,7 +26,8 @@ const OFFSET_SAVE_DELAY_MS = 600;
 const AUTOSCROLL_KEY = 'sonare_lyrics_autoscroll';
 
 // Named only when the listener can act on it (their own files); catalog lyrics need no source name.
-const PROVIDERS: Record<string, string> = { tags: 'File tags' };
+const providerName = (provider: string): string | undefined =>
+  provider === 'tags' ? i18n.t('player:lyrics.fileTags') : undefined;
 
 const readAutoScroll = (): boolean => {
   try {
@@ -47,12 +50,13 @@ const saveOffset = ({ trackId, offsetMs, local }: PendingOffset) => {
   if (!local) patchCachedOffset(trackId, offsetMs);
   const save = local ? localLibrary.setLyricsOffset(trackId, offsetMs) : api.updateLyricsOffset(trackId, offsetMs);
   void save.catch(() => {
-    showToast({ title: 'Could not save lyric offset', icon: 'info' });
+    showToast({ title: i18n.t('player:toasts.couldNotSaveLyricOffset'), icon: 'info' });
   });
 };
 
 const Lyrics = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation('player');
   const exit = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/now-playing'));
   const { currentTrack, seek } = usePlayerStore();
   const positionMs = usePlaybackPosition();
@@ -117,11 +121,11 @@ const Lyrics = () => {
       <div className="@container flex items-center justify-center h-full p-8">
         <EmptyState
           icon="lyrics"
-          title="No track selected"
-          description="Start playing a song to view lyrics"
+          title={t('lyrics.noTrack.title')}
+          description={t('lyrics.noTrack.description')}
           action={
             <Link to="/home" className="btn btn-acc">
-              Go to Home
+              {t('nowPlaying.nothingPlaying.goHome')}
             </Link>
           }
         />
@@ -140,13 +144,13 @@ const Lyrics = () => {
   const source =
     lyricsData?.provider === 'lrc'
       ? `${(currentTrack.localPath?.split(/[\\/]/).pop() ?? currentTrack.title).replace(/\.[^.]+$/, '')}.lrc`
-      : lyricsData?.provider && PROVIDERS[lyricsData.provider];
+      : lyricsData?.provider && providerName(lyricsData.provider);
 
   // Server lyrics are saved to the account; a guest signs in first and then carries on here.
   const needsAccount = !isLocal && !isAuthenticated();
   const changeOffset = (delta: number) => {
     if (needsAccount) {
-      return requireAccount('Create a free account to fix the timing of lyrics.', () => {
+      return requireAccount(t('lyrics.requireAccount'), () => {
         resumeAfterSignIn = { delta };
       });
     }
@@ -198,11 +202,11 @@ const Lyrics = () => {
         <button
           onClick={exit}
           className="ib ib-32 text-t2 hover:text-t1 flex items-center justify-center"
-          aria-label="Back"
+          aria-label={t('lyrics.back')}
         >
           <Icon name="chevron-left" size={20} />
         </button>
-        <span className="text-title-m font-semibold text-t1">Lyrics</span>
+        <span className="text-title-m font-semibold text-t1">{t('lyrics.title')}</span>
         <div className="w-8" />
       </header>
 
@@ -236,7 +240,9 @@ const Lyrics = () => {
                   <span>{source}</span>
                 </span>
               )}
-              <span className="badge bg-neutral">{synced && lines.length > 0 ? 'Synced' : 'Plain text'}</span>
+              <span className="badge bg-neutral">
+                {synced && lines.length > 0 ? t('lyrics.synced') : t('lyrics.plainText')}
+              </span>
             </div>
           )}
 
@@ -245,7 +251,7 @@ const Lyrics = () => {
             {synced && lines.length > 0 && (
               <div className="flex items-center justify-between gap-2 h-8.5 pl-3.5 pr-1 rounded-full border border-ln2 bg-s1/60">
                 <span className="text-label-s font-semibold text-t1 flex items-center gap-1.5">
-                  <span>Offset</span>
+                  <span>{t('lyrics.offset')}</span>
                   <span className="text-mono-s text-t3">
                     {offsetMs > 0 ? '+' : offsetMs < 0 ? '−' : ''}
                     {(Math.abs(offsetMs) / 1000).toFixed(1)}s
@@ -254,13 +260,13 @@ const Lyrics = () => {
                 <span className="flex items-center gap-0.5">
                   <IconButton
                     icon="minus"
-                    label="Show lyrics earlier"
+                    label={t('lyrics.showEarlier')}
                     size={28}
                     onClick={() => changeOffset(-OFFSET_STEP_MS)}
                   />
                   <IconButton
                     icon="plus"
-                    label="Show lyrics later"
+                    label={t('lyrics.showLater')}
                     size={28}
                     onClick={() => changeOffset(OFFSET_STEP_MS)}
                   />
@@ -272,14 +278,18 @@ const Lyrics = () => {
           {/* Only timed lyrics can follow playback. */}
           {synced && lines.length > 0 && (
             <label className="flex items-center justify-between cursor-pointer py-1">
-              <span className="text-body-m text-t1">Auto-scroll</span>
-              <Switch checked={autoScroll} onCheckedChange={toggleAutoScroll} aria-label="Toggle auto-scroll" />
+              <span className="text-body-m text-t1">{t('lyrics.autoScroll')}</span>
+              <Switch
+                checked={autoScroll}
+                onCheckedChange={toggleAutoScroll}
+                aria-label={t('lyrics.toggleAutoScroll')}
+              />
             </label>
           )}
         </aside>
 
         {/* Right Column: Lyrics Viewport & Chips */}
-        <section className="flex flex-col grow gap-4 @3xl:gap-5 min-w-0 overflow-hidden" aria-label="Lyrics">
+        <section className="flex flex-col grow gap-4 @3xl:gap-5 min-w-0 overflow-hidden" aria-label={t('lyrics.title')}>
           {hasLyrics && (
             <div className="flex items-center justify-between gap-2 flex-none shrink-0 min-h-8">
               <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-nowrap shrink-0">
@@ -292,7 +302,7 @@ const Lyrics = () => {
                   onClick={() => setView('synced')}
                 >
                   <Icon name="sync" size={13} />
-                  <span>Synced</span>
+                  <span>{t('lyrics.synced')}</span>
                 </button>
                 <button
                   className={cn(
@@ -301,13 +311,13 @@ const Lyrics = () => {
                   )}
                   onClick={() => setView('plain')}
                 >
-                  <span>Plain text</span>
+                  <span>{t('lyrics.plainText')}</span>
                 </button>
                 {synced && lines.length > 0 && (
                   <span className="chip chip-sm text-t3 flex-none shrink-0 h-8 whitespace-nowrap inline-flex items-center">
                     <Icon name="clock" size={13} />
                     <span>
-                      Offset {offsetMs > 0 ? '+' : offsetMs < 0 ? '−' : ''}
+                      {t('lyrics.offset')} {offsetMs > 0 ? '+' : offsetMs < 0 ? '−' : ''}
                       {(Math.abs(offsetMs) / 1000).toFixed(1)}s
                     </span>
                   </span>
@@ -327,10 +337,10 @@ const Lyrics = () => {
             ) : loadError ? (
               <div className="flex flex-col items-center justify-center gap-3 grow text-center py-16" role="alert">
                 <Icon name="lyrics" size={36} className="text-t4" />
-                <span className="text-title-l text-t2 font-semibold">Couldn't load lyrics</span>
+                <span className="text-title-l text-t2 font-semibold">{t('lyrics.couldNotLoad')}</span>
                 <span className="text-body-s text-t3">{loadErrorMessage(loadError)}</span>
                 <Button variant="out" onClick={() => void refetch()}>
-                  Try again
+                  {t('lyrics.tryAgain')}
                 </Button>
               </div>
             ) : showSynced ? (
@@ -345,7 +355,7 @@ const Lyrics = () => {
                       }}
                       className="flex items-start gap-3.5 @3xl:gap-4 text-left bg-transparent border-0 p-0 cursor-pointer group"
                       aria-current={isActive}
-                      data-tip={`Jump to ${formatDuration(line.atMs + offsetMs)}`}
+                      data-tip={t('lyrics.jumpTo', { time: formatDuration(line.atMs + offsetMs) })}
                       onClick={() => seek(Math.max(0, line.atMs + offsetMs))}
                     >
                       <span
@@ -376,12 +386,8 @@ const Lyrics = () => {
             ) : (
               <div className="flex flex-col items-center justify-center gap-3 grow text-center py-16">
                 <Icon name="lyrics" size={36} className="text-t4" />
-                <span className="text-title-l text-t2 font-semibold">No lyrics available for this track</span>
-                <span className="text-body-s text-t3">
-                  {isLocal
-                    ? 'Put an .lrc file with the same name next to the song to see its lyrics here.'
-                    : 'There are no lyrics for this song yet.'}
-                </span>
+                <span className="text-title-l text-t2 font-semibold">{t('lyrics.noLyrics')}</span>
+                <span className="text-body-s text-t3">{isLocal ? t('lyrics.lrcFile') : t('lyrics.noLyricsYet')}</span>
               </div>
             )}
           </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon, { type IconName } from '../components/ui/Icon';
 import Button from '../components/ui/Button';
@@ -7,7 +8,7 @@ import { Switch } from '../components/ui/Switch';
 import { Segmented } from '../components/ui/Segmented';
 import { Select } from '../components/ui/Select';
 import { cn } from '../lib/cn';
-import { LYRICS_SCRIPTS, updateDevicePrefs, useDevicePrefs } from '../storage/devicePrefs';
+import { LYRICS_SCRIPTS, updateDevicePrefs, useDevicePrefs, type LyricsScript } from '../storage/devicePrefs';
 import { CAPS } from '../lib/caps';
 import { useModeStore } from '../store/modeContext';
 import { useLocalLibrary } from '../storage/local';
@@ -38,34 +39,62 @@ import { useAppDispatch, useAppSelector } from '../store';
 import { checkForUpdates, downloadAppUpdate } from '../store/updateSlice';
 import { releaseNotesDialog } from '../store/dialogs';
 import { compareVersions } from '../../../shared/releases';
-import { SEEK_STEPS, seekStepLabel } from '../../../shared/player/seek';
+import { SEEK_STEPS, type SeekStep } from '../../../shared/player/seek';
 import { openUpdate, showUpdateFolder } from '../storage/appUpdate';
 import { SUPPORTED_LANGUAGES } from '../../../shared/i18n/languages';
 
-const QUALITIES: { id: AudioQuality; label: string }[] = [
-  { id: 'low', label: 'Low (data saver)' },
-  { id: 'normal', label: 'Normal' },
-  { id: 'high', label: 'High' },
+type SettingsT = TFunction<['settings', 'common']>;
+
+const getQualities = (t: SettingsT): { id: AudioQuality; label: string }[] => [
+  { id: 'low', label: t('qualities.low') },
+  { id: 'normal', label: t('qualities.normal') },
+  { id: 'high', label: t('qualities.high') },
 ];
 
 // What YouTube offers per format: Opus in three steps, AAC in two. There is no lossless.
-const DOWNLOAD_QUALITIES: Record<DownloadFormat, { id: AudioQuality; label: string }[]> = {
+const getDownloadQualities = (t: SettingsT): Record<DownloadFormat, { id: AudioQuality; label: string }[]> => ({
   opus: [
-    { id: 'low', label: 'Low · about 60 kbps' },
-    { id: 'normal', label: 'Normal · about 75 kbps' },
-    { id: 'high', label: 'High · about 150 kbps' },
+    { id: 'low', label: t('qualities.lowOpus') },
+    { id: 'normal', label: t('qualities.normalOpus') },
+    { id: 'high', label: t('qualities.highOpus') },
   ],
   m4a: [
-    { id: 'low', label: 'Low · about 50 kbps' },
-    { id: 'normal', label: 'Normal · 128 kbps (same as High)' },
-    { id: 'high', label: 'High · 128 kbps' },
+    { id: 'low', label: t('qualities.lowM4a') },
+    { id: 'normal', label: t('qualities.normalM4a') },
+    { id: 'high', label: t('qualities.highM4a') },
   ],
-};
+});
 
-const DOWNLOAD_FORMATS: { id: DownloadFormat; label: string }[] = [
-  { id: 'opus', label: 'Opus (.opus)' },
-  { id: 'm4a', label: 'AAC (.m4a)' },
+const getDownloadFormats = (t: SettingsT): { id: DownloadFormat; label: string }[] => [
+  { id: 'opus', label: t('formats.opus') },
+  { id: 'm4a', label: t('formats.m4a') },
 ];
+
+const seekStepLabel = (step: SeekStep, t: SettingsT): string =>
+  step === 0 ? t('seekSteps.off') : t('seekSteps.seconds', { step });
+
+const lyricsScriptLabel = (script: LyricsScript, t: SettingsT): string => {
+  switch (script) {
+    case 'original':
+      return t('audio.lyricsScripts.original');
+    case 'latin':
+      return t('audio.lyricsScripts.latin');
+    case 'devanagari':
+      return t('audio.lyricsScripts.devanagari');
+    case 'gurmukhi':
+      return t('audio.lyricsScripts.gurmukhi');
+    case 'arabic':
+      return t('audio.lyricsScripts.arabic');
+    case 'bengali':
+      return t('audio.lyricsScripts.bengali');
+    case 'gujarati':
+      return t('audio.lyricsScripts.gujarati');
+    case 'tamil':
+      return t('audio.lyricsScripts.tamil');
+    case 'telugu':
+      return t('audio.lyricsScripts.telugu');
+  }
+};
 
 const useDownloadLocation = () => {
   useEffect(() => {
@@ -94,6 +123,7 @@ const StreamCacheRow = ({
   cache: { bytes: () => Promise<number>; clear: () => Promise<void> };
   max: number;
 }) => {
+  const { t } = useTranslation(['settings', 'common']);
   const [bytes, setBytes] = useState<number | null>(null);
   const [clearing, setClearing] = useState(false);
   useEffect(() => {
@@ -108,16 +138,21 @@ const StreamCacheRow = ({
       await cache.clear();
       setBytes(await cache.bytes());
     } catch {
-      showToast({ title: 'Could not clear the stream cache', icon: 'info' });
+      showToast({ title: t('playback.couldNotClearStreamCache'), icon: 'info' });
     } finally {
       setClearing(false);
     }
   };
-  const held = bytes === null ? '' : bytes > 0 ? `${formatBytes(bytes)} of ${formatBytes(max)} · ` : 'Empty · ';
+  const desc =
+    bytes === null
+      ? t('playback.streamCacheDescription')
+      : bytes > 0
+        ? t('playback.streamCacheHeld', { used: formatBytes(bytes), max: formatBytes(max) })
+        : t('playback.streamCacheEmpty');
   return (
-    <Row icon="download" label="Stream cache" desc={`${held}songs you played recently, so they play again at once`}>
+    <Row icon="download" label={t('playback.streamCache')} desc={desc}>
       <Button variant="out" size="sm" onClick={() => void clear()} disabled={clearing || !bytes}>
-        Clear
+        {t('playback.clearStreamCache')}
       </Button>
     </Row>
   );
@@ -152,7 +187,7 @@ const chevron = <Icon name="chevron-right" size={16} className="text-t4 flex-non
 
 const Settings = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation('settings');
+  const { t } = useTranslation(['settings', 'common']);
   const [searchParams, setSearchParams] = useSearchParams();
   const settings = useSettings();
   const devicePrefs = useDevicePrefs();
@@ -165,42 +200,42 @@ const Settings = () => {
   const sections: SectionDef[] = [
     {
       id: 'account',
-      label: 'Account',
+      label: t('account.section'),
       icon: 'user',
-      title: 'Account',
-      description: 'Manage your profile and sign-in status.',
+      title: t('account.section'),
+      description: t('account.description'),
       available: true,
     },
     {
       id: 'connection',
-      label: 'Connection mode',
+      label: t('connection.section'),
       icon: 'smartphone',
-      title: 'Connection mode',
-      description: 'Controls what the whole app shows and where playback comes from.',
+      title: t('connection.section'),
+      description: t('connection.description'),
       available: CAPS.offlineMode,
     },
     {
       id: 'playback',
-      label: 'Playback',
+      label: t('playback.section'),
       icon: 'play',
-      title: 'Playback',
-      description: 'Audio streaming quality, gaps, and volume normalization.',
+      title: t('playback.section'),
+      description: t('playback.description'),
       available: true,
     },
     {
       id: 'downloads',
-      label: 'Downloads',
+      label: t('downloads.section'),
       icon: 'download',
-      title: 'Downloads',
-      description: 'Quality, file format and where downloaded songs are saved.',
+      title: t('downloads.section'),
+      description: t('downloads.description'),
       available: CAPS.downloads,
     },
     {
       id: 'audio',
-      label: 'Audio & effects',
+      label: t('audio.section'),
       icon: 'sliders',
-      title: 'Audio & effects',
-      description: 'Equalizer presets, bass boost, and audio processing.',
+      title: t('audio.section'),
+      description: t('audio.description'),
       available: true,
     },
     {
@@ -213,10 +248,10 @@ const Settings = () => {
     },
     {
       id: 'about',
-      label: 'About',
+      label: t('about.section'),
       icon: 'info',
-      title: 'About',
-      description: 'Application details and version information.',
+      title: t('about.section'),
+      description: t('about.description'),
       available: true,
     },
   ];
@@ -294,7 +329,7 @@ const Settings = () => {
 
   const handleSignOut = async () => {
     await signOut();
-    showToast({ title: 'Signed out', description: "You're listening as a guest", icon: 'logout' });
+    showToast({ title: t('signOut.toastTitle'), description: t('signOut.toastDescription'), icon: 'logout' });
   };
 
   const totalLocalBytes = local.folders.reduce((n, f) => n + f.bytes, 0);
@@ -310,11 +345,11 @@ const Settings = () => {
               {user.displayName.charAt(0).toUpperCase() || 'U'}
             </span>
             <span className="flex flex-col grow basis-40 min-w-0">
-              <span className="text-title-l text-t1 truncate">{user.displayName || 'Signed in'}</span>
+              <span className="text-title-l text-t1 truncate">{user.displayName || t('account.signedIn')}</span>
               <span className="text-body-s text-t3 truncate">{user.email}</span>
             </span>
             <Button variant="out" icon="logout" onClick={handleSignOut}>
-              Sign out
+              {t('signOut.confirm')}
             </Button>
           </>
         ) : (
@@ -323,17 +358,15 @@ const Settings = () => {
               <Icon name="user" size={22} />
             </span>
             <span className="flex flex-col grow basis-40 min-w-0">
-              <span className="text-title-l text-t1">Listening as a guest</span>
-              <span className="text-body-s text-t3">
-                Create a free account to sync playlists, favourites and history.
-              </span>
+              <span className="text-title-l text-t1">{t('account.guestTitle')}</span>
+              <span className="text-body-s text-t3">{t('account.guestDescription')}</span>
             </span>
             <span className="flex flex-wrap gap-2">
               <Button variant="acc" onClick={() => navigate('/signin', { state: { mode: 'signup' } })}>
-                Create account
+                {t('account.createAccount')}
               </Button>
               <Button variant="out" onClick={() => navigate('/signin', { state: { mode: 'signin' } })}>
-                Sign in
+                {t('account.signIn')}
               </Button>
             </span>
           </>
@@ -342,10 +375,9 @@ const Settings = () => {
       {user?.emailVerified === false && (
         <div className="surf flex flex-col gap-4 p-5 rounded-2xl">
           <span className="flex flex-col min-w-0 gap-0.5">
-            <span className="text-body-m text-t1 font-medium">Email not verified</span>
+            <span className="text-body-m text-t1 font-medium">{t('account.emailNotVerified')}</span>
             <span className="text-body-s text-t3">
-              Enter the 6-digit code we emailed to {user.email}, or open the link in that email. A verified email lets
-              you reset your password if you forget it.
+              {t('account.emailNotVerifiedDescription', { email: user.email })}
             </span>
           </span>
           <VerifyEmailCode email={user.email} />
@@ -362,50 +394,58 @@ const Settings = () => {
           <Icon name="music" size={18} />
         </span>
         <span className="flex flex-col grow min-w-0 gap-0.5">
-          <span className="text-body-m text-t1 font-medium">Streaming quality</span>
-          <span className="text-body-s text-t3">Applies from the next track</span>
+          <span className="text-body-m text-t1 font-medium">{t('playback.streamingQuality')}</span>
+          <span className="text-body-s text-t3">{t('playback.appliesNextTrack')}</span>
         </span>
         <Select
           align="end"
-          ariaLabel="Streaming quality"
+          ariaLabel={t('playback.streamingQuality')}
           value={settings.streamQuality}
-          options={QUALITIES.map((q) => ({ value: q.id, label: q.label }))}
+          options={getQualities(t).map((q) => ({ value: q.id, label: q.label }))}
           onChange={(streamQuality) => updateSettings({ streamQuality })}
         />
       </div>
       <label className="cursor-pointer">
-        <Row icon="music2" label="Gapless playback" desc="Seamless album transitions">
+        <Row icon="music2" label={t('playback.gaplessPlayback')} desc={t('playback.gaplessDescription')}>
           <Switch
             checked={settings.gapless}
             onCheckedChange={(gapless) => updateSettings({ gapless })}
-            aria-label="Toggle gapless playback"
+            aria-label={t('playback.gaplessAria')}
           />
         </Row>
       </label>
       <label className="cursor-pointer">
-        <Row icon="radio" label="Autoplay" desc="Keeps at least 10 songs lined up with similar ones">
+        <Row icon="radio" label={t('playback.autoplay')} desc={t('playback.autoplayDescription')}>
           <Switch
             checked={devicePrefs.autoplaySimilar}
             onCheckedChange={(autoplaySimilar) => updateDevicePrefs({ autoplaySimilar })}
-            aria-label="Toggle autoplay"
+            aria-label={t('playback.autoplayAria')}
           />
         </Row>
       </label>
-      <Row icon="fast-forward" label="Rewind & fast-forward" desc="Buttons beside Play that jump back or ahead">
+      <Row
+        icon="fast-forward"
+        label={t('playback.rewindFastForward')}
+        desc={t('playback.rewindFastForwardDescription')}
+      >
         <Select
           align="end"
-          ariaLabel="Rewind and fast-forward step"
+          ariaLabel={t('playback.seekStepAria')}
           value={devicePrefs.seekStep}
-          options={SEEK_STEPS.map((step) => ({ value: step, label: seekStepLabel(step) }))}
+          options={SEEK_STEPS.map((step) => ({ value: step, label: seekStepLabel(step, t) }))}
           onChange={(seekStep) => updateDevicePrefs({ seekStep })}
         />
       </Row>
       <label className="cursor-pointer">
-        <Row icon="volume" label="Volume normalization" desc="Evens out loud and quiet tracks">
+        <Row
+          icon="volume"
+          label={t('playback.volumeNormalization')}
+          desc={t('playback.volumeNormalizationDescription')}
+        >
           <Switch
             checked={settings.normalization}
             onCheckedChange={(normalization) => updateSettings({ normalization })}
-            aria-label="Toggle volume normalization"
+            aria-label={t('playback.normalizationAria')}
           />
         </Row>
       </label>
@@ -418,14 +458,14 @@ const Settings = () => {
     try {
       if (await chooseLocation())
         showToast({
-          title: 'Download location changed',
-          description: 'New downloads are saved there',
+          title: t('downloads.downloadLocationChanged'),
+          description: t('downloads.newDownloadsSavedThere'),
           icon: 'folder',
           variant: 'gold',
         });
     } catch (e) {
       showToast({
-        title: 'Could not change the location',
+        title: t('downloads.couldNotChangeLocation'),
         description: e instanceof Error ? e.message : undefined,
         icon: 'info',
       });
@@ -437,8 +477,8 @@ const Settings = () => {
   const locationDesc =
     location.kind === 'browser'
       ? canPickWebFolder
-        ? "Your browser's Downloads folder. Choose a folder to let Sonare delete files too."
-        : "Your browser's Downloads folder (this browser can't save into other folders)"
+        ? t('downloads.browserDownloadsDefault')
+        : t('downloads.browserDownloadsOnly')
       : location.label;
 
   const renderDownloads = () => (
@@ -449,14 +489,14 @@ const Settings = () => {
             <Icon name="music" size={18} />
           </span>
           <span className="flex flex-col grow min-w-0 gap-0.5">
-            <span className="text-body-m text-t1 font-medium">Download quality</span>
-            <span className="text-body-s text-t3">Applies to new downloads</span>
+            <span className="text-body-m text-t1 font-medium">{t('downloads.downloadQuality')}</span>
+            <span className="text-body-s text-t3">{t('downloads.appliesNewDownloads')}</span>
           </span>
           <Select
             align="end"
-            ariaLabel="Download quality"
+            ariaLabel={t('downloads.downloadQuality')}
             value={settings.downloadQuality}
-            options={DOWNLOAD_QUALITIES[settings.downloadFormat].map((q) => ({ value: q.id, label: q.label }))}
+            options={getDownloadQualities(t)[settings.downloadFormat].map((q) => ({ value: q.id, label: q.label }))}
             onChange={(downloadQuality) => updateSettings({ downloadQuality })}
           />
         </div>
@@ -465,16 +505,14 @@ const Settings = () => {
             <Icon name="disc" size={18} />
           </span>
           <span className="flex flex-col grow min-w-0 gap-0.5">
-            <span className="text-body-m text-t1 font-medium">File format</span>
-            <span className="text-body-s text-t3 truncate">
-              Saved as YouTube serves it, never re-encoded. AAC plays in more apps.
-            </span>
+            <span className="text-body-m text-t1 font-medium">{t('downloads.fileFormat')}</span>
+            <span className="text-body-s text-t3 truncate">{t('downloads.fileFormatDescription')}</span>
           </span>
           <Select
             align="end"
-            ariaLabel="Download format"
+            ariaLabel={t('downloads.fileFormatAria')}
             value={settings.downloadFormat}
-            options={DOWNLOAD_FORMATS.map((f) => ({ value: f.id, label: f.label }))}
+            options={getDownloadFormats(t).map((f) => ({ value: f.id, label: f.label }))}
             onChange={(downloadFormat) => updateSettings({ downloadFormat })}
           />
         </div>
@@ -483,8 +521,11 @@ const Settings = () => {
             <Icon name="folder" size={18} />
           </span>
           <span className="flex flex-col grow min-w-0 gap-0.5">
-            <span className="text-body-m text-t1 font-medium">Download location</span>
-            <span className="text-body-s text-t3 truncate" title={location.label}>
+            <span className="text-body-m text-t1 font-medium">{t('downloads.downloadLocation')}</span>
+            <span
+              className="text-body-s text-t3 truncate"
+              title={location.kind === 'browser' ? t('downloads.browserDownloads') : location.label}
+            >
               {locationDesc}
             </span>
           </span>
@@ -492,11 +533,11 @@ const Settings = () => {
             <span className="flex items-center gap-2 flex-none">
               {location.custom && (
                 <Button variant="ghost" size="sm" onClick={() => void resetLocation()}>
-                  Default
+                  {t('downloads.resetToDefault')}
                 </Button>
               )}
               <Button variant="out" size="sm" icon="folder" onClick={() => void changeLocation()}>
-                {location.kind === 'browser' ? 'Choose folder' : 'Change'}
+                {location.kind === 'browser' ? t('downloads.chooseFolder') : t('downloads.changeFolder')}
               </Button>
             </span>
           )}
@@ -506,36 +547,34 @@ const Settings = () => {
         <Link to="/downloads" className="no-underline block">
           <Row
             icon="download"
-            label="Manage downloads"
-            desc={activeCount > 0 ? `${activeCount} in progress · ${doneCount} downloaded` : `${doneCount} downloaded`}
+            label={t('downloads.manageDownloads')}
+            desc={
+              activeCount > 0
+                ? t('downloads.inProgressAndDownloaded', { activeCount, doneCount })
+                : t('downloads.downloadedOnly', { doneCount })
+            }
           >
             {chevron}
           </Row>
         </Link>
       </div>
-      <span className="text-body-s text-t4 pl-1">
-        Changing the location only affects new downloads; existing files stay where they are.
-      </span>
+      <span className="text-body-s text-t4 pl-1">{t('downloads.locationChangeOnlyNew')}</span>
     </div>
   );
 
   const renderAudio = () => (
     <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
       <Link to="/equalizer" className="no-underline block">
-        <Row icon="sliders" label="Equalizer & Audio" desc="EQ presets, bass boost, virtualizer, speed">
+        <Row icon="sliders" label={t('audio.equalizerAndAudio')} desc={t('audio.equalizerDescription')}>
           {chevron}
         </Row>
       </Link>
-      <Row
-        icon="lyrics"
-        label="Lyrics language"
-        desc="Shows lyrics in this script when a version exists, else the song's own"
-      >
+      <Row icon="lyrics" label={t('audio.lyricsLanguage')} desc={t('audio.lyricsLanguageDescription')}>
         <Select
           align="end"
-          ariaLabel="Lyrics language"
+          ariaLabel={t('audio.lyricsLanguage')}
           value={devicePrefs.lyricsScript}
-          options={LYRICS_SCRIPTS}
+          options={LYRICS_SCRIPTS.map((s) => ({ value: s.value, label: lyricsScriptLabel(s.value, t) }))}
           onChange={(lyricsScript) => updateDevicePrefs({ lyricsScript })}
         />
       </Row>
@@ -561,17 +600,15 @@ const Settings = () => {
       <div className="surf flex flex-col p-6 gap-5 rounded-2xl">
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-title-l text-t1 font-semibold">Current mode</span>
+            <span className="text-title-l text-t1 font-semibold">{t('connection.currentMode')}</span>
             <span className="text-body-s text-t3">
-              {mode === 'offline'
-                ? 'Offline · only music on this device plays'
-                : 'Online · songs stream from the internet'}
+              {mode === 'offline' ? t('connection.offlineDescription') : t('connection.onlineDescription')}
             </span>
           </div>
           <Segmented
             options={[
-              { id: 'online', label: 'Online', icon: 'cloud' },
-              { id: 'offline', label: 'Offline', icon: 'smartphone' },
+              { id: 'online', label: t('common:mode.online'), icon: 'cloud' },
+              { id: 'offline', label: t('common:mode.offline'), icon: 'smartphone' },
             ]}
             value={mode}
             onChange={(m) => {
@@ -587,46 +624,44 @@ const Settings = () => {
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-label-s text-t3 font-medium">
               <Icon name="smartphone" size={15} />
-              <span>SONGS ON DEVICE</span>
+              <span>{t('connection.songsOnDeviceLabel')}</span>
             </span>
             <span className="text-h1 text-gold font-semibold">{totalLocalTracks.toLocaleString()}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-label-s text-t3 font-medium">
               <Icon name="folder" size={15} />
-              <span>SCANNED FOLDERS</span>
+              <span>{t('connection.scannedFoldersLabel')}</span>
             </span>
             <span className="text-h1 text-gold font-semibold">{totalFoldersCount}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-label-s text-t3 font-medium">
               <Icon name="download" size={15} />
-              <span>STORAGE USED</span>
+              <span>{t('connection.storageUsedLabel')}</span>
             </span>
             <span className="text-h1 text-gold font-semibold">{formatBytes(totalLocalBytes)}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-label-s text-t3 font-medium">
               <Icon name="cloud" size={15} />
-              <span>CONNECTION</span>
+              <span>{t('connection.connectionLabel')}</span>
             </span>
-            <span className="text-h1 text-t1 font-semibold capitalize">{mode}</span>
+            <span className="text-h1 text-t1 font-semibold">
+              {mode === 'offline' ? t('common:mode.offline') : t('common:mode.online')}
+            </span>
           </div>
         </div>
       </div>
 
       <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
         <label className="cursor-pointer">
-          <Row
-            icon="wifi-off"
-            label="Stay offline until I switch back"
-            desc="Start in Offline mode until I switch back"
-          >
+          <Row icon="wifi-off" label={t('connection.stayOffline')} desc={t('connection.stayOfflineDescription')}>
             <Switch
               variant="gold"
               checked={settings.stayOffline}
               onCheckedChange={(stayOffline) => updateSettings({ stayOffline })}
-              aria-label="Stay offline"
+              aria-label={t('connection.stayOfflineAria')}
             />
           </Row>
         </label>
@@ -665,12 +700,12 @@ const Settings = () => {
           chips that jump to each section. The chips sit outside the scrolling list, so nothing
           scrolls behind them. */}
       <div className="flex @[480px]:hidden flex-col h-full min-h-0">
-        <h1 className="phone-shell-hide text-title-l text-t1 font-semibold px-4 pt-4">Settings</h1>
+        <h1 className="phone-shell-hide text-title-l text-t1 font-semibold px-4 pt-4">{t('title')}</h1>
 
         <div
           ref={chipRowRef}
           role="tablist"
-          aria-label="Settings sections"
+          aria-label={t('sectionsLabel')}
           className="flex-none flex items-center gap-2 overflow-x-auto no-scrollbar pl-4 pr-10 py-[10px] border-b border-ln [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] [-webkit-mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)]"
         >
           {activeSections.map((sec) => {
@@ -724,7 +759,7 @@ const Settings = () => {
       <div className="hidden @[480px]:flex flex-row grow overflow-hidden h-full">
         {/* Left Sub-nav */}
         <div className="flex flex-col flex-none w-56 border-r border-ln p-6 gap-1 overflow-y-auto">
-          <h1 className="text-overline text-t3 px-3 pb-3">Settings</h1>
+          <h1 className="text-overline text-t3 px-3 pb-3">{t('title')}</h1>
           {activeSections.map((sec) => {
             const on = sec.id === currentSection.id;
             return (
@@ -771,6 +806,7 @@ const FORMAT_LABELS: Record<string, string> = {
  * (store/updateSlice.ts). The web build has no downloads here: the intro page at / offers them.
  */
 const UpdatesCard = () => {
+  const { t } = useTranslation(['settings', 'common']);
   const dispatch = useAppDispatch();
   const update = useAppSelector((s) => s.update);
   const { mode } = useModeStore();
@@ -787,35 +823,35 @@ const UpdatesCard = () => {
   // The changes, with the download one click away when there is a newer build.
   const showChanges = async (of: AppRelease) => {
     const canDownload = of === release && (status === 'available' || status === 'error');
-    if ((await releaseNotesDialog(of, canDownload ? `Download ${fileKind}` : null)) && canDownload) {
+    if ((await releaseNotesDialog(of, canDownload ? t('about.download', { format: fileKind }) : null)) && canDownload) {
       void dispatch(downloadAppUpdate(of));
     }
   };
   const whatsNew = (of: AppRelease | null) =>
     of && (
       <Button variant="out" size="sm" onClick={() => void showChanges(of)}>
-        What's new
+        {t('about.whatsNew')}
       </Button>
     );
   const checkAgain = (
     <Button variant="out" size="sm" onClick={() => void dispatch(checkForUpdates())}>
-      Check again
+      {t('about.checkAgain')}
     </Button>
   );
 
   let row: React.ReactNode;
   if (!online) {
-    row = <Row icon="wifi-off" label="Updates need Online mode" desc="Switch to Online to check for a newer version" />;
+    row = <Row icon="wifi-off" label={t('about.updatesNeedOnline')} desc={t('about.updatesNeedOnlineDescription')} />;
   } else if (status === 'checking' || status === 'idle') {
-    row = <Row icon="loader" label="Checking for updates…" />;
+    row = <Row icon="loader" label={t('about.checkingForUpdates')} />;
   } else if (status === 'current') {
     // On the latest release: its notes are this version's. Ahead of it (a local run): none.
     const onLatest = latest?.version === APP_VERSION;
     row = (
       <Row
         icon="check"
-        label={onLatest ? "You're on the latest version" : 'Sonare is up to date'}
-        desc={`Version ${APP_VERSION} is the newest`}
+        label={onLatest ? t('about.onLatestVersion') : t('about.upToDate')}
+        desc={t('about.versionIsNewest', { version: APP_VERSION })}
       >
         <span className="flex items-center gap-2 flex-none">
           {onLatest && whatsNew(latest)}
@@ -825,11 +861,7 @@ const UpdatesCard = () => {
     );
   } else if (status === 'dev' && latest) {
     row = (
-      <Row
-        icon="info"
-        label="Development build"
-        desc={`Sonare ${latest.version} is the latest release · updates are off in local runs`}
-      >
+      <Row icon="info" label={t('about.devBuild')} desc={t('about.devBuildDescription', { version: latest.version })}>
         <span className="flex items-center gap-2 flex-none">
           {whatsNew(latest)}
           {checkAgain}
@@ -840,13 +872,13 @@ const UpdatesCard = () => {
     row = (
       <Row
         icon="download"
-        label={`Sonare ${release.version} is available`}
-        desc={`Version ${release.version} · ${formatBytes(release.sizeBytes)}`}
+        label={t('about.updateAvailable', { version: release.version })}
+        desc={t('about.updateAvailableDescription', { version: release.version, size: formatBytes(release.sizeBytes) })}
       >
         <span className="flex items-center gap-2 flex-none">
           {whatsNew(release)}
           <Button variant="acc" size="sm" onClick={() => void dispatch(downloadAppUpdate(release))}>
-            Download {fileKind}
+            {t('about.download', { format: fileKind })}
           </Button>
         </span>
       </Row>
@@ -855,8 +887,11 @@ const UpdatesCard = () => {
     row = (
       <Row
         icon="loader"
-        label={`Downloading Sonare ${release.version}…`}
-        desc={`${Math.round(progress * 100)}% of ${formatBytes(release.sizeBytes)}`}
+        label={t('about.downloading', { version: release.version })}
+        desc={t('about.downloadProgress', {
+          progress: Math.round(progress * 100),
+          size: formatBytes(release.sizeBytes),
+        })}
       >
         <span
           className="w-24 h-1.5 rounded-full bg-s3 overflow-hidden flex-none"
@@ -864,7 +899,7 @@ const UpdatesCard = () => {
           aria-valuenow={Math.round(progress * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Download progress"
+          aria-label={t('about.downloadProgressLabel')}
         >
           <span className="block h-full bg-acc" style={{ width: `${progress * 100}%` }} />
         </span>
@@ -874,16 +909,16 @@ const UpdatesCard = () => {
     row = (
       <Row
         icon="check"
-        label={`Sonare ${release.version} is downloaded`}
-        desc={`Saved to ${path}. Close Sonare, then install it.`}
+        label={t('about.downloaded', { version: release.version })}
+        desc={t('about.downloadedDescription', { path })}
       >
         <span className="flex items-center gap-2 flex-none">
           {whatsNew(release)}
           <Button variant="out" size="sm" onClick={() => void showUpdateFolder(path)}>
-            Show in folder
+            {t('about.showInFolder')}
           </Button>
           <Button variant="acc" size="sm" onClick={() => void openUpdate(path)}>
-            Open
+            {t('about.openUpdate')}
           </Button>
         </span>
       </Row>
@@ -892,7 +927,7 @@ const UpdatesCard = () => {
     row = (
       <Row
         icon="info"
-        label={release ? "Couldn't download the update" : "Couldn't check for updates"}
+        label={release ? t('about.couldNotDownloadUpdate') : t('about.couldNotCheckUpdates')}
         desc={error ?? undefined}
       >
         <Button
@@ -900,7 +935,7 @@ const UpdatesCard = () => {
           size="sm"
           onClick={() => void (release ? dispatch(downloadAppUpdate(release)) : dispatch(checkForUpdates()))}
         >
-          Try again
+          {t('about.tryAgain')}
         </Button>
       </Row>
     );
@@ -908,7 +943,7 @@ const UpdatesCard = () => {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-overline text-t3 pl-1">Updates</span>
+      <span className="text-overline text-t3 pl-1">{t('about.updates')}</span>
       <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">{row}</div>
     </div>
   );
@@ -919,6 +954,7 @@ const UpdatesCard = () => {
  * latest release changed. The web app is deployed with each release, so it is that version.
  */
 const WebWhatsNew = () => {
+  const { t } = useTranslation(['settings', 'common']);
   const { mode } = useModeStore();
   const [latest, setLatest] = useState<AppRelease | null>(null);
   useEffect(() => {
@@ -939,9 +975,13 @@ const WebWhatsNew = () => {
   if (!latest) return null;
   return (
     <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
-      <Row icon="sparkles" label={`What's new in Sonare ${latest.version}`} desc="The changes in the latest release">
+      <Row
+        icon="sparkles"
+        label={t('about.whatsNewIn', { version: latest.version })}
+        desc={t('about.whatsNewDescription')}
+      >
         <Button variant="out" size="sm" onClick={() => void releaseNotesDialog(latest)}>
-          What's new
+          {t('about.whatsNew')}
         </Button>
       </Row>
     </div>
@@ -949,13 +989,18 @@ const WebWhatsNew = () => {
 };
 
 const AboutSection = () => {
+  const { t } = useTranslation(['settings', 'common']);
   return (
     <div className="flex flex-col gap-4">
       <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
         <Row
           icon="info"
-          label="About Sonare"
-          desc={`Version ${APP_VERSION}${DEV_BUILD ? ' (development build)' : ''} · Offline-first music player`}
+          label={t('about.aboutSonare')}
+          desc={
+            DEV_BUILD
+              ? t('about.aboutVersionDev', { version: APP_VERSION })
+              : t('about.aboutVersion', { version: APP_VERSION })
+          }
         />
       </div>
       {CAPS.appUpdates ? <UpdatesCard /> : <WebWhatsNew />}

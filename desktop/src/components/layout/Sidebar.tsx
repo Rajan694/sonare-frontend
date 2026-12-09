@@ -16,19 +16,21 @@ import { useDownloads } from '../../storage/downloads';
 import type { Playlist } from '../../types';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { toggleSidebar } from '../../store/uiSlice';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 // Every layout names and orders its sections the same: Home, Search, Library, Playlists.
 // Here Library is the section below, and Playlists heads the list of playlists after it.
 const NAV_ITEMS = [
-  { to: '/home', icon: 'home' as const, label: 'Home' },
-  { to: '/search', icon: 'search' as const, label: 'Search' },
+  { to: '/home', icon: 'home' as const, label: 'nav.home' as const },
+  { to: '/search', icon: 'search' as const, label: 'nav.search' as const },
 ] as const;
 
 const LIBRARY_ITEMS = [
-  { to: '/library', icon: 'music' as const, label: 'Songs' },
-  { to: '/library?view=albums', icon: 'disc' as const, label: 'Albums' },
-  { to: '/library?view=artists', icon: 'mic' as const, label: 'Artists' },
-  { to: '/downloads', icon: 'download' as const, label: 'Downloads' },
+  { to: '/library', icon: 'music' as const, label: 'nav.songs' as const },
+  { to: '/library?view=albums', icon: 'disc' as const, label: 'nav.albums' as const },
+  { to: '/library?view=artists', icon: 'mic' as const, label: 'nav.artists' as const },
+  { to: '/downloads', icon: 'download' as const, label: 'nav.downloads' as const },
 ] as const;
 
 const playlistIcon = (kind: Playlist['kind']) => {
@@ -43,17 +45,24 @@ const LIKED_SONGS = '/library?view=favourites';
 
 /** Pinned above the user's playlists. Liked Songs replaces the Favourites library link. */
 const PINNED = [
-  { to: LIKED_SONGS, icon: 'heart' as const, label: 'Liked Songs', sub: 'Your favourites', tile: 'bg-accbg text-acc' },
+  {
+    to: LIKED_SONGS,
+    icon: 'heart' as const,
+    label: 'nav.likedSongs',
+    sub: 'nav.likedSongsSub',
+    tile: 'bg-accbg text-acc',
+  },
   {
     to: '/library?view=most-played',
     icon: 'trending' as const,
-    label: 'Most played',
-    sub: 'Your top tracks',
+    label: 'nav.mostPlayed',
+    sub: 'nav.mostPlayedSub',
     tile: 'bg-goldbg text-gold',
   },
 ] as const;
 
 const Sidebar = () => {
+  const { t } = useTranslation('common');
   const location = useLocation();
   const navigate = useNavigate();
   const { mode } = useModeStore();
@@ -71,7 +80,16 @@ const Sidebar = () => {
   const networkUp = useNetworkUp();
   const sync = useSyncStatus();
   const { activeCount: downloading } = useDownloads();
-  const syncLabel = sync.syncing ? 'Syncing' : sync.pending ? 'Sync pending' : 'Synced';
+  const syncTip = sync.syncing
+    ? t('connection.tipSyncing')
+    : sync.pending
+      ? t('connection.tipSyncPending')
+      : t('connection.tipSynced');
+  const syncStatus = sync.syncing
+    ? t('connection.statusSyncing')
+    : sync.pending
+      ? t('connection.statusSyncPending')
+      : t('connection.statusSynced');
 
   const playlists: Playlist[] = playlistsData?.items || [];
   const savedPlaylists = savedPlaylistsData?.items || [];
@@ -81,7 +99,7 @@ const Sidebar = () => {
     return location.pathname === to || (to !== '/home' && to !== '/library' && location.pathname.startsWith(to + '/'));
   };
 
-  const handleCreatePlaylist = () => requireAccount('Create a free account to make playlists.', createPlaylist);
+  const handleCreatePlaylist = () => requireAccount(i18n.t('library:account.createPlaylists'), createPlaylist);
 
   const createPlaylist = async () => {
     const created = await createPlaylistWithPrompt();
@@ -108,7 +126,7 @@ const Sidebar = () => {
         )}
         <IconButton
           icon={collapsed ? 'sidebar-open' : 'sidebar-close'}
-          label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          label={collapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
           kbd="Ctrl B"
           size={32}
           aria-expanded={!collapsed}
@@ -119,47 +137,56 @@ const Sidebar = () => {
       {/* Nav, library links and playlists scroll as one, so a short window still reaches
       every playlist instead of squeezing that list to a sliver. */}
       <div className="flex flex-col grow min-h-0 overflow-y-auto overflow-x-hidden">
-        <nav aria-label="Main" className="flex flex-col flex-none py-3 px-2.5 gap-0.5">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={cn('sitem', collapsed && 'justify-center px-0', isActive(item.to) && 'on')}
-              {...tip(item.label)}
-            >
-              <Icon name={item.icon} size={18} />
-              {!collapsed && item.label}
-            </Link>
-          ))}
+        <nav aria-label={t('nav.main')} className="flex flex-col flex-none py-3 px-2.5 gap-0.5">
+          {NAV_ITEMS.map((item) => {
+            const label = t(item.label);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={cn('sitem', collapsed && 'justify-center px-0', isActive(item.to) && 'on')}
+                {...tip(label)}
+              >
+                <Icon name={item.icon} size={18} />
+                {!collapsed && label}
+              </Link>
+            );
+          })}
         </nav>
 
         <hr className="hr mx-4 my-1" />
 
         <div className="flex flex-col flex-none pt-3 px-2.5 pb-1.5 gap-0.5">
-          {!collapsed && <span className="text-overline text-t3 px-3 pb-2">Library</span>}
+          {!collapsed && <span className="text-overline text-t3 px-3 pb-2">{t('shell.library')}</span>}
           {LIBRARY_ITEMS.filter((item) => {
             if (item.to === '/downloads' && !CAPS.downloads) return false;
             return true;
-          }).map((item) => (
-            <Link
-              key={item.label}
-              to={item.to}
-              className={cn(
-                'sitem',
-                collapsed && 'justify-center px-0',
-                location.pathname + location.search === item.to && 'on',
-              )}
-              {...tip(item.label)}
-            >
-              <Icon name={item.icon} size={18} />
-              {!collapsed && item.label}
-              {!collapsed && item.to === '/downloads' && downloading > 0 && (
-                <span className="ml-auto text-label-s text-acc font-mono" aria-label={`${downloading} downloading`}>
-                  {downloading}
-                </span>
-              )}
-            </Link>
-          ))}
+          }).map((item) => {
+            const label = t(item.label);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={cn(
+                  'sitem',
+                  collapsed && 'justify-center px-0',
+                  location.pathname + location.search === item.to && 'on',
+                )}
+                {...tip(label)}
+              >
+                <Icon name={item.icon} size={18} />
+                {!collapsed && label}
+                {!collapsed && item.to === '/downloads' && downloading > 0 && (
+                  <span
+                    className="ml-auto text-label-s text-acc font-mono"
+                    aria-label={t('nav.downloading', { count: downloading })}
+                  >
+                    {downloading}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
         </div>
 
         <hr className="hr mx-4 my-1" />
@@ -169,14 +196,14 @@ const Sidebar = () => {
             <Link
               to="/playlists"
               className={cn('sitem grow', collapsed && 'justify-center px-0', isActive('/playlists') && 'on')}
-              {...tip('Playlists')}
+              {...tip(t('nav.playlists'))}
             >
               <Icon name="playlist" size={18} />
-              {!collapsed && 'Playlists'}
+              {!collapsed && t('nav.playlists')}
             </Link>
             <IconButton
               icon="plus"
-              label="New playlist"
+              label={t('nav.newPlaylist')}
               size={28}
               onClick={handleCreatePlaylist}
               data-tip-side={collapsed ? 'right' : undefined}
@@ -193,7 +220,7 @@ const Sidebar = () => {
                   collapsed && 'justify-center px-0',
                   location.pathname + location.search === item.to && 'on',
                 )}
-                {...tip(item.label)}
+                {...tip(t(item.label))}
               >
                 <span
                   className={cn('art-r-xs flex items-center justify-center flex-none w-[30px] h-[30px]', item.tile)}
@@ -202,8 +229,8 @@ const Sidebar = () => {
                 </span>
                 {!collapsed && (
                   <span className="flex flex-col grow gap-px min-w-0">
-                    <span className="text-label-l text-t1 truncate">{item.label}</span>
-                    <span className="text-label-s text-t3 truncate">{item.sub}</span>
+                    <span className="text-label-l text-t1 truncate">{t(item.label)}</span>
+                    <span className="text-label-s text-t3 truncate">{t(item.sub)}</span>
                   </span>
                 )}
               </Link>
@@ -213,7 +240,7 @@ const Sidebar = () => {
                 <div key={i} className="sitem h-11 animate-pulse bg-s4 rounded" />
               ))
             ) : !user ? null : playlists.length === 0 && savedPlaylists.length === 0 ? (
-              !collapsed && <span className="text-body-s text-t3 px-3 py-2">No playlists created</span>
+              !collapsed && <span className="text-body-s text-t3 px-3 py-2">{t('connection.playlistsNo')}</span>
             ) : (
               <>
                 {playlists.map((pl, i) => {
@@ -237,8 +264,13 @@ const Sidebar = () => {
                         <>
                           <span className="flex flex-col grow gap-px min-w-0">
                             <span className="text-label-l text-t1 truncate">{pl.name}</span>
-                            <span className="text-label-s text-t3 truncate capitalize">
-                              {`${pl.kind}${pl.trackCount !== null ? ` · ${pl.trackCount}` : ''}`}
+                            <span className="text-label-s text-t3 truncate">
+                              {pl.trackCount !== null
+                                ? t('shell.playlistKindCount', {
+                                    kind: t(`playlistKind.${pl.kind}`),
+                                    tracks: pl.trackCount,
+                                  })
+                                : t(`playlistKind.${pl.kind}`)}
                             </span>
                           </span>
                           <span className={cn('flex-none', cls)}>
@@ -272,7 +304,7 @@ const Sidebar = () => {
                             {pl.trackCount !== null ? ` · ${pl.trackCount}` : ''}
                           </span>
                         </span>
-                        <span className="flex-none text-acc" title="Saved from YouTube">
+                        <span className="flex-none text-acc" title={t('source.savedFromYoutube')}>
                           <Icon name="cloud" size={14} />
                         </span>
                       </>
@@ -287,46 +319,48 @@ const Sidebar = () => {
 
       <div className={cn('flex flex-col flex-none border-t border-ln', collapsed ? 'items-center py-4' : 'p-3')}>
         {online && !networkUp ? (
-          <div className={cn(collapsed ? 'flex p-2' : 'offstrip')} {...tip('No internet connection')}>
+          <div className={cn(collapsed ? 'flex p-2' : 'offstrip')} {...tip(t('connection.noInternetTip'))}>
             <span className="dot dot-gold" />
             {!collapsed && (
               <span className="flex flex-col grow gap-px">
                 <span className="text-label-s font-medium tracking-[0.4px] text-gold">
-                  {user ? 'NO INTERNET' : 'NO INTERNET · GUEST'}
+                  {user ? t('connection.noInternet') : t('connection.noInternetGuest')}
                 </span>
                 <span className="text-label-s text-t3">
-                  {CAPS.offlineMode ? 'Music on this device still plays' : 'Songs need internet to play'}
+                  {CAPS.offlineMode ? t('connection.musicOnDevice') : t('connection.songsNeedInternet')}
                 </span>
               </span>
             )}
           </div>
         ) : online && !user ? (
-          <div className={cn(collapsed ? 'flex p-2' : 'onstrip')} {...tip('Online · Guest')}>
+          <div className={cn(collapsed ? 'flex p-2' : 'onstrip')} {...tip(t('connection.onlineGuestTip'))}>
             <span className="dot dot-acc" />
             {!collapsed && (
               <span className="flex flex-col grow gap-px">
-                <span className="text-label-s font-medium tracking-[0.4px] text-acc">ONLINE · GUEST</span>
-                <span className="text-label-s text-t3">Listening without an account</span>
+                <span className="text-label-s font-medium tracking-[0.4px] text-acc">
+                  {t('connection.onlineGuest')}
+                </span>
+                <span className="text-label-s text-t3">{t('connection.listeningWithoutAccount')}</span>
               </span>
             )}
           </div>
         ) : (
           <div
             className={cn(collapsed ? 'flex p-2' : 'onstrip', !collapsed && !online && 'offstrip')}
-            {...tip(online ? `Online · ${syncLabel}` : 'Offline Mode · music on this device')}
+            {...tip(online ? syncTip : t('connection.offlineModeTip'))}
           >
             <span className={cn('dot', online ? 'dot-acc' : 'dot-gold')} />
             {!collapsed && (
               <span className="flex flex-col grow gap-px">
                 <span className={cn('text-label-s font-medium tracking-[0.4px]', online ? 'text-acc' : 'text-gold')}>
-                  {online ? `ONLINE · ${syncLabel.toUpperCase()}` : 'OFFLINE MODE'}
+                  {online ? syncStatus : t('connection.offlineMode')}
                 </span>
                 <span className="text-label-s text-t3">
                   {!online
-                    ? 'Music on this device only'
+                    ? t('connection.musicOnDeviceOnly')
                     : sync.pending
-                      ? `${sync.pending} ${sync.pending === 1 ? 'play' : 'plays'} waiting to sync`
-                      : 'Connected'}
+                      ? t('connection.playsWaiting', { count: sync.pending })
+                      : t('connection.connected')}
                 </span>
               </span>
             )}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, Pressable } from 'react-native';
 import { Slider } from '../ui/Slider';
 import { Text } from '../ui/Text';
@@ -14,6 +15,7 @@ interface SpatialControlsProps {
 }
 
 export const SpatialControls = ({ custom, disabled = false, variant = 'default', onChange }: SpatialControlsProps) => {
+  const { t } = useTranslation('player');
   const polar = toPolar(custom.x, custom.y);
   const distancePct = Math.round(polar.distance * 100);
 
@@ -37,31 +39,31 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
       {/* Quick placement buttons */}
       <View className="gap-2">
         <View className="flex-row items-center justify-between">
-          <Text className="text-ls font-medium text-t2">Quick placement</Text>
+          <Text className="text-ls font-medium text-t2">{t('equalizer.spatial.quickPlacement')}</Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Reset position"
+            accessibilityLabel={t('equalizer.spatial.resetPosition')}
             disabled={disabled}
             onPress={handleReset}
             className="flex-row items-center gap-1 opacity-80"
           >
             <Icon name="reset" size={12} color="#9A9AA8" />
-            <Text className="text-bs font-medium text-t3">Reset position</Text>
+            <Text className="text-bs font-medium text-t3">{t('equalizer.spatial.resetPosition')}</Text>
           </Pressable>
         </View>
 
         <View className="flex-row items-center gap-2 flex-wrap">
           {[
-            { label: 'Front', x: 0, y: 0.5 },
-            { label: 'Left', x: -0.5, y: 0 },
-            { label: 'Right', x: 0.5, y: 0 },
-            { label: 'Behind', x: 0, y: -0.6 },
-            { label: 'Near Field', x: 0, y: 0.2 },
+            { id: 'front', label: t('equalizer.spatial.cardinal.front'), x: 0, y: 0.5 },
+            { id: 'left', label: t('equalizer.spatial.cardinal.left'), x: -0.5, y: 0 },
+            { id: 'right', label: t('equalizer.spatial.cardinal.right'), x: 0.5, y: 0 },
+            { id: 'behind', label: t('equalizer.spatial.cardinal.behind'), x: 0, y: -0.6 },
+            { id: 'nearField', label: t('equalizer.spatial.cardinal.nearField'), x: 0, y: 0.2 },
           ].map((pos) => (
             <Pressable
-              key={pos.label}
+              key={pos.id}
               accessibilityRole="button"
-              accessibilityLabel={`Place soundstage ${pos.label}`}
+              accessibilityLabel={t('equalizer.spatial.placeAria', { position: pos.label })}
               disabled={disabled}
               onPress={() => setCardinal(pos.x, pos.y)}
               className={cn('px-2.5 py-1 rounded-full bg-s3 border border-ln', disabled && 'opacity-40')}
@@ -77,7 +79,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
         {/* Distance */}
         <View className="gap-1">
           <View className="flex-row items-center justify-between">
-            <Text className="text-ls font-medium text-t2">Distance</Text>
+            <Text className="text-ls font-medium text-t2">{t('equalizer.spatial.distance')}</Text>
             <Text className="text-mono-s font-mono text-t1">{distancePct}%</Text>
           </View>
           <Slider
@@ -87,7 +89,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
             step={1}
             variant={variant}
             disabled={disabled}
-            accessibilityLabel="Soundstage distance"
+            accessibilityLabel={t('equalizer.spatial.distanceAria')}
             accessibilityValueText={`${distancePct}%`}
             onChange={(val) => handleDistanceChange(val, false)}
             onCommit={(val) => handleDistanceChange(val, true)}
@@ -97,7 +99,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
         {/* Width */}
         <View className="gap-1">
           <View className="flex-row items-center justify-between">
-            <Text className="text-ls font-medium text-t2">Soundstage width</Text>
+            <Text className="text-ls font-medium text-t2">{t('equalizer.spatial.soundstageWidth')}</Text>
             <Text className="text-mono-s font-mono text-t1">{Math.round(custom.width)}%</Text>
           </View>
           <Slider
@@ -107,7 +109,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
             step={1}
             variant={variant}
             disabled={disabled}
-            accessibilityLabel="Soundstage width"
+            accessibilityLabel={t('equalizer.spatial.soundstageWidth')}
             accessibilityValueText={`${Math.round(custom.width)}%`}
             onChange={(width) => onChange({ width }, { commit: false })}
             onCommit={(width) => onChange({ width }, { commit: true })}
@@ -117,7 +119,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
         {/* Intensity */}
         <View className="gap-1">
           <View className="flex-row items-center justify-between">
-            <Text className="text-ls font-medium text-t2">Intensity</Text>
+            <Text className="text-ls font-medium text-t2">{t('equalizer.spatial.intensity')}</Text>
             <Text className="text-mono-s font-mono text-t1">{Math.round(custom.intensity)}%</Text>
           </View>
           <Slider
@@ -127,7 +129,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
             step={1}
             variant={variant}
             disabled={disabled}
-            accessibilityLabel="Spatial intensity"
+            accessibilityLabel={t('equalizer.spatial.intensityAria')}
             accessibilityValueText={`${Math.round(custom.intensity)}%`}
             onChange={(intensity) => onChange({ intensity }, { commit: false })}
             onCommit={(intensity) => onChange({ intensity }, { commit: true })}
@@ -137,7 +139,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
         {/* Ambience */}
         <View className="gap-1">
           <View className="flex-row items-center justify-between">
-            <Text className="text-ls font-medium text-t2">Ambience</Text>
+            <Text className="text-ls font-medium text-t2">{t('equalizer.spatial.ambience')}</Text>
             <Text className="text-mono-s font-mono text-t1">{Math.round(custom.ambience)}%</Text>
           </View>
           <Slider
@@ -147,7 +149,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
             step={1}
             variant={variant}
             disabled={disabled}
-            accessibilityLabel="Room ambience"
+            accessibilityLabel={t('equalizer.spatial.ambienceAria')}
             accessibilityValueText={`${Math.round(custom.ambience)}%`}
             onChange={(ambience) => onChange({ ambience }, { commit: false })}
             onCommit={(ambience) => onChange({ ambience }, { commit: true })}

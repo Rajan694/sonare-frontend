@@ -3,6 +3,7 @@ import { api } from './api';
 import { requireAccount } from './accountGate';
 import { getCurrentUser, onAuthChange } from './auth';
 import type { Track } from '../types';
+import i18n from '../i18n';
 
 /**
  * Favourite state that survives across screens.
@@ -163,7 +164,7 @@ export const useFavourite = (track: Track | null | undefined) => {
   const toggle = useCallback(() => {
     if (!track) return;
     // Favourites live in the account; a guest is asked to sign in first, then it's saved.
-    requireAccount('Create a free account to save songs you love.', () =>
+    requireAccount(i18n.t('library:account.saveSongs'), () =>
       setFavourite(track.id, !isFavourite(track.id, serverValue), track).catch(() => {
         // setFavourite already rolled the UI back; nothing useful to show here.
       }),

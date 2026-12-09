@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/cn';
+import i18n from '../../i18n';
 
 type ArtVariant = 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7' | 'a8' | 'a9' | 'a10' | 'a11' | 'a12';
 
@@ -25,6 +26,12 @@ export const DEFAULT_GENRES: Genre[] = [
   { id: 'workout', name: 'Workout', query: 'workout songs' },
   { id: 'ghazal', name: 'Ghazal', query: 'ghazal' },
 ];
+
+/** One of our genres reads in the app language; a genre only the server knows keeps its own name. */
+export const genreName = (g: Genre): string => {
+  const key = `search:genre.${g.id}`;
+  return i18n.exists(key) ? i18n.t(key as 'search:genre.popular') : g.name;
+};
 
 export const genreQuery = (g: Genre): string => {
   return g.query || g.name;

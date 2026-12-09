@@ -17,14 +17,46 @@ import { usePlayerStore } from '../../store/player';
 import { cn } from '../../lib/cn';
 import type { TrackListState } from '../../hooks/useTrackList';
 import type { LibrarySort } from '../../data/hooks';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
-export const SORTS: { value: LibrarySort; label: string }[] = [
-  { value: 'addedAt', label: 'Recently added' },
-  { value: 'title', label: 'Title' },
-  { value: 'artist', label: 'Artist' },
-  { value: 'album', label: 'Album' },
-  { value: 'durationMs', label: 'Duration' },
-  { value: 'playCount', label: 'Most played' },
+export const SORTS: { value: LibrarySort; readonly label: string }[] = [
+  {
+    value: 'addedAt',
+    get label() {
+      return i18n.t('library:sort.recentlyAdded');
+    },
+  },
+  {
+    value: 'title',
+    get label() {
+      return i18n.t('library:sort.title');
+    },
+  },
+  {
+    value: 'artist',
+    get label() {
+      return i18n.t('library:sort.artist');
+    },
+  },
+  {
+    value: 'album',
+    get label() {
+      return i18n.t('library:sort.album');
+    },
+  },
+  {
+    value: 'durationMs',
+    get label() {
+      return i18n.t('library:sort.duration');
+    },
+  },
+  {
+    value: 'playCount',
+    get label() {
+      return i18n.t('library:sort.mostPlayed');
+    },
+  },
 ];
 
 const TAB_BAR_HEIGHT = 64;
@@ -37,6 +69,7 @@ interface TrackListViewProps {
 }
 
 export const TrackListView = ({ state }: TrackListViewProps) => {
+  const { t } = useTranslation(['library', 'player', 'common']);
   const grid = useGrid(150, 12);
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
@@ -54,14 +87,14 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             onPress={() => state.setSortOpen(true)}
             className="flex-row items-center gap-1.5 h-[30px] px-3 rounded-full bg-s2 border border-ln2"
             accessibilityRole="button"
-            accessibilityLabel={`Sort: ${SORTS.find((o) => o.value === state.sort)?.label}`}
+            accessibilityLabel={t('sort.sortAria', { label: SORTS.find((o) => o.value === state.sort)?.label })}
           >
             <Icon name="sort" size={13} color="#9A9AA8" />
             <Text className="text-bs font-medium text-t1">{SORTS.find((o) => o.value === state.sort)?.label}</Text>
             <Icon name="chevron-down" size={13} color="#9A9AA8" />
           </Pressable>
         ) : (
-          <Text className="text-bs text-t3">Your top tracks this year</Text>
+          <Text className="text-bs text-t3">{t('trackList.topTracksYear')}</Text>
         )}
         <View className="flex-row items-center gap-1">
           <IconButton
@@ -75,7 +108,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
                 state.setSelectionMode(true);
               }
             }}
-            accessibilityLabel="Select"
+            accessibilityLabel={t('action.select')}
           />
           {state.online && (
             <IconButton
@@ -83,7 +116,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
               size={32}
               variant={state.onPhoneOnly ? 'active' : 'default'}
               onPress={() => state.setOnPhoneOnly((v) => !v)}
-              accessibilityLabel={state.onPhoneOnly ? 'Show all songs' : 'Show only songs on this phone'}
+              accessibilityLabel={state.onPhoneOnly ? t('trackList.showAll') : t('trackList.showOnPhone')}
             />
           )}
           <IconButton
@@ -91,14 +124,14 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             size={32}
             variant={state.viewMode === 'list' ? 'active' : 'default'}
             onPress={() => state.setViewMode('list')}
-            accessibilityLabel="List view"
+            accessibilityLabel={t('view.list')}
           />
           <IconButton
             icon={<Icon name="grid" size={16} color={state.viewMode === 'grid' ? '#00E28A' : '#9A9AA8'} />}
             size={32}
             variant={state.viewMode === 'grid' ? 'active' : 'default'}
             onPress={() => state.setViewMode('grid')}
-            accessibilityLabel="Grid view"
+            accessibilityLabel={t('view.grid')}
           />
         </View>
       </View>
@@ -112,7 +145,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             onPress={state.onPlayAll}
             icon={<Icon name="play" size={15} color="#000000" />}
           >
-            Play all
+            {t('action.playAll')}
           </Button>
           <Button
             variant="outline"
@@ -120,7 +153,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             onPress={state.onShuffle}
             icon={<Icon name="shuffle" size={15} color="#FFFFFF" />}
           >
-            Shuffle
+            {t('action.shuffle')}
           </Button>
           <Text className="text-bs text-t3 flex-1 text-right font-normal">{state.countText}</Text>
         </View>
@@ -147,7 +180,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
               className="p-1 mb-3"
               style={grid.cell}
               accessibilityRole="button"
-              accessibilityLabel={`Play ${item.title} by ${item.artist}`}
+              accessibilityLabel={t('player:nowPlaying.playTrackBy', { title: item.title, artist: item.artist })}
             >
               <Artwork uri={artworkUrl(item, 300)} size={160} className="rounded-xl" />
               <Text
@@ -196,9 +229,9 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             <Pressable
               onPress={state.pagedQuery.loadMore}
               accessibilityRole="button"
-              accessibilityLabel="Load more error · Retry"
+              accessibilityLabel={t('trackList.loadMoreErrorAria')}
             >
-              <Text className="text-bs text-t3 text-center py-3">Couldn't load more · Retry</Text>
+              <Text className="text-bs text-t3 text-center py-3">{t('trackList.loadMoreRetry')}</Text>
             </Pressable>
           ) : undefined
         }
@@ -220,7 +253,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
         visible={state.sortOpen}
         onClose={() => state.setSortOpen(false)}
         gold={!state.online}
-        title="Sort songs"
+        title={t('sort.sortSongs')}
         value={state.sort}
         onSelect={state.setSort}
         options={SORTS}
@@ -251,9 +284,9 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             onPress={state.onAddToQueue}
             disabled={state.selectedCount === 0}
             icon={<Icon name="queue" size={15} color={state.selectedCount === 0 ? '#555560' : '#FFFFFF'} />}
-            accessibilityLabel="Add to queue"
+            accessibilityLabel={t('action.addToQueue')}
           >
-            Queue
+            {t('trackList.queueShort')}
           </Button>
 
           <Button
@@ -262,9 +295,9 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             onPress={state.onAddToPlaylist}
             disabled={state.selectedCount === 0}
             icon={<Icon name="playlist-add" size={15} color={state.selectedCount === 0 ? '#555560' : '#FFFFFF'} />}
-            accessibilityLabel="Add to playlist"
+            accessibilityLabel={t('row.addToPlaylistTip')}
           >
-            Playlist
+            {t('trackList.playlistShort')}
           </Button>
 
           {state.online && (
@@ -274,9 +307,9 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
               onPress={state.onDownloadSelected}
               disabled={state.selectedCount === 0}
               icon={<Icon name="download" size={15} color={state.selectedCount === 0 ? '#555560' : '#FFFFFF'} />}
-              accessibilityLabel="Download"
+              accessibilityLabel={t('action.download')}
             >
-              Download
+              {t('action.download')}
             </Button>
           )}
 
@@ -284,19 +317,21 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             variant="outline"
             size="sm"
             onPress={state.onRemoveFromLiked}
-            disabled={state.selectedList.filter((t) => !!state.favouriteIds[t.id]).length === 0}
+            disabled={state.selectedList.filter((track) => !!state.favouriteIds[track.id]).length === 0}
             icon={
               <Icon
                 name="heart"
                 size={15}
                 color={
-                  state.selectedList.filter((t) => !!state.favouriteIds[t.id]).length === 0 ? '#555560' : '#FF4D6A'
+                  state.selectedList.filter((track) => !!state.favouriteIds[track.id]).length === 0
+                    ? '#555560'
+                    : '#FF4D6A'
                 }
               />
             }
-            accessibilityLabel="Remove from favourites"
+            accessibilityLabel={t('row.removeFavourite')}
           >
-            Unlike
+            {t('trackList.unlike')}
           </Button>
         </View>
       )}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, FlatList, Pressable } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -20,15 +21,16 @@ import { artworkUrl } from '../data/config';
 import { useAsync } from '../data/hooks';
 import { usePagedList } from '../hooks/usePagedList';
 import type { Track } from '../data/types';
-import { songCount } from '../lib/format';
+import { roughDuration, songCount } from '../lib/format';
 import { playShuffled } from '../lib/playShuffled';
 import { requireAccount } from '../data/accountGate';
 import { useCollectionMenuStore, queueCollection } from '../store/collectionMenu';
 import Icon from '../components/ui/Icon';
-import { listMs, roughDuration } from '../../../shared/player/queueTime';
+import { listMs } from '../../../shared/player/queueTime';
 
 export const AlbumScreen = () => {
   const navigation = useNavigation<any>();
+  const { t } = useTranslation(['library', 'common']);
   const { id } = useRoute<any>().params as { id: string };
   const playTrack = usePlayerStore((state) => state.playTrack);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
@@ -45,7 +47,7 @@ export const AlbumScreen = () => {
 
   const { isSaved: favourite, toggle: toggleFavourite } = useSavedAlbum(
     id,
-    'Create a free account to save albums you love.',
+    t('account.saveAlbums'),
     info ? albumMeta(info) : undefined,
   );
 
@@ -53,7 +55,7 @@ export const AlbumScreen = () => {
   const totalDurationMs = listMs(tracks);
 
   const metaParts = [
-    'Album',
+    t('album.fallback'),
     info?.year,
     info?.trackCount || tracks.length ? songCount(info?.trackCount || tracks.length) : null,
     totalDurationMs > 0 ? roughDuration(totalDurationMs) : null,
@@ -66,18 +68,18 @@ export const AlbumScreen = () => {
     playTrack(tracks[0], tracks, from);
   };
 
-  const isCurrentAlbumPlaying = isPlaying && currentTrack && tracks.some((t) => t.id === currentTrack.id);
+  const isCurrentAlbumPlaying = isPlaying && currentTrack && tracks.some((x) => x.id === currentTrack.id);
 
   return (
     <Screen scrollable={false}>
       <Ambient uri={artworkUrl(info, 64)} />
       <Header
-        title={<Text className="text-ll font-medium text-t2">Album</Text>}
+        title={<Text className="text-ll font-medium text-t2">{t('album.fallback')}</Text>}
         left={
           <IconButton
             icon={<Icon name="back" size={20} color="#FFFFFF" />}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common:actions.goBack')}
           />
         }
       />
@@ -110,7 +112,7 @@ export const AlbumScreen = () => {
             {/* Badges row */}
             <View className="flex-row items-center gap-2 mb-4">
               <Badge
-                label={info?.source === 'local' ? 'On this device' : 'Needs internet'}
+                label={info?.source === 'local' ? t('album.onThisDevice') : t('album.needsInternet')}
                 variant={info?.source === 'local' ? 'local' : 'cloud'}
                 icon={
                   <Icon
@@ -120,7 +122,7 @@ export const AlbumScreen = () => {
                   />
                 }
               />
-              {info?.downloaded && <Badge label="Downloaded" variant="download" />}
+              {info?.downloaded && <Badge label={t('downloads.downloaded')} variant="download" />}
             </View>
 
             {/* Actions Bar */}
@@ -136,7 +138,7 @@ export const AlbumScreen = () => {
                   }
                   size={44}
                   onPress={toggleFavourite}
-                  accessibilityLabel="Favourite album"
+                  accessibilityLabel={t('album.favourite')}
                 />
                 <IconButton
                   icon={<Icon name="playlist" size={20} color="#9A9AA8" />}
@@ -146,7 +148,7 @@ export const AlbumScreen = () => {
                       await queueCollection({ kind: 'album', item: info }, tracks, tracksQuery.hasMore);
                     }
                   }}
-                  accessibilityLabel="Add to queue"
+                  accessibilityLabel={t('menu.addToQueue')}
                 />
                 <IconButton
                   icon={<Icon name="plus" size={20} color="#9A9AA8" />}
@@ -154,7 +156,7 @@ export const AlbumScreen = () => {
                   disabled={!tracks.length}
                   onPress={() => {
                     if (info && tracks.length > 0) {
-                      requireAccount('Create a free account to make playlists.', () => {
+                      requireAccount(t('account.createPlaylists'), () => {
                         useCollectionMenuStore.getState().open(
                           { kind: 'album', item: info },
                           {
@@ -165,7 +167,7 @@ export const AlbumScreen = () => {
                       });
                     }
                   }}
-                  accessibilityLabel="Add to playlist"
+                  accessibilityLabel={t('common:dialog.addToPlaylist')}
                 />
                 <DownloadAllButton tracks={tracks} />
               </View>
@@ -176,7 +178,7 @@ export const AlbumScreen = () => {
                   size={44}
                   variant="bordered"
                   onPress={() => playShuffled(tracks, from)}
-                  accessibilityLabel="Shuffle"
+                  accessibilityLabel={t('action.shuffle')}
                   disabled={!tracks.length}
                 />
                 <Pressable
@@ -189,7 +191,7 @@ export const AlbumScreen = () => {
                   }}
                   disabled={!tracks.length}
                   accessibilityRole="button"
-                  accessibilityLabel="Play album"
+                  accessibilityLabel={t('album.play')}
                   className="w-14 h-14 rounded-full items-center justify-center bg-acc shadow-glow-acc"
                 >
                   <Icon name={isCurrentAlbumPlaying ? 'pause' : 'play'} size={24} color="#000000" />
@@ -213,7 +215,7 @@ export const AlbumScreen = () => {
             loading={tracksQuery.loading}
             error={tracksQuery.error || album.error}
             onRetry={tracksQuery.refetch}
-            empty="No songs found for this album."
+            empty={t('album.noSongs')}
           />
         }
         ListFooterComponent={

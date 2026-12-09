@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Artwork from '../music/Artwork';
 import Icon from './Icon';
+import { useTranslation } from 'react-i18next';
 
 interface TileProps {
   title: string;
@@ -17,6 +18,7 @@ interface TileProps {
 }
 
 export const Tile = ({ title, subtitle, artVariant = 'a1', to, thumbnail, onPlay, playing }: TileProps) => {
+  const { t } = useTranslation('common');
   const body = (
     <>
       <Artwork src={thumbnail} variant={artVariant} size={44} radius="xs" alt={title} />
@@ -41,8 +43,8 @@ export const Tile = ({ title, subtitle, artVariant = 'a1', to, thumbnail, onPlay
       {onPlay && (
         <button
           className="playbtn w-8 h-8 bg-acc absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center transition-transform hover:scale-105 shadow-md"
-          aria-label={`${playing ? 'Pause' : 'Play'} ${title}`}
-          data-tip={playing ? 'Pause' : 'Play'}
+          aria-label={playing ? t('card.pause', { title }) : t('card.play', { title })}
+          data-tip={playing ? t('actions.pause') : t('actions.play')}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();

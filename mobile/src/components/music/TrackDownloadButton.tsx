@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import Svg, { Circle } from 'react-native-svg';
 import { IconButton } from '../ui/IconButton';
 import Icon from '../ui/Icon';
@@ -18,6 +19,7 @@ const GOLD = '#FFC24D';
 export const TrackDownloadButton = ({ track }: { track: Track }) => {
   const item = useDownloadsStore((s) => s.items[track.id]);
   const online = useModeStore((s) => s.mode) === 'online';
+  const { t } = useTranslation('library');
   if (track.source !== 'server') return null;
 
   if (item?.status === 'done') {
@@ -26,7 +28,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
         icon={<Icon name="check" size={22} color={GOLD} />}
         size={44}
         onPress={() => confirmRemoveDownloads([item])}
-        accessibilityLabel="Downloaded, delete download"
+        accessibilityLabel={t('download.downloadedDelete')}
       />
     );
   }
@@ -65,7 +67,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
         }
         size={44}
         onPress={() => useDownloadsStore.getState().pause(track.id)}
-        accessibilityLabel={`Downloading ${Math.round(ratio * 100)}%, pause`}
+        accessibilityLabel={t('download.progressPause', { pct: Math.round(ratio * 100) })}
       />
     );
   }
@@ -76,7 +78,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
         icon={<Icon name="download" size={22} color={GOLD} />}
         size={44}
         onPress={() => useDownloadsStore.getState().resume(track.id)}
-        accessibilityLabel={item.status === 'failed' ? 'Download failed, retry' : 'Resume download'}
+        accessibilityLabel={item.status === 'failed' ? t('download.retry') : t('download.resume')}
       />
     );
   }
@@ -89,7 +91,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
       onPress={() => {
         useDownloadsStore.getState().enqueue([track]);
       }}
-      accessibilityLabel="Download"
+      accessibilityLabel={t('action.download')}
     />
   );
 };

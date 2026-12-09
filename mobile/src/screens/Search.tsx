@@ -17,7 +17,7 @@ import { LoadMore } from '../components/ui/LoadMore';
 import { useModeStore } from '../store/mode';
 import { usePlayerStore } from '../store/player';
 import { useLibraryStore } from '../store/library';
-import { DOWNLOADS_FOLDER, musicFolders, useLocalMusicStore, usePhoneTracks } from '../store/localMusic';
+import { folderLabel, musicFolders, useLocalMusicStore, usePhoneTracks } from '../store/localMusic';
 import { useOfflinePlaylistsStore } from '../store/offlinePlaylists';
 import { useRecentSearchesStore } from '../store/recentSearches';
 import { SEARCH_MAX_LENGTH } from '../../../shared/search/recentSearches';
@@ -38,6 +38,8 @@ import {
 } from '../lib/localSearch';
 import { AiSearchPicks } from '../components/ai/AiSearchPicks';
 import { parseYouTubeLink } from '../../../shared/catalog/ids';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 
 const ONLINE_FILTERS = ['all', 'songs', 'albums', 'artists', 'playlists', 'genres'] as const;
 const OFFLINE_FILTERS = ['all', 'songs', 'albums', 'artists', 'playlists', 'folders'] as const;
@@ -76,7 +78,11 @@ type ArtistHit = Extract<SearchItem, { kind: 'artist' }>;
  * a plain playlist carrying a name; read whichever is there.
  */
 const playlistTitle = (item: { title?: string; name?: string }): string =>
-  'name' in item && item.name ? item.name : 'title' in item && item.title ? item.title : 'Playlist';
+  'name' in item && item.name
+    ? item.name
+    : 'title' in item && item.title
+      ? item.title
+      : i18n.t('library:playlist.fallback');
 const playlistOwner = (item: SearchItem): string =>
   'artist' in item && typeof item.artist === 'string' ? item.artist : '';
 const playlistSubtitle = (pl: Playlist | Album | SearchItem): string => {
@@ -85,11 +91,11 @@ const playlistSubtitle = (pl: Playlist | Album | SearchItem): string => {
     ('artist' in pl && typeof pl.artist === 'string' && pl.artist) ||
     null;
   const count =
-    'trackCount' in pl && pl.trackCount != null ? `${pl.trackCount} ${pl.trackCount === 1 ? 'song' : 'songs'}` : null;
-  if (owner && count) return `${owner} · ${count}`;
+    'trackCount' in pl && pl.trackCount != null ? i18n.t('common:count.songs', { count: pl.trackCount }) : null;
+  if (owner && count) return i18n.t('search:sub.ownerSongs', { owner, songs: count });
   if (count) return count;
-  if (owner) return `Playlist · ${owner}`;
-  return 'Playlist';
+  if (owner) return i18n.t('search:sub.playlistBy', { owner });
+  return i18n.t('search:sub.playlist');
 };
 
 /** The first of the candidates that is there; the album list wins over a raw first result. */
@@ -105,8 +111,8 @@ const chunk = <T,>(list: T[], size: number): T[][] => {
 const useDebounced = <T,>(value: T, ms: number): T => {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), ms);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(timer);
   }, [value, ms]);
   return debounced;
 };
@@ -158,39 +164,43 @@ const RecentSearches = ({
   onPick: (query: string) => void;
   onRemove: (query: string) => void;
   onClear: () => void;
-}) => (
-  <View className="gap-0.5">
-    <View className="flex-row items-baseline justify-between mb-1">
-      <Text className="text-h2 font-semibold text-t1">Recent searches</Text>
-      <Pressable onPress={onClear} accessibilityRole="button" accessibilityLabel="Clear recent searches">
-        <Text className="text-t2 text-ll">Clear</Text>
-      </Pressable>
-    </View>
-    {searches.map((entry) => (
-      <View key={entry} className="flex-row items-center gap-1">
-        <Pressable
-          onPress={() => onPick(entry)}
-          className="flex-1 flex-row items-center gap-3 h-11 rounded-md active:bg-s2"
-          accessibilityRole="button"
-          accessibilityLabel={`Search for ${entry}`}
-        >
-          <Icon name="history" size={16} color="#7E7E8C" />
-          <Text className="flex-1 text-bm text-t2" numberOfLines={1}>
-            {entry}
-          </Text>
+}) => {
+  const { t } = useTranslation(['search', 'common']);
+  return (
+    <View className="gap-0.5">
+      <View className="flex-row items-baseline justify-between mb-1">
+        <Text className="text-h2 font-semibold text-t1">{t('recentSearches')}</Text>
+        <Pressable onPress={onClear} accessibilityRole="button" accessibilityLabel={t('clearRecent')}>
+          <Text className="text-t2 text-ll">{t('common:actions.clear')}</Text>
         </Pressable>
-        <IconButton
-          icon={<Icon name="close" size={14} color="#9A9AA8" />}
-          size={32}
-          onPress={() => onRemove(entry)}
-          accessibilityLabel={`Remove ${entry}`}
-        />
       </View>
-    ))}
-  </View>
-);
+      {searches.map((entry) => (
+        <View key={entry} className="flex-row items-center gap-1">
+          <Pressable
+            onPress={() => onPick(entry)}
+            className="flex-1 flex-row items-center gap-3 h-11 rounded-md active:bg-s2"
+            accessibilityRole="button"
+            accessibilityLabel={t('searchForEntry', { entry })}
+          >
+            <Icon name="history" size={16} color="#7E7E8C" />
+            <Text className="flex-1 text-bm text-t2" numberOfLines={1}>
+              {entry}
+            </Text>
+          </Pressable>
+          <IconButton
+            icon={<Icon name="close" size={14} color="#9A9AA8" />}
+            size={32}
+            onPress={() => onRemove(entry)}
+            accessibilityLabel={t('removeEntry', { entry })}
+          />
+        </View>
+      ))}
+    </View>
+  );
+};
 
 export const SearchScreen = () => {
+  const { t } = useTranslation(['search', 'common', 'library']);
   const navigation = useNavigation<any>();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -242,7 +252,7 @@ export const SearchScreen = () => {
         next.delete(track.id);
         return next;
       });
-      Alert.alert("Couldn't add the song", e?.message || 'Check your connection and try again.');
+      Alert.alert(t('couldNotAddSong'), e?.message || t('library:trackList.checkConnection'));
     }
   };
 
@@ -263,7 +273,11 @@ export const SearchScreen = () => {
         size={32}
         onPress={() => addTrack(track)}
         disabled={isAdded}
-        accessibilityLabel={isAdded ? `${track.title} added` : `Add ${track.title} to playlist`}
+        accessibilityLabel={
+          isAdded
+            ? t('library:row.added', { title: track.title })
+            : t('library:row.addToPlaylist', { title: track.title })
+        }
       />
     );
   };
@@ -363,7 +377,7 @@ export const SearchScreen = () => {
     if (online || !q.trim()) return [];
     const query = foldForSearch(q);
     return allFolders.filter((f) => {
-      const displayName = f.path === DOWNLOADS_FOLDER ? 'Sonare downloads' : f.name;
+      const displayName = folderLabel(f);
       if (foldForSearch(displayName).includes(query) || foldForSearch(f.path).includes(query)) return true;
       return phoneSongs.some(
         (s) =>
@@ -371,7 +385,8 @@ export const SearchScreen = () => {
           matchesLocalQuery({ title: s.title, artist: s.artist ?? '', album: s.album }, q),
       );
     });
-  }, [online, allFolders, phoneSongs, q]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the folder labels follow the language
+  }, [online, allFolders, phoneSongs, q, t]);
 
   const playLocal = (track: Track, queue: Track[]) => playTrack(track, queue, { kind: 'Search', name: q });
 
@@ -380,32 +395,32 @@ export const SearchScreen = () => {
       {/* Search Header */}
       <Header
         titleAlign="start"
-        title={online ? 'Search' : 'Search device'}
+        title={online ? t('pageTitle') : t('deviceTitle')}
         left={
           <IconButton
             icon={<Icon name="back" size={20} color="#FFFFFF" />}
             size={40}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Back"
+            accessibilityLabel={t('common:actions.back')}
           />
         }
         right={
           online ? (
             <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-accbg">
               <View className="w-1.5 h-1.5 rounded-full bg-acc" />
-              <Text className="text-ls font-semibold text-acc">ONLINE</Text>
+              <Text className="text-ls font-semibold text-acc">{t('common:connection.online')}</Text>
             </View>
           ) : modeOnline ? (
             // Online mode with no connection: the same words as Settings and the web build. It
             // read OFFLINE here (`online` already includes the connection), beside an "Online" toggle.
             <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-goldbg">
               <View className="w-1.5 h-1.5 rounded-full bg-gold" />
-              <Text className="text-ls font-semibold text-gold">NO INTERNET</Text>
+              <Text className="text-ls font-semibold text-gold">{t('common:connection.noInternet')}</Text>
             </View>
           ) : (
             <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-goldbg">
               <View className="w-1.5 h-1.5 rounded-full bg-gold" />
-              <Text className="text-ls font-semibold text-gold">OFFLINE</Text>
+              <Text className="text-ls font-semibold text-gold">{t('common:connection.chipOffline')}</Text>
             </View>
           )
         }
@@ -416,7 +431,7 @@ export const SearchScreen = () => {
         <View className="px-5">
           <Field
             icon={<Icon name="search" size={18} color="#7E7E8C" />}
-            placeholder={online ? 'Search all music' : 'Search music on this device'}
+            placeholder={online ? t('placeholderOnline') : t('placeholderDevice')}
             value={query}
             maxLength={SEARCH_MAX_LENGTH}
             onChangeText={(v) => {
@@ -430,7 +445,7 @@ export const SearchScreen = () => {
             onBlur={() => setSuggesting(false)}
             autoCorrect={false}
             returnKeyType="search"
-            accessibilityLabel={online ? 'Search all music' : 'Search music on this device'}
+            accessibilityLabel={online ? t('placeholderOnline') : t('placeholderDevice')}
             clearButton={query.length > 0}
             onClear={() => setQuery('')}
           />
@@ -447,7 +462,7 @@ export const SearchScreen = () => {
               {(online ? ONLINE_FILTERS : OFFLINE_FILTERS).map((f) => (
                 <Chip
                   key={f}
-                  label={f.charAt(0).toUpperCase() + f.slice(1)}
+                  label={t(`chips.${f}`)}
                   onPress={() => setFilter(f)}
                   active={filter === f}
                   variant={online ? 'default' : 'gold'}
@@ -462,7 +477,7 @@ export const SearchScreen = () => {
             className="flex-1"
             contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 140 }}
             keyboardShouldPersistTaps="handled"
-            accessibilityLabel="Search suggestions"
+            accessibilityLabel={t('field.suggestions')}
           >
             {suggestions.map((s) => (
               <Pressable
@@ -501,16 +516,14 @@ export const SearchScreen = () => {
               <View className="bg-s1 border border-ln rounded-md p-3.5 flex-row items-center gap-3">
                 <View className="flex-1 gap-0.5 min-w-0">
                   <Text className="text-acc text-ll" numberOfLines={1}>
-                    Adding to {addToName ?? 'playlist'}
+                    {addToName ? t('addingTo', { name: addToName }) : t('addingToPlaylist')}
                   </Text>
                   <Text className="text-t3 text-bs">
-                    {added.size > 0
-                      ? `${added.size} added — search for more`
-                      : 'Search for songs and press + to add them'}
+                    {added.size > 0 ? t('addedMore', { count: added.size }) : t('searchForMore')}
                   </Text>
                 </View>
                 <Button variant="accent" size="sm" onPress={doneAdding}>
-                  Done
+                  {t('done')}
                 </Button>
               </View>
             )}
@@ -523,9 +536,7 @@ export const SearchScreen = () => {
               <View className="flex-row items-center gap-2">
                 <Icon name="cloud" size={14} color="#7E7E8C" />
                 <Text className="text-t3 text-bs">
-                  {results.loading && items.length === 0
-                    ? 'Searching…'
-                    : `${items.length} ${items.length === 1 ? 'result' : 'results'}`}
+                  {results.loading && items.length === 0 ? t('searching') : t('resultCount', { count: items.length })}
                 </Text>
               </View>
             )}
@@ -537,9 +548,9 @@ export const SearchScreen = () => {
 
             {parsedLink ? (
               linkResult.loading ? (
-                <StateView loading empty="Opening link..." />
+                <StateView loading empty={t('openingLink')} />
               ) : linkResult.error || !linkResult.data ? (
-                <StateView error={new Error("Couldn't open this link")} onRetry={linkResult.refetch} />
+                <StateView error={new Error(t('couldntOpenLink'))} onRetry={linkResult.refetch} />
               ) : linkResult.data.kind === 'song' ? (
                 (() => {
                   const track = linkResult.data.track;
@@ -572,7 +583,7 @@ export const SearchScreen = () => {
                         uri={pl.thumbnail || artworkUrl(pl, 64)}
                         title={title}
                         subtitle={subtitle}
-                        accessibilityLabel={`Playlist ${title}`}
+                        accessibilityLabel={t('playlistAria', { title })}
                         onPress={() => {
                           navigation.navigate('Playlist', { id: parsedLink.id });
                         }}
@@ -581,7 +592,7 @@ export const SearchScreen = () => {
                             icon={<Icon name="more" size={16} color="#7E7E8C" />}
                             size={32}
                             onPress={() => useCollectionMenuStore.getState().open({ kind: 'playlist', item: pl })}
-                            accessibilityLabel={`More options for ${title}`}
+                            accessibilityLabel={t('moreOptions', { title })}
                           />
                         }
                       />
@@ -591,7 +602,7 @@ export const SearchScreen = () => {
               )
             ) : showGenres ? (
               <View className="gap-3">
-                <Text className="text-h2 font-semibold text-t1">Browse categories</Text>
+                <Text className="text-h2 font-semibold text-t1">{t('browseCategories')}</Text>
                 {chunk(genres.data ?? DEFAULT_GENRES, 2).map((row, r) => (
                   <View key={r} className="flex-row gap-2.5">
                     {row.map((g, i) => (
@@ -602,24 +613,24 @@ export const SearchScreen = () => {
                 ))}
               </View>
             ) : !q ? (
-              <StateView empty="Search for songs, albums, artists and playlists." />
+              <StateView empty={t('emptyOnline')} />
             ) : results.loading && items.length === 0 ? (
-              <StateView loading empty="Searching..." />
+              <StateView loading empty={t('searching')} />
             ) : items.length === 0 ? (
-              <StateView error={results.error} onRetry={results.refetch} empty={`No results for "${q}"`} />
+              <StateView error={results.error} onRetry={results.refetch} empty={t('noResultsFor', { query: q })} />
             ) : (
               <>
                 {/* Top result card */}
                 {topResult && (
                   <View className="gap-2.5">
-                    <Text className="text-ov font-semibold text-t3 uppercase">Top result</Text>
+                    <Text className="text-ov font-semibold text-t3 uppercase">{t('topResult')}</Text>
                     <Pressable
                       onPress={() => {
                         remember();
                         if (topResult.kind === 'album') navigation.navigate('Album', { id: topResult.id });
                         else if (topResult.kind === 'artist') navigation.navigate('Artist', { id: topResult.id });
                         else if (topResult.kind === 'track')
-                          playTrack(topResult, tracks, { kind: 'Search', name: `“${q}”` });
+                          playTrack(topResult, tracks, { kind: 'Search', name: t('queueName', { query: q }) });
                         else if (topResult.kind === 'playlist') navigation.navigate('Playlist', { id: topResult.id });
                       }}
                       className="bg-s1 border border-ln rounded-lg p-3 flex-row items-center gap-3.5"
@@ -637,19 +648,24 @@ export const SearchScreen = () => {
                         </Text>
                         <Text className="text-t2 text-bs truncate" numberOfLines={1}>
                           {topResult.kind === 'album'
-                            ? `Album · ${topResult.artist}${topResult.year ? ` · ${topResult.year}` : ''}`
+                            ? topResult.year
+                              ? t('sub.albumByYear', { artist: topResult.artist, year: topResult.year })
+                              : t('sub.albumBy', { artist: topResult.artist })
                             : topResult.kind === 'artist'
-                              ? 'Artist'
+                              ? t('sub.artist')
                               : topResult.kind === 'track'
-                                ? `${topResult.artist} · ${topResult.album || 'Single'}`
-                                : 'Playlist'}
+                                ? t('sub.trackAlbum', {
+                                    artist: topResult.artist,
+                                    album: topResult.album || t('sub.single'),
+                                  })
+                                : t('sub.playlist')}
                         </Text>
                         <View className="flex-row items-center gap-1.5 mt-0.5">
                           <Badge
                             label={
                               'source' in topResult && topResult.source === 'local'
-                                ? 'On this device'
-                                : 'Needs internet'
+                                ? t('onThisDevice')
+                                : t('needsInternet')
                             }
                             variant={'source' in topResult && topResult.source === 'local' ? 'local' : 'cloud'}
                             icon={
@@ -661,7 +677,7 @@ export const SearchScreen = () => {
                             }
                           />
                           {'trackCount' in topResult && topResult.trackCount ? (
-                            <Badge label={`${topResult.trackCount} tracks`} variant="neutral" />
+                            <Badge label={t('trackCount', { count: topResult.trackCount })} variant="neutral" />
                           ) : null}
                         </View>
                       </View>
@@ -682,7 +698,7 @@ export const SearchScreen = () => {
                                   : { kind: 'playlist', item: topResult },
                               )
                           }
-                          accessibilityLabel={`More options for ${playlistTitle(topResult)}`}
+                          accessibilityLabel={t('moreOptions', { title: playlistTitle(topResult) })}
                         />
                       )}
                     </Pressable>
@@ -693,9 +709,9 @@ export const SearchScreen = () => {
                 {tracks.length > 0 && (
                   <View className="gap-2.5">
                     <View className="flex-row items-baseline justify-between">
-                      <Text className="text-h2 font-semibold text-t1">Songs</Text>
+                      <Text className="text-h2 font-semibold text-t1">{t('chips.songs')}</Text>
                       <Pressable onPress={() => setFilter('songs')} className="flex-row items-center gap-0.5">
-                        <Text className="text-t2 text-ll">All</Text>
+                        <Text className="text-t2 text-ll">{t('chips.all')}</Text>
                         <Icon name="chevron-right" size={14} color="#9A9AA8" />
                       </Pressable>
                     </View>
@@ -708,7 +724,7 @@ export const SearchScreen = () => {
                           isActive={currentTrack?.id === item.id}
                           onPress={() => {
                             remember();
-                            playTrack(item, tracks, { kind: 'Search', name: `“${q}”` });
+                            playTrack(item, tracks, { kind: 'Search', name: t('queueName', { query: q }) });
                           }}
                           trailing={addMode ? addButton(item) : undefined}
                         />
@@ -720,7 +736,7 @@ export const SearchScreen = () => {
                 {/* Artists section */}
                 {artists.length > 0 && (
                   <View className="gap-2.5">
-                    <Text className="text-h2 font-semibold text-t1">Artists</Text>
+                    <Text className="text-h2 font-semibold text-t1">{t('chips.artists')}</Text>
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
@@ -743,7 +759,7 @@ export const SearchScreen = () => {
                             {item.name}
                           </Text>
                           <Text className="text-bs text-t3 text-center">
-                            {item.albumCount} {item.albumCount === 1 ? 'album' : 'albums'}
+                            {t('common:count.albums', { count: item.albumCount })}
                           </Text>
                         </Pressable>
                       ))}
@@ -754,15 +770,15 @@ export const SearchScreen = () => {
                 {/* Albums section */}
                 {albumItems.length > 0 && (
                   <View className="gap-1">
-                    <Text className="text-h2 font-semibold text-t1">Albums</Text>
+                    <Text className="text-h2 font-semibold text-t1">{t('chips.albums')}</Text>
                     <View className="-mx-2.5 gap-0.5">
                       {albumItems.map((item) => (
                         <ResultRow
                           key={item.id}
                           uri={artworkUrl(item, 64)}
                           title={item.title}
-                          subtitle={`Album · ${item.artist}`}
-                          accessibilityLabel={`Album ${item.title} by ${item.artist}`}
+                          subtitle={t('sub.albumBy', { artist: item.artist })}
+                          accessibilityLabel={t('albumAria', { title: item.title, artist: item.artist })}
                           onPress={() => {
                             remember();
                             navigation.navigate('Album', { id: item.id });
@@ -772,7 +788,7 @@ export const SearchScreen = () => {
                               icon={<Icon name="more" size={16} color="#7E7E8C" />}
                               size={32}
                               onPress={() => useCollectionMenuStore.getState().open({ kind: 'album', item })}
-                              accessibilityLabel={`More options for ${item.title}`}
+                              accessibilityLabel={t('moreOptions', { title: item.title })}
                             />
                           }
                         />
@@ -784,7 +800,7 @@ export const SearchScreen = () => {
                 {/* Playlists section */}
                 {playlistItems.length > 0 && (
                   <View className="gap-1">
-                    <Text className="text-h2 font-semibold text-t1">Playlists</Text>
+                    <Text className="text-h2 font-semibold text-t1">{t('chips.playlists')}</Text>
                     <View className="-mx-2.5 gap-0.5">
                       {playlistItems.map((item) => {
                         const owner = playlistOwner(item);
@@ -794,8 +810,8 @@ export const SearchScreen = () => {
                             key={item.id}
                             uri={artworkUrl(item, 64)}
                             title={title}
-                            subtitle={owner ? `Playlist · ${owner}` : 'Playlist'}
-                            accessibilityLabel={`Playlist ${title}`}
+                            subtitle={owner ? t('sub.playlistBy', { owner }) : t('sub.playlist')}
+                            accessibilityLabel={t('playlistAria', { title })}
                             onPress={() => {
                               remember();
                               navigation.navigate('Playlist', { id: item.id });
@@ -811,7 +827,7 @@ export const SearchScreen = () => {
                                     .getState()
                                     .open({ kind: 'playlist', item: asPlaylistHit(item) })
                                 }
-                                accessibilityLabel={`More options for ${title}`}
+                                accessibilityLabel={t('moreOptions', { title })}
                               />
                             }
                           />
@@ -839,7 +855,7 @@ export const SearchScreen = () => {
             }}
             keyboardShouldPersistTaps="handled"
           >
-            <StateView error={new Error("Couldn't open this link")} />
+            <StateView error={new Error(t('couldntOpenLink'))} />
           </ScrollView>
         ) : (
           /* OFFLINE SEARCH RESULTS (M04) */
@@ -856,9 +872,7 @@ export const SearchScreen = () => {
             <View className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-[rgba(255,194,77,0.22)] rounded-md">
               <Icon name="smartphone" size={16} color="#FFC24D" />
               <Text className="text-t2 text-bs flex-1">
-                {modeOnline
-                  ? 'No network. Showing the songs on this phone.'
-                  : "Local results only. Online search is off while you're in Offline Mode."}
+                {modeOnline ? t('offlineNoNetwork') : t('offlineLocalOnly')}
               </Text>
             </View>
 
@@ -866,11 +880,11 @@ export const SearchScreen = () => {
               recent.length > 0 ? (
                 <RecentSearches searches={recent} onPick={runSearch} onRemove={removeRecent} onClear={clearRecent} />
               ) : (
-                <StateView empty="Search for songs, albums, artists on this device." />
+                <StateView empty={t('emptyDevice')} />
               )
             ) : filter === 'playlists' ? (
               localPlaylists.length === 0 ? (
-                <StateView empty={`Nothing on this phone matches "${q}"`} />
+                <StateView empty={t('nothingOnPhone', { query: q })} />
               ) : (
                 <View className="-mx-2.5 gap-0.5">
                   {localPlaylists.map((pl) => (
@@ -879,7 +893,7 @@ export const SearchScreen = () => {
                       uri={artworkUrl(pl, 64)}
                       title={pl.name}
                       subtitle={playlistSubtitle(pl)}
-                      accessibilityLabel={`Playlist ${pl.name}`}
+                      accessibilityLabel={t('playlistAria', { title: pl.name })}
                       onPress={() => navigation.navigate('Playlist', { id: pl.id })}
                     />
                   ))}
@@ -887,17 +901,17 @@ export const SearchScreen = () => {
               )
             ) : filter === 'folders' ? (
               matchingFolders.length === 0 ? (
-                <StateView empty={`Nothing on this phone matches "${q}"`} />
+                <StateView empty={t('nothingOnPhone', { query: q })} />
               ) : (
                 <View className="-mx-2.5 gap-0.5">
                   {matchingFolders.map((folder) => {
-                    const folderName = folder.path === DOWNLOADS_FOLDER ? 'Sonare downloads' : folder.name;
+                    const folderName = folderLabel(folder);
                     return (
                       <ResultRow
                         key={folder.path}
                         title={folderName}
-                        subtitle={`${folder.songCount} ${folder.songCount === 1 ? 'song' : 'songs'}`}
-                        accessibilityLabel={`Folder ${folderName}`}
+                        subtitle={t('common:count.songs', { count: folder.songCount })}
+                        accessibilityLabel={t('folderAria', { name: folderName })}
                         onPress={() =>
                           navigation.navigate('TrackList', {
                             kind: 'folder',
@@ -911,7 +925,7 @@ export const SearchScreen = () => {
                 </View>
               )
             ) : localMatches.length === 0 ? (
-              <StateView empty={`Nothing on this phone matches "${q}"`} />
+              <StateView empty={t('nothingOnPhone', { query: q })} />
             ) : filter === 'albums' ? (
               <View className="-mx-2.5 gap-0.5">
                 {localAlbumGroups.map((group) => (
@@ -919,8 +933,8 @@ export const SearchScreen = () => {
                     key={group.id}
                     uri={artworkUrl(group.tracks[0], 64)}
                     title={group.title}
-                    subtitle={`Album · ${group.artist}`}
-                    accessibilityLabel={`Play album ${group.title}`}
+                    subtitle={t('sub.albumBy', { artist: group.artist })}
+                    accessibilityLabel={t('playAlbumAria', { title: group.title })}
                     onPress={() => playLocal(group.tracks[0], group.tracks)}
                   />
                 ))}
@@ -932,8 +946,8 @@ export const SearchScreen = () => {
                     key={group.id}
                     uri={artworkUrl(group.tracks[0], 64)}
                     title={group.name}
-                    subtitle={`${group.tracks.length} ${group.tracks.length === 1 ? 'song' : 'songs'}`}
-                    accessibilityLabel={`Play ${group.name}`}
+                    subtitle={t('common:count.songs', { count: group.tracks.length })}
+                    accessibilityLabel={t('playTrack', { title: group.name })}
                     round
                     onPress={() => playLocal(group.tracks[0], group.tracks)}
                   />
@@ -956,17 +970,17 @@ export const SearchScreen = () => {
             {/* Separated 'Not on this device' block */}
             {!modeOnline && (
               <View className="gap-2.5 pt-2">
-                <Text className="text-ov font-semibold text-t3 uppercase">Not on this device</Text>
+                <Text className="text-ov font-semibold text-t3 uppercase">{t('notOnThisDevice')}</Text>
                 <View className="bg-s1 border border-ln rounded-lg p-3.5 flex-row items-center gap-3 opacity-75">
                   <View className="w-9 h-9 rounded-sm bg-s3 items-center justify-center flex-none">
                     <Icon name="cloud" size={18} color="#9A9AA8" />
                   </View>
                   <View className="flex-1 gap-0.5">
-                    <Text className="text-tm font-medium text-t2">Online search</Text>
-                    <Text className="text-bs text-t3">Go online to search the full Sonare catalog.</Text>
+                    <Text className="text-tm font-medium text-t2">{t('onlineSearch')}</Text>
+                    <Text className="text-bs text-t3">{t('goOnlineFullCatalog')}</Text>
                   </View>
                   <Button variant="outline" size="sm" onPress={() => setMode('online')}>
-                    Go online
+                    {t('goOnline')}
                   </Button>
                 </View>
               </View>

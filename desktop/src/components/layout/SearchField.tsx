@@ -7,6 +7,7 @@ import { addRecent, setQuery } from '../../store/searchSlice';
 import { useModeStore } from '../../store/modeContext';
 import { useSearchSuggestions } from '../../api/hooks';
 import { cn } from '../../lib/cn';
+import { useTranslation } from 'react-i18next';
 import { SEARCH_MAX_LENGTH } from '../../../../shared/search/recentSearches';
 
 const isTyping = (el: EventTarget | null) => {
@@ -26,6 +27,7 @@ const SearchField = ({
   enableCtrlKShortcut = true,
   className,
 }: SearchFieldProps) => {
+  const { t } = useTranslation(['search', 'common']);
   const searchRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -107,10 +109,10 @@ const SearchField = ({
         onChange={handleSearchChange}
         onKeyDown={handleSearchKey}
         onBlur={() => setSuggesting(false)}
-        placeholder="Search songs, albums, artists"
+        placeholder={t('common:search.placeholder')}
         maxLength={SEARCH_MAX_LENGTH}
         className={cn('w-full h-[38px]', className)}
-        aria-label="Search"
+        aria-label={t('common:actions.search')}
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={open}
@@ -120,8 +122,8 @@ const SearchField = ({
         {query && (
           <button
             className="ib ib-28 flex-none"
-            aria-label="Clear search"
-            data-tip="Clear search"
+            aria-label={t('field.clear')}
+            data-tip={t('field.clear')}
             onClick={() => {
               dispatch(setQuery(''));
               searchRef.current?.focus();
@@ -135,7 +137,7 @@ const SearchField = ({
         <div
           id={listId}
           role="listbox"
-          aria-label="Search suggestions"
+          aria-label={t('field.suggestions')}
           // Keep focus in the field, so the click lands before blur closes the list.
           onMouseDown={(e) => e.preventDefault()}
           className="menu absolute left-0 right-0 top-[calc(100%+6px)] z-[70] max-h-[360px] overflow-auto"

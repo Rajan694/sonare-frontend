@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from '../../lib/cn';
 import { CAPS } from '../../lib/caps';
+import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 
 interface SourceGlyphProps {
@@ -14,9 +15,15 @@ interface SourceGlyphProps {
  * Now Playing spells out "Needs internet" for the one that is playing.
  */
 export const SourceGlyph = ({ source, className }: SourceGlyphProps) => {
+  const { t } = useTranslation('common');
   if (!(CAPS.localLibrary && source === 'local')) return null;
   return (
-    <span className={cn('src src-local', className)} role="img" aria-label="On this device" data-tip="On this device">
+    <span
+      className={cn('src src-local', className)}
+      role="img"
+      aria-label={t('source.onThisDevice')}
+      data-tip={t('source.onThisDevice')}
+    >
       <Icon name="smartphone" size={12} />
     </span>
   );

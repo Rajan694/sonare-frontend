@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
@@ -8,6 +9,7 @@ import { resetPassword } from '../api/auth';
 const ResetPassword = () => {
   const navigate = useNavigate();
   const token = useSearchParams()[0].get('token') ?? '';
+  const { t } = useTranslation('auth');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
@@ -17,7 +19,7 @@ const ResetPassword = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirm) {
-      setError("The passwords don't match");
+      setError(t('resetPassword.passwordsDontMatch'));
       return;
     }
     setBusy(true);
@@ -26,7 +28,7 @@ const ResetPassword = () => {
       await resetPassword(token, password);
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not reset the password');
+      setError(err instanceof Error ? err.message : t('resetPassword.errorCouldNotReset'));
     } finally {
       setBusy(false);
     }
@@ -37,18 +39,18 @@ const ResetPassword = () => {
   return (
     <div className="flex items-center justify-center h-full p-8">
       <form onSubmit={submit} className="surf flex flex-col gap-4 p-8 w-full max-w-[400px]">
-        <h1 className="text-h1 text-t1">Set a new password</h1>
+        <h1 className="text-h1 text-t1">{t('resetPassword.title')}</h1>
         {!token ? (
           <span className="text-body-m text-t2" role="alert">
-            This link is incomplete. Open the link from the email again, or ask for a new one.
+            {t('resetPassword.incompleteLink')}
           </span>
         ) : done ? (
           <>
             <span className="text-body-m text-t2" role="status">
-              Password changed. You've been signed out everywhere; sign in with the new password.
+              {t('resetPassword.doneDescription')}
             </span>
             <Button type="button" variant="acc" onClick={goToSignIn}>
-              Sign in
+              {t('resetPassword.signIn')}
             </Button>
           </>
         ) : (
@@ -56,10 +58,10 @@ const ResetPassword = () => {
             <Field
               icon="settings"
               type="password"
-              placeholder="New password"
+              placeholder={t('resetPassword.newPasswordLabel')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              aria-label="New password"
+              aria-label={t('resetPassword.newPasswordLabel')}
               autoComplete="new-password"
               minLength={8}
               required
@@ -67,10 +69,10 @@ const ResetPassword = () => {
             <Field
               icon="settings"
               type="password"
-              placeholder="Repeat new password"
+              placeholder={t('resetPassword.repeatNewPasswordLabel')}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              aria-label="Repeat new password"
+              aria-label={t('resetPassword.repeatNewPasswordLabel')}
               autoComplete="new-password"
               minLength={8}
               required
@@ -81,7 +83,7 @@ const ResetPassword = () => {
               </span>
             )}
             <Button type="submit" variant="acc" disabled={busy || !password || !confirm}>
-              {busy ? 'Please wait…' : 'Change password'}
+              {busy ? t('resetPassword.changing') : t('resetPassword.changePassword')}
             </Button>
           </>
         )}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Text } from '../components/ui/Text';
@@ -14,6 +15,7 @@ import { useAuthStore } from '../data/auth';
 
 export const TrackListScreen = () => {
   const navigation = useNavigation<any>();
+  const { t } = useTranslation(['library', 'common']);
   const route = useRoute<any>();
   const folder: string | undefined = route.params?.folder;
   const folderTitle: string | undefined = route.params?.title;
@@ -23,10 +25,10 @@ export const TrackListScreen = () => {
   const state = useTrackList({ kind, folder });
   const title =
     kind === 'mostPlayed'
-      ? 'Most played'
+      ? t('common:nav.mostPlayed')
       : kind === 'folder' || folder
-        ? (folderTitle ?? folder ?? 'Folder')
-        : 'Liked Songs';
+        ? (folderTitle ?? folder ?? t('folder.colFolder'))
+        : t('common:nav.likedSongs');
 
   return (
     <Screen scrollable={false} className="bg-bg">
@@ -34,16 +36,21 @@ export const TrackListScreen = () => {
         <Header
           left={
             <Text className="text-h1 font-semibold text-t1" numberOfLines={1}>
-              {`${state.selectedCount} selected`}
+              {t('selection.count', { count: state.selectedCount })}
             </Text>
           }
           right={
             <View className="flex-row items-center gap-2">
-              <Button variant="ghost" size="sm" onPress={state.onSelectAll} accessibilityLabel="Select all">
-                Select all
+              <Button variant="ghost" size="sm" onPress={state.onSelectAll} accessibilityLabel={t('action.selectAll')}>
+                {t('action.selectAll')}
               </Button>
-              <Button variant="ghost" size="sm" onPress={state.onCancelSelection} accessibilityLabel="Cancel selection">
-                Cancel
+              <Button
+                variant="ghost"
+                size="sm"
+                onPress={state.onCancelSelection}
+                accessibilityLabel={t('selection.cancelAria')}
+              >
+                {t('common:actions.cancel')}
               </Button>
             </View>
           }
@@ -56,7 +63,7 @@ export const TrackListScreen = () => {
             <IconButton
               icon={<Icon name="back" size={20} color="#FFFFFF" />}
               onPress={() => navigation.goBack()}
-              accessibilityLabel="Go back"
+              accessibilityLabel={t('common:actions.goBack')}
             />
           }
         />
@@ -65,12 +72,8 @@ export const TrackListScreen = () => {
       {state.online && !userId && kind !== 'folder' && !folder ? (
         <GuestPrompt
           icon={kind === 'mostPlayed' ? 'trending' : 'heart'}
-          title={kind === 'mostPlayed' ? 'Most played lives in your account' : 'Your liked songs live in your account'}
-          body={
-            kind === 'mostPlayed'
-              ? 'Create a free account to track what you play most across your devices.'
-              : 'Create a free account and every song you favourite is saved here, on this phone and your other devices.'
-          }
+          title={kind === 'mostPlayed' ? t('guest.mostPlayedTitle') : t('guest.likedTitle')}
+          body={kind === 'mostPlayed' ? t('guest.mostPlayedBody') : t('guest.libraryBody')}
         />
       ) : (
         <TrackListView state={state} />

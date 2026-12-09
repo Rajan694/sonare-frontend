@@ -1,5 +1,6 @@
 import { isAuthenticated } from './auth';
 import { confirmDialog } from '../store/dialogs';
+import i18n from '../i18n';
 
 /**
  * Guests can browse and listen; anything saved to the server needs an account. This runs
@@ -24,10 +25,10 @@ export const requireAccount = (reason: string, action: () => unknown): void => {
     return;
   }
   void confirmDialog({
-    title: 'Create a free account',
+    title: i18n.t('auth:accountGate.title'),
     description: reason,
-    confirmLabel: 'Create account',
-    cancelLabel: 'Not now',
+    confirmLabel: i18n.t('auth:accountGate.confirmLabel'),
+    cancelLabel: i18n.t('common:actions.notNow'),
   }).then((createAccount) => {
     if (!createAccount) return;
     pending = action;

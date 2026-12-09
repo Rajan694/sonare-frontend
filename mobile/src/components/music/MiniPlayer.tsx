@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, Pressable } from 'react-native';
 import { Text } from '../ui/Text';
 import { useNavigation } from '@react-navigation/native';
@@ -23,6 +24,7 @@ const THRESHOLD = -50;
 
 export const MiniPlayer = () => {
   const navigation = useNavigation<any>();
+  const { t } = useTranslation(['player', 'common', 'library']);
   const mode = useModeStore((state) => state.mode);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
@@ -96,7 +98,7 @@ export const MiniPlayer = () => {
         <Pressable
           onPress={() => navigation.navigate('NowPlaying')}
           accessibilityRole="button"
-          accessibilityLabel="Open now playing"
+          accessibilityLabel={t('bottomPlayer.openNowPlaying')}
           className="flex-row items-center gap-3 flex-1 min-w-0 mr-1"
         >
           <Artwork
@@ -131,11 +133,9 @@ export const MiniPlayer = () => {
             size={32}
             onPress={() => {
               if (!currentTrack) return;
-              requireAccount('Create a free account to save songs you love.', () =>
-                toggleFavourite(currentTrack).catch(() => {}),
-              );
+              requireAccount(t('library:account.saveSongs'), () => toggleFavourite(currentTrack).catch(() => {}));
             }}
-            accessibilityLabel={favourite ? 'Remove from favourites' : 'Add to favourites'}
+            accessibilityLabel={favourite ? t('bottomPlayer.removeFromFavourites') : t('bottomPlayer.addToFavourites')}
           />
           <IconButton
             icon={
@@ -147,13 +147,15 @@ export const MiniPlayer = () => {
             }
             size={40}
             onPress={() => (error ? usePlayerStore.getState().retry() : setIsPlaying(!isPlaying))}
-            accessibilityLabel={error ? 'Retry' : isPlaying ? 'Pause' : 'Play'}
+            accessibilityLabel={
+              error ? t('common:actions.retry') : isPlaying ? t('bottomPlayer.pause') : t('bottomPlayer.play')
+            }
           />
           <IconButton
             icon={<Icon name="skip-forward" size={18} color="#FFFFFF" />}
             size={32}
             onPress={() => playNext()}
-            accessibilityLabel="Next track"
+            accessibilityLabel={t('bottomPlayer.nextTrack')}
           />
         </View>
       </AnimatedViewComponent>

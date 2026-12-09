@@ -24,6 +24,7 @@ import { staggerContainer, transition } from '../lib/motion';
 import { cn } from '../lib/cn';
 import { useVirtualRows } from '../lib/useVirtualRows';
 import { useLayout } from '../lib/layout';
+import { useTranslation } from 'react-i18next';
 import type { Track } from '../types';
 
 // Folders live in Settings > Connection mode (/settings?section=connection), opened from the Songs tab's Folders button.
@@ -34,21 +35,7 @@ const TABS_WITHOUT_DOWNLOADS = ['Songs', 'Albums', 'Artists'] as const;
 export const TABS = CAPS.downloads ? TABS_WITH_DOWNLOADS : TABS_WITHOUT_DOWNLOADS;
 export type Tab = (typeof TABS)[number];
 
-const SOURCE_FILTERS: { value: 'all' | 'local' | 'server'; label: string }[] = [
-  { value: 'all', label: 'All sources' },
-  { value: 'local', label: 'On this device' },
-  { value: 'server', label: 'Needs internet' },
-];
-
 type SortKey = 'addedAt' | 'title' | 'artist' | 'album' | 'durationMs' | 'playCount';
-const SORTS: { key: SortKey; label: string; desc: boolean }[] = [
-  { key: 'addedAt', label: 'Recently added', desc: true },
-  { key: 'title', label: 'Title', desc: false },
-  { key: 'artist', label: 'Artist', desc: false },
-  { key: 'album', label: 'Album', desc: false },
-  { key: 'durationMs', label: 'Duration', desc: false },
-  { key: 'playCount', label: 'Most played', desc: true },
-];
 
 /** Compare two tracks by key. Missing values sort last regardless of direction. */
 export const compareBy =
@@ -128,11 +115,12 @@ export const mergeSongs = (
 };
 
 const Library = () => {
+  const { t } = useTranslation(['library', 'common']);
   const { mode } = useModeStore();
   const { currentTrack, playTrack, playShuffled, enqueue } = usePlayerStore();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const slug = (t: string) => t.toLowerCase().replace(' ', '-');
+  const slug = (tab: string) => tab.toLowerCase().replace(' ', '-');
   const viewParam = params.get('view');
 
   const isFavouritesView = viewParam === 'favourites';
@@ -140,9 +128,21 @@ const Library = () => {
   const isPinnedPage = isFavouritesView || isMostPlayedView;
 
   // ?view=genres or ?view=folders falls back to Songs; ?view=albums/artists/downloads activates matching tab.
-  const matchedTab = viewParam ? TABS.find((t) => slug(t) === viewParam) : undefined;
+  const matchedTab = viewParam ? TABS.find((tab) => slug(tab) === viewParam) : undefined;
   const activeTab: Tab = matchedTab ?? 'Songs';
-  const setActiveTab = (t: Tab) => setParams(t === 'Songs' ? {} : { view: slug(t) }, { replace: true });
+  const setActiveTab = (tab: Tab) => setParams(tab === 'Songs' ? {} : { view: slug(tab) }, { replace: true });
+  const tabLabel = (tab: Tab): string => {
+    switch (tab) {
+      case 'Songs':
+        return t('tab.songs');
+      case 'Albums':
+        return t('tab.albums');
+      case 'Artists':
+        return t('tab.artists');
+      case 'Downloads':
+        return t('tab.downloads');
+    }
+  };
   // The full sidebar links every view (?view=); phones and tablets have no sidebar, so they get tabs.
   // Pinned views (Favourites, Most played) render without the tab row.
   const layout = useLayout();
@@ -169,6 +169,20 @@ const Library = () => {
   const [sourceFilter, setSourceFilter] = useState<'all' | 'local' | 'server'>('all');
   const [downloadedOnly, setDownloadedOnly] = useState(false);
   const [view, setView] = useState<'list' | 'grid'>('list');
+
+  const SOURCE_FILTERS: { value: 'all' | 'local' | 'server'; label: string }[] = [
+    { value: 'all', label: t('library:source.all') },
+    { value: 'local', label: t('library:source.local') },
+    { value: 'server', label: t('library:source.server') },
+  ];
+  const SORTS: { key: SortKey; label: string; desc: boolean }[] = [
+    { key: 'addedAt', label: t('library:sort.recentlyAdded'), desc: true },
+    { key: 'title', label: t('library:sort.title'), desc: false },
+    { key: 'artist', label: t('library:sort.artist'), desc: false },
+    { key: 'album', label: t('library:sort.album'), desc: false },
+    { key: 'durationMs', label: t('library:sort.duration'), desc: false },
+    { key: 'playCount', label: t('library:sort.mostPlayed'), desc: true },
+  ];
   const isOffline = mode === 'offline';
   const { user } = useAuth();
   const isFav = useFavouriteLookup();
@@ -267,7 +281,10 @@ const Library = () => {
   }
 
   const isTrackTab = activeTab === 'Songs' || isFavouritesView || isMostPlayedView;
-  const from = { kind: 'Library', name: isLikedView ? 'Liked Songs' : isMostPlayedView ? 'Most played' : activeTab };
+  const from = {
+    kind: 'Library',
+    name: isLikedView ? t('library.liked') : isMostPlayedView ? t('library.mostPlayed') : tabLabel(activeTab),
+  };
   // Songs rows are ~58px (measured once drawn); the container is remounted (and its scroll reset) by the key below.
   const virtual = useVirtualRows({
     count: tracks.length,
@@ -292,7 +309,7 @@ const Library = () => {
           className,
         )}
         onClick={() => sortBy(key)}
-        aria-label={`Sort by ${SORTS.find((s) => s.key === key)!.label}`}
+        aria-label={t('library:sort.sortBy', { label: SORTS.find((s) => s.key === key)!.label })}
       >
         {label}
         {on && <Icon name={sort!.desc ? 'chevron-down' : 'chevron-up'} size={12} />}
@@ -302,9 +319,11 @@ const Library = () => {
 
   const groupLocal = (key: 'album' | 'artist') => {
     const groups = new Map<string, Track[]>();
-    for (const t of local.tracks) {
-      const name = (key === 'album' ? t.album : t.artist) || (key === 'album' ? 'Unknown album' : 'Unknown artist');
-      groups.set(name, [...(groups.get(name) ?? []), t]);
+    for (const track of local.tracks) {
+      const name =
+        (key === 'album' ? track.album : track.artist) ||
+        (key === 'album' ? t('library:empty.unknownAlbum') : t('library:empty.unknownArtist'));
+      groups.set(name, [...(groups.get(name) ?? []), track]);
     }
     return [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   };
@@ -432,25 +451,23 @@ const Library = () => {
     if (downloadable.length > 0) {
       await downloadsStorage.enqueue(downloadable);
       showToast({
-        title: 'Added to downloads',
+        title: t('library:toast.addedToDownloads'),
         description:
-          downloadable.length === 1
-            ? downloadable[0].title
-            : `${downloadable.length} ${downloadable.length === 1 ? 'song' : 'songs'}`,
+          downloadable.length === 1 ? downloadable[0].title : t('common:count.songs', { count: downloadable.length }),
         icon: 'download',
         variant: 'gold',
       });
     }
     exitSelection();
-  }, [downloadable, exitSelection]);
+  }, [downloadable, exitSelection, t]);
 
   const handleRemoveLiked = useCallback(async () => {
     if (likedSelected.length === 0) return;
     if (likedSelected.length > 1) {
       const ok = await confirmDialog({
-        title: 'Remove from Liked?',
-        description: `Remove ${likedSelected.length} songs from your Liked Songs?`,
-        confirmLabel: 'Remove',
+        title: t('library:action.removeFromLikedTitle'),
+        description: t('library:action.removeFromLikedDesc', { count: likedSelected.length }),
+        confirmLabel: t('library:action.remove'),
         danger: true,
       });
       if (!ok) return;
@@ -461,7 +478,7 @@ const Library = () => {
     } catch {
       // unlikeMany rolls back
     }
-  }, [likedSelected, exitSelection]);
+  }, [likedSelected, exitSelection, t]);
 
   // Subtitle: prefer meta.total from the server, fall back to counted tracks
   const localOnlyCount = local.tracks.filter((t) => !librarySongs.items.some((s) => s.id === t.id)).length;
@@ -472,24 +489,28 @@ const Library = () => {
   // No count yet: the device's songs alone would undercount.
   const songsCounting = (isSongsTab || isFavouritesView) && !isOffline && librarySongs.total === null;
   const countSubtitle = isOffline
-    ? `${tracks.length.toLocaleString()} songs on this device`
+    ? t('library:library.songsOnDevice', { count: tracks.length })
     : songsFailed
-      ? "Couldn't load your library"
+      ? t('library:error.couldNotLoadLibrary')
       : songsCounting && librarySongs.loading
-        ? 'Loading…'
+        ? t('common:status.loading')
         : isLikedView
-          ? `${(librarySongs.total ?? tracks.length).toLocaleString()} liked ${(librarySongs.total ?? tracks.length) === 1 ? 'song' : 'songs'}`
+          ? t('library:library.likedSongs', { count: librarySongs.total ?? tracks.length })
           : isMostPlayedView
-            ? `${tracks.length.toLocaleString()} ${tracks.length === 1 ? 'song' : 'songs'}`
-            : `${songsTotal.toLocaleString()} ${songsTotal === 1 ? 'song' : 'songs'} in your library`;
+            ? t('library:library.songs', { count: tracks.length })
+            : t('library:library.songsInLibrary', { count: songsTotal });
 
   const TAB_SUBTITLES: Partial<Record<Tab, string>> = {
-    Albums: 'Albums in your library',
-    Artists: 'Artists in your library',
-    Downloads: 'Songs downloaded on this device',
+    Albums: t('library:library.albums'),
+    Artists: t('library:library.artists'),
+    Downloads: t('library:library.downloads'),
   };
 
-  const heading = isLikedView ? 'Liked Songs' : isMostPlayedView ? 'Most played' : (activeTab as string);
+  const heading = isLikedView
+    ? t('library:library.liked')
+    : isMostPlayedView
+      ? t('library:library.mostPlayed')
+      : tabLabel(activeTab);
 
   return (
     <div className="@container relative flex flex-col gap-6 overflow-hidden h-full">
@@ -501,7 +522,7 @@ const Library = () => {
             {showBack && (
               <IconButton
                 icon="arrow-left"
-                label="Back"
+                label={t('common:actions.back')}
                 size={40}
                 onClick={handleBack}
                 className="-ml-2 text-t1 flex-none"
@@ -519,7 +540,7 @@ const Library = () => {
             {CAPS.localLibrary && activeTab === 'Songs' && !isPinnedPage && (
               <Link to="/settings?section=connection" className="btn btn-out">
                 <Icon name="folder" size={15} />
-                <span>Folders</span>
+                <span>{t('library:action.musicFolders')}</span>
               </Link>
             )}
             {isTrackTab && (
@@ -535,10 +556,10 @@ const Library = () => {
                     }
                   }}
                 >
-                  {isSelecting ? 'Cancel' : 'Select'}
+                  {isSelecting ? t('common:actions.cancel') : t('library:action.select')}
                 </Button>
                 <Button variant="out" icon="shuffle" onClick={handleShuffle} disabled={tracks.length === 0}>
-                  Shuffle
+                  {t('common:actions.shuffle')}
                 </Button>
                 <Button
                   variant={isOffline ? 'gold' : 'acc'}
@@ -546,7 +567,7 @@ const Library = () => {
                   onClick={handlePlayAll}
                   disabled={tracks.length === 0}
                 >
-                  Play all
+                  {t('library:action.playAll')}
                 </Button>
               </>
             )}
@@ -562,7 +583,7 @@ const Library = () => {
                 onClick={() => setActiveTab(tab)}
                 ref={activeTab === tab ? activeTabRef : undefined}
               >
-                {tab}
+                {tabLabel(tab)}
               </button>
             ))}
           </div>
@@ -576,7 +597,7 @@ const Library = () => {
               <Select
                 size="sm"
                 icon="sort"
-                ariaLabel="Sort order"
+                ariaLabel={t('library:sort.order')}
                 value={sort?.key ?? (isMostPlayedView ? 'playCount' : 'addedAt')}
                 options={SORTS.map((s) => ({ value: s.key, label: s.label }))}
                 onChange={(key) => {
@@ -595,7 +616,7 @@ const Library = () => {
                   aria-pressed={isLikedView}
                 >
                   <Icon name="heart" size={13} />
-                  <span>Liked</span>
+                  <span>{t('library:filter.liked')}</span>
                 </button>
               )}
 
@@ -603,7 +624,7 @@ const Library = () => {
               {(isSongsTab || isLikedView) && (
                 <Select
                   size="sm"
-                  ariaLabel="Filter source"
+                  ariaLabel={t('library:filter.source')}
                   value={sourceFilter}
                   options={SOURCE_FILTERS}
                   onChange={setSourceFilter}
@@ -616,7 +637,7 @@ const Library = () => {
                   onClick={() => setDownloadedOnly((prev) => !prev)}
                 >
                   <Icon name="smartphone" size={13} />
-                  <span>Downloaded only</span>
+                  <span>{t('library:filter.downloadedOnly')}</span>
                 </button>
               )}
             </div>
@@ -624,14 +645,14 @@ const Library = () => {
             <div className="flex items-center gap-0.5">
               <IconButton
                 icon="list"
-                label="List view"
+                label={t('library:view.list')}
                 size={28}
                 active={view === 'list'}
                 onClick={() => setView('list')}
               />
               <IconButton
                 icon="layout-grid"
-                label="Grid view"
+                label={t('library:view.grid')}
                 size={28}
                 active={view === 'grid'}
                 onClick={() => setView('grid')}
@@ -652,7 +673,7 @@ const Library = () => {
                     if (el) el.indeterminate = someLoadedSelected && !allLoadedSelected;
                   }}
                   onChange={handleToggleSelectAll}
-                  aria-label="Select all"
+                  aria-label={t('library:action.selectAll')}
                   className="w-4 h-4 rounded border-ln cursor-pointer accent-acc"
                 />
               </span>
@@ -660,10 +681,10 @@ const Library = () => {
               <span className="text-right">#</span>
             )}
             <span />
-            {headerCell('title', 'TITLE')}
-            <span className="hidden @[720px]:inline">{headerCell('album', 'ALBUM')}</span>
-            <span>SOURCE</span>
-            <span className="hidden @[720px]:inline text-right">PLAYS</span>
+            {headerCell('title', t('library:table.title'))}
+            <span className="hidden @[720px]:inline">{headerCell('album', t('library:table.album'))}</span>
+            <span>{t('library:table.source')}</span>
+            <span className="hidden @[720px]:inline text-right">{t('library:table.plays')}</span>
             <span className="text-right flex items-center justify-end">
               {headerCell('durationMs', <Icon name="clock" size={13} />, 'justify-end')}
             </span>
@@ -694,15 +715,15 @@ const Library = () => {
             ) : guestTab ? (
               <EmptyState
                 icon="heart"
-                title="This lives in your account"
-                description="Create a free account to keep favourites, play history, albums and artists — on every device."
+                title={t('library:account.livesInAccount')}
+                description={t('library:account.livesInAccountDesc')}
                 action={
                   <span className="flex gap-2">
                     <Link to="/signin" state={{ mode: 'signup' }} className="no-underline">
-                      <Button variant="acc">Create account</Button>
+                      <Button variant="acc">{t('library:account.create')}</Button>
                     </Link>
                     <Link to="/signin" state={{ mode: 'signin' }} className="no-underline">
-                      <Button variant="out">Sign in</Button>
+                      <Button variant="out">{t('library:account.signIn')}</Button>
                     </Link>
                   </span>
                 }
@@ -711,8 +732,8 @@ const Library = () => {
               local.tracks.length === 0 ? (
                 <EmptyState
                   icon="folder"
-                  title="Nothing on this device"
-                  description="Add a music folder or download songs while online"
+                  title={t('library:empty.device')}
+                  description={t('library:empty.deviceDesc')}
                 />
               ) : (
                 <div className="flex gap-4 flex-wrap">
@@ -720,7 +741,7 @@ const Library = () => {
                     <Card
                       key={name}
                       title={name}
-                      subtitle={`${group.length} ${group.length === 1 ? 'song' : 'songs'}`}
+                      subtitle={t('library:library.songs', { count: group.length })}
                       artVariant={`a${(i % 12) + 1}` as any}
                       thumbnail={group.find((t) => t.thumbnail)?.thumbnail}
                       onPlay={() => playTrack(group[0], group, from)}
@@ -739,8 +760,8 @@ const Library = () => {
                 ) : (albumsData?.items || []).length === 0 ? (
                   <EmptyState
                     icon="disc"
-                    title="No saved albums"
-                    description="Favourite an album to see it in your library"
+                    title={t('library:empty.albums')}
+                    description={t('library:empty.albumsDesc')}
                   />
                 ) : (
                   albumsData?.items.map((album, i) => (
@@ -766,8 +787,8 @@ const Library = () => {
                 ) : (artistsData?.items || []).length === 0 ? (
                   <EmptyState
                     icon="mic"
-                    title="No artists yet"
-                    description="Follow artists, like songs or add them to a playlist to see their artists here"
+                    title={t('library:empty.artists')}
+                    description={t('library:empty.artistsDesc')}
                   />
                 ) : (
                   artistsData?.items.map((artist, i) => (
@@ -786,10 +807,10 @@ const Library = () => {
                       <span className="text-label-l text-t1 truncate mt-2 w-full">{artist.name}</span>
                       <span className="text-label-s text-t3 truncate">
                         {artist.following
-                          ? 'Following'
+                          ? t('library:artist.following')
                           : artist.songCount
-                            ? `${artist.songCount} ${artist.songCount === 1 ? 'song' : 'songs'} in your library`
-                            : 'Artist'}
+                            ? t('library:library.songsInLibrary', { count: artist.songCount })
+                            : t('library:artist.fallback')}
                       </span>
                     </Link>
                   ))
@@ -798,24 +819,24 @@ const Library = () => {
             ) : songsFailed && tracks.length === 0 ? (
               <EmptyState
                 icon="wifi-off"
-                title="Couldn't load your library"
+                title={t('library:error.couldNotLoadLibrary')}
                 description={loadErrorMessage(librarySongs.error)}
                 action={
                   <Button variant="out" size="sm" icon="sync" onClick={librarySongs.refetch}>
-                    Try again
+                    {t('common:actions.tryAgain')}
                   </Button>
                 }
               />
             ) : tracks.length === 0 && !librarySongs.loading ? (
               <EmptyState
                 icon="music"
-                title="No songs found"
+                title={t('library:empty.songs')}
                 description={
                   activeTab === 'Songs' && !isLikedView
-                    ? 'Songs you like or add to a playlist show up here.'
+                    ? t('library:empty.songsDesc')
                     : isLikedView
-                      ? 'Heart a song to add it to your Liked Songs.'
-                      : 'Add songs or go online to browse catalog'
+                      ? t('library:empty.liked')
+                      : t('library:empty.goOnline')
                 }
               />
             ) : (
@@ -884,7 +905,7 @@ const Library = () => {
             transition={transition.fast}
             className="absolute bottom-[16px] left-1/2 -translate-x-1/2 z-40 bg-s1/95 backdrop-blur-md border border-ln rounded-full shadow-2xl px-[16px] py-[8px] flex items-center gap-[8px] max-w-[calc(100%-32px)] overflow-x-auto"
             role="toolbar"
-            aria-label="Selection actions"
+            aria-label={t('library:action.selectionActions')}
           >
             <span className="text-body-s font-semibold text-t1 whitespace-nowrap pl-[8px] pr-[4px] flex-none">
               {selectedIds.size} selected
@@ -895,22 +916,22 @@ const Library = () => {
               size="sm"
               icon="list"
               onClick={handleEnqueue}
-              aria-label="Add to queue"
-              data-tip="Add to queue"
+              aria-label={t('common:actions.addToQueue')}
+              data-tip={t('common:actions.addToQueue')}
               className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
             >
-              <span className="hidden @[720px]:inline">Add to queue</span>
+              <span className="hidden @[720px]:inline">{t('common:actions.addToQueue')}</span>
             </Button>
             <Button
               variant="out"
               size="sm"
               icon="plus"
               onClick={handleAddToPlaylist}
-              aria-label="Add to playlist…"
-              data-tip="Add to playlist…"
+              aria-label={t('library:action.addToPlaylist')}
+              data-tip={t('library:action.addToPlaylist')}
               className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
             >
-              <span className="hidden @[720px]:inline">Add to playlist…</span>
+              <span className="hidden @[720px]:inline">{t('library:action.addToPlaylist')}</span>
             </Button>
             {CAPS.downloads && !isOffline && (
               <Button
@@ -919,11 +940,11 @@ const Library = () => {
                 icon="download"
                 onClick={handleDownload}
                 disabled={downloadable.length === 0}
-                aria-label="Download"
-                data-tip="Download"
+                aria-label={t('common:actions.download')}
+                data-tip={t('common:actions.download')}
                 className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
               >
-                <span className="hidden @[720px]:inline">Download</span>
+                <span className="hidden @[720px]:inline">{t('common:actions.download')}</span>
               </Button>
             )}
             <Button
@@ -932,22 +953,22 @@ const Library = () => {
               icon="heart"
               onClick={handleRemoveLiked}
               disabled={likedSelected.length === 0}
-              aria-label="Remove from Liked"
-              data-tip="Remove from Liked"
+              aria-label={t('library:action.removeFromLiked')}
+              data-tip={t('library:action.removeFromLiked')}
               className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
             >
-              <span className="hidden @[720px]:inline">Remove from Liked</span>
+              <span className="hidden @[720px]:inline">{t('library:action.removeFromLiked')}</span>
             </Button>
             <Button
               variant="ghost"
               size="sm"
               icon="close"
               onClick={exitSelection}
-              aria-label="Cancel"
-              data-tip="Cancel"
+              aria-label={t('common:actions.cancel')}
+              data-tip={t('common:actions.cancel')}
               className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
             >
-              <span className="hidden @[720px]:inline">Cancel</span>
+              <span className="hidden @[720px]:inline">{t('common:actions.cancel')}</span>
             </Button>
           </motion.div>
         )}

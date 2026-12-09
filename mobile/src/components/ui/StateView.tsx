@@ -3,6 +3,7 @@ import { View, ActivityIndicator } from 'react-native';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { Text } from './Text';
 import { Button } from './Button';
+import { useTranslation } from 'react-i18next';
 
 interface StateViewProps {
   loading?: boolean;
@@ -15,6 +16,7 @@ interface StateViewProps {
 /** The loading / error / empty placeholder shared by every data-backed list. */
 export const StateView = ({ loading, error, onRetry, empty }: StateViewProps) => {
   const net = useNetInfo();
+  const { t } = useTranslation(['common', 'errors']);
   // No network at all is the phone's doing, not the server's: say that, as the Home banner does.
   const noNetwork = net.isConnected === false || net.isInternetReachable === false;
   if (loading) {
@@ -33,15 +35,15 @@ export const StateView = ({ loading, error, onRetry, empty }: StateViewProps) =>
         <Text className="text-t2 text-bm text-center">
           {offline
             ? noNetwork
-              ? "You're offline. This loads again when you reconnect; songs on this phone play in Offline mode."
-              : "Can't reach the Sonare server."
+              ? t('errors:offlineReload')
+              : t('errors:networkSentence')
             : upstreamDown
-              ? "Sonare's music service isn't responding. Try again in a moment."
+              ? t('errors:upstreamUnavailable')
               : error.message}
         </Text>
         {onRetry && (
           <Button variant="outline" size="sm" onPress={onRetry}>
-            Try again
+            {t('actions.tryAgain')}
           </Button>
         )}
       </View>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useModeStore } from '../store/modeContext';
+import { useTranslation } from 'react-i18next';
 import { usePlayerStore } from '../store/playerContext';
 import { useAlbum, usePagedList, useLibraryAlbums } from '../api/hooks';
 import { api } from '../api/api';
@@ -15,10 +16,12 @@ import Icon from '../components/ui/Icon';
 import LoadMore from '../components/ui/LoadMore';
 import { EmptyState } from '../components/ui/EmptyState';
 import { staggerContainer } from '../lib/motion';
-import { listMs, roughDuration } from '../../../shared/player/queueTime';
+import { listMs } from '../../../shared/player/queueTime';
+import { roughDuration } from '../lib/format';
 import type { Track } from '../types';
 
 const Album = () => {
+  const { t } = useTranslation(['library', 'common']);
   const { id } = useParams();
   const { mode } = useModeStore();
   const { currentTrack, playTrack, playShuffled } = usePlayerStore();
@@ -39,7 +42,7 @@ const Album = () => {
   const [favouriteOverride, setFavourite] = useState<boolean | null>(null);
   const favourite = favouriteOverride ?? !!savedAlbums?.items.some((a) => a.id === id);
 
-  const from = { kind: 'Album', name: album?.title ?? 'Album' };
+  const from = { kind: 'Album', name: album?.title ?? t('library:album.fallback') };
 
   const handlePlayAll = () => {
     if (tracks.length > 0) {
@@ -54,7 +57,7 @@ const Album = () => {
   };
 
   const toggleFavourite = () =>
-    requireAccount('Create a free account to save albums you love.', async () => {
+    requireAccount(t('library:account.saveAlbums'), async () => {
       if (!id) return;
       const next = !favourite;
       setFavourite(next);
@@ -85,11 +88,11 @@ const Album = () => {
       <div className="flex items-center justify-center h-full p-8">
         <EmptyState
           icon="disc"
-          title="Album not found"
-          description={albumError?.message || 'Could not load album details'}
+          title={t('library:error.albumNotFound')}
+          description={albumError?.message || t('library:error.couldNotLoadAlbum')}
           action={
             <Link to="/home" className="btn btn-acc">
-              Back to Home
+              {t('library:album.backHome')}
             </Link>
           }
         />
@@ -124,7 +127,7 @@ const Album = () => {
         />
         <div className="flex flex-col gap-3 grow min-w-0 text-center @[480px]:text-left">
           <span className="text-overline text-t3 uppercase font-semibold">
-            ALBUM {isLocalAlbum ? '· ON THIS DEVICE' : ''}
+            {isLocalAlbum ? t('library:album.sectionOnDevice') : t('library:album.section')}
           </span>
           <h1 className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{album.title}</h1>
           <span className="text-body-m text-t2 truncate">
@@ -137,9 +140,9 @@ const Album = () => {
             )}
             {album.year ? ` · ${album.year}` : ''}
             {album.trackCount
-              ? ` · ${album.trackCount} ${album.trackCount === 1 ? 'song' : 'songs'}`
+              ? ` · ${t('library:album.songs', { count: album.trackCount })}`
               : tracks.length > 0
-                ? ` · ${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`
+                ? ` · ${t('library:album.songs', { count: tracks.length })}`
                 : ''}
             {durationStr ? ` · ${durationStr}` : ''}
           </span>
@@ -148,12 +151,12 @@ const Album = () => {
             {isLocalAlbum ? (
               <span className="badge bg-local inline-flex items-center gap-1">
                 <Icon name="smartphone" size={9} />
-                <span>On this device</span>
+                <span>{t('library:album.onThisDevice')}</span>
               </span>
             ) : (
               <span className="badge bg-cloud inline-flex items-center gap-1">
                 <Icon name="cloud" size={9} />
-                <span>Needs internet</span>
+                <span>{t('library:album.needsInternet')}</span>
               </span>
             )}
             {album.genre && <span className="badge bg-neutral">{album.genre}</span>}
@@ -162,19 +165,19 @@ const Album = () => {
           <div className="flex items-center justify-center @[480px]:justify-start gap-3 mt-1 flex-wrap">
             <button
               className="playbtn playbtn-56 flex-none"
-              aria-label="Play album"
+              aria-label={t('library:album.play')}
               onClick={handlePlayAll}
               disabled={tracks.length === 0}
             >
               <Icon name="play" size={24} />
             </button>
             <Button variant="out" size="lg" icon="shuffle" onClick={handleShuffle} disabled={tracks.length === 0}>
-              Shuffle
+              {t('common:actions.shuffle')}
             </Button>
             <DownloadButton tracks={tracks} offline={isOffline} />
             <IconButton
               icon="heart"
-              label="Favourite album"
+              label={t('library:album.favourite')}
               size={44}
               bordered
               active={favourite}
@@ -182,7 +185,7 @@ const Album = () => {
             />
             <IconButton
               icon="more"
-              label="More options"
+              label={t('library:row.more')}
               size={44}
               bordered
               disabled={tracks.length === 0}

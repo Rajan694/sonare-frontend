@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Text } from '../ui/Text';
 import { cn } from '../../lib/cn';
 import { Track } from '../../data/types';
@@ -54,6 +55,7 @@ export const SongRow = ({
   onToggleSelect,
   showPlayCount = false,
 }: SongRowProps) => {
+  const { t } = useTranslation(['library', 'common']);
   const favourite = useLibraryStore((s) => !!s.favouriteIds[track.id]);
   // Only the active row cares, so the others never re-render on play/pause.
   const playing = usePlayerStore((s) => isActive && s.isPlaying);
@@ -65,8 +67,7 @@ export const SongRow = ({
 
   const inSelectionMode = onToggleSelect !== undefined;
   const baseSubtitle = track.album ? `${track.artist} · ${track.album}` : track.artist;
-  const playsText =
-    track.playCount !== undefined ? `${track.playCount} ${track.playCount === 1 ? 'play' : 'plays'}` : null;
+  const playsText = track.playCount !== undefined ? t('row.playsAria', { count: track.playCount }) : null;
   const subtitle = showPlayCount && playsText ? `${baseSubtitle} · ${playsText}` : baseSubtitle;
 
   return (
@@ -88,7 +89,7 @@ export const SongRow = ({
         accessibilityRole={inSelectionMode ? 'checkbox' : 'button'}
         accessibilityState={inSelectionMode ? { checked: !!selected } : undefined}
         accessibilityLabel={`${track.title} by ${track.artist}`}
-        accessibilityHint={inSelectionMode ? undefined : 'Long press for more options'}
+        accessibilityHint={inSelectionMode ? undefined : t('row.longPressHint')}
         className={cn(
           'flex-row items-center px-2.5 py-2 rounded-md',
           selected ? 'bg-s2 border border-ln' : isActive ? 'bg-s2 border border-ln2' : 'bg-transparent',
@@ -149,7 +150,7 @@ export const SongRow = ({
             icon={<Icon name="more" size={16} color="#7E7E8C" />}
             size={32}
             onPress={() => useTrackMenuStore.getState().open(track, { extraAction })}
-            accessibilityLabel={`More options for ${track.title}`}
+            accessibilityLabel={t('common:card.moreOptionsFor', { title: track.title })}
           />
         )}
 

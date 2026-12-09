@@ -3,6 +3,7 @@ import type { AppRelease } from '../types';
 import { checkForUpdate, downloadUpdate, type UpdateCheck } from '../storage/appUpdate';
 import { DEV_BUILD } from '../lib/buildInfo';
 import { loadErrorMessage } from '../api/api';
+import i18n from '../i18n';
 
 /**
  * Settings → About in the desktop window: whether a newer build was uploaded on the admin page,
@@ -81,7 +82,7 @@ export const updateSlice = createSlice({
       })
       .addCase(checkForUpdates.rejected, (state, action) => {
         state.status = 'error';
-        state.error = action.payload ?? "Couldn't check for updates";
+        state.error = action.payload ?? i18n.t('settings:about.couldNotCheckUpdates');
       })
       .addCase(downloadAppUpdate.pending, (state, action) => {
         state.status = 'downloading';
@@ -96,7 +97,7 @@ export const updateSlice = createSlice({
       })
       .addCase(downloadAppUpdate.rejected, (state, action) => {
         state.status = 'error';
-        state.error = action.error.message || 'The download failed';
+        state.error = action.error.message || i18n.t('settings:about.downloadFailed');
       });
   },
 });

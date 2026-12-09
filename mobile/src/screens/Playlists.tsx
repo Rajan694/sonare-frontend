@@ -28,8 +28,10 @@ import type { Playlist, SavedPlaylist } from '../data/types';
 import Icon from '../components/ui/Icon';
 import { AiPlaylistSheet } from '../components/ai/AiPlaylistSheet';
 import { useAiEnabled } from '../store/ai';
+import { useTranslation } from 'react-i18next';
 
 export const PlaylistsScreen = () => {
+  const { t } = useTranslation(['library', 'common', 'errors']);
   const navigation = useNavigation<any>();
   const mode = useModeStore((state) => state.mode);
   const net = useNetInfo();
@@ -76,7 +78,7 @@ export const PlaylistsScreen = () => {
     reloadSavedPlaylists();
   }, [reloadSavedPlaylists]);
   const startCreating = () =>
-    requireAccount('Create a free account to make playlists.', () => {
+    requireAccount(t('account.createPlaylists'), () => {
       setCreateError(null);
       setCreating(true);
     });
@@ -95,8 +97,8 @@ export const PlaylistsScreen = () => {
     } catch (e: any) {
       setCreateError(
         e?.message === 'Network request failed'
-          ? "Can't reach the Sonare server. Try again."
-          : e?.message || 'Could not create the playlist. Try again.',
+          ? t('errors:networkTryAgain')
+          : e?.message || t('playlist.couldNotCreatePrompt'),
       );
     } finally {
       setSaving(false);
@@ -114,7 +116,7 @@ export const PlaylistsScreen = () => {
   const favouriteIds = useLibraryStore((state) => state.favouriteIds);
   const favouriteCount = Object.keys(favouriteIds).length;
   // Offline, Liked Songs counts what is on this phone, like every playlist under it.
-  const likedOnPhone = online ? 0 : phoneTracks.filter((t) => favouriteIds[t.id]).length;
+  const likedOnPhone = online ? 0 : phoneTracks.filter((track) => favouriteIds[track.id]).length;
   const showLiked = signedIn;
   const showMostPlayed = signedIn && online;
 
@@ -123,7 +125,7 @@ export const PlaylistsScreen = () => {
       <Header
         left={
           <Text className="text-h1 font-semibold text-t1" numberOfLines={1}>
-            Playlists
+            {t('playlist.title')}
           </Text>
         }
         right={
@@ -133,13 +135,13 @@ export const PlaylistsScreen = () => {
                 <IconButton
                   icon={<Icon name="sparkles" size={20} color="#00E28A" />}
                   onPress={() => setAiOpen(true)}
-                  accessibilityLabel="Create with AI"
+                  accessibilityLabel={t('ai.title')}
                 />
               )}
               <IconButton
                 icon={<Icon name="plus" size={20} color="#FFFFFF" />}
                 onPress={startCreating}
-                accessibilityLabel="New playlist"
+                accessibilityLabel={t('playlist.new')}
               />
             </View>
           ) : undefined
@@ -157,21 +159,21 @@ export const PlaylistsScreen = () => {
                   onPress={() => navigation.navigate('TrackList', { kind: 'liked' })}
                   className="flex-row items-center px-2.5 py-2.5 rounded-md gap-3"
                   accessibilityRole="button"
-                  accessibilityLabel="Liked Songs"
+                  accessibilityLabel={t('library.liked')}
                 >
                   <View className="w-[56px] h-[56px] rounded-md bg-accbg items-center justify-center">
                     <Icon name="heart-filled" size={24} color="#00E28A" />
                   </View>
                   <View className="flex-1 gap-1 min-w-0">
                     <Text className="text-tm font-medium text-t1 truncate" numberOfLines={1}>
-                      Liked Songs
+                      {t('library.liked')}
                     </Text>
                     <Text className="text-bs text-t2">
                       {online
                         ? songCount(favouriteCount)
                         : likedOnPhone === 0
-                          ? 'No songs on this phone'
-                          : `${likedOnPhone} of ${favouriteCount} songs on this phone`}
+                          ? t('playlist.noSongsOnPhone')
+                          : t('playlist.someOnPhone', { playable: likedOnPhone, count: favouriteCount })}
                     </Text>
                   </View>
                 </Pressable>
@@ -181,16 +183,16 @@ export const PlaylistsScreen = () => {
                   onPress={() => navigation.navigate('TrackList', { kind: 'mostPlayed' })}
                   className="flex-row items-center px-2.5 py-2.5 rounded-md gap-3"
                   accessibilityRole="button"
-                  accessibilityLabel="Most played"
+                  accessibilityLabel={t('library.mostPlayed')}
                 >
                   <View className="w-[56px] h-[56px] rounded-md bg-goldbg items-center justify-center">
                     <Icon name="visualizer" size={24} color="#FFC24D" />
                   </View>
                   <View className="flex-1 gap-1 min-w-0">
                     <Text className="text-tm font-medium text-t1 truncate" numberOfLines={1}>
-                      Most played
+                      {t('library.mostPlayed')}
                     </Text>
-                    <Text className="text-bs text-t2">Your top tracks</Text>
+                    <Text className="text-bs text-t2">{t('common:nav.mostPlayedSub')}</Text>
                   </View>
                 </Pressable>
               )}
@@ -209,7 +211,7 @@ export const PlaylistsScreen = () => {
               className={cn('flex-row items-center px-2.5 py-2.5 rounded-md gap-3', dim && 'opacity-60')}
               accessibilityRole="button"
               accessibilityLabel={item.name}
-              accessibilityHint={online ? 'Long press for options' : undefined}
+              accessibilityHint={online ? t('playlist.longPressHint') : undefined}
             >
               <Artwork
                 uri={
@@ -232,17 +234,29 @@ export const PlaylistsScreen = () => {
                     {online
                       ? songCount(item.trackCount)
                       : playable === 0
-                        ? 'No songs on this phone'
-                        : `${playable} of ${total} songs on this phone`}
+                        ? t('playlist.noSongsOnPhone')
+                        : t('playlist.someOnPhone', { playable, count: total })}
                   </Text>
                   {online && item.kind === 'synced' && (
-                    <Badge label="Synced" variant="neutral" icon={<Icon name="refresh" size={10} color="#9A9AA8" />} />
+                    <Badge
+                      label={t('common:playlistKind.synced')}
+                      variant="neutral"
+                      icon={<Icon name="refresh" size={10} color="#9A9AA8" />}
+                    />
                   )}
                   {online && item.kind === 'local' && (
-                    <Badge label="Local" variant="local" icon={<Icon name="smartphone" size={10} color="#FFC24D" />} />
+                    <Badge
+                      label={t('common:playlistKind.local')}
+                      variant="local"
+                      icon={<Icon name="smartphone" size={10} color="#FFC24D" />}
+                    />
                   )}
                   {online && item.kind === 'online' && (
-                    <Badge label="Online" variant="cloud" icon={<Icon name="cloud" size={10} color="#00E28A" />} />
+                    <Badge
+                      label={t('common:playlistKind.online')}
+                      variant="cloud"
+                      icon={<Icon name="cloud" size={10} color="#00E28A" />}
+                    />
                   )}
                 </View>
               </View>
@@ -251,7 +265,7 @@ export const PlaylistsScreen = () => {
                   icon={<Icon name="more" size={18} color="#7E7E8C" />}
                   size={32}
                   onPress={() => openOptions(item)}
-                  accessibilityLabel={`Options for ${item.name}`}
+                  accessibilityLabel={t('playlist.optionsFor', { name: item.name })}
                 />
               )}
             </Pressable>
@@ -262,28 +276,24 @@ export const PlaylistsScreen = () => {
         }
         ListEmptyComponent={
           online && !signedIn ? (
-            <GuestPrompt
-              icon="playlist"
-              title="Make playlists with an account"
-              body="Create a free account to build playlists and keep them in sync across your devices."
-            />
+            <GuestPrompt icon="playlist" title={t('playlist.guestTitle')} body={t('playlist.guestBody')} />
           ) : online ? (
             <View className="items-center py-8">
-              <StateView error={error} onRetry={reload} empty="No playlists yet." />
+              <StateView error={error} onRetry={reload} empty={t('playlist.noneYet')} />
               {!error && (
                 <Button variant="outline" size="sm" onPress={startCreating} className="mt-4">
-                  New playlist
+                  {t('playlist.new')}
                 </Button>
               )}
             </View>
           ) : (
-            <StateView empty="No playlists on this phone. Go online to load your playlists." />
+            <StateView empty={t('playlist.noneOnPhone')} />
           )
         }
         ListFooterComponent={
           online && signedIn && savedYtPlaylists.length > 0 ? (
             <View className="mt-6 gap-2">
-              <Text className="text-h2 font-semibold text-t1 px-2.5">Saved from YouTube</Text>
+              <Text className="text-h2 font-semibold text-t1 px-2.5">{t('playlist.savedFromYouTube')}</Text>
               {savedYtPlaylists.map((item) => (
                 <Pressable
                   key={item.id}
@@ -309,7 +319,11 @@ export const PlaylistsScreen = () => {
                           .filter(Boolean)
                           .join(' · ')}
                       </Text>
-                      <Badge label="Online" variant="cloud" icon={<Icon name="cloud" size={10} color="#00E28A" />} />
+                      <Badge
+                        label={t('common:playlistKind.online')}
+                        variant="cloud"
+                        icon={<Icon name="cloud" size={10} color="#00E28A" />}
+                      />
                     </View>
                   </View>
                 </Pressable>
@@ -322,9 +336,9 @@ export const PlaylistsScreen = () => {
 
       <Sheet visible={creating} onClose={() => setCreating(false)}>
         <View className="px-6 pb-6 gap-4">
-          <Text className="text-t1 text-h2 font-medium">New playlist</Text>
+          <Text className="text-t1 text-h2 font-medium">{t('playlist.new')}</Text>
           <Field
-            placeholder="Playlist name"
+            placeholder={t('playlist.nameField')}
             value={name}
             onChangeText={(v) => {
               setName(v);
@@ -334,7 +348,7 @@ export const PlaylistsScreen = () => {
             autoFocus
             onSubmitEditing={(e) => create(e.nativeEvent.text)}
             returnKeyType="done"
-            accessibilityLabel="Playlist name"
+            accessibilityLabel={t('playlist.nameField')}
           />
           {createError && (
             <Text className="text-red text-bs" accessibilityRole="alert">
@@ -342,7 +356,7 @@ export const PlaylistsScreen = () => {
             </Text>
           )}
           <Button variant="accent" onPress={() => create()} disabled={!name.trim() || saving}>
-            Create
+            {t('common:dialog.create')}
           </Button>
         </View>
       </Sheet>
@@ -352,8 +366,7 @@ export const PlaylistsScreen = () => {
         onClose={() => setAiOpen(false)}
         onCreated={(id, songs) => {
           navigation.navigate('Playlist', { id });
-          if (songs === null)
-            Alert.alert('The playlist was made', "But its songs couldn't be added. Try adding them again.");
+          if (songs === null) Alert.alert(t('ai.madeTitle'), t('ai.songsNotAddedBody'));
         }}
       />
 
@@ -366,9 +379,9 @@ export const PlaylistsScreen = () => {
             variant="ghost"
             className="justify-start px-2 py-3"
             onPress={deleteFromOptions}
-            accessibilityLabel="Delete playlist"
+            accessibilityLabel={t('menu.deletePlaylist')}
           >
-            <Text className="text-red text-tm">Delete playlist</Text>
+            <Text className="text-red text-tm">{t('menu.deletePlaylist')}</Text>
           </Button>
         </View>
       </Sheet>

@@ -1,9 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, Pressable } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Text } from '../ui/Text';
 import Icon from '../ui/Icon';
 import { cn } from '../../lib/cn';
+import { presetText } from '../../lib/spatialText';
 import { ROOMS, SPATIAL_PRESETS, type SpatialPresetId } from '../../../../shared/spatial';
 
 const LINE = '#5A5A66';
@@ -110,7 +112,9 @@ export const SpatialPresetCard = ({
   variant = 'default',
   onSelect,
 }: SpatialPresetCardProps) => {
+  const { t } = useTranslation('player');
   const info = SPATIAL_PRESETS[preset];
+  const text = presetText(preset);
   const room = ROOMS[info.room];
   const gold = variant === 'gold';
   const accent = gold ? '#FFC24D' : '#00E28A';
@@ -119,7 +123,7 @@ export const SpatialPresetCard = ({
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: active, disabled }}
-      accessibilityLabel={`${info.label} spatial preset`}
+      accessibilityLabel={t('equalizer.spatialPreset.presetAria', { name: text.label })}
       disabled={disabled}
       onPress={() => onSelect(preset)}
       className={cn(
@@ -131,14 +135,16 @@ export const SpatialPresetCard = ({
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-2">
-            <Text className="text-tm font-semibold text-t1">{info.label}</Text>
+            <Text className="text-tm font-semibold text-t1">{text.label}</Text>
             {active && <Icon name="check" size={14} color={accent} />}
           </View>
-          <Text className="text-mono-s font-mono text-t3">{room.rt60Low.toFixed(1)} s decay</Text>
+          <Text className="text-mono-s font-mono text-t3">
+            {t('equalizer.spatialPreset.decay', { seconds: room.rt60Low.toFixed(1) })}
+          </Text>
         </View>
         <Preview preset={preset} accent={accent} />
       </View>
-      <Text className="text-bs text-t3 leading-tight mt-1.5">{info.description}</Text>
+      <Text className="text-bs text-t3 leading-tight mt-1.5">{text.description}</Text>
     </Pressable>
   );
 };

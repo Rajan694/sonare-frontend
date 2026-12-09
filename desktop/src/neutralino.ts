@@ -1,6 +1,7 @@
 import { app, events, init, os } from '@neutralinojs/lib';
 import type { TrayOptions } from '@neutralinojs/lib';
 import { isNeutralino } from './lib/caps';
+import i18n from './i18n';
 
 export { isNeutralino };
 
@@ -14,6 +15,8 @@ export interface TrayActions {
 let initialised = false;
 let trayActions: TrayActions | null = null;
 let nowPlaying: { label: string; playing: boolean } | null = null;
+
+/** i18n for tray labels; the tray has no React context so it reads i18n directly. */
 /** The menu last sent, so a position tick or re-render doesn't rebuild the same tray. */
 let shownTray = '';
 
@@ -40,13 +43,21 @@ const setTray = (): void => {
   const tray: TrayOptions = {
     icon: '/resources/icons/trayIcon.png',
     menuItems: [
-      { id: 'NOW', text: nowPlaying?.label ?? 'Nothing playing', isDisabled: true },
+      {
+        id: 'NOW',
+        text: nowPlaying?.label ?? i18n.t('common:tray.nothingPlaying'),
+        isDisabled: true,
+      },
       { id: 'SEP1', text: '-' },
-      { id: 'TOGGLE', text: nowPlaying?.playing ? 'Pause' : 'Play', isDisabled: idle },
-      { id: 'NEXT', text: 'Next', isDisabled: idle },
-      { id: 'PREVIOUS', text: 'Previous', isDisabled: idle },
+      {
+        id: 'TOGGLE',
+        text: nowPlaying?.playing ? i18n.t('common:tray.pause') : i18n.t('common:tray.play'),
+        isDisabled: idle,
+      },
+      { id: 'NEXT', text: i18n.t('common:tray.next'), isDisabled: idle },
+      { id: 'PREVIOUS', text: i18n.t('common:tray.previous'), isDisabled: idle },
       { id: 'SEP2', text: '-' },
-      { id: 'QUIT', text: 'Quit' },
+      { id: 'QUIT', text: i18n.t('common:tray.quit') },
     ],
   };
 
@@ -56,11 +67,19 @@ const setTray = (): void => {
   void os.setTray(tray);
 };
 
+/** Rebuilds the tray when the language changes. */
+const onLanguageChanged = (): void => {
+  shownTray = '';
+  if (initialised && isNeutralino() && window.NL_MODE === 'window') setTray();
+};
+
 /** Hands the tray's Play/Pause, Next and Previous to the player; returns the cleanup. */
 export const bindTray = (actions: TrayActions): (() => void) => {
   trayActions = actions;
+  i18n.on('languageChanged', onLanguageChanged);
   return () => {
     if (trayActions === actions) trayActions = null;
+    i18n.off('languageChanged', onLanguageChanged);
   };
 };
 

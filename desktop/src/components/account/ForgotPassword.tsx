@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
 import { Field } from '../ui/Field';
 import { AuthRequestError, requestPasswordReset, resetPassword, verifyResetCode } from '../../api/auth';
@@ -14,6 +15,7 @@ const linkClass = 'text-body-s bg-transparent border-0 cursor-pointer p-0';
  * then the new password is set. `onDone` gets the email back so sign-in can be filled in.
  */
 export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string; onDone: (email: string) => void }) => {
+  const { t } = useTranslation('auth');
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
@@ -35,7 +37,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
       setResent(again);
       setStep('code');
     } catch (err) {
-      setError(messageOf(err, 'Could not send the email'));
+      setError(messageOf(err, t('forgotPassword.errorCouldNotSendEmail')));
     } finally {
       setBusy(null);
     }
@@ -48,15 +50,15 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
       setResetToken(await verifyResetCode(address, digits));
       setStep('password');
     } catch (err) {
-      setError(messageOf(err, 'Could not check the code'));
+      setError(messageOf(err, t('forgotPassword.errorCouldNotCheckCode')));
     } finally {
       setBusy(null);
     }
   };
 
   const save = async () => {
-    if (password.length < 8) return setError('Use at least 8 characters for your password');
-    if (confirm !== password) return setError("The passwords don't match");
+    if (password.length < 8) return setError(t('forgotPassword.minLengthError'));
+    if (confirm !== password) return setError(t('resetPassword.passwordsDontMatch'));
     setBusy('save');
     setError(null);
     try {
@@ -66,9 +68,9 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
       if (err instanceof AuthRequestError && err.code === 'INVALID_TOKEN') {
         // The 15 minutes after the code ran out: start again with a new code.
         setStep('email');
-        setError('That took too long. Ask for a new code.');
+        setError(t('forgotPassword.errorTokenExpired'));
       } else {
-        setError(messageOf(err, 'Could not set the password'));
+        setError(messageOf(err, t('forgotPassword.errorCouldNotSetPassword')));
       }
     } finally {
       setBusy(null);
@@ -96,16 +98,16 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           <Field
             icon="info"
             type="email"
-            placeholder="Email"
+            placeholder={t('forgotPassword.emailLabel')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            aria-label="Email"
+            aria-label={t('forgotPassword.emailLabel')}
             autoComplete="email"
             required
           />
           {errorText}
           <Button type="submit" variant="acc" disabled={busy !== null || !address}>
-            {busy === 'send' ? 'Please wait…' : 'Send code'}
+            {busy === 'send' ? t('forgotPassword.sending') : t('forgotPassword.sendCode')}
           </Button>
         </>
       )}
@@ -113,12 +115,12 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
         <>
           <span className="text-body-m text-t2" role="status">
             {resent
-              ? `A new code is on its way to ${address}. Only the newest one works.`
-              : `If an account exists for ${address}, a 6-digit code is on its way. It works for 30 minutes.`}
+              ? t('forgotPassword.codeResent', { email: address })
+              : t('forgotPassword.codeSent', { email: address })}
           </span>
           <Field
             icon="check"
-            placeholder="6-digit code"
+            placeholder={t('forgotPassword.codeLabel')}
             inputMode="numeric"
             autoComplete="one-time-code"
             value={code}
@@ -126,11 +128,11 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
               setCode(e.target.value.replace(/[^\d\s]/g, '').slice(0, 7));
               setError(null);
             }}
-            aria-label="Reset code"
+            aria-label={t('forgotPassword.codeAriaLabel')}
           />
           {errorText}
           <Button type="submit" variant="acc" disabled={busy !== null || digits.length !== 6}>
-            {busy === 'verify' ? 'Please wait…' : 'Check code'}
+            {busy === 'verify' ? t('forgotPassword.checking') : t('forgotPassword.checkCode')}
           </Button>
           <span className="flex justify-between">
             <button
@@ -139,7 +141,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
               disabled={busy !== null}
               onClick={() => void sendCode(true)}
             >
-              {busy === 'send' ? 'Sending…' : 'Send a new code'}
+              {busy === 'send' ? t('forgotPassword.sendingNewCode') : t('forgotPassword.sendNewCode')}
             </button>
             <button
               type="button"
@@ -149,37 +151,37 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
                 setError(null);
               }}
             >
-              Use another email
+              {t('forgotPassword.useAnotherEmail')}
             </button>
           </span>
         </>
       )}
       {step === 'password' && (
         <>
-          <span className="text-body-m text-t2">Choose a new password for {address}.</span>
+          <span className="text-body-m text-t2">{t('forgotPassword.newPasswordFor', { email: address })}</span>
           <Field
             icon="settings"
             type="password"
-            placeholder="New password (8+ characters)"
+            placeholder={t('forgotPassword.newPasswordPlaceholder')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            aria-label="New password"
+            aria-label={t('resetPassword.newPasswordLabel')}
             autoComplete="new-password"
             required
           />
           <Field
             icon="settings"
             type="password"
-            placeholder="New password again"
+            placeholder={t('forgotPassword.repeatNewPasswordPlaceholder')}
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            aria-label="Repeat new password"
+            aria-label={t('resetPassword.repeatNewPasswordLabel')}
             autoComplete="new-password"
             required
           />
           {errorText}
           <Button type="submit" variant="acc" disabled={busy !== null}>
-            {busy === 'save' ? 'Please wait…' : 'Set new password'}
+            {busy === 'save' ? t('forgotPassword.saving') : t('forgotPassword.setNewPassword')}
           </Button>
         </>
       )}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CAPS } from '../lib/caps';
+import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../store/modeContext';
 import { usePlayerStore } from '../store/playerContext';
 import {
@@ -27,10 +28,12 @@ import LoadMore from '../components/ui/LoadMore';
 import { EmptyState } from '../components/ui/EmptyState';
 import { staggerContainer } from '../lib/motion';
 import { cn } from '../lib/cn';
-import { listMs, roughDuration } from '../../../shared/player/queueTime';
+import { listMs } from '../../../shared/player/queueTime';
+import { roughDuration } from '../lib/format';
 import type { Track } from '../types';
 
 const PlaylistDetail = () => {
+  const { t } = useTranslation(['library', 'common']);
   const { id: rawId } = useParams();
   const { mode } = useModeStore();
   const isOffline = mode === 'offline';
@@ -82,20 +85,23 @@ const PlaylistDetail = () => {
   const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
   const saved = savedOverride ?? !!savedPlaylists?.items.some((p) => p.id === id);
   const toggleSaved = () =>
-    requireAccount('Create a free account to save playlists you love.', async () => {
+    requireAccount(t('library:account.savePlaylists'), async () => {
       const next = !saved;
       setSavedOverride(next);
       try {
         await api.setPlaylistFavourite(id, next, info ?? undefined);
         notifyPlaylistsChanged();
         showToast({
-          title: next ? 'Saved to your library' : 'Removed from your library',
+          title: next ? t('library:toast.savedToLibrary') : t('library:toast.removedFromLibrary'),
           description: info?.name,
           icon: next ? 'check' : 'trash',
         });
       } catch {
         setSavedOverride(!next);
-        showToast({ title: next ? 'Could not save playlist' : 'Could not remove playlist', icon: 'info' });
+        showToast({
+          title: next ? t('library:toast.couldNotSavePlaylist') : t('library:toast.couldNotRemovePlaylist'),
+          icon: 'info',
+        });
       }
     });
 
@@ -105,7 +111,7 @@ const PlaylistDetail = () => {
 
   const tracks = localTracks ?? (isYouTube ? pagedTracks : offlineOwn ? playableSongs : (tracksData?.items ?? []));
   const tracksLoading = isYouTube ? pagedLoading : offlineOwn ? false : ownTracksLoading;
-  const from = { kind: 'Playlist', name: info?.name ?? 'Playlist' };
+  const from = { kind: 'Playlist', name: info?.name ?? t('library:playlist.fallback') };
 
   const handlePlayAll = () => {
     if (tracks.length > 0) {
@@ -129,14 +135,14 @@ const PlaylistDetail = () => {
       await api.removeTracksFromPlaylist(id, { index });
       notifyPlaylistsChanged();
       showToast({
-        title: 'Removed from playlist',
+        title: t('library:toast.removedFromPlaylist'),
         description: removed.title,
         icon: 'trash',
       });
     } catch {
       setLocalTracks(null);
       refetchTracks();
-      showToast({ title: 'Could not remove song', icon: 'info' });
+      showToast({ title: t('library:toast.couldNotRemoveSong'), icon: 'info' });
     }
   };
 
@@ -152,7 +158,7 @@ const PlaylistDetail = () => {
     } catch {
       setLocalTracks(null);
       refetchTracks();
-      showToast({ title: 'Could not reorder songs', icon: 'info' });
+      showToast({ title: t('library:toast.couldNotReorderSongs'), icon: 'info' });
     }
   };
 
@@ -174,7 +180,11 @@ const PlaylistDetail = () => {
   if (!info) {
     return (
       <div className="flex items-center justify-center h-full p-8">
-        <EmptyState icon="playlist" title="Playlist not found" description="Could not load playlist details" />
+        <EmptyState
+          icon="playlist"
+          title={t('library:error.playlistNotFound')}
+          description={t('library:error.couldNotLoadPlaylist')}
+        />
       </div>
     );
   }
@@ -211,17 +221,17 @@ const PlaylistDetail = () => {
         />
         <div className="flex flex-col gap-3 grow min-w-0 text-center @[480px]:text-left">
           <span className="text-overline text-t3 uppercase font-semibold">
-            PLAYLIST {info.kind === 'local' ? '· ON THIS DEVICE' : ''}
+            {info.kind === 'local' ? t('library:playlist.sectionOnDevice') : t('library:playlist.section')}
           </span>
           <h1 className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{displayName}</h1>
           <span className="text-body-m text-t2 truncate">
-            {isOwn ? 'Made by you' : 'Curated playlist'}
-            {songCount != null && ` · ${songCount} ${songCount === 1 ? 'song' : 'songs'}`}
+            {isOwn ? t('library:playlist.madeByYou') : t('library:playlist.curated')}
+            {songCount != null && ` · ${t('library:playlist.songs', { count: songCount })}`}
             {durationStr ? ` · ${durationStr}` : ''}
           </span>
           {needsInternet > 0 && (
             <span className="text-body-s text-gold">
-              {needsInternet === 1 ? '1 song needs the internet' : `${needsInternet} songs need the internet`}
+              {t('library:playlist.needsInternet', { count: needsInternet })}
             </span>
           )}
 
@@ -229,18 +239,18 @@ const PlaylistDetail = () => {
             {info.kind === 'local' && (
               <span className="badge bg-local inline-flex items-center gap-1">
                 <Icon name="smartphone" size={9} />
-                <span>On this device</span>
+                <span>{t('library:playlist.onThisDevice')}</span>
               </span>
             )}
             {info.kind === 'synced' && (
               <span className="badge bg-dl inline-flex items-center gap-1">
                 <Icon name="sync" size={9} />
-                <span>Synced</span>
+                <span>{t('library:playlist.badgeSynced')}</span>
               </span>
             )}
             {CAPS.offlineDownloads && !offlineOwn && info.downloadedCount !== undefined && info.downloadedCount > 0 && (
               <span className="badge bg-neutral">
-                {info.downloadedCount} of {tracks.length} downloaded
+                {t('library:playlist.downloadedOf', { have: info.downloadedCount, total: tracks.length })}
               </span>
             )}
           </div>
@@ -248,20 +258,20 @@ const PlaylistDetail = () => {
           <div className="flex items-center justify-center @[480px]:justify-start gap-3 mt-1 flex-wrap">
             <button
               className="playbtn playbtn-56 flex-none"
-              aria-label="Play playlist"
+              aria-label={t('library:playlist.play')}
               onClick={handlePlayAll}
               disabled={tracks.length === 0}
             >
               <Icon name="play" size={24} />
             </button>
             <Button variant="out" size="lg" icon="shuffle" onClick={handleShuffle} disabled={tracks.length === 0}>
-              Shuffle
+              {t('common:actions.shuffle')}
             </Button>
             <DownloadButton tracks={tracks} offline={isOffline} />
             {isYouTube && !isOwn && (
               <IconButton
                 icon="heart"
-                label={saved ? 'Remove from your library' : 'Save to your library'}
+                label={saved ? t('library:playlist.removeFromLibrary') : t('library:playlist.saveToLibrary')}
                 size={44}
                 bordered
                 active={saved}
@@ -275,12 +285,12 @@ const PlaylistDetail = () => {
                 icon="plus"
                 onClick={() => navigate(`/search?addTo=${encodeURIComponent(id)}`)}
               >
-                Add songs
+                {t('library:playlist.addSongs')}
               </Button>
             )}
             <IconButton
               icon="more"
-              label="More options"
+              label={t('library:row.more')}
               size={44}
               bordered
               disabled={tracks.length === 0 && !canEdit}
@@ -302,12 +312,8 @@ const PlaylistDetail = () => {
         ) : tracks.length === 0 ? (
           <EmptyState
             icon="music"
-            title={offlineOwn ? 'No songs on this device' : 'Empty playlist'}
-            description={
-              offlineOwn
-                ? "None of this playlist's songs are on this device."
-                : 'Add tracks to this playlist to get started'
-            }
+            title={offlineOwn ? t('library:playlist.emptyDevice') : t('library:playlist.empty')}
+            description={offlineOwn ? t('library:playlist.onDeviceDesc') : t('library:playlist.emptyDesc')}
           />
         ) : (
           <>

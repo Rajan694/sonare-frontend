@@ -19,6 +19,7 @@ import { useModeStore } from '../../store/mode';
 import { showQueuedSnackbar, showSnackbar, songsSubtitle } from '../../store/snackbar';
 import { confirmRemoveDownloads } from '../../lib/confirmRemoveDownloads';
 import type { Track } from '../../data/types';
+import { useTranslation } from 'react-i18next';
 
 const MenuItem = ({
   icon,
@@ -57,6 +58,7 @@ export interface PlaylistPickerProps {
 export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) => {
   const storeClose = useTrackMenuStore((s) => s.close);
   const handleClose = onClose ?? storeClose;
+  const { t } = useTranslation(['library', 'common']);
   const playlists = useLibraryStore((s) => s.playlists);
   const [newName, setNewName] = React.useState('');
   const [note, setNote] = React.useState<string | null>(null);
@@ -65,10 +67,14 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
     const adding = tracks ?? (track ? [track] : []);
     try {
       await useLibraryStore.getState().addToPlaylist(playlistId, adding);
-      showSnackbar({ title: `Added to ${playlistName}`, subtitle: songsSubtitle(adding), icon: 'playlist' });
+      showSnackbar({
+        title: t('playlist.addedTo', { name: playlistName }),
+        subtitle: songsSubtitle(adding),
+        icon: 'playlist',
+      });
       handleClose();
     } catch (e: any) {
-      setNote(e?.message || 'Could not add to playlist');
+      setNote(e?.message || t('playlist.couldNotAdd'));
     }
   };
 
@@ -79,31 +85,31 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
       const playlist = await useLibraryStore.getState().createPlaylist(text.trim());
       await addTo(playlist.id, playlist.name);
     } catch (e: any) {
-      setNote(e?.message || 'Could not create playlist');
+      setNote(e?.message || t('playlist.couldNotCreate'));
     }
   };
 
   return (
     <View className="gap-2">
-      <Text className="text-t2 text-bm mb-1">Add to playlist</Text>
+      <Text className="text-t2 text-bm mb-1">{t('common:dialog.addToPlaylist')}</Text>
       <View className="flex-row gap-2 mb-2">
         <Field
           className="flex-1"
-          placeholder="New playlist name"
+          placeholder={t('common:dialog.newPlaylistName')}
           value={newName}
           maxLength={100}
           onChangeText={setNewName}
           onSubmitEditing={(e) => createAndAdd(e.nativeEvent.text)}
           returnKeyType="done"
-          accessibilityLabel="New playlist name"
+          accessibilityLabel={t('common:dialog.newPlaylistName')}
         />
         <Button
           variant="accent"
           onPress={() => createAndAdd()}
           disabled={!newName.trim()}
-          accessibilityLabel="Create playlist"
+          accessibilityLabel={t('playlist.createAria')}
         >
-          Create
+          {t('common:dialog.create')}
         </Button>
       </View>
       <ScrollView style={{ maxHeight: 260 }}>
@@ -113,7 +119,7 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
             onPress={() => addTo(p.id, p.name)}
             className="flex-row items-center gap-3 py-2.5"
             accessibilityRole="button"
-            accessibilityLabel={`Add to ${p.name}`}
+            accessibilityLabel={t('playlist.addToNamed', { name: p.name })}
           >
             <Artwork
               uri={
@@ -130,7 +136,7 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
             </View>
           </Pressable>
         ))}
-        {playlists.length === 0 && <Text className="text-t3 text-bm py-2">No playlists yet — name one above.</Text>}
+        {playlists.length === 0 && <Text className="text-t3 text-bm py-2">{t('common:dialog.noPlaylistsYet')}</Text>}
       </ScrollView>
       {note && <Text className="text-red text-bs">{note}</Text>}
     </View>
@@ -142,6 +148,7 @@ const Menu = ({ track }: { track: Track }) => {
   const favourite = useLibraryStore((s) => !!s.favouriteIds[track.id]);
   const download = useDownloadsStore((s) => s.items[track.id]);
   const online = useModeStore((s) => s.mode) === 'online';
+  const { t } = useTranslation(['library', 'common']);
 
   const run = (fn: () => unknown) => () => {
     close();
@@ -152,24 +159,28 @@ const Menu = ({ track }: { track: Track }) => {
     <View className="gap-2">
       <MenuItem
         icon="play"
-        label="Play next"
+        label={t('menu.playNext')}
         onPress={run(() => {
           const queued = usePlayerStore.getState().playNextInQueue(track);
-          showSnackbar({ title: queued ? 'Playing next' : 'Already playing', subtitle: track.title, icon: 'list' });
+          showSnackbar({
+            title: queued ? t('common:toast.playingNext') : t('common:toast.alreadyPlaying'),
+            subtitle: track.title,
+            icon: 'list',
+          });
         })}
       />
       <MenuItem
         icon="playlist"
-        label="Add to queue"
+        label={t('menu.addToQueue')}
         onPress={run(() => {
           showQueuedSnackbar([track], usePlayerStore.getState().addToQueue(track));
         })}
       />
       <MenuItem
         icon="heart"
-        label={favourite ? 'Remove from favourites' : 'Add to favourites'}
+        label={favourite ? t('row.removeFavourite') : t('row.addFavourite')}
         onPress={run(() =>
-          requireAccount('Create a free account to save songs you love.', () =>
+          requireAccount(t('account.saveSongs'), () =>
             useLibraryStore
               .getState()
               .toggleFavourite(track)
@@ -179,40 +190,44 @@ const Menu = ({ track }: { track: Track }) => {
       />
       <MenuItem
         icon="plus"
-        label="Add to playlist"
+        label={t('common:dialog.addToPlaylist')}
         // Closes first so a guest's sign-in screen isn't hidden under this sheet; signed in,
         // it reopens straight away on the picker. Guests land back here after signing in.
-        onPress={run(() =>
-          requireAccount('Create a free account to make playlists.', () => open(track, { view: 'playlists' })),
-        )}
+        onPress={run(() => requireAccount(t('account.createPlaylists'), () => open(track, { view: 'playlists' })))}
       />
       {track.source === 'server' &&
         (download?.status === 'done' ? (
-          <MenuItem icon="trash" label="Delete download" onPress={run(() => confirmRemoveDownloads([download]))} />
+          <MenuItem
+            icon="trash"
+            label={t('menu.deleteDownload')}
+            onPress={run(() => confirmRemoveDownloads([download]))}
+          />
         ) : download?.status === 'queued' || download?.status === 'downloading' ? (
           <MenuItem
             icon="pause"
-            label="Pause download"
+            label={t('menu.pauseDownload')}
             onPress={run(() => useDownloadsStore.getState().pause(track.id))}
           />
         ) : download ? (
           <MenuItem
             icon="download"
-            label="Resume download"
+            label={t('menu.resumeDownload')}
             onPress={run(() => useDownloadsStore.getState().resume(track.id))}
           />
         ) : online ? (
           <MenuItem
             icon="download"
-            label="Download"
+            label={t('menu.download')}
             onPress={run(() => {
               useDownloadsStore.getState().enqueue([track]);
             })}
           />
         ) : null)}
-      {track.albumId && <MenuItem icon="disc" label="Go to album" onPress={run(() => goTo('Album', track.albumId!))} />}
+      {track.albumId && (
+        <MenuItem icon="disc" label={t('menu.goToAlbum')} onPress={run(() => goTo('Album', track.albumId!))} />
+      )}
       {track.artistId && !String(track.artistId).startsWith('local:') && (
-        <MenuItem icon="user" label="Go to artist" onPress={run(() => goTo('Artist', track.artistId))} />
+        <MenuItem icon="user" label={t('menu.goToArtist')} onPress={run(() => goTo('Artist', track.artistId))} />
       )}
       {extraAction && <MenuItem icon="more" label={extraAction.label} onPress={run(extraAction.onPress)} />}
     </View>

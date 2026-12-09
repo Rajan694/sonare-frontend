@@ -13,6 +13,7 @@ import { useAuthStore } from '../data/auth';
 import { VerifyEmailCode } from '../components/account/VerifyEmailCode';
 import { ForgotPassword } from '../components/account/ForgotPassword';
 import { KEYBOARD_GAP } from '../components/layout/Screen';
+import { Trans, useTranslation } from 'react-i18next';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
@@ -26,6 +27,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const SignInScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
+  const { t } = useTranslation(['auth', 'errors']);
   const params = useRoute<any>().params as { reason?: string; mode?: 'signin' | 'signup' } | undefined;
   const reason = params?.reason;
   const succeeded = useRef(false);
@@ -56,10 +58,10 @@ export const SignInScreen = () => {
   const isForgot = mode === 'forgot';
 
   const validate = (candidate: string): string | null => {
-    if (isSignUp && !name.trim()) return 'Tell us what to call you';
-    if (!EMAIL_RE.test(email.trim())) return 'Enter a valid email address';
-    if (isSignUp && candidate.length < 8) return 'Use at least 8 characters for your password';
-    if (!candidate) return 'Enter your password';
+    if (isSignUp && !name.trim()) return t('signIn.nameRequired');
+    if (!EMAIL_RE.test(email.trim())) return t('errors.invalidEmail');
+    if (isSignUp && candidate.length < 8) return t('forgotPassword.minLengthError');
+    if (!candidate) return t('signIn.passwordRequired');
     return null;
   };
 
@@ -82,9 +84,7 @@ export const SignInScreen = () => {
     } catch (e: any) {
       succeeded.current = false;
       setError(
-        e?.message === 'Network request failed'
-          ? "Can't reach the Sonare server"
-          : e?.message || 'Something went wrong',
+        e?.message === 'Network request failed' ? t('errors:network') : e?.message || t('errors:somethingWrong'),
       );
     } finally {
       setBusy(false);
@@ -101,14 +101,11 @@ export const SignInScreen = () => {
     setNotice(null);
   };
 
-  const title = isForgot ? 'Reset your password' : isSignUp ? 'Create your account' : 'Welcome back';
+  const title = isForgot ? t('forgotPassword.heading') : isSignUp ? t('signUp.heading') : t('signIn.heading');
   const subtitle = isForgot
-    ? "Enter your account's email and we'll send a code to set a new password."
-    : (reason ??
-      (isSignUp
-        ? 'Your favourites, playlists and history are saved to your account and follow you to every device.'
-        : 'Sign in to pick up your favourites, playlists and history.'));
-  const submitLabel = isSignUp ? 'Create account' : 'Sign in';
+    ? t('forgotPassword.subtitle')
+    : (reason ?? (isSignUp ? t('signUp.subtitleMobile') : t('signIn.subtitleMobile')));
+  const submitLabel = isSignUp ? t('signUp.submit') : t('signIn.submit');
 
   return (
     // The window draws edge-to-edge, so it no longer resizes for the keyboard: pad for it.
@@ -127,7 +124,7 @@ export const SignInScreen = () => {
             <IconButton
               icon={<Icon name="chevron-down" size={22} color="#FFFFFF" />}
               onPress={() => navigation.goBack()}
-              accessibilityLabel="Keep listening without an account"
+              accessibilityLabel={t('signIn.keepListeningAria')}
             />
           )}
         </View>
@@ -136,13 +133,17 @@ export const SignInScreen = () => {
             <View className="mb-6">
               <BrandMark size={56} />
             </View>
-            <Text className="text-h1 font-semibold text-t1 mb-2">Verify your email</Text>
-            <Text className="text-t2 text-bm mb-8">
-              We sent a 6-digit code to {verifying}. Enter it here to verify your address.
-            </Text>
+            <Text className="text-h1 font-semibold text-t1 mb-2">{t('verifyEmailCode.title')}</Text>
+            <Text className="text-t2 text-bm mb-8">{t('verifyEmailCode.subtitleMobile', { email: verifying })}</Text>
             <VerifyEmailCode email={verifying} onVerified={leave} />
-            <Button variant="ghost" size="lg" onPress={leave} className="mt-6" accessibilityLabel="Skip for now">
-              Skip for now
+            <Button
+              variant="ghost"
+              size="lg"
+              onPress={leave}
+              className="mt-6"
+              accessibilityLabel={t('verifyEmailCode.skipForNow')}
+            >
+              {t('verifyEmailCode.skipForNow')}
             </Button>
           </View>
         ) : (
@@ -161,7 +162,7 @@ export const SignInScreen = () => {
                     setEmail(address);
                     setPassword('');
                     switchMode('signin');
-                    setNotice('Password changed. Sign in with your new password.');
+                    setNotice(t('forgotPassword.passwordChanged'));
                   }}
                 />
                 <Pressable
@@ -169,7 +170,7 @@ export const SignInScreen = () => {
                   className="mt-6 py-2 items-center"
                   accessibilityRole="button"
                 >
-                  <Text className="text-acc text-bm font-medium">Back to sign in</Text>
+                  <Text className="text-acc text-bm font-medium">{t('forgotPassword.backToSignIn')}</Text>
                 </Pressable>
               </>
             ) : (
@@ -177,18 +178,18 @@ export const SignInScreen = () => {
                 <View className="gap-3">
                   {isSignUp && (
                     <Field
-                      placeholder="Your name"
+                      placeholder={t('signUp.namePlaceholder')}
                       value={name}
                       onChangeText={setName}
                       autoCapitalize="words"
                       autoComplete="name"
                       textContentType="name"
                       returnKeyType="next"
-                      accessibilityLabel="Your name"
+                      accessibilityLabel={t('signUp.namePlaceholder')}
                     />
                   )}
                   <Field
-                    placeholder="Email"
+                    placeholder={t('signIn.emailLabel')}
                     value={email}
                     onChangeText={setEmail}
                     autoCapitalize="none"
@@ -196,10 +197,10 @@ export const SignInScreen = () => {
                     keyboardType="email-address"
                     textContentType="emailAddress"
                     returnKeyType="next"
-                    accessibilityLabel="Email"
+                    accessibilityLabel={t('signIn.emailLabel')}
                   />
                   <Field
-                    placeholder={isSignUp ? 'Password (8+ characters)' : 'Password'}
+                    placeholder={isSignUp ? t('signUp.passwordPlaceholder') : t('signIn.passwordLabel')}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
@@ -208,7 +209,7 @@ export const SignInScreen = () => {
                     textContentType={isSignUp ? 'newPassword' : 'password'}
                     returnKeyType="go"
                     onSubmitEditing={(e) => submit(e.nativeEvent.text)}
-                    accessibilityLabel="Password"
+                    accessibilityLabel={t('signIn.passwordLabel')}
                   />
                 </View>
 
@@ -218,7 +219,7 @@ export const SignInScreen = () => {
                     className="mt-3 self-end py-1"
                     accessibilityRole="button"
                   >
-                    <Text className="text-t2 text-bs">Forgot password?</Text>
+                    <Text className="text-t2 text-bs">{t('signIn.forgotPassword')}</Text>
                   </Pressable>
                 )}
 
@@ -250,8 +251,11 @@ export const SignInScreen = () => {
                   accessibilityRole="button"
                 >
                   <Text className="text-t2 text-bm">
-                    {mode === 'signin' ? 'New to Sonare? ' : 'Already have an account? '}
-                    <Text className="text-acc font-medium">{mode === 'signin' ? 'Create an account' : 'Sign in'}</Text>
+                    <Trans
+                      t={t}
+                      i18nKey={mode === 'signin' ? 'signIn.switchToSignupRich' : 'signIn.switchToSigninRich'}
+                      components={{ accent: <Text className="text-acc font-medium" /> }}
+                    />
                   </Text>
                 </Pressable>
               </>

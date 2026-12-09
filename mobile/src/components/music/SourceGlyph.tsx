@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 
 interface SourceGlyphProps {
@@ -13,12 +14,13 @@ interface SourceGlyphProps {
  * Playing spells out "Needs internet" for the one that is playing.
  */
 export const SourceGlyph = ({ source, size = 18 }: SourceGlyphProps) => {
+  const { t } = useTranslation('common');
   if (source !== 'local') return null;
   return (
     <View
       className="items-center justify-center rounded-sm"
       accessible
-      accessibilityLabel="On this device"
+      accessibilityLabel={t('source.onThisDevice')}
       style={{ width: size, height: size, backgroundColor: 'rgba(255, 194, 77, 0.15)' }}
     >
       <Icon name="smartphone" size={size - 8} color="#FFC24D" />

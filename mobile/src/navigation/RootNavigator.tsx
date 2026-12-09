@@ -23,12 +23,14 @@ import { useRecentSearchesStore } from '../store/recentSearches';
 import { useOfflinePlaylistsStore } from '../store/offlinePlaylists';
 import { cn } from '../lib/cn';
 import { ServerWakeNotice } from '../components/ui/ServerWakeNotice';
+import { useTranslation } from 'react-i18next';
 
 const Stack = createNativeStackNavigator<Record<string, object | undefined>, undefined>();
 
 const ModeToast = () => {
   const insets = useSafeAreaInsets();
   const mode = useModeStore((state) => state.mode);
+  const { t } = useTranslation('common');
   const prevMode = useRef(mode);
   const [toast, setToast] = useState<{
     mode: 'online' | 'offline';
@@ -49,7 +51,7 @@ const ModeToast = () => {
         visible: true,
       });
       const timer = setTimeout(() => {
-        setToast((t) => (t ? { ...t, visible: false } : null));
+        setToast((prev) => (prev ? { ...prev, visible: false } : null));
       }, 4000);
       return () => clearTimeout(timer);
     }
@@ -57,11 +59,8 @@ const ModeToast = () => {
 
   if (!toast?.visible) return null;
 
-  const defaultTitle = `Switched to ${toast.mode === 'offline' ? 'Offline' : 'Online'} Mode`;
-  const defaultDesc =
-    toast.mode === 'offline'
-      ? 'Server content hidden. Playback continues from this device.'
-      : 'Server content restored. Playback continues.';
+  const defaultTitle = toast.mode === 'offline' ? t('toast.switchedToOffline') : t('toast.switchedToOnline');
+  const defaultDesc = toast.mode === 'offline' ? t('toast.serverContentHidden') : t('toast.serverContentRestored');
 
   const gold = toast.mode === 'offline';
   return (
@@ -80,9 +79,9 @@ const ModeToast = () => {
         <Text className="text-t2 text-bs">{toast.description ?? defaultDesc}</Text>
       </View>
       <Pressable
-        onPress={() => setToast((t) => (t ? { ...t, visible: false } : null))}
+        onPress={() => setToast((prev) => (prev ? { ...prev, visible: false } : null))}
         accessibilityRole="button"
-        accessibilityLabel="Dismiss"
+        accessibilityLabel={t('actions.dismiss')}
         hitSlop={10}
       >
         <Icon name="close" size={14} color="#7E7E8C" />

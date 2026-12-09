@@ -424,18 +424,18 @@ describe('download buttons', () => {
       }),
     });
     rerender(<TrackDownloadButton track={song} />);
-    fireEvent.press(getByLabelText('Downloading 25%, pause'));
+    fireEvent.press(getByLabelText('Downloading 25% - pause'));
     expect(dl.pause).toHaveBeenCalledWith(song.id);
 
     dl = downloadsWith({ [song.id]: makeDownload(song, { status: 'failed' }) });
     rerender(<TrackDownloadButton track={song} />);
-    fireEvent.press(getByLabelText('Download failed, retry'));
+    fireEvent.press(getByLabelText('Download failed - retry'));
     expect(dl.resume).toHaveBeenCalledWith(song.id);
 
     dl = downloadsWith({ [song.id]: makeDownload(song) });
     rerender(<TrackDownloadButton track={song} />);
     const alert = jest.spyOn(Alert, 'alert');
-    fireEvent.press(getByLabelText('Downloaded, delete download'));
+    fireEvent.press(getByLabelText('Downloaded - delete download'));
     expect(alert.mock.calls[0][0]).toBe('Delete "Reckoner"?');
 
     rerender(<TrackDownloadButton track={makeTrack({ source: 'local' })} />);

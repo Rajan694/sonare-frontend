@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
 import { Field } from '../ui/Field';
 import { resendVerification, verifyEmailCode } from '../../api/auth';
@@ -9,6 +10,7 @@ import { showToast } from '../../store/toasts';
  * The email's link does the same from a browser; the code works in any app.
  */
 export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerified?: () => void }) => {
+  const { t } = useTranslation('auth');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'verify' | 'send' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,10 +23,10 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
     setError(null);
     try {
       await verifyEmailCode(digits);
-      showToast({ title: 'Email verified', description: email, icon: 'check', variant: 'acc' });
+      showToast({ title: t('verifyEmailCode.verified'), description: email, icon: 'check', variant: 'acc' });
       onVerified?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not verify the code');
+      setError(err instanceof Error ? err.message : t('verifyEmailCode.error'));
     } finally {
       setBusy(null);
     }
@@ -38,7 +40,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
       setCode('');
       setSent(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send the email');
+      setError(err instanceof Error ? err.message : t('verifyEmailCode.errorCouldNotSendEmail'));
     } finally {
       setBusy(null);
     }
@@ -55,13 +57,13 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
             setCode(e.target.value.replace(/[^\d\s]/g, '').slice(0, 7));
             setError(null);
           }}
-          placeholder="6-digit code"
-          aria-label="Verification code"
+          placeholder={t('verifyEmailCode.codeLabel')}
+          aria-label={t('verifyEmailCode.codeAriaLabel')}
           inputMode="numeric"
           autoComplete="one-time-code"
         />
         <Button type="submit" variant="acc" disabled={digits.length !== 6 || busy !== null}>
-          {busy === 'verify' ? 'Checking…' : 'Verify'}
+          {busy === 'verify' ? t('verifyEmailCode.verifying') : t('verifyEmailCode.verify')}
         </Button>
       </div>
       {error && (
@@ -71,7 +73,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
       )}
       {sent && !error && (
         <span className="text-body-s text-t2" role="status">
-          A new code is on its way to {email}. Only the newest one works.
+          {t('verifyEmailCode.codeSent', { email })}
         </span>
       )}
       <button
@@ -80,7 +82,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
         onClick={() => void sendNew()}
         disabled={busy !== null}
       >
-        {busy === 'send' ? 'Sending…' : 'Send a new code'}
+        {busy === 'send' ? t('verifyEmailCode.sending') : t('verifyEmailCode.sendNewCode')}
       </button>
     </form>
   );

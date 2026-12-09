@@ -4,6 +4,7 @@ import { fetchAllPages } from '../../../shared/api/pages';
 import { api, isOwnPlaylist } from '../data/api';
 import { usePlayerStore } from './player';
 import { showQueuedSnackbar, showSnackbar } from './snackbar';
+import i18n from '../i18n';
 
 export type CollectionAlbumItem = Album | Extract<SearchItem, { kind: 'album' }>;
 export type CollectionPlaylistItem = Playlist | Extract<SearchItem, { kind: 'playlist' }>;
@@ -33,7 +34,11 @@ export const queueCollection = async (target: CollectionTarget, loaded: Track[],
     try {
       tracks = await fetchCollectionTracks(target);
     } catch {
-      showSnackbar({ title: 'Could not load the songs', subtitle: 'Nothing was added to the queue', icon: 'info' });
+      showSnackbar({
+        title: i18n.t('library:menu.couldNotLoadSongs'),
+        subtitle: i18n.t('library:menu.nothingAddedToQueue'),
+        icon: 'info',
+      });
       return;
     }
   }
@@ -83,7 +88,7 @@ export const useCollectionMenuStore = create<CollectionMenuStore>((set, get) => 
       set({ tracks: fetched, loading: false, error: null });
       return fetched;
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Could not load tracks';
+      const msg = e instanceof Error ? e.message : i18n.t('library:menu.couldNotLoadTracks');
       set({ error: msg, loading: false });
       throw e;
     }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { cn } from '../../lib/cn';
 import { generatePeaks } from '../../lib/format';
@@ -46,6 +47,7 @@ const Bar = React.memo(
 
 export const Waveform = ({ trackId, progress, mode, peaks, real, onSeek, size = 'md', className }: WaveformProps) => {
   const maxH = HEIGHT[size] - 4;
+  const { t } = useTranslation('player');
   const heights = React.useMemo(() => {
     // The stand-in shape is drawn for the 26px rail; scale it to this one.
     if (!peaks?.length) return generatePeaks(trackId, BARS).map((h) => (h * maxH) / 26);
@@ -62,7 +64,7 @@ export const Waveform = ({ trackId, progress, mode, peaks, real, onSeek, size = 
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       onPress={(e) => width && onSeek?.(Math.min(1, Math.max(0, e.nativeEvent.locationX / width)))}
       accessibilityRole="adjustable"
-      accessibilityLabel="Seek"
+      accessibilityLabel={t('waveform.seek')}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
     >
       {/* Thin 2px bars centred on the line (3px white playhead), spread across the rail. */}

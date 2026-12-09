@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn';
 import Icon from '../ui/Icon';
 import { ROOMS, SPATIAL_PRESETS, type SpatialPresetId } from '../../../../shared/spatial';
@@ -111,9 +112,46 @@ export const SpatialPresetCard = ({
   variant = 'acc',
   onSelect,
 }: SpatialPresetCardProps) => {
+  const { t } = useTranslation('player');
   const info = SPATIAL_PRESETS[preset];
   const room = ROOMS[info.room];
   const gold = variant === 'gold';
+
+  const presetText = (): { label: string; description: string } => {
+    switch (preset) {
+      case 'concert':
+        return {
+          label: t('equalizer.spatialPreset.concert.label'),
+          description: t('equalizer.spatialPreset.concert.description'),
+        };
+      case 'cafe':
+        return {
+          label: t('equalizer.spatialPreset.cafe.label'),
+          description: t('equalizer.spatialPreset.cafe.description'),
+        };
+      case 'hall':
+        return {
+          label: t('equalizer.spatialPreset.hall.label'),
+          description: t('equalizer.spatialPreset.hall.description'),
+        };
+      case 'myRoom':
+        return {
+          label: t('equalizer.spatialPreset.myRoom.label'),
+          description: t('equalizer.spatialPreset.myRoom.description'),
+        };
+      case 'livingRoom':
+        return {
+          label: t('equalizer.spatialPreset.livingRoom.label'),
+          description: t('equalizer.spatialPreset.livingRoom.description'),
+        };
+      case 'bgmCafe':
+        return {
+          label: t('equalizer.spatialPreset.bgmCafe.label'),
+          description: t('equalizer.spatialPreset.bgmCafe.description'),
+        };
+    }
+  };
+  const { label, description } = presetText();
 
   return (
     <button
@@ -134,14 +172,16 @@ export const SpatialPresetCard = ({
       <div className="flex items-start justify-between w-full gap-3">
         <div className="flex flex-col gap-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-body-m font-semibold text-t1">{info.label}</span>
+            <span className="text-body-m font-semibold text-t1">{label}</span>
             {active && <Icon name="check" size={14} className={gold ? 'text-gold' : 'text-acc'} />}
           </div>
-          <span className="text-mono-s text-t3">{room.rt60Low.toFixed(1)} s decay</span>
+          <span className="text-mono-s text-t3">
+            {t('equalizer.spatialPreset.decay', { seconds: room.rt60Low.toFixed(1) })}
+          </span>
         </div>
         <Preview preset={preset} />
       </div>
-      <p className="text-label-s text-t3 leading-relaxed mt-2">{info.description}</p>
+      <p className="text-label-s text-t3 leading-relaxed mt-2">{description}</p>
     </button>
   );
 };

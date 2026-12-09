@@ -12,7 +12,8 @@ import {
   type AudioQuality,
   type DownloadFormat,
 } from '../../../shared/settings';
-import type { LanguageCode } from '../../../shared/i18n/languages';
+import { DEFAULT_LANGUAGE, type LanguageCode } from '../../../shared/i18n/languages';
+import i18n from '../i18n';
 
 /**
  * Account settings the phone uses (GET/PUT /me/settings): download quality and format, the
@@ -198,3 +199,8 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
     saveTimer = setTimeout(() => void sendUnsynced(), 400);
   },
 }));
+
+// The app shows the saved language as it loads, and switches on every change.
+useSettingsStore.subscribe((state, prev) => {
+  if (state.language !== prev.language) void i18n.changeLanguage(state.language ?? DEFAULT_LANGUAGE);
+});

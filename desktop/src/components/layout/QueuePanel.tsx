@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../../store/modeContext';
 import { usePlayerStore } from '../../store/playerContext';
 import { usePlaybackPosition } from '../../store/playbackPosition';
@@ -7,7 +8,7 @@ import { showToast } from '../../store/toasts';
 import { api } from '../../api/api';
 import { requireAccount } from '../../api/accountGate';
 import { nextQueuePlaylistName } from '../../../../shared/player/playlistNames';
-import { listMs, roughDuration } from '../../../../shared/player/queueTime';
+import { listMs } from '../../../../shared/player/queueTime';
 import { notifyPlaylistsChanged } from '../../api/hooks';
 import { isAvailableOffline, playsFrom, useLocalLibrary } from '../../storage/local';
 import { IconButton } from '../ui/Button';
@@ -15,7 +16,7 @@ import Icon from '../ui/Icon';
 import { SourceGlyph } from '../ui/SourceGlyph';
 import Artwork, { trackArtwork } from '../music/Artwork';
 import { cn } from '../../lib/cn';
-import { formatDuration } from '../../lib/format';
+import { formatDuration, roughDuration } from '../../lib/format';
 import { useVirtualRows } from '../../lib/useVirtualRows';
 
 export const PLAYED_COUNT = 2;
@@ -28,6 +29,7 @@ interface QueuePanelProps {
 const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
   const navigate = useNavigate();
   const { mode } = useModeStore();
+  const { t } = useTranslation('player');
   const {
     state,
     playAt,
@@ -70,7 +72,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
   const progressPercent = Math.min(100, Math.max(0, positionRatio * 100));
 
   const saveAsPlaylist = () => {
-    requireAccount('Create a free account to save your queue as a playlist.', saveQueue);
+    requireAccount(t('queuePanel.requireAccount'), saveQueue);
   };
 
   const saveQueue = async () => {
@@ -84,11 +86,11 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
         rows.map((r) => r.track),
       );
       notifyPlaylistsChanged();
-      showToast({ title: 'Playlist saved', description: name, icon: 'playlist', variant: 'acc' });
+      showToast({ title: t('toasts.playlistSaved'), description: name, icon: 'playlist', variant: 'acc' });
       onClose();
       navigate(`/playlist/${playlist.id}`);
     } catch {
-      showToast({ title: 'Could not save playlist', icon: 'info' });
+      showToast({ title: t('toasts.couldNotSavePlaylist'), icon: 'info' });
     } finally {
       setSaving(false);
     }
@@ -110,23 +112,29 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
     >
       {/* Header */}
       <div className="flex items-center justify-between flex-none h-[60px] px-4 sm:px-5 border-b border-ln">
-        <span className="text-title-l text-t1">Queue</span>
+        <span className="text-title-l text-t1">{t('queuePanel.title')}</span>
         <div className="flex items-center gap-1">
           <IconButton
             icon="shuffle"
-            label={state.shuffle ? 'Shuffle on' : 'Shuffle queue'}
+            label={state.shuffle ? t('queuePanel.shuffleOn') : t('queuePanel.shuffleQueue')}
             size={32}
             active={state.shuffle}
             onClick={toggleShuffle}
           />
           <IconButton
             icon={state.repeat === 'one' ? 'repeat-one' : 'repeat'}
-            label={state.repeat === 'one' ? 'Repeat one' : state.repeat === 'all' ? 'Repeat all' : 'Repeat off'}
+            label={
+              state.repeat === 'one'
+                ? t('queuePanel.repeatOne')
+                : state.repeat === 'all'
+                  ? t('queuePanel.repeatAll')
+                  : t('queuePanel.repeatOff')
+            }
             size={32}
             active={state.repeat !== 'off'}
             onClick={cycleRepeat}
           />
-          <IconButton icon="close" label="Close queue" size={32} onClick={onClose} />
+          <IconButton icon="close" label={t('queuePanel.closeQueue')} size={32} onClick={onClose} />
         </div>
       </div>
 
@@ -141,18 +149,18 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
             )}
           >
             <Icon name={isOffline ? 'smartphone' : 'cloud'} size={12} />
-            {isOffline ? 'OFFLINE MODE' : 'ONLINE'}
+            {isOffline ? t('queuePanel.offlineMode') : t('queuePanel.online')}
           </span>
           <span className="text-body-s text-t3 truncate">
-            {rows.length} {rows.length === 1 ? 'song' : 'songs'}
-            {!isOffline && onDeviceCount > 0 ? ` · ${onDeviceCount} on this device` : ''}
+            {t('songs', { count: rows.length })}
+            {!isOffline && onDeviceCount > 0 ? ` · ${onDeviceCount} ${t('queuePanel.onThisDevice')}` : ''}
           </span>
         </div>
 
         {/* Previously Played */}
         {played.length > 0 && (
           <div className="flex flex-col gap-1.5 flex-none">
-            <span className="text-overline text-t3">Played</span>
+            <span className="text-overline text-t3">{t('queuePanel.played')}</span>
             <div className="flex flex-col gap-0.5">
               {played.map(({ track, index }) => (
                 <div
@@ -178,7 +186,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
         {/* Now Playing Card */}
         {currentTrack && (
           <div className="flex flex-col gap-2 flex-none">
-            <span className="text-overline text-t3">Now playing</span>
+            <span className="text-overline text-t3">{t('queuePanel.nowPlaying')}</span>
             <div className="srow srow-on p-2 gap-3 rounded-lg">
               <Artwork
                 src={trackArtwork(currentTrack, 64)}
@@ -206,7 +214,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
               {isMobileSheet && (
                 <IconButton
                   icon={isPlaying ? 'pause' : 'play'}
-                  label={isPlaying ? 'Pause' : 'Play'}
+                  label={isPlaying ? t('queuePanel.pause') : t('queuePanel.play')}
                   size={32}
                   disabled={isLoading}
                   onClick={togglePlay}
@@ -219,10 +227,10 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
         {/* Next in Queue Header */}
         <div className="flex items-center justify-between pt-2 flex-none">
           <span className="flex items-baseline gap-2 min-w-0">
-            <span className="text-overline text-t3 flex-none">Next in queue</span>
+            <span className="text-overline text-t3 flex-none">{t('queuePanel.nextInQueue')}</span>
             {upcoming.length > 0 && (
               <span className="text-body-s text-t3 truncate">
-                {upcoming.length} {upcoming.length === 1 ? 'song' : 'songs'}
+                {t('songs', { count: upcoming.length })}
                 {upcomingTime > 0 ? ` · ${roughDuration(upcomingTime)}` : ''}
               </span>
             )}
@@ -237,7 +245,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
                 isOffline ? 'text-gold hover:underline' : 'text-acc hover:underline',
               )}
             >
-              Clear
+              {t('queuePanel.clear')}
             </button>
           )}
         </div>
@@ -245,7 +253,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
         {/* Upcoming track list */}
         {upcoming.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center text-body-s text-t4">
-            No upcoming songs in queue
+            {t('queuePanel.noUpcomingSongs')}
           </div>
         ) : (
           <div ref={listRef} className="flex flex-col gap-0.5 overflow-y-auto grow min-h-[240px]">
@@ -292,7 +300,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
                   <span className="text-mono-s text-t3 flex-none">{formatDuration(track.durationMs)}</span>
                   <IconButton
                     icon="close"
-                    label="Remove from queue"
+                    label={t('queuePanel.removeFromQueue')}
                     size={28}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -315,7 +323,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
           className="btn btn-sm btn-out grow w-full"
         >
           <Icon name="playlist" size={14} />
-          Save as playlist
+          {t('queuePanel.saveAsPlaylist')}
         </button>
       </div>
     </div>

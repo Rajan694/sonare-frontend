@@ -7,18 +7,25 @@ import { IconButton } from '../ui/Button';
 import Icon from '../ui/Icon';
 import type { Track } from '../../types';
 import { confirmDialog } from '../../store/dialogs';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 export const startTrackDownload = async (track: Track): Promise<void> => {
   await downloads.enqueue([track]);
-  showToast({ title: 'Added to downloads', description: track.title, icon: 'download', variant: 'gold' });
+  showToast({
+    title: i18n.t('library:toast.addedToDownloads'),
+    description: track.title,
+    icon: 'download',
+    variant: 'gold',
+  });
 };
 
 export const deleteTrackDownload = async (track: Track): Promise<void> => {
   const { fileDeleted, reason } = await downloads.remove(track.id);
   showToast(
     fileDeleted
-      ? { title: 'Download deleted', description: track.title, icon: 'trash' }
-      : { title: 'Removed from downloads', description: reason, icon: 'info' },
+      ? { title: i18n.t('library:toast.downloadDeleted'), description: track.title, icon: 'trash' }
+      : { title: i18n.t('library:toast.removedFromDownloads'), description: reason, icon: 'info' },
   );
 };
 
@@ -38,6 +45,7 @@ const TrackDownloadButton = ({
 }) => {
   const download = useDownload(track.id);
   const { mode } = useModeStore();
+  const { t } = useTranslation(['library', 'common']);
 
   if (!CAPS.downloads || track.source === 'local') return null;
 
@@ -45,15 +53,15 @@ const TrackDownloadButton = ({
     return (
       <IconButton
         icon="check"
-        label="Downloaded - delete download"
-        tip="Downloaded"
+        label={t('download.downloadedDelete')}
+        tip={t('download.downloaded')}
         size={size}
         className={cn(className, 'text-gold')}
         onClick={async () => {
           const ok = await confirmDialog({
-            title: 'Delete download?',
-            description: `"${track.title}" is removed from the folder it was saved to.`,
-            confirmLabel: 'Delete',
+            title: t('download.deleteOneConfirm'),
+            description: t('download.removedFromFolder', { title: track.title }),
+            confirmLabel: t('common:actions.delete'),
             danger: true,
           });
           if (ok) void deleteTrackDownload(track);
@@ -72,8 +80,8 @@ const TrackDownloadButton = ({
     return (
       <button
         className={cn('ib relative', box, className, 'text-gold')}
-        aria-label={`Downloading ${pct}% - pause`}
-        data-tip={download.status === 'queued' ? 'Waiting to download' : `Downloading ${pct}%`}
+        aria-label={t('download.progressPause', { pct })}
+        data-tip={download.status === 'queued' ? t('download.waiting') : t('download.progress', { pct })}
         onClick={() => void downloads.pause(track.id)}
       >
         <svg width={ring} height={ring} className="absolute -rotate-90" aria-hidden>
@@ -100,7 +108,7 @@ const TrackDownloadButton = ({
     return (
       <IconButton
         icon="download"
-        label={download.status === 'failed' ? 'Download failed - retry' : 'Resume download'}
+        label={download.status === 'failed' ? t('download.retry') : t('download.resume')}
         size={size}
         className={cn(className, 'text-gold')}
         onClick={() => void downloads.resume(track.id)}
@@ -112,7 +120,7 @@ const TrackDownloadButton = ({
   return (
     <IconButton
       icon="download"
-      label="Download"
+      label={t('action.download')}
       size={size}
       className={className}
       onClick={() => void startTrackDownload(track)}

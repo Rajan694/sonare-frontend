@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Segmented } from '../ui/Segmented';
 import { CAPS } from '../../lib/caps';
 import { useModeStore } from '../../store/modeContext';
@@ -14,7 +15,8 @@ const Topbar = () => {
   const navigate = useNavigate();
   const { mode, setMode } = useModeStore();
   const { user } = useAuth();
-  const profileLabel = useProfileLabel('Profile and settings');
+  const { t } = useTranslation('common');
+  const profileLabel = useProfileLabel(t('update.profileAndSettings'));
 
   const handleModeSwitch = (target: Mode) => {
     if (target === mode) return;
@@ -28,8 +30,8 @@ const Topbar = () => {
   return (
     <header className="topbar">
       <span className="flex items-center gap-1 flex-none">
-        <IconButton icon="chevron-left" label="Back" size={32} onClick={() => navigate(-1)} />
-        <IconButton icon="chevron-right" label="Forward" size={32} onClick={() => navigate(1)} />
+        <IconButton icon="chevron-left" label={t('actions.back')} size={32} onClick={() => navigate(-1)} />
+        <IconButton icon="chevron-right" label={t('actions.forward')} size={32} onClick={() => navigate(1)} />
       </span>
 
       <div className="flex-none w-[380px]">
@@ -42,8 +44,8 @@ const Topbar = () => {
         <>
           <Segmented
             options={[
-              { id: 'online', label: 'Online', icon: 'cloud' },
-              { id: 'offline', label: 'Offline', icon: 'smartphone' },
+              { id: 'online', label: t('mode.online'), icon: 'cloud' },
+              { id: 'offline', label: t('mode.offline'), icon: 'smartphone' },
             ]}
             value={mode}
             onChange={(m) => handleModeSwitch(m as Mode)}
@@ -56,7 +58,7 @@ const Topbar = () => {
 
       {!user && (
         <Button variant="acc" size="sm" onClick={() => navigate('/signin', { state: { mode: 'signin' } })}>
-          Sign in
+          {t('actions.signIn')}
         </Button>
       )}
 

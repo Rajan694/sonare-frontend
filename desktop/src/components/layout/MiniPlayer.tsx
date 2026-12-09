@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { cn } from '../../lib/cn';
+import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../../store/modeContext';
 import { usePlayerStore } from '../../store/playerContext';
 import { usePlaybackPosition } from '../../store/playbackPosition';
@@ -15,6 +16,7 @@ import * as player from '../../audio/player';
 
 const MiniPlayer = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation('player');
   const { mode } = useModeStore();
   const { currentTrack, isPlaying, isLoading, playbackError, durationMs, togglePlay, next } = usePlayerStore();
   const positionMs = usePlaybackPosition();
@@ -70,11 +72,16 @@ const MiniPlayer = () => {
 
       <div className="flex items-center gap-0.5 flex-none" onClick={(e) => e.stopPropagation()}>
         {playbackError ? (
-          <IconButton icon="sync" label="Retry playback" size={32} onClick={() => player.retry().catch(() => {})} />
+          <IconButton
+            icon="sync"
+            label={t('bottomPlayer.retryPlayback')}
+            size={32}
+            onClick={() => player.retry().catch(() => {})}
+          />
         ) : (
           <IconButton
             icon="heart"
-            label={favourite ? 'Remove from favourites' : 'Add to favourites'}
+            label={favourite ? t('bottomPlayer.removeFromFavourites') : t('bottomPlayer.addToFavourites')}
             size={32}
             active={favourite}
             onClick={toggleFavourite}
@@ -82,7 +89,9 @@ const MiniPlayer = () => {
         )}
         <button
           className={cn('ib flex-none text-t1')}
-          aria-label={isLoading ? 'Loading' : isPlaying ? 'Pause' : 'Play'}
+          aria-label={
+            isLoading ? t('miniPlayer.loading') : isPlaying ? t('bottomPlayer.pause') : t('bottomPlayer.play')
+          }
           onClick={togglePlay}
           disabled={isLoading}
         >
@@ -92,7 +101,7 @@ const MiniPlayer = () => {
             className={cn(isLoading && 'animate-spin')}
           />
         </button>
-        <IconButton icon="skip-forward" label="Next track" size={32} onClick={next} />
+        <IconButton icon="skip-forward" label={t('bottomPlayer.nextTrack')} size={32} onClick={next} />
       </div>
     </div>
   );

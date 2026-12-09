@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { cn } from '../../lib/cn';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import { Switch } from '../ui/Switch';
 import { Segmented } from '../ui/Segmented';
@@ -26,6 +27,7 @@ export const SpatialAudioSection = ({ variant = 'acc', className }: SpatialAudio
   const bypass = useSpatialBypass();
   const support = useSpatialSupport();
   const gold = variant === 'gold';
+  const { t } = useTranslation('player');
   // Without Web Audio there is nothing to process with.
   const disabled = !spatial.enabled || support === 'none';
 
@@ -40,16 +42,28 @@ export const SpatialAudioSection = ({ variant = 'acc', className }: SpatialAudio
     setSpatial({ preset });
   };
 
+  const groupText = (id: 'stage' | 'background'): { label: string; hint?: string } => {
+    switch (id) {
+      case 'stage':
+        return { label: t('equalizer.spatialPreset.stage') };
+      case 'background':
+        return {
+          label: t('equalizer.spatialPreset.backgroundMusic'),
+          hint: t('equalizer.spatialPreset.backgroundHint'),
+        };
+    }
+  };
+
   const getRendererLabel = () => {
     switch (support) {
       case 'hrtf':
-        return 'HRTF 3D';
+        return t('equalizer.spatial.renderer.hrtF');
       case 'headModel':
-        return 'Head model';
+        return t('equalizer.spatial.renderer.headModel');
       case 'none':
-        return 'Unavailable';
+        return t('equalizer.spatial.renderer.unavailable');
       default:
-        return 'Starts on play';
+        return t('equalizer.spatial.renderer.startsOnPlay');
     }
   };
 
@@ -59,7 +73,7 @@ export const SpatialAudioSection = ({ variant = 'acc', className }: SpatialAudio
       <div className="flex flex-col @sm:flex-row @sm:items-center justify-between gap-3">
         <div className="flex flex-col gap-1 min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-title-m font-semibold text-t1">Spatial audio &amp; soundstage</span>
+            <span className="text-title-m font-semibold text-t1">{t('equalizer.spatial.title')}</span>
             {/* Renderer indicator badge */}
             <span
               className={cn(
@@ -79,10 +93,10 @@ export const SpatialAudioSection = ({ variant = 'acc', className }: SpatialAudio
             {/* Headphones recommendation badge */}
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-s text-t3 bg-s3 border border-ln">
               <Icon name="headphones" size={11} />
-              <span>Headphones recommended</span>
+              <span>{t('equalizer.spatial.headphonesRecommended')}</span>
             </span>
           </div>
-          <span className="text-body-s text-t3">Binaural 3D stage and acoustic environment modeling</span>
+          <span className="text-body-s text-t3">{t('equalizer.spatial.subtitle')}</span>
         </div>
 
         {/* Master toggles: Compare (Bypass) and Master Enable */}
@@ -93,20 +107,20 @@ export const SpatialAudioSection = ({ variant = 'acc', className }: SpatialAudio
               aria-pressed={bypass}
               onClick={() => setSpatialBypass(!bypass)}
               className={cn('chip chip-sm h-8 transition-colors', bypass && 'chip-on')}
-              title="Temporarily bypass spatial processing to compare with original audio"
+              title={t('equalizer.spatial.compareTitle')}
             >
-              {bypass ? 'Hearing original' : 'Compare'}
+              {bypass ? t('equalizer.spatial.hearingOriginal') : t('equalizer.spatial.compare')}
             </button>
           )}
 
           <label className="flex items-center gap-2 cursor-pointer select-none">
-            <span className="text-label-m font-medium text-t2">Enabled</span>
+            <span className="text-label-m font-medium text-t2">{t('equalizer.spatial.enabled')}</span>
             <Switch
               variant={variant}
               checked={spatial.enabled}
               disabled={support === 'none'}
               onCheckedChange={(enabled) => setSpatial({ enabled })}
-              aria-label="Toggle spatial audio"
+              aria-label={t('equalizer.spatial.toggleSpatial')}
             />
           </label>
         </div>
@@ -120,60 +134,56 @@ export const SpatialAudioSection = ({ variant = 'acc', className }: SpatialAudio
           onChange={handleModeChange}
           color={variant}
           options={[
-            { id: 'presets', label: 'Presets', icon: 'music' },
-            { id: 'custom', label: 'Custom Soundstage', icon: 'compass' },
+            { id: 'presets', label: t('equalizer.spatial.modes.presets'), icon: 'music' },
+            { id: 'custom', label: t('equalizer.spatial.modes.customSoundstage'), icon: 'compass' },
           ]}
         />
 
         {spatial.enabled && bypass && (
           <span className="text-label-s text-t2" aria-live="polite">
-            Playing the original sound for comparison
+            {t('equalizer.spatial.playingOriginal')}
           </span>
         )}
       </div>
 
-      {support === 'none' && (
-        <p className="text-body-s text-t3">
-          Spatial audio needs Web Audio, which isn't available here, so playback stays unprocessed.
-        </p>
-      )}
+      {support === 'none' && <p className="text-body-s text-t3">{t('equalizer.spatial.webAudioUnavailable')}</p>}
       {support === 'headModel' && spatial.enabled && (
-        <p className="text-body-s text-t3">
-          Binaural (HRTF) data isn't available on this system, so a simpler head model is used: left and right still
-          work, front and back are less distinct.
-        </p>
+        <p className="text-body-s text-t3">{t('equalizer.spatial.headModelNote')}</p>
       )}
 
       {/* Mode Content */}
       {spatial.mode === 'presets' ? (
-        <div role="radiogroup" aria-label="Spatial preset" className="flex flex-col gap-5">
-          {SPATIAL_PRESET_GROUPS.map((group) => (
-            <div
-              key={group.id}
-              role="group"
-              aria-labelledby={`spatial-group-${group.id}`}
-              className="flex flex-col gap-2.5"
-            >
-              <div className="flex flex-col gap-0.5">
-                <span id={`spatial-group-${group.id}`} className="text-label-m font-medium text-t2">
-                  {group.label}
-                </span>
-                {group.hint && <span className="text-label-s text-t3">{group.hint}</span>}
+        <div role="radiogroup" aria-label={t('equalizer.spatial.ariaPreset')} className="flex flex-col gap-5">
+          {SPATIAL_PRESET_GROUPS.map((group) => {
+            const text = groupText(group.id);
+            return (
+              <div
+                key={group.id}
+                role="group"
+                aria-labelledby={`spatial-group-${group.id}`}
+                className="flex flex-col gap-2.5"
+              >
+                <div className="flex flex-col gap-0.5">
+                  <span id={`spatial-group-${group.id}`} className="text-label-m font-medium text-t2">
+                    {text.label}
+                  </span>
+                  {text.hint && <span className="text-label-s text-t3">{text.hint}</span>}
+                </div>
+                <div className="grid grid-cols-1 @md:grid-cols-3 gap-3.5">
+                  {group.presets.map((preset) => (
+                    <SpatialPresetCard
+                      key={preset}
+                      preset={preset}
+                      active={spatial.preset === preset}
+                      disabled={disabled}
+                      variant={variant}
+                      onSelect={handlePresetSelect}
+                    />
+                  ))}
+                </div>
               </div>
-              <div className="grid grid-cols-1 @md:grid-cols-3 gap-3.5">
-                {group.presets.map((preset) => (
-                  <SpatialPresetCard
-                    key={preset}
-                    preset={preset}
-                    active={spatial.preset === preset}
-                    disabled={disabled}
-                    variant={variant}
-                    onSelect={handlePresetSelect}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="grid grid-cols-1 @2xl:grid-cols-[280px_minmax(0,1fr)] gap-6 items-start">

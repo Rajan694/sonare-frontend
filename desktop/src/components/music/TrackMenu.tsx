@@ -18,6 +18,7 @@ import { useModeStore } from '../../store/modeContext';
 import { deleteTrackDownload, startTrackDownload } from './TrackDownloadButton';
 import { addTracksWithToast, createPlaylistWithPrompt, renamePlaylistWithPrompt } from '../../api/newPlaylist';
 import { addToPlaylistDialog, confirmDialog } from '../../store/dialogs';
+import { useTranslation } from 'react-i18next';
 
 /**
  * One context menu for every track list (FLOWS §3 D05): right-click a row, or press its
@@ -114,6 +115,7 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
   const { playNext, enqueue } = usePlayerStore();
   const { data: playlists } = useMyPlaylists();
   const { mode } = useModeStore();
+  const { t } = useTranslation(['library', 'common']);
   const [picking, setPicking] = useState(false);
   const [loading, setLoading] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -188,7 +190,7 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
       closeTrackMenu();
     } catch {
       showToast({
-        title: 'Could not load tracks',
+        title: t('library:menu.couldNotLoadTracks'),
         description: collection?.title,
         icon: 'info',
       });
@@ -205,11 +207,11 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
         setPicking(true);
       } else {
         closeTrackMenu();
-        requireAccount('Create a free account to make playlists.', () => addToPlaylistDialog(list));
+        requireAccount(t('library:account.createPlaylists'), () => addToPlaylistDialog(list));
       }
     } catch {
       showToast({
-        title: 'Could not load tracks',
+        title: t('library:menu.couldNotLoadTracks'),
         description: collection?.title,
         icon: 'info',
       });
@@ -226,7 +228,7 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
   const addToNewPlaylist = async () => {
     closeTrackMenu();
     const created = await createPlaylistWithPrompt({
-      initialValue: single ? single.title : collection ? collection.title : 'New playlist',
+      initialValue: single ? single.title : collection ? collection.title : t('library:playlist.new'),
     });
     if (created) await addTracksWithToast(created, effectiveTracks);
   };
@@ -234,20 +236,20 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
   const deletePlaylist = async (p: { id: string; name: string }) => {
     closeTrackMenu();
     const ok = await confirmDialog({
-      title: 'Delete playlist?',
-      description: `"${p.name}" is deleted from your account. This can't be undone.`,
-      confirmLabel: 'Delete',
+      title: t('library:playlist.deleteConfirm'),
+      description: t('library:playlist.deleteDesc', { name: p.name }),
+      confirmLabel: t('common:actions.delete'),
       danger: true,
     });
     if (!ok) return;
     try {
       await api.deleteMyPlaylist(p.id);
       notifyPlaylistsChanged();
-      showToast({ title: 'Playlist deleted', description: p.name, icon: 'trash' });
+      showToast({ title: t('library:playlist.deleted'), description: p.name, icon: 'trash' });
       // Deleted from its own page: that page is gone now.
       if (decodeURIComponent(location.pathname) === `/playlist/${p.id}`) navigate('/playlist', { replace: true });
     } catch {
-      showToast({ title: 'Could not delete playlist', description: p.name, icon: 'info' });
+      showToast({ title: t('library:playlist.couldNotDelete'), description: p.name, icon: 'info' });
     }
   };
 
@@ -259,10 +261,10 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
         {picking ? (
           <>
             <MenuItem icon="chevron-left" onClick={() => setPicking(false)}>
-              Back
+              {t('library:menu.back')}
             </MenuItem>
             <MenuItem icon="plus" onClick={addToNewPlaylist}>
-              New playlist…
+              {t('library:menu.newPlaylist')}
             </MenuItem>
             {ownPlaylists.map((p) => (
               <MenuItem key={p.id} icon="playlist" onClick={() => void addToPlaylist(p.id, p.name)}>
@@ -275,14 +277,14 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
             {loading && (
               <div className="flex items-center gap-2 px-3 py-1.5 text-label-s text-t3 animate-pulse" role="status">
                 <Icon name="sync" size={14} className="animate-spin" />
-                <span>Loading tracks…</span>
+                <span>{t('library:menu.loading')}</span>
               </div>
             )}
             <MenuItem icon="list" disabled={loading} onClick={handleCollectionEnqueue}>
-              Add to queue
+              {t('library:menu.addToQueue')}
             </MenuItem>
             <MenuItem icon="playlist" disabled={loading} onClick={handleCollectionAddToPlaylist}>
-              Add to playlist…
+              {t('library:menu.addToPlaylist')}
             </MenuItem>
             <SaveCollectionItem collection={collection} />
           </>
@@ -292,15 +294,15 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
               <>
                 {single && (
                   <MenuItem icon="play" onClick={run(() => playNext(single))}>
-                    Play next
+                    {t('library:menu.playNext')}
                   </MenuItem>
                 )}
                 <MenuItem icon="list" onClick={run(() => enqueue(tracks))}>
-                  Add to queue
+                  {t('library:menu.addToQueue')}
                 </MenuItem>
                 {single && (
                   <MenuItem icon="heart" onClick={run(toggleFavourite)}>
-                    {favourite ? 'Remove from favourites' : 'Add to favourites'}
+                    {favourite ? t('library:row.removeFavourite') : t('library:row.addFavourite')}
                   </MenuItem>
                 )}
                 <MenuItem
@@ -309,46 +311,46 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
                     // Playlists live in the account: a guest is sent to sign in, then picks one there.
                     if (isAuthenticated()) return setPicking(true);
                     closeTrackMenu();
-                    requireAccount('Create a free account to make playlists.', () => addToPlaylistDialog(tracks));
+                    requireAccount(t('library:account.createPlaylists'), () => addToPlaylistDialog(tracks));
                   }}
                 >
-                  Add to playlist…
+                  {t('library:menu.addToPlaylist')}
                 </MenuItem>
                 {CAPS.downloads &&
                   single &&
                   single.source !== 'local' &&
                   (download?.status === 'done' ? (
                     <MenuItem icon="trash" onClick={run(() => void deleteTrackDownload(single))}>
-                      Delete download
+                      {t('library:menu.deleteDownload')}
                     </MenuItem>
                   ) : download?.status === 'queued' || download?.status === 'downloading' ? (
                     <MenuItem icon="pause" onClick={run(() => void downloads.pause(single.id))}>
-                      Pause download
+                      {t('library:menu.pauseDownload')}
                     </MenuItem>
                   ) : download ? (
                     <MenuItem icon="download" onClick={run(() => void downloads.resume(single.id))}>
-                      Resume download
+                      {t('library:menu.resumeDownload')}
                     </MenuItem>
                   ) : (
                     mode === 'online' && (
                       <MenuItem icon="download" onClick={run(() => void startTrackDownload(single))}>
-                        Download
+                        {t('library:menu.download')}
                       </MenuItem>
                     )
                   ))}
                 {CAPS.localLibrary && single && localLibrary.localIdFor(single.id) && (
                   <MenuItem icon="folder" onClick={run(() => void localLibrary.showInFolder(single.id))}>
-                    Show in folder
+                    {t('library:menu.showInFolder')}
                   </MenuItem>
                 )}
                 {single?.albumId && (
                   <MenuItem icon="disc" onClick={run(() => navigate(`/album/${single.albumId}`))}>
-                    Go to album
+                    {t('library:menu.goToAlbum')}
                   </MenuItem>
                 )}
                 {single?.artistId && (
                   <MenuItem icon="mic" onClick={run(() => navigate(`/artist/${single.artistId}`))}>
-                    Go to artist
+                    {t('library:menu.goToArtist')}
                   </MenuItem>
                 )}
               </>
@@ -357,10 +359,10 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
               <>
                 {tracks.length > 0 && <hr className="hr mx-2 my-[5px]" />}
                 <MenuItem icon="edit" onClick={run(() => void renamePlaylistWithPrompt(playlist))}>
-                  Rename playlist…
+                  {t('library:menu.renamePlaylist')}
                 </MenuItem>
                 <MenuItem icon="trash" danger onClick={() => void deletePlaylist(playlist)}>
-                  Delete playlist
+                  {t('library:menu.deletePlaylist')}
                 </MenuItem>
               </>
             )}
@@ -373,6 +375,7 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
 
 /** Save / Remove for an album or playlist's menu, from the saved lists (fetched only for these menus). */
 const SaveCollectionItem = ({ collection }: { collection: CollectionTarget }) => {
+  const { t } = useTranslation(['library', 'common']);
   const album = collection.kind === 'album';
   const { data: savedAlbums } = useLibraryAlbums();
   const { data: savedPlaylists } = useSavedPlaylists();
@@ -380,34 +383,31 @@ const SaveCollectionItem = ({ collection }: { collection: CollectionTarget }) =>
   const saved = override ?? !!(album ? savedAlbums : savedPlaylists)?.items.some((item) => item.id === collection.id);
 
   const toggle = () =>
-    requireAccount(
-      album ? 'Create a free account to save albums you love.' : 'Create a free account to save playlists you love.',
-      async () => {
-        const next = !saved;
-        setOverride(next);
-        try {
-          if (album) await api.setAlbumFavourite(collection.id, next, collection.raw as Album | undefined);
-          else await api.setPlaylistFavourite(collection.id, next, collection.raw as Playlist | undefined);
-          notifyPlaylistsChanged();
-          showToast({
-            title: next ? 'Saved to your library' : 'Removed from your library',
-            description: collection.title,
-            icon: next ? 'check' : 'trash',
-          });
-        } catch {
-          setOverride(!next);
-          showToast({
-            title: next ? 'Could not save to library' : 'Could not remove from library',
-            description: collection.title,
-            icon: 'info',
-          });
-        }
-      },
-    );
+    requireAccount(album ? t('library:account.saveAlbums') : t('library:account.savePlaylists'), async () => {
+      const next = !saved;
+      setOverride(next);
+      try {
+        if (album) await api.setAlbumFavourite(collection.id, next, collection.raw as Album | undefined);
+        else await api.setPlaylistFavourite(collection.id, next, collection.raw as Playlist | undefined);
+        notifyPlaylistsChanged();
+        showToast({
+          title: next ? t('library:toast.savedToLibrary') : t('library:toast.removedFromLibrary'),
+          description: collection.title,
+          icon: next ? 'check' : 'trash',
+        });
+      } catch {
+        setOverride(!next);
+        showToast({
+          title: next ? t('library:toast.couldNotSaveLibrary') : t('library:toast.couldNotRemoveLibrary'),
+          description: collection.title,
+          icon: 'info',
+        });
+      }
+    });
 
   return (
     <MenuItem icon={saved ? 'trash' : 'library'} onClick={toggle}>
-      {saved ? 'Remove from library' : 'Save to library'}
+      {saved ? t('library:menu.removeFromLibrary') : t('library:menu.saveToLibrary')}
     </MenuItem>
   );
 };

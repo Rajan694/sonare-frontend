@@ -6,6 +6,7 @@ import { Sheet } from './ui/Sheet';
 import { parseReleaseNotes } from '../../../shared/releaseNotes';
 import { formatDate } from '../lib/format';
 import type { AppRelease } from '../data/types';
+import { useTranslation } from 'react-i18next';
 
 export const formatSize = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
@@ -26,6 +27,7 @@ export const ReleaseNotesSheet = ({
   onAction: () => void;
   onClose: () => void;
 }) => {
+  const { t } = useTranslation(['settings', 'common']);
   const notes = parseReleaseNotes(release.notes);
   const date = new Date(release.uploadedAt);
   const meta = [
@@ -40,16 +42,18 @@ export const ReleaseNotesSheet = ({
     <Sheet visible={visible} onClose={onClose}>
       <View className="px-6 pb-6 gap-4">
         <View className="gap-1">
-          <Text className="text-h2 font-semibold text-t1">{title ?? `What's new in Sonare ${release.version}`}</Text>
+          <Text className="text-h2 font-semibold text-t1">
+            {title ?? t('about.whatsNewIn', { version: release.version })}
+          </Text>
           <Text className="text-bs text-t3">{meta}</Text>
         </View>
         <ScrollView
           style={{ maxHeight: Dimensions.get('window').height * 0.45 }}
           contentContainerStyle={{ gap: 10 }}
-          accessibilityLabel="Changes"
+          accessibilityLabel={t('common:dialog.changes')}
         >
           {notes.length === 0 ? (
-            <Text className="text-bm text-t3">This release has no notes.</Text>
+            <Text className="text-bm text-t3">{t('common:dialog.noNotes')}</Text>
           ) : (
             notes.map((block, i) =>
               block.kind === 'heading' ? (
@@ -71,7 +75,7 @@ export const ReleaseNotesSheet = ({
         </ScrollView>
         <View className="flex-row gap-2.5">
           <Button variant="outline" className="flex-1" onPress={onClose}>
-            {action ? 'Later' : 'Close'}
+            {action ? t('common:actions.later') : t('common:actions.close')}
           </Button>
           {action ? (
             <Button variant="accent" className="flex-1" onPress={onAction}>

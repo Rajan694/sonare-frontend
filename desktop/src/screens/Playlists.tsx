@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../store/modeContext';
 import { useMyPlaylists, useSavedPlaylists, useAuth } from '../api/hooks';
 import { useOfflinePlaylists } from '../storage/offlinePlaylists';
@@ -17,6 +18,7 @@ import { cn } from '../lib/cn';
 import type { Playlist } from '../types';
 
 const Playlists = () => {
+  const { t } = useTranslation(['library', 'common']);
   const { mode } = useModeStore();
   const isOffline = mode === 'offline';
   const { user } = useAuth();
@@ -44,11 +46,10 @@ const Playlists = () => {
   // Most played is server-only and lives in the account; hide for guests and in Offline Mode
   const showMostPlayed = !isOffline && !!user;
   const totalCount = playlists.length + 1 + (showMostPlayed ? 1 : 0) + savedPlaylists.length;
-  const countLabel = `${totalCount.toLocaleString()} ${totalCount === 1 ? 'playlist' : 'playlists'}`;
   // Until the lists arrive the count would only cover the pinned cards ("2 playlists").
   const listsLoading = !isOffline && ((playlistsLoading && !playlistsData) || (savedLoading && !savedData));
 
-  const handleCreatePlaylist = () => requireAccount('Create a free account to make playlists.', createPlaylist);
+  const handleCreatePlaylist = () => requireAccount(t('library:account.createPlaylists'), createPlaylist);
   const aiEnabled = useAiEnabled();
   const [aiOpen, setAiOpen] = React.useState(false);
 
@@ -73,22 +74,24 @@ const Playlists = () => {
         transition={transition.normal}
       >
         <div className="flex flex-col gap-1">
-          <h1 className="text-display-m text-t1 font-semibold">Playlists</h1>
+          <h1 className="text-display-m text-t1 font-semibold">{t('library:playlist.title')}</h1>
           <span className="text-body-m text-t2">
             {listsLoading
-              ? 'Loading playlists…'
-              : `${countLabel} ${isOffline ? 'available offline' : 'in your collection'}`}
+              ? t('library:playlist.loading')
+              : isOffline
+                ? t('library:playlist.countOnDevice', { count: totalCount })
+                : t('library:playlist.countInCollection', { count: totalCount })}
           </span>
         </div>
         <div className="flex items-center gap-2.5">
           {!isOffline && aiEnabled && (
             <Button variant="out" icon="sparkles" onClick={() => setAiOpen(true)}>
-              Create with AI
+              {t('library:ai.title')}
             </Button>
           )}
           {!isOffline && (
             <Button variant="acc" icon="plus" onClick={handleCreatePlaylist}>
-              New playlist
+              {t('library:playlist.new')}
             </Button>
           )}
         </div>
@@ -99,19 +102,17 @@ const Playlists = () => {
         <motion.div className="onstrip gap-3" variants={staggerItem} transition={transition.normal}>
           <Icon name="info" size={16} className="text-acc flex-none" />
           <span className="flex flex-col grow gap-px">
-            <span className="text-label-l text-acc">Create and sync playlists</span>
-            <span className="text-body-s text-t2">
-              Sign in or create an account to organize your music library into custom playlists.
-            </span>
+            <span className="text-label-l text-acc">{t('library:account.createAndSync')}</span>
+            <span className="text-body-s text-t2">{t('library:account.organizeLibrary')}</span>
           </span>
           <Link to="/signin" state={{ mode: 'signup' }} className="no-underline">
             <Button variant="acc" size="sm">
-              Create account
+              {t('library:account.create')}
             </Button>
           </Link>
           <Link to="/signin" state={{ mode: 'signin' }} className="no-underline">
             <Button variant="out" size="sm">
-              Sign in
+              {t('library:account.signIn')}
             </Button>
           </Link>
         </motion.div>
@@ -132,10 +133,10 @@ const Playlists = () => {
             <Icon name="heart" size={36} className="text-acc" />
           </div>
           <div className="flex flex-col gap-1 min-w-0">
-            <span className="text-title-m font-semibold text-t1 truncate">Liked Songs</span>
-            <span className="text-body-s text-t2 truncate">Auto playlist</span>
+            <span className="text-title-m font-semibold text-t1 truncate">{t('library:library.liked')}</span>
+            <span className="text-body-s text-t2 truncate">{t('library:playlist.auto')}</span>
             <div className="mt-1">
-              <span className="badge bg-neutral text-[10px]">FAVOURITES</span>
+              <span className="badge bg-neutral text-[10px]">{t('library:badge.favourites')}</span>
             </div>
           </div>
         </Link>
@@ -150,10 +151,10 @@ const Playlists = () => {
               <Icon name="trending" size={36} className="text-gold" />
             </div>
             <div className="flex flex-col gap-1 min-w-0">
-              <span className="text-title-m font-semibold text-t1 truncate">Most played</span>
-              <span className="text-body-s text-t2 truncate">Your top tracks</span>
+              <span className="text-title-m font-semibold text-t1 truncate">{t('library:library.mostPlayed')}</span>
+              <span className="text-body-s text-t2 truncate">{t('common:nav.mostPlayedSub')}</span>
               <div className="mt-1">
-                <span className="badge bg-neutral text-[10px]">TOP TRACKS</span>
+                <span className="badge bg-neutral text-[10px]">{t('library:badge.topTracks')}</span>
               </div>
             </div>
           </Link>
@@ -199,27 +200,27 @@ const Playlists = () => {
                     <span className="text-body-s text-t2 truncate">
                       {device
                         ? device.have === 0
-                          ? 'No songs on this device'
-                          : `${device.have} of ${device.total} songs on this device`
+                          ? t('library:playlist.emptyDevice')
+                          : t('library:playlist.songsOnDevice', { have: device.have, count: device.total })
                         : playlist.trackCount
-                          ? `${playlist.trackCount} ${playlist.trackCount === 1 ? 'song' : 'songs'}`
-                          : 'Playlist'}
+                          ? t('library:playlist.songs', { count: playlist.trackCount })
+                          : t('library:playlist.fallback')}
                     </span>
                     <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                       {playlist.kind === 'local' ? (
                         <span className="badge bg-local text-[10px] inline-flex items-center gap-1">
                           <Icon name="smartphone" size={8} />
-                          <span>ON DEVICE</span>
+                          <span>{t('library:badge.onDevice')}</span>
                         </span>
                       ) : playlist.kind === 'synced' ? (
                         <span className="badge bg-dl text-[10px] inline-flex items-center gap-1">
                           <Icon name="sync" size={8} />
-                          <span>SYNCED</span>
+                          <span>{t('library:badge.synced')}</span>
                         </span>
                       ) : (
                         <span className="badge bg-cloud text-[10px] inline-flex items-center gap-1">
                           <Icon name="cloud" size={8} />
-                          <span>ONLINE</span>
+                          <span>{t('library:badge.online')}</span>
                         </span>
                       )}
                     </div>
@@ -233,7 +234,7 @@ const Playlists = () => {
       {!isOffline && (savedLoading || savedPlaylists.length > 0) && (
         <motion.div className="flex flex-col gap-3 pt-4" variants={staggerItem} transition={transition.normal}>
           <div className="flex items-center gap-2">
-            <span className="text-h2 font-semibold text-t1">Saved from YouTube</span>
+            <span className="text-h2 font-semibold text-t1">{t('library:playlist.savedFromYouTube')}</span>
             {savedPlaylists.length > 0 && <span className="text-body-s text-t3">({savedPlaylists.length})</span>}
           </div>
           <div className="grid grid-cols-2 @[640px]:grid-cols-3 @[960px]:grid-cols-4 @[1200px]:grid-cols-5 gap-4">
@@ -271,16 +272,16 @@ const Playlists = () => {
                         <span className="text-body-s text-t2 truncate">
                           {pl.owner
                             ? pl.trackCount != null
-                              ? `${pl.owner} · ${pl.trackCount} ${pl.trackCount === 1 ? 'song' : 'songs'}`
+                              ? `${pl.owner} · ${t('library:playlist.songs', { count: pl.trackCount })}`
                               : pl.owner
                             : pl.trackCount != null
-                              ? `${pl.trackCount} ${pl.trackCount === 1 ? 'song' : 'songs'}`
-                              : 'YouTube playlist'}
+                              ? t('library:playlist.songs', { count: pl.trackCount })
+                              : t('library:playlist.youtubePlaylist')}
                         </span>
                         <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                           <span className="badge bg-cloud text-[10px] inline-flex items-center gap-1">
                             <Icon name="cloud" size={8} />
-                            <span>YOUTUBE</span>
+                            <span>{t('library:badge.youtube')}</span>
                           </span>
                         </div>
                       </div>

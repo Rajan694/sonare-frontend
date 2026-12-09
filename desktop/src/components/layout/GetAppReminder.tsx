@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import { useAuth } from '../../api/hooks';
@@ -15,16 +17,21 @@ import {
   knownAppUser,
 } from '../../lib/getAppReminder';
 
-const DESKTOP_BODY =
-  'The web player streams every song through our server, so songs can be slow to start. The desktop app plays straight from YouTube, plays your own music files and works offline.';
-
-const COPY: Partial<Record<DownloadKey, { button: string; body: string }>> = {
-  apk: {
-    button: DOWNLOADS.apk.label,
-    body: 'The web player streams every song through our server, so songs can be slow to start. The Android app plays straight from YouTube, saves songs for offline and keeps playing with the screen off.',
-  },
-  exe: { button: DOWNLOADS.exe.label, body: DESKTOP_BODY },
-  appimage: { button: 'Download AppImage', body: DESKTOP_BODY },
+/** The card's text for each app it can offer; other downloads aren't offered here. */
+const appCopy = (
+  offer: DownloadKey,
+  t: TFunction<['settings', 'common']>,
+): { button: string; body: string } | undefined => {
+  switch (offer) {
+    case 'apk':
+      return { button: t('getApp.downloadApk'), body: t('getApp.apkBody') };
+    case 'exe':
+      return { button: t('getApp.downloadWindows'), body: t('getApp.desktopBody') };
+    case 'appimage':
+      return { button: t('getApp.downloadAppImage'), body: t('getApp.desktopBody') };
+    default:
+      return undefined;
+  }
 };
 
 const downloadBtn =
@@ -36,6 +43,7 @@ const downloadBtn =
  * `hidden` keeps it off pages it shouldn't cover without restarting its timer.
  */
 export const GetAppReminder = ({ hidden = false }: { hidden?: boolean }) => {
+  const { t } = useTranslation(['settings', 'common']);
   const offer = useMemo(() => appToOffer(navigator), []);
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -91,14 +99,14 @@ export const GetAppReminder = ({ hidden = false }: { hidden?: boolean }) => {
     setDismissed(true);
   };
 
-  const copy = offer ? COPY[offer] : undefined;
+  const copy = offer ? appCopy(offer, t) : undefined;
 
   return (
     <AnimatePresence>
       {due && !dismissed && !hidden && hasApp === false && offer && copy && (
         <motion.section
           key="get-app"
-          aria-label="Get the Sonare app"
+          aria-label={t('getApp.ariaLabel')}
           initial={{ opacity: 0, y: 16, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 8, scale: 0.97 }}
@@ -113,13 +121,13 @@ export const GetAppReminder = ({ hidden = false }: { hidden?: boolean }) => {
               <Icon name={offer === 'apk' ? 'smartphone' : 'monitor'} size={18} />
             </span>
             <div className="flex flex-col gap-1 min-w-0">
-              <h2 className="text-body-m font-semibold">Sonare is better in the app</h2>
+              <h2 className="text-body-m font-semibold">{t('getApp.title')}</h2>
               <p className="text-body-s text-t3">{copy.body}</p>
             </div>
           </div>
           <div className="flex items-center justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={close}>
-              Not now
+              {t('common:actions.notNow')}
             </Button>
             <a className={downloadBtn} href={downloadUrl(releases, DOWNLOADS[offer])} download onClick={close}>
               <Icon name="download" size={15} />

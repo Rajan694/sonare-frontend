@@ -1,5 +1,6 @@
 import React from 'react';
 import { Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import { IconButton } from '../ui/IconButton';
 import Icon from '../ui/Icon';
@@ -16,10 +17,11 @@ export const DownloadAllButton = ({ tracks }: { tracks: Track[] }) => {
   const navigation = useNavigation<any>();
   const online = useModeStore((s) => s.mode) === 'online';
   const items = useDownloadsStore((s) => s.items);
-  const server = tracks.filter((t) => t.source === 'server');
+  const { t } = useTranslation(['library', 'common']);
+  const server = tracks.filter((x) => x.source === 'server');
   if (server.length === 0) return null;
 
-  const mine = server.map((t) => items[t.id]);
+  const mine = server.map((x) => items[x.id]);
   const done = mine.filter((d): d is DownloadItem => d?.status === 'done');
   const active = mine.some((d) => d?.status === 'queued' || d?.status === 'downloading');
   const all = done.length === server.length;
@@ -32,9 +34,9 @@ export const DownloadAllButton = ({ tracks }: { tracks: Track[] }) => {
     useDownloadsStore.getState().enqueue(server);
     const left = server.length - done.length;
     Alert.alert(
-      'Added to downloads',
-      `${left} ${left === 1 ? 'song' : 'songs'} will be saved to ${useDownloadsStore.getState().location.label}.`,
-      [{ text: 'OK' }],
+      t('download.added'),
+      t('trackList.willBeSaved', { count: left, location: useDownloadsStore.getState().location.label }),
+      [{ text: t('common:actions.ok') }],
     );
   };
 
@@ -43,7 +45,9 @@ export const DownloadAllButton = ({ tracks }: { tracks: Track[] }) => {
       icon={<Icon name={all ? 'check' : 'download'} size={20} color={all || active ? '#00E28A' : '#9A9AA8'} />}
       size={44}
       onPress={onPress}
-      accessibilityLabel={all ? 'Delete downloads' : active ? 'Downloading, open Downloads' : 'Download all'}
+      accessibilityLabel={
+        all ? t('download.deleteAllTip') : active ? t('download.activeOpenAria') : t('download.downloadAll')
+      }
     />
   );
 };

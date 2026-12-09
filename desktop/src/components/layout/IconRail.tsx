@@ -2,16 +2,18 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import Icon from '../ui/Icon';
+import { useTranslation } from 'react-i18next';
 
 const RAIL_ITEMS = [
-  { to: '/home', icon: 'home' as const, label: 'Home' },
-  { to: '/search', icon: 'search' as const, label: 'Search' },
-  { to: '/library', icon: 'library' as const, label: 'Library' },
-  { to: '/playlists', icon: 'playlist' as const, label: 'Playlists' },
+  { to: '/home', icon: 'home' as const, label: 'nav.home' as const },
+  { to: '/search', icon: 'search' as const, label: 'nav.search' as const },
+  { to: '/library', icon: 'library' as const, label: 'nav.library' as const },
+  { to: '/playlists', icon: 'playlist' as const, label: 'nav.playlists' as const },
 ] as const;
 
 const IconRail = () => {
   const location = useLocation();
+  const { t } = useTranslation('common');
 
   const isActive = (to: string) => {
     if (to === '/home') return location.pathname === '/home';
@@ -23,7 +25,7 @@ const IconRail = () => {
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t('nav.main')}
       className="flex flex-col items-center justify-center flex-none w-[76px] h-full border-r border-ln py-3.5 px-1.5 gap-1.5 bg-s0"
     >
       {RAIL_ITEMS.map((item) => {
@@ -38,7 +40,7 @@ const IconRail = () => {
             )}
           >
             <Icon name={item.icon} size={20} />
-            <span className={cn('text-label-s', active ? 'text-acc font-medium' : 'text-t3')}>{item.label}</span>
+            <span className={cn('text-label-s', active ? 'text-acc font-medium' : 'text-t3')}>{t(item.label)}</span>
           </Link>
         );
       })}

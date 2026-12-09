@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { useModeStore } from './mode';
 import { useSettingsStore } from '../data/settings';
 import { showSnackbar } from './snackbar';
+import i18n from '../i18n';
 
 /**
  * Whether the phone has a usable connection, for everything that says "online" or "offline".
@@ -32,10 +33,10 @@ export const onConnectionChange = (connected: boolean): void => {
   if (useModeStore.getState().mode !== 'offline' || useSettingsStore.getState().stayOffline) return;
   setModeQuietly('online');
   showSnackbar({
-    title: 'Back online',
-    subtitle: 'Your connection returned',
+    title: i18n.t('common:toast.backOnline'),
+    subtitle: i18n.t('common:toast.connectionReturned'),
     icon: 'cloud',
-    action: { label: 'Undo', onPress: () => setModeQuietly('offline') },
+    action: { label: i18n.t('common:actions.undo'), onPress: () => setModeQuietly('offline') },
   });
 };
 

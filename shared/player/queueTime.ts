@@ -9,12 +9,15 @@ export const listMs = (tracks: readonly Timed[]): number =>
 /** How long the entries after `index` run. */
 export const upcomingMs = (queue: readonly Timed[], index: number): number => listMs(queue.slice(index + 1));
 
-/** "12 min", "1 h 5 min", "2 h": a length to take in at a glance. */
-export const roughDuration = (ms: number): string => {
+/** A length to take in at a glance, as whole minutes or hours and minutes; each app words it. */
+export type RoughDuration =
+  | { unit: 'underMinute' }
+  | { unit: 'minutes'; minutes: number }
+  | { unit: 'hours'; hours: number; minutes: number };
+
+export const roughDurationParts = (ms: number): RoughDuration => {
   const minutes = Math.round(ms / 60_000);
-  if (minutes < 1) return 'under a minute';
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+  if (minutes < 1) return { unit: 'underMinute' };
+  if (minutes < 60) return { unit: 'minutes', minutes };
+  return { unit: 'hours', hours: Math.floor(minutes / 60), minutes: minutes % 60 };
 };

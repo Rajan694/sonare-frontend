@@ -4,6 +4,7 @@ import SongRow from '../music/SongRow';
 import Icon from '../ui/Icon';
 import { useAiEnabled } from './useAi';
 import { searchPlanSongs } from '../../../../shared/ai/resolvePicks';
+import { useTranslation } from 'react-i18next';
 import type { Track } from '../../types';
 
 type State =
@@ -21,6 +22,7 @@ interface AiSearchPicksProps {
  */
 export const AiSearchPicks = ({ query, currentTrackId, onPlay }: AiSearchPicksProps) => {
   const enabled = useAiEnabled();
+  const { t } = useTranslation('search');
   const [state, setState] = useState<State>({ step: 'idle' });
   const controller = useRef<AbortController | null>(null);
 
@@ -61,26 +63,28 @@ export const AiSearchPicks = ({ query, currentTrackId, onPlay }: AiSearchPicksPr
           size={14}
           className={state.step === 'asking' ? 'animate-spin' : 'text-acc'}
         />
-        <span className="truncate">{state.step === 'asking' ? 'Asking AI…' : `Ask AI about “${query.trim()}”`}</span>
+        <span className="truncate">
+          {state.step === 'asking' ? t('aiPicks.buttonAsking') : t('aiPicks.buttonIdle', { query: query.trim() })}
+        </span>
       </button>
     );
   }
 
   if (state.step === 'failed') {
-    return <span className="text-body-s text-t3">AI is busy right now. Try again later.</span>;
+    return <span className="text-body-s text-t3">{t('aiPicks.busy')}</span>;
   }
 
   return (
-    <section className="surf flex flex-col gap-3 p-4 rounded-xl" aria-label="AI picks">
+    <section className="surf flex flex-col gap-3 p-4 rounded-xl" aria-label={t('aiPicks.title')}>
       <div className="flex flex-col gap-0.5">
         <span className="inline-flex items-center gap-2 text-overline text-t3 uppercase font-semibold">
           <Icon name="sparkles" size={12} className="text-acc" />
-          AI picks
+          {t('aiPicks.title')}
         </span>
         {state.summary && <span className="text-body-s text-t2">{state.summary}</span>}
       </div>
       {state.songs.length === 0 ? (
-        <span className="text-body-s text-t3">The AI's searches found no songs. Try saying it another way.</span>
+        <span className="text-body-s text-t3">{t('aiPicks.none')}</span>
       ) : (
         <div className="flex flex-col gap-0.5">
           {state.songs.map((track, i) => (

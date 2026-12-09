@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Artwork from '../music/Artwork';
 import Icon from './Icon';
+import { useTranslation } from 'react-i18next';
 
 interface CardProps {
   title: string;
@@ -18,6 +19,7 @@ interface CardProps {
 }
 
 export const Card = ({ title, subtitle, artVariant = 'a1', to, thumbnail, width = 160, onPlay, onMore }: CardProps) => {
+  const { t } = useTranslation('common');
   const body = (
     <>
       <Artwork src={thumbnail} variant={artVariant} size={width} radius="md" alt={title} />
@@ -48,8 +50,8 @@ export const Card = ({ title, subtitle, artVariant = 'a1', to, thumbnail, width 
         <button
           className="playbtn playbtn-40 bg-acc shadow-glow-s absolute opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
           style={{ top: width - 48, right: 8 }}
-          aria-label={`Play ${title}`}
-          data-tip="Play"
+          aria-label={t('card.play', { title })}
+          data-tip={t('actions.play')}
           onClick={onPlay}
         >
           <Icon name="play" size={16} />
@@ -58,8 +60,8 @@ export const Card = ({ title, subtitle, artVariant = 'a1', to, thumbnail, width 
       {onMore && (
         <button
           className="ib ib-28 absolute top-2 right-2 bg-black/60 text-t1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
-          aria-label={`More options for ${title}`}
-          data-tip="More options"
+          aria-label={t('card.moreOptionsFor', { title })}
+          data-tip={t('card.moreOptions')}
           onClick={onMore}
         >
           <Icon name="more" size={14} />

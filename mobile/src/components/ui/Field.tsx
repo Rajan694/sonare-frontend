@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TextInput, TextInputProps, Pressable } from 'react-native';
 import { cn } from '../../lib/cn';
 import Icon from './Icon';
+import { useTranslation } from 'react-i18next';
 
 interface FieldProps extends Omit<TextInputProps, 'style'> {
   icon?: React.ReactNode;
@@ -11,6 +12,7 @@ interface FieldProps extends Omit<TextInputProps, 'style'> {
 }
 
 export const Field = ({ icon, clearButton, onClear, className, ...props }: FieldProps) => {
+  const { t } = useTranslation('search');
   return (
     <View
       className={cn('flex-row items-center h-[44px] px-3.5 bg-s2 border border-ln2 rounded-full gap-2.5', className)}
@@ -28,7 +30,7 @@ export const Field = ({ icon, clearButton, onClear, className, ...props }: Field
         <Pressable
           onPress={onClear}
           accessibilityRole="button"
-          accessibilityLabel="Clear search"
+          accessibilityLabel={t('field.clear')}
           hitSlop={10}
           className="w-7 h-7 rounded-full items-center justify-center"
         >

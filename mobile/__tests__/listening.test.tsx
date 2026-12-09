@@ -19,7 +19,8 @@ import {
   resumePointFor,
 } from '../../shared/player/resumePoints';
 import { dropsQueue } from '../../shared/player/queue';
-import { roughDuration, upcomingMs } from '../../shared/player/queueTime';
+import { upcomingMs } from '../../shared/player/queueTime';
+import { roughDuration } from '../src/lib/format';
 import { makeTrack } from '../test-utils';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());

@@ -1,4 +1,6 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import { Image, Pressable, StyleSheet, type ImageSourcePropType } from 'react-native';
 import { Text } from '../ui/Text';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle } from 'react-native-svg';
@@ -26,6 +28,12 @@ export const DEFAULT_GENRES: Genre[] = [
   { id: 'workout', name: 'Workout', query: 'workout songs' },
   { id: 'ghazal', name: 'Ghazal', query: 'ghazal' },
 ];
+
+/** One of our genres reads in the app language; a genre only the server knows keeps its own name. */
+export const genreName = (g: Genre): string => {
+  const key = `search:genre.${g.id}`;
+  return i18n.exists(key) ? i18n.t(key as 'search:genre.popular') : g.name;
+};
 
 export const genreQuery = (g: Genre) => g.query || g.name;
 
@@ -56,6 +64,8 @@ const GENRE_PHOTOS: Record<string, ImageSourcePropType> = {
  * without one (the server can add more) get the generated artwork gradient across the card.
  */
 export const GenreCard = ({ genre, index, onPress }: { genre: Genre; index: number; onPress: () => void }) => {
+  const { t } = useTranslation('search');
+  const name = genreName(genre);
   const stops = artGradients[KEYS[index % KEYS.length]];
   const id = `genre-${genre.id}`;
   const photo = GENRE_PHOTOS[genre.id];
@@ -67,7 +77,7 @@ export const GenreCard = ({ genre, index, onPress }: { genre: Genre; index: numb
       onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
       className="flex-1 h-[92px] rounded-md overflow-hidden justify-end p-3.5 bg-s2 active:opacity-80"
       accessibilityRole="button"
-      accessibilityLabel={`Browse ${genre.name}`}
+      accessibilityLabel={t('browseGenreAria', { name })}
     >
       <Svg style={StyleSheet.absoluteFill} width={size.width} height={size.height}>
         <Defs>
@@ -100,7 +110,7 @@ export const GenreCard = ({ genre, index, onPress }: { genre: Genre; index: numb
         </>
       )}
       <Text className="text-tl font-semibold text-t1" numberOfLines={1}>
-        {genre.name}
+        {name}
       </Text>
     </Pressable>
   );

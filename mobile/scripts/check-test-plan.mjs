@@ -15,11 +15,11 @@ if (!fs.existsSync(testPlanPath)) {
 const testPlanContent = fs.readFileSync(testPlanPath, 'utf-8');
 
 // Match test IDs in TEST-PLAN.md: `MOB-(DATA|LIB|STORE|NAT|NAV|COMP|SCREEN)-[0-9]{3}`
-const planIdMatches = testPlanContent.match(/`MOB-[A-Z]+(?:-[A-Z]+)?-[0-9]{3}`/g) || [];
+const planIdMatches = testPlanContent.match(/`MOB-[A-Z0-9]+(?:-[A-Z0-9]+)?-[0-9]{3}`/g) || [];
 const planIds = new Set(planIdMatches.map((m) => m.replace(/`/g, '')));
 
 // Expand range notations if any: e.g. `MOB-DATA-001` to `MOB-DATA-010`
-const rangeMatches = testPlanContent.matchAll(/`?(MOB-[A-Z]+(?:-[A-Z]+)?)-([0-9]{3})`?\s+to\s+`?\1-([0-9]{3})`?/g);
+const rangeMatches = testPlanContent.matchAll(/`?(MOB-[A-Z0-9]+(?:-[A-Z0-9]+)?)-([0-9]{3})`?\s+to\s+`?\1-([0-9]{3})`?/g);
 for (const match of rangeMatches) {
   const prefix = match[1];
   const start = parseInt(match[2], 10);
@@ -63,7 +63,7 @@ const duplicateCodeIds = new Set();
 for (const file of testFiles) {
   const content = fs.readFileSync(file, 'utf-8');
   // Match string literals in it(...) or test(...)
-  const literalMatches = content.matchAll(/(?:it|test)(?:\.\w+)?\s*\(\s*['"`](MOB-[A-Z]+(?:-[A-Z]+)?-[0-9]{3})/g);
+  const literalMatches = content.matchAll(/(?:it|test)(?:\.\w+)?\s*\(\s*['"`](MOB-[A-Z0-9]+(?:-[A-Z0-9]+)?-[0-9]{3})/g);
   for (const match of literalMatches) {
     const id = match[1];
     if (codeIds.has(id)) {

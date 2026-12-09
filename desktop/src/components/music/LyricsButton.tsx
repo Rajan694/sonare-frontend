@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useLyricsAvailability } from '../../api/lyricsAvailability';
 import { cn } from '../../lib/cn';
 import Icon from '../ui/Icon';
 import type { Track } from '../../types';
-
-export const LYRICS_UNAVAILABLE = "Lyrics aren't available for this song right now";
 
 /**
  * The Lyrics button of the player bar and Now Playing. A song whose lyrics can't be found (no
@@ -21,14 +20,16 @@ const LyricsButton = ({
   iconSize: number;
 }) => {
   const unavailable = useLyricsAvailability(track) === 'unavailable';
+  const { t } = useTranslation('player');
+  const unavailableTip = t('lyricsButton.unavailable');
   if (unavailable) {
     return (
       <span
         role="link"
         aria-disabled="true"
-        aria-label="Lyrics"
+        aria-label={t('lyricsButton.title')}
         tabIndex={0}
-        data-tip={LYRICS_UNAVAILABLE}
+        data-tip={unavailableTip}
         className={cn(className, 'opacity-40 cursor-not-allowed')}
       >
         <Icon name="lyrics" size={iconSize} />
@@ -36,7 +37,7 @@ const LyricsButton = ({
     );
   }
   return (
-    <Link to="/lyrics" className={className} aria-label="Lyrics" data-tip="Lyrics">
+    <Link to="/lyrics" className={className} aria-label={t('lyricsButton.title')} data-tip={t('lyricsButton.title')}>
       <Icon name="lyrics" size={iconSize} />
     </Link>
   );

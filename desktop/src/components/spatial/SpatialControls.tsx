@@ -1,5 +1,6 @@
 import { Slider } from '../ui/Slider';
 import Icon from '../ui/Icon';
+import { useTranslation } from 'react-i18next';
 import { DEFAULT_SPATIAL, toPolar, withDistance, type SpatialCustom } from '../../../../shared/spatial';
 
 interface SpatialControlsProps {
@@ -12,6 +13,7 @@ interface SpatialControlsProps {
 export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onChange }: SpatialControlsProps) => {
   const polar = toPolar(custom.x, custom.y);
   const distancePct = Math.round(polar.distance * 100);
+  const { t } = useTranslation('player');
 
   const handleDistanceChange = (pct: number, commit = false) => {
     const d = pct / 100;
@@ -33,7 +35,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
       {/* Quick position presets */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="text-label-s font-medium text-t2">Quick placement</span>
+          <span className="text-label-s font-medium text-t2">{t('equalizer.spatial.quickPlacement')}</span>
           <button
             type="button"
             disabled={disabled}
@@ -41,7 +43,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             className="inline-flex items-center gap-1.5 text-label-s font-medium text-t3 hover:text-t1 disabled:opacity-40 transition-colors"
           >
             <Icon name="reset" size={12} />
-            <span>Reset position</span>
+            <span>{t('equalizer.spatial.resetPosition')}</span>
           </button>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -51,7 +53,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             onClick={() => setCardinal(0, 0.5)}
             className="chip chip-sm h-7 disabled:opacity-40"
           >
-            Front
+            {t('equalizer.spatial.cardinal.front')}
           </button>
           <button
             type="button"
@@ -59,7 +61,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             onClick={() => setCardinal(-0.5, 0)}
             className="chip chip-sm h-7 disabled:opacity-40"
           >
-            Left
+            {t('equalizer.spatial.cardinal.left')}
           </button>
           <button
             type="button"
@@ -67,7 +69,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             onClick={() => setCardinal(0.5, 0)}
             className="chip chip-sm h-7 disabled:opacity-40"
           >
-            Right
+            {t('equalizer.spatial.cardinal.right')}
           </button>
           <button
             type="button"
@@ -75,7 +77,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             onClick={() => setCardinal(0, -0.6)}
             className="chip chip-sm h-7 disabled:opacity-40"
           >
-            Behind
+            {t('equalizer.spatial.cardinal.behind')}
           </button>
           <button
             type="button"
@@ -83,7 +85,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             onClick={() => setCardinal(0, 0.2)}
             className="chip chip-sm h-7 disabled:opacity-40"
           >
-            Near Field
+            {t('equalizer.spatial.cardinal.nearField')}
           </button>
         </div>
       </div>
@@ -93,7 +95,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
         {/* Distance */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-label-s font-medium text-t2">Distance</span>
+            <span className="text-label-s font-medium text-t2">{t('equalizer.spatial.distance')}</span>
             <span className="text-mono-s text-t1">{distancePct}%</span>
           </div>
           <Slider
@@ -103,7 +105,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             step={1}
             variant={variant}
             disabled={disabled}
-            ariaLabel="Soundstage distance"
+            ariaLabel={t('equalizer.spatial.distanceAria')}
             onChange={(val) => handleDistanceChange(val, false)}
             onCommit={(val) => handleDistanceChange(val, true)}
           />
@@ -112,7 +114,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
         {/* Width */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-label-s font-medium text-t2">Soundstage width</span>
+            <span className="text-label-s font-medium text-t2">{t('equalizer.spatial.soundstageWidth')}</span>
             <span className="text-mono-s text-t1">{Math.round(custom.width)}%</span>
           </div>
           <Slider
@@ -122,7 +124,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             step={1}
             variant={variant}
             disabled={disabled}
-            ariaLabel="Soundstage width"
+            ariaLabel={t('equalizer.spatial.soundstageWidth')}
             onChange={(width) => onChange({ width }, { commit: false })}
             onCommit={(width) => onChange({ width }, { commit: true })}
           />
@@ -131,7 +133,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
         {/* Intensity */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-label-s font-medium text-t2">Intensity</span>
+            <span className="text-label-s font-medium text-t2">{t('equalizer.spatial.intensity')}</span>
             <span className="text-mono-s text-t1">{Math.round(custom.intensity)}%</span>
           </div>
           <Slider
@@ -141,7 +143,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             step={1}
             variant={variant}
             disabled={disabled}
-            ariaLabel="Spatial intensity"
+            ariaLabel={t('equalizer.spatial.intensityAria')}
             onChange={(intensity) => onChange({ intensity }, { commit: false })}
             onCommit={(intensity) => onChange({ intensity }, { commit: true })}
           />
@@ -150,7 +152,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
         {/* Ambience */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-label-s font-medium text-t2">Ambience</span>
+            <span className="text-label-s font-medium text-t2">{t('equalizer.spatial.ambience')}</span>
             <span className="text-mono-s text-t1">{Math.round(custom.ambience)}%</span>
           </div>
           <Slider
@@ -160,7 +162,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             step={1}
             variant={variant}
             disabled={disabled}
-            ariaLabel="Room ambience"
+            ariaLabel={t('equalizer.spatial.ambienceAria')}
             onChange={(ambience) => onChange({ ambience }, { commit: false })}
             onCommit={(ambience) => onChange({ ambience }, { commit: true })}
           />

@@ -17,7 +17,8 @@ import { artworkUrl } from '../data/config';
 import type { Track } from '../data/types';
 import { requireAccount } from '../data/accountGate';
 import { useNavigation } from '@react-navigation/native';
-import { formatDuration } from '../lib/format';
+import { formatDuration, playingFromKind } from '../lib/format';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../lib/cn';
 import { Waveform } from '../components/music/Waveform';
 import { PanGestureHandler, PanGestureHandlerGestureEvent } from 'react-native-gesture-handler';
@@ -39,6 +40,7 @@ const SWIPE_THRESHOLD = 50;
 const LANDSCAPE_ART_SIZES = [240, 200, 160, 132, 124] as const;
 
 export const NowPlayingScreen = () => {
+  const { t } = useTranslation(['player', 'library', 'common']);
   const mode = useModeStore((state) => state.mode);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
@@ -137,17 +139,17 @@ export const NowPlayingScreen = () => {
     return (
       <Screen>
         <Header
-          title="Now Playing"
+          title={t('nowPlaying.title')}
           left={
             <IconButton
               icon={<Icon name="chevron-down" size={20} color="#FFFFFF" />}
               onPress={() => navigation.goBack()}
-              accessibilityLabel="Close now playing"
+              accessibilityLabel={t('nowPlaying.closeNowPlaying')}
             />
           }
         />
         <View className="flex-1 items-center justify-center">
-          <Text className="text-t3 text-bm">Nothing playing</Text>
+          <Text className="text-t3 text-bm">{t('nowPlaying.nothingPlaying.title')}</Text>
         </View>
       </Screen>
     );
@@ -209,24 +211,24 @@ export const NowPlayingScreen = () => {
             }
             size={44}
             onPress={() =>
-              requireAccount('Create a free account to save songs you love.', () =>
+              requireAccount(t('library:account.saveSongs'), () =>
                 useLibraryStore
                   .getState()
                   .toggleFavourite(currentTrack)
                   .catch(() => {}),
               )
             }
-            accessibilityLabel={favourite ? 'Remove from favourites' : 'Add to favourites'}
+            accessibilityLabel={favourite ? t('nowPlaying.removeFromFavourites') : t('nowPlaying.addToFavourites')}
           />
           <IconButton
             icon={<Icon name="plus" size={23} color="#9A9AA8" />}
             size={44}
             onPress={() =>
-              requireAccount('Create a free account to make playlists.', () =>
+              requireAccount(t('library:account.createPlaylists'), () =>
                 useTrackMenuStore.getState().open(currentTrack, { view: 'playlists' }),
               )
             }
-            accessibilityLabel="Add to playlist"
+            accessibilityLabel={t('nowPlaying.addToPlaylist')}
           />
           <TrackDownloadButton track={currentTrack} />
         </View>
@@ -241,7 +243,7 @@ export const NowPlayingScreen = () => {
           >
             <Icon name={onDevice ? 'smartphone' : 'cloud'} size={13} color={onDevice ? '#FFC24D' : '#00E28A'} />
             <Text className={cn('text-ls', onDevice ? 'text-gold' : 'text-acc')}>
-              {onDevice ? 'ON THIS DEVICE' : 'NEEDS INTERNET'}
+              {onDevice ? t('nowPlaying.onThisDevice') : t('nowPlaying.needsInternet')}
             </Text>
           </View>
           {currentTrack.codec && (
@@ -262,9 +264,9 @@ export const NowPlayingScreen = () => {
                 variant="outline"
                 size="sm"
                 onPress={() => usePlayerStore.getState().retry()}
-                accessibilityLabel="Retry"
+                accessibilityLabel={t('common:actions.retry')}
               >
-                Retry
+                {t('common:actions.retry')}
               </Button>
             </View>
           )}
@@ -279,14 +281,14 @@ export const NowPlayingScreen = () => {
             icon={<Icon name="shuffle" size={21} color={shuffle ? (isGold ? '#FFC24D' : '#00E28A') : '#9A9AA8'} />}
             size={sideSize}
             onPress={toggleShuffle}
-            accessibilityLabel="Toggle shuffle"
+            accessibilityLabel={t('nowPlaying.toggleShuffle')}
           />
 
           <IconButton
             icon={<Icon name="skip-back" size={26} color="#FFFFFF" />}
             size={sideSize}
             onPress={playPrevious}
-            accessibilityLabel="Previous track"
+            accessibilityLabel={t('nowPlaying.previousTrack')}
           />
 
           {seekStep > 0 && (
@@ -294,14 +296,14 @@ export const NowPlayingScreen = () => {
               icon={<Icon name="rewind" size={24} color="#FFFFFF" />}
               size={40}
               onPress={() => seekBy(-seekStep)}
-              accessibilityLabel={`Back ${seekStep} seconds`}
+              accessibilityLabel={t('seekButton.back', { seekStep })}
             />
           )}
 
           <Pressable
             onPress={() => setIsPlaying(!isPlaying)}
             accessibilityRole="button"
-            accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
+            accessibilityLabel={isPlaying ? t('nowPlaying.pause') : t('nowPlaying.play')}
             className={cn(
               'w-16 h-16 rounded-full items-center justify-center',
               isGold ? 'bg-gold shadow-glow-gold' : 'bg-acc shadow-glow-acc',
@@ -319,7 +321,7 @@ export const NowPlayingScreen = () => {
               icon={<Icon name="fast-forward" size={24} color="#FFFFFF" />}
               size={40}
               onPress={() => seekBy(seekStep)}
-              accessibilityLabel={`Forward ${seekStep} seconds`}
+              accessibilityLabel={t('seekButton.forward', { seekStep })}
             />
           )}
 
@@ -327,7 +329,7 @@ export const NowPlayingScreen = () => {
             icon={<Icon name="skip-forward" size={26} color="#FFFFFF" />}
             size={sideSize}
             onPress={playNext}
-            accessibilityLabel="Next track"
+            accessibilityLabel={t('nowPlaying.nextTrack')}
           />
 
           <IconButton
@@ -340,7 +342,13 @@ export const NowPlayingScreen = () => {
             }
             size={sideSize}
             onPress={cycleRepeat}
-            accessibilityLabel={repeat === 'off' ? 'Repeat off' : repeat === 'all' ? 'Repeat all' : 'Repeat one'}
+            accessibilityLabel={
+              repeat === 'off'
+                ? t('nowPlaying.repeatOff')
+                : repeat === 'all'
+                  ? t('nowPlaying.repeatAll')
+                  : t('nowPlaying.repeatOne')
+            }
           />
         </View>
 
@@ -350,20 +358,20 @@ export const NowPlayingScreen = () => {
             icon={<Icon name="lyrics" size={21} color={lyricsUnavailable ? '#5A5A66' : '#9A9AA8'} />}
             size={44}
             onPress={() => navigation.navigate('Lyrics')}
-            accessibilityLabel={lyricsUnavailable ? 'Lyrics not available' : 'Lyrics'}
+            accessibilityLabel={lyricsUnavailable ? t('nowPlaying.lyricsUnavailable') : t('lyrics.title')}
             disabled={lyricsUnavailable}
           />
           <IconButton
             icon={<Icon name="equalizer" size={21} color="#9A9AA8" />}
             size={44}
             onPress={() => navigation.navigate('Equalizer')}
-            accessibilityLabel="Equalizer"
+            accessibilityLabel={t('nowPlaying.equalizer')}
           />
           <IconButton
             icon={<Icon name="queue" size={21} color="#9A9AA8" />}
             size={44}
             onPress={() => navigation.navigate('Queue')}
-            accessibilityLabel="Queue"
+            accessibilityLabel={t('queuePanel.title')}
           />
         </View>
       </View>
@@ -372,13 +380,13 @@ export const NowPlayingScreen = () => {
       {upNext.length > 0 && (
         <View className="gap-1 mt-4 pt-3 border-t border-ln">
           <View className="flex-row items-center justify-between">
-            <Text className="text-ov font-semibold text-t3 uppercase">Up next</Text>
+            <Text className="text-ov font-semibold text-t3 uppercase">{t('nowPlaying.upNextTitle')}</Text>
             <Pressable
               onPress={() => navigation.navigate('Queue')}
               accessibilityRole="button"
-              accessibilityLabel="Open queue"
+              accessibilityLabel={t('nowPlaying.openQueue')}
             >
-              <Text className="text-t2 text-ll">Open queue</Text>
+              <Text className="text-t2 text-ll">{t('nowPlaying.openQueue')}</Text>
             </Pressable>
           </View>
           <View className="gap-0.5 mt-1">
@@ -399,14 +407,14 @@ export const NowPlayingScreen = () => {
           <IconButton
             icon={<Icon name="chevron-down" size={22} color="#FFFFFF" />}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Close now playing"
+            accessibilityLabel={t('nowPlaying.closeNowPlaying')}
           />
         }
         title={
           eyebrow ? (
             <View className="items-center">
               <Text className="text-[11px] font-semibold tracking-[0.9px] text-t3 uppercase">
-                PLAYING FROM {eyebrow.kind}
+                {t('nowPlaying.playingFrom', { kind: playingFromKind(eyebrow.kind) })}
               </Text>
               <Text className="text-ll font-semibold text-t1 truncate max-w-[200px]" numberOfLines={1}>
                 {eyebrow.name}
@@ -418,7 +426,7 @@ export const NowPlayingScreen = () => {
           <IconButton
             icon={<Icon name="more" size={20} color="#FFFFFF" />}
             onPress={() => useTrackMenuStore.getState().open(currentTrack)}
-            accessibilityLabel="More options"
+            accessibilityLabel={t('common:card.moreOptions')}
           />
         }
       />
@@ -483,13 +491,14 @@ const SeekRail = ({ track, gold }: { track: Track; gold: boolean }) => {
 
 /** A compact queue row shown under Now Playing; uses useTrackArtwork for local/download covers. */
 const UpNextRow = ({ track, onPress }: { track: Track; onPress: () => void }) => {
+  const { t } = useTranslation('player');
   const artUri = useTrackArtwork(track, 64);
   return (
     <Pressable
       onPress={onPress}
       className="flex-row items-center gap-3 py-1.5 rounded-md active:bg-s2"
       accessibilityRole="button"
-      accessibilityLabel={`Play ${track.title} by ${track.artist}`}
+      accessibilityLabel={t('nowPlaying.playTrackBy', { title: track.title, artist: track.artist })}
     >
       <Artwork uri={artUri} size={40} className="rounded-sm" />
       <View className="flex-1 min-w-0 gap-0.5">

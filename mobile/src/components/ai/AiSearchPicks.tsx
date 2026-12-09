@@ -8,6 +8,7 @@ import { usePlayerStore } from '../../store/player';
 import { useAiEnabled } from '../../store/ai';
 import { searchPlanSongs } from '../../../../shared/ai/resolvePicks';
 import type { Track } from '../../data/types';
+import { useTranslation } from 'react-i18next';
 
 type State =
   { step: 'idle' } | { step: 'asking' } | { step: 'done'; summary?: string; songs: Track[] } | { step: 'failed' };
@@ -18,6 +19,7 @@ type State =
  * starts over.
  */
 export const AiSearchPicks = ({ query }: { query: string }) => {
+  const { t } = useTranslation('search');
   const enabled = useAiEnabled();
   const playTrack = usePlayerStore((s) => s.playTrack);
   const currentTrack = usePlayerStore((s) => s.currentTrack);
@@ -53,7 +55,7 @@ export const AiSearchPicks = ({ query }: { query: string }) => {
         className="self-start max-w-full flex-row items-center gap-2 px-3.5 h-9 rounded-full border border-ln2 bg-s1"
         accessibilityRole="button"
         accessibilityState={{ busy: asking }}
-        accessibilityLabel={asking ? 'Asking AI' : `Ask AI about ${query.trim()}`}
+        accessibilityLabel={asking ? t('aiPicks.askingAria') : t('aiPicks.buttonAria', { query: query.trim() })}
       >
         {asking ? (
           <ActivityIndicator size="small" color="#00E28A" />
@@ -61,27 +63,27 @@ export const AiSearchPicks = ({ query }: { query: string }) => {
           <Icon name="sparkles" size={14} color="#00E28A" />
         )}
         <Text className="text-t1 text-ll flex-shrink" numberOfLines={1}>
-          {asking ? 'Asking AI…' : `Ask AI about “${query.trim()}”`}
+          {asking ? t('aiPicks.buttonAsking') : t('aiPicks.buttonIdle', { query: query.trim() })}
         </Text>
       </Pressable>
     );
   }
 
   if (state.step === 'failed') {
-    return <Text className="text-t3 text-bs">AI is busy right now. Try again later.</Text>;
+    return <Text className="text-t3 text-bs">{t('aiPicks.busy')}</Text>;
   }
 
   return (
-    <View className="bg-s1 border border-ln rounded-lg p-3.5 gap-2.5" accessibilityLabel="AI picks">
+    <View className="bg-s1 border border-ln rounded-lg p-3.5 gap-2.5" accessibilityLabel={t('aiPicks.title')}>
       <View className="gap-0.5">
         <View className="flex-row items-center gap-1.5">
           <Icon name="sparkles" size={12} color="#00E28A" />
-          <Text className="text-ov font-semibold text-t3 uppercase">AI picks</Text>
+          <Text className="text-ov font-semibold text-t3 uppercase">{t('aiPicks.title')}</Text>
         </View>
         {state.summary ? <Text className="text-t2 text-bs">{state.summary}</Text> : null}
       </View>
       {state.songs.length === 0 ? (
-        <Text className="text-t3 text-bs">The AI's searches found no songs. Try saying it another way.</Text>
+        <Text className="text-t3 text-bs">{t('aiPicks.none')}</Text>
       ) : (
         <View className="-mx-2.5">
           {state.songs.map((track, index) => (
@@ -90,7 +92,7 @@ export const AiSearchPicks = ({ query }: { query: string }) => {
               track={track}
               index={index}
               isActive={currentTrack?.id === track.id}
-              onPress={() => playTrack(track, state.songs, { kind: 'Search', name: 'AI picks' })}
+              onPress={() => playTrack(track, state.songs, { kind: 'Search', name: t('aiPicks.title') })}
             />
           ))}
         </View>

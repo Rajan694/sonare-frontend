@@ -11,6 +11,7 @@ import Artwork from '../music/Artwork';
 import { Field } from './Field';
 import { formatBytes, formatDate } from '../../lib/format';
 import { parseReleaseNotes } from '../../../../shared/releaseNotes';
+import { useTranslation } from 'react-i18next';
 
 /** Renders the dialog opened with promptDialog / confirmDialog (store/dialogs.ts). */
 export const DialogHost = () => {
@@ -87,6 +88,7 @@ const Heading = ({ id, title, description }: { id: string; title: string; descri
 };
 
 const PromptBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'prompt' }> }) => {
+  const { t } = useTranslation('common');
   const { options } = dialog;
   const [value, setValue] = useState(options.initialValue ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -147,10 +149,10 @@ const PromptBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'prompt' }
       </label>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => dialog.resolve(null)}>
-          Cancel
+          {t('actions.cancel')}
         </Button>
         <Button type="submit" variant="acc" disabled={!value.trim() || saving}>
-          {options.confirmLabel ?? 'Save'}
+          {options.confirmLabel ?? t('actions.save')}
         </Button>
       </div>
     </form>
@@ -158,6 +160,7 @@ const PromptBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'prompt' }
 };
 
 const ConfirmBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'confirm' }> }) => {
+  const { t } = useTranslation('common');
   const { options } = dialog;
   const confirmRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -173,7 +176,7 @@ const ConfirmBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'confirm'
       <Heading id={`dialog-${dialog.id}-title`} title={options.title} description={options.description} />
       <div className="flex justify-end gap-2">
         <Button ref={cancelRef} type="button" variant="ghost" onClick={() => dialog.resolve(false)}>
-          {options.cancelLabel ?? 'Cancel'}
+          {options.cancelLabel ?? t('actions.cancel')}
         </Button>
         <Button
           ref={confirmRef}
@@ -182,7 +185,7 @@ const ConfirmBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'confirm'
           className={cn(options.danger && 'bg-red text-white border-transparent hover:bg-red hover:brightness-110')}
           onClick={() => dialog.resolve(true)}
         >
-          {options.confirmLabel ?? 'OK'}
+          {options.confirmLabel ?? t('actions.ok')}
         </Button>
       </div>
     </>
@@ -190,13 +193,14 @@ const ConfirmBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'confirm'
 };
 
 const AddToPlaylistBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'addToPlaylist' }> }) => {
+  const { t } = useTranslation();
   const { tracks } = dialog;
   const { data, loading } = useMyPlaylists();
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   useEscape(dialog);
   const playlists = data?.items ?? [];
-  const what = tracks.length === 1 ? tracks[0].title : `${tracks.length} songs`;
+  const what = tracks.length === 1 ? tracks[0].title : t('count.songs', { count: tracks.length });
 
   const addTo = async (p: { id: string; name: string }) => {
     setBusy(true);
@@ -216,27 +220,27 @@ const AddToPlaylistBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'ad
 
   return (
     <>
-      <Heading id={`dialog-${dialog.id}-title`} title="Add to playlist" description={what} />
+      <Heading id={`dialog-${dialog.id}-title`} title={t('dialog.addToPlaylist')} description={what} />
       <form className="flex gap-2" onSubmit={createAndAdd}>
         <Field
           square
           icon="plus"
           className="grow"
           value={name}
-          placeholder="New playlist name"
+          placeholder={t('dialog.newPlaylistName')}
           maxLength={100}
           onChange={(e) => setName(e.target.value)}
-          aria-label="New playlist name"
+          aria-label={t('dialog.newPlaylistName')}
         />
         <Button type="submit" variant="acc" disabled={!name.trim() || busy}>
-          Create
+          {t('dialog.create')}
         </Button>
       </form>
       <div className="flex flex-col gap-0.5 max-h-[280px] overflow-auto -mx-2">
         {loading && playlists.length === 0 ? (
-          <span className="text-body-s text-t3 px-2 py-3">Loading playlists…</span>
+          <span className="text-body-s text-t3 px-2 py-3">{t('dialog.loadingPlaylists')}</span>
         ) : playlists.length === 0 ? (
-          <span className="text-body-s text-t3 px-2 py-3">No playlists yet — name one above.</span>
+          <span className="text-body-s text-t3 px-2 py-3">{t('dialog.noPlaylistsYet')}</span>
         ) : (
           playlists.map((p, i) => (
             <button
@@ -260,7 +264,7 @@ const AddToPlaylistBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'ad
       </div>
       <div className="flex justify-end">
         <Button type="button" variant="ghost" onClick={() => dialog.resolve()}>
-          Done
+          {t('dialog.done')}
         </Button>
       </div>
     </>
@@ -268,6 +272,7 @@ const AddToPlaylistBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'ad
 };
 
 const ReleaseNotesBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'releaseNotes' }> }) => {
+  const { t } = useTranslation();
   const { release } = dialog;
   const notes = parseReleaseNotes(release.notes);
   const actionRef = useRef<HTMLButtonElement>(null);
@@ -291,9 +296,9 @@ const ReleaseNotesBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'rel
         title={dialog.title ?? `What's new in Sonare ${release.version}`}
         description={meta.join(' · ') || undefined}
       />
-      <div className="flex flex-col gap-2 max-h-[360px] overflow-auto pr-1" aria-label="Changes">
+      <div className="flex flex-col gap-2 max-h-[360px] overflow-auto pr-1" aria-label={t('dialog.changes')}>
         {notes.length === 0 ? (
-          <p className="text-body-m text-t3 m-0">This release has no notes.</p>
+          <p className="text-body-m text-t3 m-0">{t('dialog.noNotes')}</p>
         ) : (
           notes.map((block, i) =>
             block.kind === 'heading' ? (
@@ -317,7 +322,7 @@ const ReleaseNotesBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'rel
         {dialog.action ? (
           <>
             <Button type="button" variant="ghost" onClick={() => dialog.resolve(false)}>
-              Later
+              {t('actions.later')}
             </Button>
             <Button ref={actionRef} type="button" variant="acc" onClick={() => dialog.resolve(true)}>
               {dialog.action}
@@ -325,7 +330,7 @@ const ReleaseNotesBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'rel
           </>
         ) : (
           <Button ref={actionRef} type="button" variant="acc" onClick={() => dialog.resolve(false)}>
-            Close
+            {t('actions.close')}
           </Button>
         )}
       </div>

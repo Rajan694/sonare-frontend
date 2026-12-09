@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
+import { useTranslation } from 'react-i18next';
 import { formatDuration, generatePeaks } from '../../lib/format';
 
 /** `.wave` bars have a 2px gap (sonare.css); the playhead bar is 1px wider than the rest. */
@@ -32,6 +33,7 @@ const Waveform = ({
   className,
   onSeek,
 }: WaveformProps) => {
+  const { t } = useTranslation('player');
   const ref = useRef<HTMLSpanElement>(null);
   // Bars are sized to fill the rail: availableWidth / count. A rail too narrow for barCount
   // bars of MIN_BAR_PX draws fewer, so they never spill over whatever sits next to it (the
@@ -119,7 +121,7 @@ const Waveform = ({
       ref={ref}
       role={onSeek ? 'slider' : undefined}
       tabIndex={onSeek ? 0 : undefined}
-      aria-label={onSeek ? 'Seek' : undefined}
+      aria-label={onSeek ? t('waveform.seek') : undefined}
       aria-valuemin={onSeek ? 0 : undefined}
       aria-valuemax={onSeek ? Math.round(durationMs / 1000) : undefined}
       aria-valuenow={onSeek ? Math.round((positionRatio * durationMs) / 1000) : undefined}

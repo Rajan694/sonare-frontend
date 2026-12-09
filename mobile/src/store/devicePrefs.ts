@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import type { HeadsetAction, HeadsetActions } from '../native/SonarePlayer';
+import i18n from '../i18n';
 import { DEFAULT_SEEK_STEP, sanitizeSeekStep, type SeekStep } from '../../../shared/player/seek';
 
 /** The script lyrics are shown in; the server picks the LRCLIB version written in it. */
@@ -8,15 +9,60 @@ export type LyricsScript =
   'original' | 'latin' | 'devanagari' | 'gurmukhi' | 'arabic' | 'bengali' | 'gujarati' | 'tamil' | 'telugu';
 
 export const LYRICS_SCRIPTS: { value: LyricsScript; label: string }[] = [
-  { value: 'original', label: 'Original (as released)' },
-  { value: 'latin', label: 'English / Romanised' },
-  { value: 'devanagari', label: 'Hindi / Bhojpuri (Devanagari)' },
-  { value: 'gurmukhi', label: 'Punjabi (Gurmukhi)' },
-  { value: 'arabic', label: 'Urdu (Arabic script)' },
-  { value: 'bengali', label: 'Bengali' },
-  { value: 'gujarati', label: 'Gujarati' },
-  { value: 'tamil', label: 'Tamil' },
-  { value: 'telugu', label: 'Telugu' },
+  {
+    value: 'original',
+    get label() {
+      return i18n.t('settings:audio.lyricsScripts.original');
+    },
+  },
+  {
+    value: 'latin',
+    get label() {
+      return i18n.t('settings:audio.lyricsScripts.latin');
+    },
+  },
+  {
+    value: 'devanagari',
+    get label() {
+      return i18n.t('settings:audio.lyricsScripts.devanagari');
+    },
+  },
+  {
+    value: 'gurmukhi',
+    get label() {
+      return i18n.t('settings:audio.lyricsScripts.gurmukhi');
+    },
+  },
+  {
+    value: 'arabic',
+    get label() {
+      return i18n.t('settings:audio.lyricsScripts.arabic');
+    },
+  },
+  {
+    value: 'bengali',
+    get label() {
+      return i18n.t('settings:audio.lyricsScripts.bengali');
+    },
+  },
+  {
+    value: 'gujarati',
+    get label() {
+      return i18n.t('settings:audio.lyricsScripts.gujarati');
+    },
+  },
+  {
+    value: 'tamil',
+    get label() {
+      return i18n.t('settings:audio.lyricsScripts.tamil');
+    },
+  },
+  {
+    value: 'telugu',
+    get label() {
+      return i18n.t('settings:audio.lyricsScripts.telugu');
+    },
+  },
 ];
 
 export const DEFAULT_HEADSET_ACTIONS: HeadsetActions = {
@@ -26,15 +72,40 @@ export const DEFAULT_HEADSET_ACTIONS: HeadsetActions = {
 };
 
 export const HEADSET_ACTIONS: { value: HeadsetAction; label: string }[] = [
-  { value: 'playPause', label: 'Play/pause' },
-  { value: 'next', label: 'Next' },
-  { value: 'previous', label: 'Previous' },
-  { value: 'like', label: 'Like' },
-  { value: 'none', label: 'Nothing' },
+  {
+    value: 'playPause',
+    get label() {
+      return i18n.t('settings:headset.actions.playPause');
+    },
+  },
+  {
+    value: 'next',
+    get label() {
+      return i18n.t('settings:headset.actions.next');
+    },
+  },
+  {
+    value: 'previous',
+    get label() {
+      return i18n.t('settings:headset.actions.previous');
+    },
+  },
+  {
+    value: 'like',
+    get label() {
+      return i18n.t('settings:headset.actions.like');
+    },
+  },
+  {
+    value: 'none',
+    get label() {
+      return i18n.t('settings:headset.actions.none');
+    },
+  },
 ];
 
 export const headsetActionLabel = (action: HeadsetAction): string =>
-  HEADSET_ACTIONS.find((a) => a.value === action)?.label ?? 'Nothing';
+  HEADSET_ACTIONS.find((a) => a.value === action)?.label ?? i18n.t('settings:headset.actions.none');
 
 const VALID_HEADSET_ACTIONS = new Set<HeadsetAction>(['playPause', 'next', 'previous', 'like', 'none']);
 
@@ -135,5 +206,5 @@ export const useDevicePrefsStore = create<DevicePrefsStore>((set, get) => ({
 }));
 
 export const lyricsScriptLabel = (script: LyricsScript): string => {
-  return LYRICS_SCRIPTS.find((s) => s.value === script)?.label ?? 'Original (as released)';
+  return LYRICS_SCRIPTS.find((s) => s.value === script)?.label ?? i18n.t('settings:audio.lyricsScripts.original');
 };

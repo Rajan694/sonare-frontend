@@ -13,6 +13,8 @@ import { playShuffled } from '../lib/playShuffled';
 import { showQueuedSnackbar } from '../store/snackbar';
 import { songCount } from '../lib/format';
 import type { Track } from '../data/types';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 
 export type TrackListKind = 'all' | 'liked' | 'mostPlayed' | 'folder';
 
@@ -22,14 +24,22 @@ export interface UseTrackListOptions {
   enabled?: boolean;
 }
 
-const FROM: Record<TrackListKind, { kind: string; name: string }> = {
-  all: { kind: 'Library', name: 'Your songs' },
-  liked: { kind: 'Library', name: 'Liked songs' },
-  mostPlayed: { kind: 'Library', name: 'Most played' },
-  folder: { kind: 'Folder', name: 'Folder' },
+// Where the queue came from, in the language it was played in.
+const fromOf = (kind: TrackListKind, folder: string | undefined): { kind: string; name: string } => {
+  switch (kind) {
+    case 'all':
+      return { kind: 'Library', name: i18n.t('library:trackList.yourSongs') };
+    case 'liked':
+      return { kind: 'Library', name: i18n.t('library:library.liked') };
+    case 'mostPlayed':
+      return { kind: 'Library', name: i18n.t('library:library.mostPlayed') };
+    default:
+      return { kind: 'Folder', name: folder ?? i18n.t('library:folder.colFolder') };
+  }
 };
 
 export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptions) => {
+  const { t } = useTranslation(['library', 'common']);
   const mode = useModeStore((state) => state.mode);
   const net = useNetInfo();
   // Online means Online Mode *and* a network, as on Playlists and Search: with either one down
@@ -135,22 +145,22 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
     return onPhoneOnly ? serverTracks.filter((t) => isDownloaded(t.id)) : serverTracks;
   }, [online, kind, folder, phoneSongs, downloads, phoneTracks, favouriteIds, serverTracks, onPhoneOnly, isDownloaded]);
 
-  const from = kind === 'folder' ? { kind: 'Folder', name: folder ?? 'Folder' } : FROM[kind];
+  const from = fromOf(kind, folder);
 
   const emptyText =
     kind === 'folder'
-      ? 'No songs in this folder.'
+      ? t('trackList.emptyFolder')
       : !online
         ? kind === 'all'
-          ? 'No music on this phone yet. Songs you download show up here.'
+          ? t('trackList.emptyOfflineAll')
           : kind === 'liked'
-            ? 'None of your liked songs are downloaded to this phone.'
-            : 'None of your most played songs are downloaded to this phone.'
+            ? t('trackList.emptyOfflineLiked')
+            : t('trackList.emptyOfflineMostPlayed')
         : kind === 'liked'
-          ? 'Songs you like show up here. Tap the heart on any song.'
+          ? t('trackList.emptyLiked')
           : kind === 'mostPlayed'
-            ? 'Songs you play most show up here once you have listened for a while.'
-            : 'Songs you favourite show up here. Long-press any song and choose "Add to favourites".';
+            ? t('trackList.emptyMostPlayed')
+            : t('trackList.emptyFavourites');
 
   const onPlayAll = async () => {
     let tracks = displayTracks;
@@ -233,17 +243,17 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
     });
 
     if (needed.length === 0) {
-      Alert.alert('Already downloaded', 'All selected songs are already on this phone.');
+      Alert.alert(t('trackList.alreadyDownloaded'), t('trackList.alreadyDownloadedDesc'));
       onCancelSelection();
       return;
     }
 
     useDownloadsStore.getState().enqueue(needed);
-    const locationLabel = useDownloadsStore.getState().location.label || 'your music folder';
+    const locationLabel = useDownloadsStore.getState().location.label || t('trackList.yourMusicFolder');
     Alert.alert(
-      'Added to downloads',
-      `${needed.length} ${needed.length === 1 ? 'song' : 'songs'} will be saved to ${locationLabel}.`,
-      [{ text: 'OK' }],
+      t('toast.addedToDownloads'),
+      t('trackList.willBeSaved', { count: needed.length, location: locationLabel }),
+      [{ text: t('common:actions.ok') }],
     );
     onCancelSelection();
   };
@@ -257,7 +267,7 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
         await useLibraryStore.getState().removeFavourites(likedSelected.map((t) => t.id));
         onCancelSelection();
       } catch {
-        Alert.alert("Couldn't remove favourites", 'Check your connection and try again.');
+        Alert.alert(t('trackList.couldNotRemoveFavourites'), t('trackList.checkConnection'));
       }
     };
 
@@ -265,12 +275,12 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
       doRemove();
     } else {
       Alert.alert(
-        `Remove ${likedSelected.length} songs from favourites?`,
-        'They will be unliked across all your devices.',
+        t('trackList.removeFromFavourites', { count: likedSelected.length }),
+        t('trackList.unlikedEverywhere'),
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: t('common:actions.cancel'), style: 'cancel' },
           {
-            text: 'Remove',
+            text: t('common:actions.remove'),
             style: 'destructive',
             onPress: doRemove,
           },

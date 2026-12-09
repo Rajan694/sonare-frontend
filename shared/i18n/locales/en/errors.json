@@ -1,3 +1,9 @@
 {
-  "generic": "Something went wrong. Try again in a moment."
+  "generic": "Something went wrong. Try again in a moment.",
+  "network": "Can't reach the Sonare server",
+  "offlineReload": "You're offline. This loads again when you reconnect; songs on this phone play in Offline mode.",
+  "networkSentence": "Can't reach the Sonare server.",
+  "upstreamUnavailable": "Sonare's music service isn't responding. Try again in a moment.",
+  "networkTryAgain": "Can't reach the Sonare server. Try again.",
+  "somethingWrong": "Something went wrong"
 }

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CAPS } from '../lib/caps';
+import { useTranslation } from 'react-i18next';
 import { usePlayerStore } from '../store/playerContext';
 import { useArtist, useArtistTopTracks, usePagedList } from '../api/hooks';
 import { api } from '../api/api';
@@ -18,6 +19,7 @@ import { staggerContainer } from '../lib/motion';
 import type { Track, Album } from '../types';
 
 const Artist = () => {
+  const { t } = useTranslation(['library', 'common']);
   const { id } = useParams();
   const { currentTrack, playTrack, playShuffled } = usePlayerStore();
 
@@ -37,7 +39,7 @@ const Artist = () => {
   const isFollowing = followingOverride ?? (artist?.following || false);
 
   const tracks: Track[] = tracksData?.items || [];
-  const from = { kind: 'Artist', name: artist?.name ?? 'Artist' };
+  const from = { kind: 'Artist', name: artist?.name ?? t('library:artist.fallback') };
 
   const handlePlayAll = () => {
     if (tracks.length > 0) {
@@ -52,7 +54,7 @@ const Artist = () => {
   };
 
   const toggleFollowing = () =>
-    requireAccount('Create a free account to follow artists.', async () => {
+    requireAccount(t('library:account.followArtists'), async () => {
       if (!id) return;
       const next = !isFollowing;
       setFollowing(next);
@@ -83,11 +85,11 @@ const Artist = () => {
       <div className="flex items-center justify-center h-full p-8">
         <EmptyState
           icon="mic"
-          title="Artist not found"
-          description={artistError?.message || 'Could not load artist profile'}
+          title={t('library:error.artistNotFound')}
+          description={artistError?.message || t('library:error.couldNotLoadArtist')}
           action={
             <Link to="/home" className="btn btn-acc">
-              Back to Home
+              {t('library:artist.backHome')}
             </Link>
           }
         />
@@ -118,32 +120,34 @@ const Artist = () => {
         />
         <div className="flex flex-col gap-3 grow min-w-0 text-center @[480px]:text-left">
           <span className="text-overline text-t3 uppercase font-semibold">
-            ARTIST {isLocalArtist ? '· ON THIS DEVICE' : ''}
+            {isLocalArtist ? t('library:artist.sectionOnDevice') : t('library:artist.section')}
           </span>
           <h1 className="text-display-m @[720px]:text-display text-t1 font-semibold truncate">{artist.name}</h1>
           <span className="text-body-m text-t2 truncate">
-            {artist.albumCount ? `${artist.albumCount} albums` : ''}
-            {artist.localTrackCount ? `${artist.albumCount ? ' · ' : ''}${artist.localTrackCount} local songs` : ''}
+            {artist.albumCount ? t('library:artist.albumsCount', { count: artist.albumCount }) : ''}
+            {artist.localTrackCount
+              ? `${artist.albumCount ? ' · ' : ''}${t('library:artist.localSongs', { count: artist.localTrackCount })}`
+              : ''}
           </span>
 
           <div className="flex items-center justify-center @[480px]:justify-start gap-3 mt-1 flex-wrap">
             <button
               className="playbtn playbtn-56 flex-none"
-              aria-label="Play artist"
+              aria-label={t('library:artist.play')}
               onClick={handlePlayAll}
               disabled={tracks.length === 0}
             >
               <Icon name="play" size={24} />
             </button>
             <Button variant="out" size="lg" icon="shuffle" onClick={handleShuffle} disabled={tracks.length === 0}>
-              Shuffle
+              {t('common:actions.shuffle')}
             </Button>
             <Button variant={isFollowing ? 'solid' : 'out'} size="lg" onClick={toggleFollowing}>
-              {isFollowing ? 'Following' : 'Follow'}
+              {isFollowing ? t('library:artist.following') : t('library:artist.follow')}
             </Button>
             <IconButton
               icon="more"
-              label="More options"
+              label={t('library:row.more')}
               size={44}
               bordered
               disabled={tracks.length === 0}
@@ -158,7 +162,7 @@ const Artist = () => {
         <div className="grid grid-cols-1 @[840px]:grid-cols-[minmax(0,1fr)_300px] gap-8 items-start">
           {/* Popular list column with its own @container */}
           <div className="@container flex flex-col gap-3 min-w-0">
-            <span className="text-h2 text-t1 font-semibold">Popular</span>
+            <span className="text-h2 text-t1 font-semibold">{t('library:artist.popular')}</span>
             {tracksLoading ? (
               <div className="flex flex-col gap-2 animate-pulse pt-2">
                 {Array.from({ length: 5 }).map((_, i) => (
@@ -166,7 +170,7 @@ const Artist = () => {
                 ))}
               </div>
             ) : tracks.length === 0 ? (
-              <div className="text-t3 py-4">No tracks found for this artist</div>
+              <div className="text-t3 py-4">{t('library:artist.noTracks')}</div>
             ) : (
               <motion.div
                 className="flex flex-col gap-0.5"
@@ -190,12 +194,12 @@ const Artist = () => {
           {/* About Card: only render if artist has local track counts */}
           {CAPS.localLibrary && !!artist.localTrackCount && (
             <div className="flex flex-col gap-3">
-              <span className="text-h2 text-t1 font-semibold">About</span>
+              <span className="text-h2 text-t1 font-semibold">{t('library:artist.about')}</span>
               <div className="surf flex flex-col gap-3 p-5 rounded-xl">
                 <div className="flex items-center justify-between">
-                  <span className="text-body-s text-t3">On this device</span>
+                  <span className="text-body-s text-t3">{t('library:artist.onThisDevice')}</span>
                   <span className="text-mono-s text-gold">
-                    {artist.localTrackCount} {artist.localTrackCount === 1 ? 'song' : 'songs'}
+                    {t('library:artist.songCount', { count: artist.localTrackCount })}
                   </span>
                 </div>
               </div>
@@ -207,14 +211,14 @@ const Artist = () => {
         {albums.length > 0 && (
           <div className="flex flex-col gap-3.5">
             <div className="shead">
-              <span className="text-h2 text-t1 font-semibold">Albums</span>
+              <span className="text-h2 text-t1 font-semibold">{t('library:artist.albums')}</span>
             </div>
             <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
               {albums.map((album: Album, i: number) => (
                 <Card
                   key={album.id}
                   title={album.title}
-                  subtitle={album.year ? String(album.year) : 'Album'}
+                  subtitle={album.year ? String(album.year) : t('library:album.fallback')}
                   artVariant={`a${((i + 1) % 12 || 12) as 1}`}
                   thumbnail={album.thumbnail || `/api/v1/albums/${album.id}/artwork?size=140`}
                   to={`/album/${album.id}`}

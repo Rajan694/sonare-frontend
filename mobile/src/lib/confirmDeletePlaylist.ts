@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import i18n from '../i18n';
 import { useLibraryStore } from '../store/library';
 
 /**
@@ -8,19 +9,19 @@ import { useLibraryStore } from '../store/library';
 export const confirmDeletePlaylist = (playlist: { id: string; name?: string }): Promise<boolean> => {
   return new Promise((resolve) => {
     Alert.alert(
-      'Delete playlist?',
-      `"${playlist.name ?? 'This playlist'}" will be removed from all your devices.`,
+      i18n.t('library:playlist.deleteConfirm'),
+      i18n.t('library:playlist.removedEverywhere', { name: playlist.name ?? i18n.t('library:playlist.thisPlaylist') }),
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+        { text: i18n.t('common:actions.cancel'), style: 'cancel', onPress: () => resolve(false) },
         {
-          text: 'Delete',
+          text: i18n.t('common:actions.delete'),
           style: 'destructive',
           onPress: async () => {
             try {
               await useLibraryStore.getState().deletePlaylist(playlist.id);
               resolve(true);
             } catch {
-              Alert.alert("Couldn't delete the playlist", 'Check your connection and try again.');
+              Alert.alert(i18n.t('library:playlist.couldNotDeleteTitle'), i18n.t('library:trackList.checkConnection'));
               resolve(false);
             }
           },

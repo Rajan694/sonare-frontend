@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Segmented } from '../ui/Segmented';
 import { CAPS } from '../../lib/caps';
 import { useModeStore } from '../../store/modeContext';
@@ -15,7 +16,8 @@ const TabletTopbar = () => {
   const navigate = useNavigate();
   const { mode, setMode } = useModeStore();
   const { user } = useAuth();
-  const profileLabel = useProfileLabel('Profile and settings');
+  const { t } = useTranslation('common');
+  const profileLabel = useProfileLabel(t('update.profileAndSettings'));
 
   const handleModeSwitch = (target: Mode) => {
     if (target === mode) return;
@@ -40,8 +42,8 @@ const TabletTopbar = () => {
       {CAPS.offlineMode && (
         <Segmented
           options={[
-            { id: 'online', label: 'Online', icon: 'cloud' },
-            { id: 'offline', label: 'Offline', icon: 'smartphone' },
+            { id: 'online', label: t('mode.online'), icon: 'cloud' },
+            { id: 'offline', label: t('mode.offline'), icon: 'smartphone' },
           ]}
           value={mode}
           onChange={(m) => handleModeSwitch(m as Mode)}
@@ -53,13 +55,13 @@ const TabletTopbar = () => {
         {!user ? (
           <>
             <Button variant="acc" size="sm" onClick={() => navigate('/signin', { state: { mode: 'signin' } })}>
-              Sign in
+              {t('actions.signIn')}
             </Button>
             {/* Settings lives behind the profile button on every layout, for guests too. */}
             <button
               className="ib ib-32 flex-none p-0 ml-1 relative"
               aria-label={profileLabel}
-              data-tip="Settings"
+              data-tip={t('update.profileAndSettings')}
               onClick={() => navigate('/settings')}
             >
               <UpdateDot />
@@ -72,7 +74,7 @@ const TabletTopbar = () => {
           <button
             className="ib ib-32 flex-none p-0 relative"
             aria-label={profileLabel}
-            data-tip={`${user.displayName} · ${profileLabel}`}
+            data-tip={t('shell.profileTip', { name: user.displayName, label: profileLabel })}
             onClick={() => navigate('/settings')}
           >
             <UpdateDot />

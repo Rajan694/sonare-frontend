@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Pressable, StyleSheet, Modal, KeyboardAvoidingView, useWindowDimensions } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
 import { springs } from '../../lib/motion';
+import { useTranslation } from 'react-i18next';
 import { GestureHandlerRootView, PanGestureHandler, PanGestureHandlerGestureEvent } from 'react-native-gesture-handler';
 
 interface SheetProps {
@@ -13,6 +14,7 @@ interface SheetProps {
 const SPRING_CONFIG = springs.sheet;
 
 export const Sheet = ({ visible, onClose, children }: SheetProps) => {
+  const { t } = useTranslation('common');
   // The window's height now, not at start-up: the phone may have turned sideways since.
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
   const translateY = useSharedValue(SCREEN_HEIGHT);
@@ -91,7 +93,7 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
       <GestureHandlerRootView style={StyleSheet.absoluteFill}>
         <View style={StyleSheet.absoluteFill} className="justify-end" pointerEvents={visible ? 'auto' : 'none'}>
           <BackdropComponent style={[StyleSheet.absoluteFill, backdropStyle]}>
-            <Pressable className="flex-1 bg-black" onPress={onClose} accessibilityLabel="Close" />
+            <Pressable className="flex-1 bg-black" onPress={onClose} accessibilityLabel={t('actions.close')} />
           </BackdropComponent>
 
           {/* Rises above the keyboard when one of its fields is focused (the Modal draws

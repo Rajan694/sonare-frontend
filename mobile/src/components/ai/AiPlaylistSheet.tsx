@@ -9,10 +9,9 @@ import { SegmentedControl } from '../ui/Segmented';
 import { api, ApiError } from '../../data/api';
 import { useLibraryStore } from '../../store/library';
 import { AI_PLAYLIST_SIZES, createAiPlaylist } from '../../../../shared/ai/aiPlaylist';
+import { useTranslation } from 'react-i18next';
 
 type Step = { at: 'form'; error?: string } | { at: 'asking' } | { at: 'finding'; searched: number; total: number };
-
-const BUSY = 'AI is busy right now. Try again later.';
 
 /** The shared flow (shared/ai/aiPlaylist.ts) with this app's calls. */
 const makeAiPlaylist = (options: Parameters<typeof createAiPlaylist>[1]) =>
@@ -42,6 +41,7 @@ export const AiPlaylistSheet = ({
   /** The new playlist, and whether its songs went in. */
   onCreated: (playlistId: string, songs: number | null) => void;
 }) => {
+  const { t } = useTranslation(['library', 'common']);
   const [prompt, setPrompt] = useState('');
   const [size, setSize] = useState<number>(25);
   const [step, setStep] = useState<Step>({ at: 'form' });
@@ -73,7 +73,7 @@ export const AiPlaylistSheet = ({
       });
       if (mine.signal.aborted) return;
       if (result.kind === 'too-few') {
-        setStep({ at: 'form', error: "Couldn't find enough of those songs. Try describing it differently." });
+        setStep({ at: 'form', error: t('ai.tooFew') });
         return;
       }
       useLibraryStore
@@ -85,7 +85,8 @@ export const AiPlaylistSheet = ({
       onCreated(result.playlist.id, result.kind === 'created' ? result.songs : null);
     } catch (err) {
       if (mine.signal.aborted) return;
-      const message = err instanceof ApiError && err.code !== 'AI_UNAVAILABLE' && err.status < 500 ? err.message : BUSY;
+      const message =
+        err instanceof ApiError && err.code !== 'AI_UNAVAILABLE' && err.status < 500 ? err.message : t('ai.busy');
       setStep({ at: 'form', error: message });
     }
   };
@@ -96,12 +97,12 @@ export const AiPlaylistSheet = ({
         <View className="gap-1">
           <View className="flex-row items-center gap-2">
             <Icon name="sparkles" size={18} color="#00E28A" />
-            <Text className="text-t1 text-h2 font-medium">Create with AI</Text>
+            <Text className="text-t1 text-h2 font-medium">{t('ai.title')}</Text>
           </View>
-          <Text className="text-t2 text-bs">Describe a mood, an occasion or a sound, and the AI picks the songs.</Text>
+          <Text className="text-t2 text-bs">{t('ai.desc')}</Text>
         </View>
         <Field
-          placeholder="e.g. Rainy evening, Hindi acoustic"
+          placeholder={t('ai.placeholder')}
           value={prompt}
           onChangeText={setPrompt}
           maxLength={300}
@@ -109,10 +110,10 @@ export const AiPlaylistSheet = ({
           autoFocus
           onSubmitEditing={create}
           returnKeyType="done"
-          accessibilityLabel="Describe the playlist"
+          accessibilityLabel={t('ai.describe')}
         />
         <View className="gap-2">
-          <Text className="text-t2 text-ll">Songs</Text>
+          <Text className="text-t2 text-ll">{t('ai.songs')}</Text>
           <SegmentedControl
             options={AI_PLAYLIST_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
             value={String(size)}
@@ -129,17 +130,17 @@ export const AiPlaylistSheet = ({
           <View className="flex-row items-center gap-2" accessibilityLiveRegion="polite">
             <ActivityIndicator size="small" color="#00E28A" />
             <Text className="text-t2 text-bs">
-              {step.at === 'finding' ? `Finding songs… ${step.searched} of ${step.total}` : 'Asking AI…'}
+              {step.at === 'finding' ? t('ai.find', { searched: step.searched, total: step.total }) : t('ai.asking')}
             </Text>
           </View>
         ) : null}
 
         <View className="flex-row gap-3">
           <Button variant="outline" onPress={close} className="flex-1">
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button variant="accent" onPress={create} disabled={busy || text.length < 3} className="flex-1">
-            Create
+            {t('common:dialog.create')}
           </Button>
         </View>
       </View>

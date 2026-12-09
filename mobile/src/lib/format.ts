@@ -1,4 +1,5 @@
-import { formatLocale } from '../i18n';
+import i18n, { formatLocale } from '../i18n';
+import { roughDurationParts } from '../../../shared/player/queueTime';
 
 export const formatDate = (date: Date | number | string, options?: Intl.DateTimeFormatOptions): string => {
   const d = date instanceof Date ? date : new Date(date);
@@ -50,12 +51,39 @@ export const generatePeaks = (trackId: string, count: number): number[] => {
 
 /** "1 song", "12 songs". */
 export const songCount = (n: number | null | undefined): string => {
-  const count = n ?? 0;
-  return `${count} ${count === 1 ? 'song' : 'songs'}`;
+  return i18n.t('common:count.songs', { count: n ?? 0 });
 };
 
 export const formatBytes = (bytes: number): string => {
   if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
   if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
   return `${Math.max(1, Math.round(bytes / 1e3))} KB`;
+};
+
+/** "12 min", "1 h 5 min", "2 h": a length to take in at a glance. */
+export const roughDuration = (ms: number): string => {
+  const d = roughDurationParts(ms);
+  if (d.unit === 'underMinute') return i18n.t('common:duration.underMinute');
+  if (d.unit === 'minutes') return i18n.t('common:duration.minutes', { count: d.minutes });
+  return d.minutes
+    ? i18n.t('common:duration.hoursMinutes', { hours: d.hours, minutes: d.minutes })
+    : i18n.t('common:duration.hours', { count: d.hours });
+};
+
+const PLAYING_FROM_KINDS = {
+  Album: 'album',
+  Artist: 'artist',
+  Library: 'library',
+  Playlist: 'playlist',
+  Search: 'search',
+  Home: 'home',
+  'This phone': 'thisPhone',
+  Folder: 'folder',
+  'Recently played': 'recentlyPlayed',
+} as const;
+
+/** Where a queue came from, as shown: the stored kind stays English. */
+export const playingFromKind = (kind: string): string => {
+  const key = PLAYING_FROM_KINDS[kind as keyof typeof PLAYING_FROM_KINDS];
+  return key ? i18n.t(`player:nowPlaying.playingFromKinds.${key}`) : kind;
 };

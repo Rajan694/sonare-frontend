@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigation } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '../components/layout/Screen';
 import { Header } from '../components/layout/Header';
 import { IconButton } from '../components/ui/IconButton';
@@ -13,24 +14,25 @@ import { DownloadsView } from '../components/music/DownloadsView';
  */
 export const DownloadsScreen = () => {
   const navigation = useNavigation<any>();
+  const { t } = useTranslation(['library', 'common']);
 
   return (
     <Screen scrollable={false} className="bg-bg">
       <Header
         titleAlign="start"
-        title="Downloads"
+        title={t('download.title')}
         left={
           <IconButton
             icon={<Icon name="back" size={20} color="#FFFFFF" />}
             onPress={() => navigation.goBack()}
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common:actions.goBack')}
           />
         }
         right={
           <IconButton
             icon={<Icon name="settings" size={20} color="#FFFFFF" />}
             onPress={() => navigation.navigate('Settings')}
-            accessibilityLabel="Download settings"
+            accessibilityLabel={t('download.settingsAria')}
           />
         }
       />

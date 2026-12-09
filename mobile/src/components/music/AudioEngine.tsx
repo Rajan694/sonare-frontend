@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
+import i18n from '../../i18n';
 import { api } from '../../data/api';
 import { NetworkError } from '../../data/http';
 import { absoluteUrl, artworkUrl } from '../../data/config';
@@ -274,10 +275,10 @@ const checkMediaVolume = () => {
       if (volume > 0 || !usePlayerStore.getState().isPlaying) return;
       volumeHintAt = Date.now();
       showSnackbar({
-        title: 'Phone volume is off',
-        subtitle: 'Sonare is playing silently',
+        title: i18n.t('player:engine.volumeOffTitle'),
+        subtitle: i18n.t('player:engine.volumeOffBody'),
         icon: 'volume',
-        action: { label: 'Turn up', onPress: () => SonarePlayer.raiseVolume() },
+        action: { label: i18n.t('player:engine.turnUp'), onPress: () => SonarePlayer.raiseVolume() },
       });
     })
     .catch(() => {});
@@ -361,29 +362,30 @@ const resumePoint = (track: Track): number => {
   // The Undo for a replaced queue matters more than this note; it stays on screen.
   if (at > 0 && AppState.currentState === 'active' && !canUndoReplace()) {
     showSnackbar({
-      title: `Resuming from ${formatDuration(at)}`,
-      subtitle: 'Where you left off last time',
+      title: i18n.t('common:toast.resumingFrom', { duration: formatDuration(at) }),
+      subtitle: i18n.t('common:toast.resumingFromDesc'),
       icon: 'play',
-      action: { label: 'Start over', onPress: () => startOver(track.id) },
+      action: { label: i18n.t('common:actions.startOver'), onPress: () => startOver(track.id) },
     });
   }
   return at;
 };
 
-const OFFLINE_LOAD_ERROR = "You're offline, and this song isn't downloaded";
-const NETWORK_LOAD_ERROR = "Couldn't reach Sonare. Check your connection and try again";
+// Read when used, so they follow the app language.
+const offlineLoadError = () => i18n.t('player:engine.offlineNotDownloaded');
+const networkLoadError = () => i18n.t('player:engine.cantReach');
 
 /** Why a song couldn't load, in the listener's words rather than the network library's. */
 const loadFailureMessage = async (e: unknown): Promise<string> => {
   const net = await NetInfo.fetch().catch(() => null);
   if (net && (net.isConnected === false || net.isInternetReachable === false)) {
-    return OFFLINE_LOAD_ERROR;
+    return offlineLoadError();
   }
   const message = e instanceof Error ? e.message : '';
   if (e instanceof NetworkError || /network request failed/i.test(message)) {
-    return NETWORK_LOAD_ERROR;
+    return networkLoadError();
   }
-  return message || 'Could not load this track';
+  return message || i18n.t('player:engine.couldNotLoad');
 };
 
 /**
@@ -409,7 +411,7 @@ const loadCurrent = async () => {
   }
   if (track.source !== 'server' && !onPhone(track.id)) {
     stopLeftSong();
-    player.setError('This track is only on another device');
+    player.setError(i18n.t('player:engine.onAnotherDevice'));
     return;
   }
   player.setBuffering(true);
@@ -524,7 +526,7 @@ const startAudio = () => {
         });
       return;
     }
-    usePlayerStore.getState().setError(e.message || 'Playback failed');
+    usePlayerStore.getState().setError(e.message || i18n.t('player:engine.playbackFailed'));
   });
 
   SonarePlayer.onRemote((e) => {
@@ -544,7 +546,7 @@ const startAudio = () => {
     } else if (e.command === 'like') {
       const track = player.currentTrack;
       if (!track) return;
-      requireAccount('Create a free account to save songs you love.', () => {
+      requireAccount(i18n.t('library:account.saveSongs'), () => {
         const willLike = !useLibraryStore.getState().favouriteIds[track.id];
         useLibraryStore
           .getState()
@@ -552,7 +554,7 @@ const startAudio = () => {
           .catch(() => {});
         if (AppState.currentState === 'active') {
           showSnackbar({
-            title: willLike ? 'Added to Liked Songs' : 'Removed from Liked Songs',
+            title: willLike ? i18n.t('player:engine.addedToLiked') : i18n.t('player:engine.removedFromLiked'),
             subtitle: track.title,
             icon: willLike ? 'heart-filled' : 'heart',
           });
@@ -582,7 +584,7 @@ const startAudio = () => {
   NetInfo.addEventListener((net) => {
     const connected = !!net.isConnected && net.isInternetReachable !== false;
     const { error, reloadPaused } = usePlayerStore.getState();
-    if (connected && connectedBefore === false && (error === OFFLINE_LOAD_ERROR || error === NETWORK_LOAD_ERROR)) {
+    if (connected && connectedBefore === false && (error === offlineLoadError() || error === networkLoadError())) {
       reloadPaused();
     }
     connectedBefore = connected;

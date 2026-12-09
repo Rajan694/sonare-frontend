@@ -2,17 +2,19 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import Icon from '../ui/Icon';
+import { useTranslation } from 'react-i18next';
 
 const MOBILE_TABS = [
   // The same order as every other layout: Home, Search, Library, Playlists.
-  { to: '/home', icon: 'home' as const, label: 'Home' },
-  { to: '/search', icon: 'search' as const, label: 'Search' },
-  { to: '/library', icon: 'library' as const, label: 'Library' },
-  { to: '/playlists', icon: 'playlist' as const, label: 'Playlists' },
+  { to: '/home', icon: 'home' as const, label: 'nav.home' as const },
+  { to: '/search', icon: 'search' as const, label: 'nav.search' as const },
+  { to: '/library', icon: 'library' as const, label: 'nav.library' as const },
+  { to: '/playlists', icon: 'playlist' as const, label: 'nav.playlists' as const },
 ] as const;
 
 const MobileTabBar = () => {
   const location = useLocation();
+  const { t } = useTranslation('common');
 
   const isActive = (to: string) => {
     if (to === '/home') return location.pathname === '/home';
@@ -24,7 +26,7 @@ const MobileTabBar = () => {
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t('nav.main')}
       className="flex items-stretch h-16 bg-[#060607]/95 border-t border-ln flex-none pb-[env(safe-area-inset-bottom)] z-20"
     >
       {MOBILE_TABS.map((tab) => {
@@ -40,7 +42,7 @@ const MobileTabBar = () => {
           >
             <Icon name={tab.icon} size={21} />
             <span className={cn('text-[10px] font-semibold tracking-[0.3px]', active ? 'text-acc' : 'text-t3')}>
-              {tab.label}
+              {t(tab.label)}
             </span>
           </Link>
         );
