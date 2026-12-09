@@ -52,6 +52,6 @@
     "LOCAL_FOLDERS_DESKTOP_ONLY": "Las carpetas locales solo están disponibles en la aplicación de escritorio",
     "FILE_NOT_IN_LIBRARY": "El archivo no está en la biblioteca local",
     "FILE_MISSING": "El archivo ya no está donde se descargó",
-    "BROWSER_DOWNLOAD": "Los archivos guardados por el navegador se eliminan desde su carpeta de Descargas"
+    "BROWSER_DOWNLOAD": "Los archivos guardados por el navegador deben eliminarse desde su carpeta de Descargas"
   }
 }

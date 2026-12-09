@@ -6,7 +6,7 @@
     "offline": "La biblioteca de tu dispositivo"
   },
   "tilesTitle": {
-    "jumpBackIn": "Volver a ello",
+    "jumpBackIn": "Vuelve a escuchar",
     "popularNow": "Popular ahora",
     "onThisDevice": "En este dispositivo"
   },
@@ -24,7 +24,7 @@
   },
   "offlineBanner": {
     "title": "Estás sin conexión: se muestra la música disponible en este dispositivo.",
-    "desc": "Las recomendaciones, lo más popular y la búsqueda en el servidor están ocultas hasta que te conectes a internet.",
+    "desc": "Las recomendaciones, las tendencias y la búsqueda en el servidor están ocultas hasta que te conectes a internet.",
     "goOnline": "Conectarse a internet"
   },
   "showLess": "Mostrar menos",
@@ -32,12 +32,12 @@
   "couldNotLoadRecently": "No se pudieron cargar las reproducciones recientes",
   "couldNotLoadTrending": "No se pudieron cargar las tendencias",
   "notPlayedInAWhile": "Sin reproducir desde hace tiempo",
-  "trendingLocally": "Tendencia local esta semana",
-  "trendingNow": "Tendencia ahora",
+  "trendingLocally": "Tendencias locales esta semana",
+  "trendingNow": "En tendencia ahora",
   "mostPlayed": "Más reproducidas",
   "songsOnDevice": "Canciones en el dispositivo",
   "noMusicTitle": "Aún no hay música en este dispositivo",
-  "noMusicDesc": "Añade una carpeta de archivos de música, o conéctate a internet y descarga canciones para guardarlas aquí.",
+  "noMusicDesc": "Añade una carpeta de archivos de música o conéctate a internet y descarga canciones para guardarlas aquí.",
   "noMusicStored": "No hay música guardada en este dispositivo todavía.",
   "addMusicFolder": "Añadir carpeta de música",
   "resumeSection": {
@@ -54,7 +54,7 @@
   "songsOnThisDevice_one": "{{count, number}} canción en este dispositivo",
   "songsOnThisDevice_many": "{{count, number}} de canciones en este dispositivo",
   "songsOnThisDevice_other": "{{count, number}} canciones en este dispositivo",
-  "songsStoredOnDevice_one": "Mostrando la {{count, number}} canción almacenada en este dispositivo.",
+  "songsStoredOnDevice_one": "Mostrando {{count, number}} canción almacenada en este dispositivo.",
   "songsStoredOnDevice_many": "Mostrando las {{count, number}} canciones almacenadas en este dispositivo.",
   "songsStoredOnDevice_other": "Mostrando las {{count, number}} canciones almacenadas en este dispositivo.",
   "greetingDay": {
@@ -79,5 +79,5 @@
   "downloadedOnPhone_other": "{{count, number}} canciones descargadas en este teléfono",
   "onThisPhone": "En este teléfono",
   "downloadedSongs": "Canciones descargadas",
-  "offlineEmpty": "Estás sin conexión. Las canciones que descargas aparecen aquí."
+  "offlineEmpty": "Estás sin conexión. Las canciones que descargues aparecerán aquí."
 }

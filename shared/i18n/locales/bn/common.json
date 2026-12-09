@@ -1,7 +1,7 @@
 {
   "actions": {
     "addToQueue": "কিউতে যোগ করুন",
-    "back": "পিছনে",
+    "back": "ফিরে যান",
     "cancel": "বাতিল",
     "clear": "পরিষ্কার",
     "close": "বন্ধ করুন",
@@ -11,7 +11,7 @@
     "forward": "এগিয়ে যান",
     "install": "ইনস্টল করুন",
     "later": "পরে",
-    "loadMore": "আরো লোড করুন",
+    "loadMore": "আরও লোড করুন",
     "notNow": "এখন নয়",
     "ok": "ঠিক আছে",
     "play": "চালান",
@@ -26,21 +26,21 @@
     "startOver": "নতুন করে শুরু করুন",
     "tryAgain": "আবার চেষ্টা করুন",
     "unmute": "আনমিউট করুন",
-    "undo": "পূর্বাবস্থায় ফিরান",
+    "undo": "পূর্বাবস্থায় ফেরান",
     "searchThisDevice": "এই ডিভাইসে খুঁজুন",
-    "pause": "বিরতি",
-    "loadMoreRetry": "আরো লোড করা যাওয়া যায়নি · আবার চেষ্টা করুন",
+    "pause": "পজ করুন",
+    "loadMoreRetry": "আরও লোড করা যায়নি · আবার চেষ্টা করুন",
     "goBack": "ফিরে যান"
   },
   "banner": {
-    "needsInternet": "গান, খোঁজা এবং লিরিক্সের জন্য ইন্টারনেট প্রয়োজন। Sonare পুনরায় সংযোগ করলে চলে যায়।",
+    "needsInternet": "গান, খোঁজা এবং লিরিক্সের জন্য ইন্টারনেট প্রয়োজন। আবার সংযোগ পেলে Sonare আগের মতোই চলবে।",
     "switchToOffline": "অফলাইনে যান",
     "youreOffline": "আপনি অফলাইন আছেন"
   },
   "connection": {
     "listeningWithoutAccount": "অ্যাকাউন্ট ছাড়াই শুনছেন",
-    "musicOnDevice": "এই ডিভাইসে গান এখনও বাজে",
-    "musicOnDeviceOnly": "শুধু এই ডিভাইসে গান",
+    "musicOnDevice": "এই ডিভাইসের গান এখনও বাজবে",
+    "musicOnDeviceOnly": "শুধু এই ডিভাইসের গান",
     "noInternet": "ইন্টারনেট নেই",
     "noInternetGuest": "ইন্টারনেট নেই · অতিথি",
     "offlineMode": "অফলাইন মোড",
@@ -54,16 +54,16 @@
     "songsOnDevice_other": "এই ডিভাইসে {{count, number}} গান এখনও বাজতে পারে।",
     "noInternetTip": "কোনো ইন্টারনেট সংযোগ নেই",
     "onlineGuestTip": "অনলাইন · অতিথি",
-    "offlineModeTip": "অফলাইন মোড · এই ডিভাইসে গান",
-    "tipSyncing": "অনলাইন · সিঙ্ক করছে",
-    "tipSyncPending": "অনলাইন · সিঙ্ক অপেক্ষিত",
+    "offlineModeTip": "অফলাইন মোড · এই ডিভাইসের গান",
+    "tipSyncing": "অনলাইন · সিঙ্ক হচ্ছে",
+    "tipSyncPending": "অনলাইন · সিঙ্ক বাকি",
     "tipSynced": "অনলাইন · সিঙ্ক করা হয়েছে",
-    "statusSyncing": "অনলাইন · সিঙ্ক করছে",
+    "statusSyncing": "অনলাইন · সিঙ্ক হচ্ছে",
     "statusSyncPending": "অনলাইন · সিঙ্ক বাকি",
     "statusSynced": "অনলাইন · সিঙ্ক করা হয়েছে",
     "connected": "সংযুক্ত",
     "chipOffline": "অফলাইন",
-    "songsCanPlayOffline": "এই ডিভাইসে গান অফলাইন মোডে এখনও বাজতে পারে।"
+    "songsCanPlayOffline": "এই ডিভাইসের গান অফলাইন মোডে এখনও বাজতে পারে।"
   },
   "count": {
     "albums_one": "{{count, number}} অ্যালবাম",
@@ -80,7 +80,7 @@
     "done": "সম্পন্ন",
     "loadingPlaylists": "প্লেলিস্ট লোড করা হচ্ছে…",
     "newPlaylistName": "নতুন প্লেলিস্টের নাম",
-    "noNotes": "এই মুক্তির কোনো নোট নেই।",
+    "noNotes": "এই রিলিজের কোনো নোট নেই।",
     "noPlaylistsYet": "এখনও কোনো প্লেলিস্ট নেই — উপরে একটি নাম দিন।"
   },
   "nav": {
@@ -93,12 +93,12 @@
     "likedSongsSub": "আপনার পছন্দের তালিকা",
     "main": "মূল",
     "mostPlayed": "সবচেয়ে বেশি বাজানো",
-    "mostPlayedSub": "আপনার টপ ট্র্যাক",
+    "mostPlayedSub": "আপনার সেরা গান",
     "newPlaylist": "নতুন প্লেলিস্ট",
     "playlists": "প্লেলিস্ট",
     "search": "খুঁজুন",
     "songs": "গান",
-    "musicFolders": "গানের ফোল্ডার",
+    "musicFolders": "মিউজিক ফোল্ডার",
     "downloading_one": "{{count, number}} ডাউনলোড হচ্ছে",
     "downloading_other": "{{count, number}} ডাউনলোড হচ্ছে"
   },
@@ -123,60 +123,60 @@
   },
   "source": {
     "onThisDevice": "এই ডিভাইসে",
-    "savedFromYoutube": "YouTube থেকে সংরক্ষিত"
+    "savedFromYoutube": "YouTube থেকে সেভ করা"
   },
   "status": {
     "loading": "লোড করা হচ্ছে…"
   },
   "toast": {
     "addedToQueue": "কিউতে যোগ করা হয়েছে",
-    "alreadyInQueue": "এখনও কিউতে আছে",
+    "alreadyInQueue": "ইতিমধ্যে কিউতে আছে",
     "closeMessage": "বার্তা বন্ধ করুন",
     "alreadyPlaying": "ইতিমধ্যে বাজছে",
-    "backOnline": "ফিরে অনলাইন",
-    "backOnlineDesc": "আপনার সংযোগ ফিরে এসেছে, তাই Sonare আবার অনলাইন",
+    "backOnline": "আবার অনলাইন",
+    "backOnlineDesc": "আপনার সংযোগ ফিরে এসেছে, তাই Sonare আবার অনলাইনে",
     "connected": "Sonare অনলাইনের সাথে সংযুক্ত",
     "muted": "Sonare মিউট করা আছে",
-    "mutedDesc": "বাজছে, কিন্তু কিছু শোনা যাবে না",
+    "mutedDesc": "বাজছে, কিন্তু কিছু শোনা যাচ্ছে না",
     "noDownloadedSongs": "কিউতে আর কোনো ডাউনলোড করা গান নেই",
     "noDownloadedSongsDesc": "বাকি গান বাজাতে ইন্টারনেট দরকার",
     "noInternet": "কোনো ইন্টারনেট সংযোগ নেই",
-    "noInternetDesc": "অফলাইন মোডে যাওয়া হয়েছে - এই ডিভাইসে গান দেখানো হচ্ছে",
+    "noInternetDesc": "অফলাইন মোড চালু হয়েছে - এই ডিভাইসের গান দেখানো হচ্ছে",
     "playingNext": "এরপর বাজবে",
     "queueCleared": "কিউ পরিষ্কার করা হয়েছে",
     "queueReplaced": "আপনার কিউ বদল করা হয়েছে",
-    "resumingFrom": "{{duration}} থেকে পুনরায় শুরু",
-    "resumingFromDesc": "শেষবার আপনি কোথায় থেমেছিলেন",
-    "showingMusicOnDevice": "এই ডিভাইসে গান দেখানো হচ্ছে",
-    "switchedToOffline": "অফলাইন মোডে গিয়েছে",
+    "resumingFrom": "{{duration}} থেকে আবার চালু হচ্ছে",
+    "resumingFromDesc": "শেষবার যেখানে থেমেছিলেন",
+    "showingMusicOnDevice": "এই ডিভাইসের গান দেখানো হচ্ছে",
+    "switchedToOffline": "অফলাইন মোড চালু হয়েছে",
     "songsRemoved_one": "{{count, number}} গান সরানো হয়েছে",
     "songsRemoved_other": "{{count, number}} গান সরানো হয়েছে",
-    "playingFrom": "{{name}} থেকে বাজছে",
+    "playingFrom": "{{name}} বাজছে",
     "playingShuffled": "শাফল করা গান বাজছে",
     "connectionReturned": "আপনার সংযোগ ফিরে এসেছে",
-    "switchedToOnline": "অনলাইন মোডে গিয়েছে",
-    "serverContentHidden": "সার্ভার কন্টেন্ট লুকানো হয়েছে। এই ডিভাইস থেকে প্লেয়ব্যাক চলতে থাকবে।",
-    "serverContentRestored": "সার্ভার কন্টেন্ট ফিরে এসেছে। প্লেয়ব্যাক চলছে।"
+    "switchedToOnline": "অনলাইন মোড চালু হয়েছে",
+    "serverContentHidden": "সার্ভার কন্টেন্ট লুকানো হয়েছে। এই ডিভাইস থেকে প্লেব্যাক চলতে থাকবে।",
+    "serverContentRestored": "সার্ভার কন্টেন্ট ফিরে এসেছে। প্লেব্যাক চলছে।"
   },
   "tray": {
     "nothingPlaying": "কিছু বাজছে না",
     "next": "পরবর্তী",
-    "pause": "বিরতি",
+    "pause": "পজ করুন",
     "play": "চালান",
     "previous": "পূর্ববর্তী",
-    "quit": "বের হয়ে যান"
+    "quit": "প্রস্থান করুন"
   },
   "update": {
     "profileAndSettings": "প্রোফাইল এবং সেটিংস"
   },
   "wake": {
-    "desc": "কিছু সময় নীরব থাকার পর চালু হতে এক মিনিট পর্যন্ত লাগতে পারে।",
+    "desc": "কিছুক্ষণ নিষ্ক্রিয় থাকার পর চালু হতে এক মিনিট পর্যন্ত লাগতে পারে।",
     "title": "Sonare সার্ভার জাগছে"
   },
   "card": {
     "play": "{{title}} চালান",
-    "pause": "{{title}} বিরতি দিন",
-    "moreOptionsFor": "{{title}} এর আরও অপশন",
+    "pause": "{{title}} পজ করুন",
+    "moreOptionsFor": "{{title}}-এর আরও অপশন",
     "moreOptions": "আরও অপশন"
   },
   "playlistKind": {

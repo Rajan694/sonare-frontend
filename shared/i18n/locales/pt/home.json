@@ -1,7 +1,7 @@
 {
   "offlineMode": "MODO OFFLINE",
   "greeting": {
-    "guest": "Que bom ter você aqui no Sonare",
+    "guest": "Boas-vindas ao Sonare",
     "user": "Que bom ver você de novo, {{name}}",
     "offline": "Sua biblioteca no dispositivo"
   },
@@ -13,7 +13,7 @@
   "musicFolders": "Pastas de música",
   "pause": "Pausar",
   "resume": "Continuar",
-  "playTrending": "Tocar em alta",
+  "playTrending": "Tocar músicas em alta",
   "playAll": "Tocar tudo",
   "offline": "Você está offline",
   "guestBanner": {
@@ -31,13 +31,13 @@
   "recentlyPlayed": "Tocadas recentemente",
   "couldNotLoadRecently": "Não foi possível carregar as tocadas recentemente",
   "couldNotLoadTrending": "Não foi possível carregar as tendências",
-  "notPlayedInAWhile": "Você não toca há um tempo",
+  "notPlayedInAWhile": "Não tocadas há algum tempo",
   "trendingLocally": "Em alta localmente esta semana",
   "trendingNow": "Em alta agora",
   "mostPlayed": "Mais tocadas",
   "songsOnDevice": "Músicas no dispositivo",
   "noMusicTitle": "Nenhuma música neste dispositivo ainda",
-  "noMusicDesc": "Adicione uma pasta de arquivos de música, ou fique online e baixe músicas para guardá-las aqui.",
+  "noMusicDesc": "Adicione uma pasta de arquivos de música ou fique online e baixe músicas para guardá-las aqui.",
   "noMusicStored": "Nenhuma música guardada neste dispositivo ainda.",
   "addMusicFolder": "Adicionar pasta de música",
   "resumeSection": {

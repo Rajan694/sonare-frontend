@@ -2,7 +2,7 @@
   "nowPlaying": {
     "nothingPlaying": {
       "title": "Nada tocando",
-      "description": "Escolha uma música da sua biblioteca ou da pesquisa para começar a reprodução",
+      "description": "Escolha uma música da sua biblioteca ou da busca para começar a reprodução",
       "goHome": "Ir para o Início"
     },
     "playingFrom": "Tocando de {{kind}}",
@@ -10,10 +10,10 @@
       "album": "Álbum",
       "playlist": "Playlist",
       "artist": "Artista",
-      "search": "Pesquisa",
+      "search": "Busca",
       "library": "Biblioteca",
       "home": "Início",
-      "thisPhone": "Este telefone",
+      "thisPhone": "Este celular",
       "folder": "Pasta",
       "recentlyPlayed": "Tocadas recentemente"
     },
@@ -47,7 +47,7 @@
     "closeNowPlaying": "Fechar agora tocando",
     "toggleShuffle": "Alternar aleatório",
     "lyricsUnavailable": "Letra não disponível",
-    "playTrackBy": "Tocar {{title}} por {{artist}}",
+    "playTrackBy": "Tocar {{title}} de {{artist}}",
     "title": "Agora tocando",
     "upNextTitle": "A seguir"
   },
@@ -81,7 +81,7 @@
     "earlier": "Mais cedo",
     "later": "Mais tarde",
     "followLine": "Acompanhar a linha que está sendo cantada",
-    "noLyricsFound": "Não foi encontrada letra para esta música.",
+    "noLyricsFound": "Nenhuma letra encontrada para esta música.",
     "jumpToLine": "Pular para esta linha"
   },
   "equalizer": {
@@ -97,7 +97,7 @@
     "range": "Intervalo ±12 dB",
     "hzGain": "Ganho de {{band}} Hz",
     "dragFader": "Arraste um controle para ajustar · clique duas vezes para voltar a 0 dB",
-    "bassBoost": "Aumento de graves",
+    "bassBoost": "Reforço de graves",
     "virtualizer": "Virtualizador",
     "crossfade": "Crossfade",
     "crossfadeBetweenTracks": "{{seconds}} entre faixas",
@@ -118,7 +118,7 @@
       "bass": "Graves",
       "vocal": "Vocal",
       "acoustic": "Acústico",
-      "lateNight": "Noite",
+      "lateNight": "Madrugada",
       "custom": "Personalizado"
     },
     "spatial": {
@@ -193,7 +193,7 @@
       "bypassed": "Ignorado",
       "enabledAria": "Áudio espacial ativado",
       "bypassedNote": "Processamento espacial ignorado para comparação A/B",
-      "placeAria": "Coloque o palco sonoro em {{position}}",
+      "placeAria": "Colocar o palco sonoro em {{position}}",
       "ariaDiscMobile": "Disco de posição 2D do palco sonoro",
       "directionReadout": "{{direction}} ({{degrees}}°)",
       "distanceReadout": "{{distance}} ({{percent}}%)",
@@ -207,7 +207,7 @@
     "spatialPreset": {
       "stage": "Palco",
       "backgroundMusic": "Música de fundo",
-      "backgroundHint": "Soa como música tocando na sala ao seu redor, e toca mais baixo",
+      "backgroundHint": "Soa como música tocando na sala ao seu redor e toca mais baixo",
       "decay": "{{seconds}} s de decaimento",
       "concert": {
         "label": "Concerto",
@@ -222,7 +222,7 @@
         "description": "Salão de concertos espaçoso com longo decaimento e palco sonoro profundo"
       },
       "myRoom": {
-        "label": "Meu Quarto",
+        "label": "Meu quarto",
         "description": "Uma caixa de som na sua mesa, em um quarto pequeno e silencioso: perto, mas fora da sua cabeça"
       },
       "livingRoom": {
@@ -299,20 +299,20 @@
     "couldNotSave": "Não foi possível salvar a fila",
     "empty": "Fila vazia",
     "saveQueueAria": "Salvar fila como playlist",
-    "onPhoneCount_one": "{{count, number}} neste telefone",
-    "onPhoneCount_many": "{{count, number}} neste telefone",
-    "onPhoneCount_other": "{{count, number}} neste telefone",
+    "onPhoneCount_one": "{{count, number}} neste celular",
+    "onPhoneCount_many": "{{count, number}} neste celular",
+    "onPhoneCount_other": "{{count, number}} neste celular",
     "repeatState": {
       "off": "Repetição: desligada",
       "all": "Repetição: tudo",
       "one": "Repetição: uma"
     },
-    "autoplayHint": "Adiciona músicas similares quando a fila acaba",
+    "autoplayHint": "Adiciona músicas similares quando a fila está acabando",
     "clearQueue": "Limpar fila",
     "removedTitle": "\"{{title}}\" removido",
     "endOfQueue": "Fim da fila",
-    "trackBy": "{{title}} por {{artist}}",
-    "autoplayPrefix": "Autoplay · ",
+    "trackBy": "{{title}} de {{artist}}",
+    "autoplayPrefix": "Reprodução automática · ",
     "removeTrack": "Remover {{title}} da fila"
   },
   "seekButton": {
@@ -342,9 +342,9 @@
     "timeLeft": "{{duration}} restante"
   },
   "engine": {
-    "volumeOffTitle": "O volume do telefone está desligado",
+    "volumeOffTitle": "O volume do celular está desligado",
     "volumeOffBody": "O Sonare está tocando sem som",
-    "turnUp": "Aumente o volume",
+    "turnUp": "Aumentar o volume",
     "offlineNotDownloaded": "Você está offline e esta música não foi baixada",
     "offlineNeedsInternet": "Você está offline. Esta música precisa de internet para tocar",
     "cantReach": "Não foi possível acessar o Sonare. Verifique sua conexão e tente de novo",

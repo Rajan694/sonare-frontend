@@ -13,7 +13,7 @@
     "saveSongs": "Crea una cuenta gratuita para guardar las canciones que te gustan."
   },
   "action": {
-    "addToPlaylist": "Añadir a la playlist…",
+    "addToPlaylist": "Añadir a una playlist…",
     "addToQueue": "Añadir a la cola",
     "download": "Descargar",
     "playAll": "Reproducir todo",
@@ -43,7 +43,7 @@
     "tooFew": "No se encontraron suficientes canciones de ese tipo. Inténtalo describiéndolo de otra forma.",
     "songsNotAdded": "La playlist se creó, pero no se pudieron añadir sus canciones",
     "madeTitle": "La playlist se creó",
-    "songsNotAddedBody": "Pero no se pudieron añadir sus canciones. Inténtalo añadirlas de nuevo."
+    "songsNotAddedBody": "Pero no se pudieron añadir sus canciones. Intenta añadirlas de nuevo."
   },
   "album": {
     "backHome": "Volver al Inicio",
@@ -110,11 +110,11 @@
     "keptNote_many": "{{count, number}} de archivos se habían movido o no se pudieron eliminar, así que solo se quitaron de la lista",
     "keptNote_other": "{{count, number}} archivos se habían movido o no se pudieron eliminar, así que solo se quitaron de la lista",
     "paused": "En pausa",
-    "removeFailed": "No se pudo guardarlo de nuevo",
+    "removeFailed": "No se pudo guardar de nuevo",
     "removeFailedDesc": "Este navegador ya no tiene una copia. Elimínala aquí y descárgala de nuevo.",
     "removed": "Quitado de Descargas",
     "resume": "Reanudar descarga",
-    "retry": "Descarga falló - reintentar",
+    "retry": "La descarga falló - reintentar",
     "sizeLine": "{{received}} de {{total}} · {{pct}}%",
     "starting": "Iniciando…",
     "title": "Descargas",
@@ -127,7 +127,7 @@
       "failedReason": "Falló · {{reason}}"
     },
     "deleteOneConfirm": "¿Eliminar descarga?",
-    "removedFromFolder": "«{{title}}» se quita de la carpeta donde se guardó.",
+    "removedFromFolder": "«{{title}}» se elimina de la carpeta donde se guardó.",
     "downloadedDelete": "Descargado - eliminar descarga",
     "progressPause": "Descargando {{pct}}% - pausar",
     "progress": "Descargando {{pct}}%",
@@ -141,7 +141,7 @@
     "progressCount": "Descargando {{done}}/{{total}}",
     "deleteAllTip": "Eliminar descargas",
     "more_one": "Descargar {{count, number}} más",
-    "more_many": "Descargar {{count, number}} de más",
+    "more_many": "Descargar {{count, number}} más",
     "more_other": "Descargar {{count, number}} más",
     "fileDeletedNote": "El archivo se elimina de la carpeta donde se guardó.",
     "onlyRemovedReason": "{{reason}}, así que solo se quitó de la lista.",
@@ -154,13 +154,13 @@
     "couldNotDeleteFileShort": "No se pudo eliminar el archivo",
     "settingsAria": "Ajustes de descargas",
     "downloadAll": "Descargar todo",
-    "activeOpenAria": "Descargando, abre Descargas",
+    "activeOpenAria": "Descargando, abrir Descargas",
     "notification_one": "Descargando {{count, number}} canción",
     "notification_many": "Descargando {{count, number}} de canciones",
     "notification_other": "Descargando {{count, number}} canciones"
   },
   "downloads": {
-    "active": "{{running}} activo · {{stopped}} en pausa",
+    "active": "Activas: {{running}} · En pausa: {{stopped}}",
     "all_one": "{{count, number}} canción",
     "all_many": "{{count, number}} de canciones",
     "all_other": "{{count, number}} canciones",
@@ -207,7 +207,7 @@
     "songsDesc": "Las canciones que te gustan o que añades a una playlist aparecen aquí.",
     "unknownAlbum": "Álbum desconocido",
     "unknownArtist": "Artista desconocido",
-    "goOnline": "Añade canciones o conéctate a internet para navegar el catálogo",
+    "goOnline": "Añade canciones o conéctate a internet para explorar el catálogo",
     "albumsMobile": "Los álbumes que guardas (el corazón de un álbum) aparecen aquí.",
     "artistsMobile": "Sigue a artistas, marca canciones como favoritas o añádelas a una playlist, y sus artistas aparecen aquí."
   },
@@ -221,7 +221,7 @@
     "playlistNotFound": "Playlist no encontrada"
   },
   "folder": {
-    "added": "Añadido {{name}}",
+    "added": "Se añadió {{name}}",
     "add": "Añadir carpeta",
     "adding": "Añadiendo carpeta",
     "choose": "Elige qué carpetas escanea Sonare en este dispositivo",
@@ -249,7 +249,7 @@
     "scanProgress": "{{done}} / {{total}} archivos",
     "scannedAgo": "No escaneado aún",
     "scannedAgoHour": "Hace {{hours}} h",
-    "scannedAgoJust": "Ahora",
+    "scannedAgoJust": "Hace un momento",
     "scannedAgoMin": "Hace {{mins}} min",
     "scannedFolders": "Carpetas escaneadas",
     "scanning": "Escaneando carpetas…",
@@ -263,10 +263,10 @@
     "internalStorage": "Almacenamiento interno",
     "scanAgain": "Escanear de nuevo",
     "seeMusicTitle": "Ver la música de este teléfono",
-    "blockedBody": "A Sonare no se le permite leer música y audio. Actívalo en los ajustes de la app, en Permisos.",
-    "allowBody": "Permite el acceso a música y audio para reproducir las canciones de tus carpetas de música en Modo sin conexión. Tus descargas se reproducen de todas formas.",
+    "blockedBody": "A Sonare no se le permite leer música y audio. Actívalo en los ajustes de la aplicación, en Permisos.",
+    "allowBody": "Permite el acceso a música y audio para reproducir las canciones de tus carpetas de música en modo sin conexión. Tus descargas se reproducen de todas formas.",
     "allowAccess": "Permitir acceso",
-    "phoneIntro": "Las canciones de estas carpetas se reproducen en Modo sin conexión. Desactiva una carpeta para dejar sus canciones fuera.",
+    "phoneIntro": "Las canciones de estas carpetas se reproducen en modo sin conexión. Desactiva una carpeta para dejar sus canciones fuera.",
     "phoneEmptyTitle": "Sin música en este teléfono aún",
     "phoneEmptyBody": "Las canciones que copies al teléfono, y las descargas de Sonare, aparecen aquí.",
     "rowMeta_one": "{{path}} · {{count, number}} canción · {{size}}",
@@ -294,7 +294,7 @@
     "songsOnDevice_other": "{{count, number}} canciones en este dispositivo"
   },
   "menu": {
-    "addToPlaylist": "Añadir a la playlist…",
+    "addToPlaylist": "Añadir a una playlist…",
     "addToQueue": "Añadir a la cola",
     "back": "Volver",
     "deleteDownload": "Eliminar descarga",
@@ -304,7 +304,7 @@
     "loading": "Cargando pistas…",
     "newPlaylist": "Nueva playlist…",
     "pauseDownload": "Pausar descarga",
-    "playNext": "Reproducir siguiente",
+    "playNext": "Reproducir a continuación",
     "removeFromLibrary": "Quitar de la biblioteca",
     "resumeDownload": "Reanudar descarga",
     "saveToLibrary": "Guardar en la biblioteca",
@@ -341,7 +341,7 @@
     "onThisDevice": "En este dispositivo",
     "renamed": "Playlist renombrada",
     "section": "PLAYLIST",
-    "curated": "Playlist seleccionada",
+    "curated": "Playlist seleccionada a mano",
     "auto": "Playlist automática",
     "loading": "Cargando playlists…",
     "badgeSynced": "Sincronizada",
@@ -349,7 +349,7 @@
     "emptyDevice": "Sin canciones en este dispositivo",
     "fallback": "Playlist",
     "youtubePlaylist": "Playlist de YouTube",
-    "savedFromYouTube": "Guardada de YouTube",
+    "savedFromYouTube": "Guardada desde YouTube",
     "songs_one": "{{count, number}} canción",
     "songs_many": "{{count, number}} de canciones",
     "songs_other": "{{count, number}} canciones",
@@ -404,9 +404,9 @@
   },
   "row": {
     "added": "{{title}} añadido",
-    "addToPlaylist": "Añadir {{title}} a la playlist",
+    "addToPlaylist": "Añadir {{title}} a una playlist",
     "addedTip": "Añadido",
-    "addToPlaylistTip": "Añadir a la playlist",
+    "addToPlaylistTip": "Añadir a una playlist",
     "more": "Más opciones",
     "play": "Reproducir {{title}}",
     "remove": "Quitar {{title}}",
@@ -424,7 +424,7 @@
     "artist": "Artista",
     "duration": "Duración",
     "mostPlayed": "Más reproducidas",
-    "recentlyAdded": "Añadido hace poco",
+    "recentlyAdded": "Añadidas recientemente",
     "title": "Título",
     "sortBy": "Ordenar por {{label}}",
     "order": "Orden",
@@ -438,7 +438,7 @@
     "title": "TÍTULO"
   },
   "source": {
-    "all": "Todas las fuentes",
+    "all": "Todos los orígenes",
     "local": "En este dispositivo",
     "server": "Necesita internet"
   },
@@ -482,7 +482,7 @@
   "trackList": {
     "yourSongs": "Tus canciones",
     "emptyFolder": "No hay canciones en esta carpeta.",
-    "emptyOfflineAll": "Aún no hay música en este teléfono. Las canciones que descargues aparecen aquí.",
+    "emptyOfflineAll": "Aún no hay música en este teléfono. Las canciones que descargues aparecerán aquí.",
     "emptyOfflineLiked": "Ninguna de las canciones que te gustan está descargada en este teléfono.",
     "emptyOfflineMostPlayed": "Ninguna de las canciones que más reproduces está descargada en este teléfono.",
     "emptyLiked": "Las canciones que te gustan aparecen aquí. Pulsa el corazón de cualquier canción.",
@@ -523,6 +523,6 @@
     "libraryBody": "Crea una cuenta gratuita y cada canción que marques como favorita se guardará aquí, en este teléfono y en tus demás dispositivos.",
     "mostPlayedTitle": "Más reproducidas vive en tu cuenta",
     "mostPlayedBody": "Crea una cuenta gratuita para ver qué reproduces más en todos tus dispositivos.",
-    "likedTitle": "Tus canciones que te gustan viven en tu cuenta"
+    "likedTitle": "Las canciones que te gustan viven en tu cuenta"
   }
 }

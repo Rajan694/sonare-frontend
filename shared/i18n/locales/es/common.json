@@ -34,12 +34,12 @@
   },
   "banner": {
     "needsInternet": "Las canciones, la búsqueda y la letra necesitan internet. Sonare seguirá cuando vuelvas a conectarte.",
-    "switchToOffline": "Cambiar a sin conexión",
+    "switchToOffline": "Cambiar a modo sin conexión",
     "youreOffline": "Estás sin conexión"
   },
   "connection": {
     "listeningWithoutAccount": "Escuchando sin una cuenta",
-    "musicOnDevice": "La música de este dispositivo se sigue reproduciendo",
+    "musicOnDevice": "La música de este dispositivo aún se puede reproducir",
     "musicOnDeviceOnly": "Solo la música de este dispositivo",
     "noInternet": "SIN INTERNET",
     "noInternetGuest": "SIN INTERNET · INVITADO",
@@ -51,9 +51,9 @@
     "playsWaiting_other": "{{count, number}} reproducciones pendientes de sincronizar",
     "playlistsNo": "No hay playlists creadas",
     "songsNeedInternet": "Las canciones necesitan internet para reproducirse",
-    "songsOnDevice_one": "{{count, number}} canción de este dispositivo puede reproducirse.",
-    "songsOnDevice_many": "{{count, number}} de canciones de este dispositivo pueden reproducirse.",
-    "songsOnDevice_other": "{{count, number}} canciones de este dispositivo pueden reproducirse.",
+    "songsOnDevice_one": "{{count, number}} canción de este dispositivo aún puede reproducirse.",
+    "songsOnDevice_many": "{{count, number}} de canciones de este dispositivo aún pueden reproducirse.",
+    "songsOnDevice_other": "{{count, number}} canciones de este dispositivo aún pueden reproducirse.",
     "noInternetTip": "Sin conexión a internet",
     "onlineGuestTip": "En línea · Invitado",
     "offlineModeTip": "Modo sin conexión · música de este dispositivo",
@@ -65,7 +65,7 @@
     "statusSynced": "EN LÍNEA · SINCRONIZADO",
     "connected": "Conectado",
     "chipOffline": "SIN CONEXIÓN",
-    "songsCanPlayOffline": "Las canciones de este dispositivo pueden reproducirse en el Modo sin conexión."
+    "songsCanPlayOffline": "Las canciones de este dispositivo aún pueden reproducirse en el modo sin conexión."
   },
   "count": {
     "albums_one": "{{count, number}} álbum",
@@ -79,13 +79,13 @@
     "songs_other": "{{count, number}} canciones"
   },
   "dialog": {
-    "addToPlaylist": "Añadir a la playlist",
+    "addToPlaylist": "Añadir a una playlist",
     "changes": "Cambios",
     "create": "Crear",
     "done": "Listo",
     "loadingPlaylists": "Cargando playlists…",
     "newPlaylistName": "Nombre de la playlist nueva",
-    "noNotes": "Este lanzamiento no tiene notas.",
+    "noNotes": "Esta versión no tiene notas.",
     "noPlaylistsYet": "Todavía no hay playlists: escribe un nombre arriba."
   },
   "nav": {
@@ -98,7 +98,7 @@
     "likedSongsSub": "Tus favoritos",
     "main": "Principal",
     "mostPlayed": "Más reproducidas",
-    "mostPlayedSub": "Tus canciones principales",
+    "mostPlayedSub": "Tus pistas más reproducidas",
     "newPlaylist": "Nueva playlist",
     "playlists": "Playlists",
     "search": "Buscar",
@@ -148,20 +148,20 @@
     "noDownloadedSongsDesc": "El resto necesita internet para reproducirse",
     "noInternet": "Sin conexión a internet",
     "noInternetDesc": "Modo sin conexión activado: se muestra la música de este dispositivo",
-    "playingNext": "Reproduciendo la siguiente",
+    "playingNext": "Se reproducirá a continuación",
     "queueCleared": "Cola vaciada",
     "queueReplaced": "Tu cola fue reemplazada",
     "resumingFrom": "Reanudando desde {{duration}}",
     "resumingFromDesc": "Desde donde lo dejaste la última vez",
     "showingMusicOnDevice": "Mostrando música de este dispositivo",
-    "switchedToOffline": "Cambiado al Modo sin conexión",
+    "switchedToOffline": "Cambiado al modo sin conexión",
     "songsRemoved_one": "{{count, number}} canción eliminada",
     "songsRemoved_many": "{{count, number}} de canciones eliminadas",
     "songsRemoved_other": "{{count, number}} canciones eliminadas",
     "playingFrom": "Reproduciendo {{name}}",
     "playingShuffled": "Reproduciendo canciones en aleatorio",
     "connectionReturned": "Tu conexión regresó",
-    "switchedToOnline": "Cambiado al Modo en línea",
+    "switchedToOnline": "Cambiado al modo en línea",
     "serverContentHidden": "Contenido del servidor oculto. La reproducción continúa desde este dispositivo.",
     "serverContentRestored": "Contenido del servidor restaurado. La reproducción continúa."
   },
@@ -177,7 +177,7 @@
     "profileAndSettings": "Perfil y ajustes"
   },
   "wake": {
-    "desc": "Tras un tiempo de silencio, tarda hasta un minuto en arrancar.",
+    "desc": "Tras un tiempo de inactividad, tarda hasta un minuto en arrancar.",
     "title": "Despertando el servidor de Sonare"
   },
   "card": {

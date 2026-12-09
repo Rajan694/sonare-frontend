@@ -1,7 +1,7 @@
 {
   "generic": "Algo deu errado. Tente de novo daqui a pouco.",
   "network": "Não foi possível acessar o servidor Sonare",
-  "offlineReload": "Você está offline. Isso carrega de novo quando você se conectar; as músicas neste celular tocam no modo Offline.",
+  "offlineReload": "Você está offline. Isso carrega de novo quando você se reconectar; as músicas neste celular tocam no Modo Offline.",
   "networkSentence": "Não foi possível acessar o servidor Sonare.",
   "upstreamUnavailable": "O serviço de músicas do Sonare não está respondendo. Tente de novo daqui a pouco.",
   "networkTryAgain": "Não foi possível acessar o servidor Sonare. Tente de novo.",
@@ -9,9 +9,9 @@
   "serverTimeout": "O servidor Sonare não respondeu a tempo. Tente de novo.",
   "tooManyTries": "Tentativas demais. Tente mais tarde.",
   "code": {
-    "RATE_LIMITED_one": "Tentativas demais. Tente de novo em {{count, number}} minuto.",
-    "RATE_LIMITED_many": "Tentativas demais. Tente de novo em {{count, number}} de minutos.",
-    "RATE_LIMITED_other": "Tentativas demais. Tente de novo em {{count, number}} minutos.",
+    "RATE_LIMITED_one": "Tentativas demais. Tente de novo em {{count}} minuto.",
+    "RATE_LIMITED_many": "Tentativas demais. Tente de novo em {{count}} de minutos.",
+    "RATE_LIMITED_other": "Tentativas demais. Tente de novo em {{count}} minutos.",
     "INVALID_CREDENTIALS": "E-mail ou senha incorretos.",
     "EMAIL_TAKEN": "Já existe uma conta com esse e-mail. Entre em vez de criar outra.",
     "INVALID_EMAIL": "Digite um endereço de e-mail válido",
@@ -49,9 +49,9 @@
     "NO_DOWNLOAD_FOLDER": "Escolha uma pasta de downloads nas Configurações",
     "FOLDER_PERMISSION": "Permita que o Sonare use a pasta \"{{folder}}\" para continuar",
     "UPDATE_MISMATCH": "O download não corresponde ao arquivo enviado. Tente de novo.",
-    "LOCAL_FOLDERS_DESKTOP_ONLY": "As pastas locais só existem no app para desktop",
+    "LOCAL_FOLDERS_DESKTOP_ONLY": "As pastas locais só estão disponíveis no app para desktop",
     "FILE_NOT_IN_LIBRARY": "O arquivo não está na biblioteca local",
     "FILE_MISSING": "O arquivo não está mais onde foi baixado",
-    "BROWSER_DOWNLOAD": "Os arquivos salvos pelo navegador precisam ser apagados na pasta Downloads dele"
+    "BROWSER_DOWNLOAD": "Os arquivos salvos pelo navegador precisam ser excluídos da pasta Downloads do navegador"
   }
 }
