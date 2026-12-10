@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: [/, /desktop, /mobile]
+    directories: [/, /desktop]
     schedule:
       interval: monthly
     groups:
@@ -13,10 +13,29 @@ updates:
       # @react-native/eslint-config don't accept yet) fails npm ci and blocks every other update.
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
-      # React Native's 0.x minors change native code too: upgraded by hand, not here.
+  # Mobile on its own, so the React Native family can be left out without holding back
+  # desktop's React.
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: monthly
+    groups:
+      npm-mobile:
+        patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+      # Upgraded by hand together with React Native: its 0.x minors change native code,
+      # it ships a renderer for one exact React (package.json pins and overrides react and
+      # react-dom), and Reanimated/Worklets releases each support only some RN versions.
       - dependency-name: 'react-native'
       - dependency-name: '@react-native/*'
       - dependency-name: '@react-native-community/cli*'
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      - dependency-name: 'react-test-renderer'
+      - dependency-name: 'react-native-reanimated'
+      - dependency-name: 'react-native-worklets'
   - package-ecosystem: github-actions
     directory: /
     schedule:
