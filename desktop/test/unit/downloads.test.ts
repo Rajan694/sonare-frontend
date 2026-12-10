@@ -343,8 +343,12 @@ describe('downloading', () => {
     const ranges = relay(audioBytes(100), { gate });
     const dl = await fresh();
     await dl.downloads.enqueue([song({ id: 'yt:1' }), song({ id: 'yt:2' }), song({ id: 'yt:3' })]);
-    await vi.waitFor(() => expect(ranges).toHaveLength(2));
     const statuses = () => ['yt:1', 'yt:2', 'yt:3'].map((id) => item(dl, id)!.status);
+    // At least, not exactly, two requests: a download an earlier test left running (the module
+    // instance is reset, its loop isn't) can ask the same relay url, and did on a loaded machine.
+    await vi.waitFor(() => expect(ranges.length).toBeGreaterThanOrEqual(2));
+    expect(statuses()).toEqual(['downloading', 'downloading', 'queued']);
+    await new Promise((r) => setTimeout(r, 50));
     expect(statuses()).toEqual(['downloading', 'downloading', 'queued']);
     expect(dl.getDownloadsSnapshot().activeCount).toBe(3);
     release();
