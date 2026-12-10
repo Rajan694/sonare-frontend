@@ -1,10 +1,9 @@
 {
-  "name": "mobile",
-  "version": "0.0.1",
+  "name": "sonare-mobile",
+  "version": "1.6.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
-    "ios": "react-native run-ios",
     "lint": "eslint . && node ../shared/i18n/check-keys.mjs",
     "pretest": "node scripts/check-test-plan.mjs",
     "test": "jest",

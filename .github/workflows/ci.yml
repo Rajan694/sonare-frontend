@@ -68,12 +68,36 @@ jobs:
       - run: ./gradlew :app:testDebugUnitTest -PreactNativeArchitectures=x86_64
         working-directory: mobile/android
 
+  android-build:
+    name: Android debug build (main only)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      # The React Native Gradle plugin needs node_modules.
+      - run: npm ci
+      - run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64,arm64-v8a
+        working-directory: mobile/android
+
   # Telegram message when the run ends (success, failure or cancelled).
   # Reusable workflow + secrets: https://github.com/Rajan694/github-actions
   notify:
     name: Telegram Notification
     if: always()
-    needs: [web, mobile, android-unit]
+    needs: [web, mobile, android-unit, android-build]
     uses: Rajan694/github-actions/.github/workflows/telegram-notify.yml@v1
     with:
       status: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || 'success' }}
