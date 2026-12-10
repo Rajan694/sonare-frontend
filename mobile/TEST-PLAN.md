@@ -311,7 +311,7 @@ navigation mock live in `test-utils/`.
 | `MOB-Q-009`      | 10 or more upcoming songs all render in the queue list                                             |
 | `MOB-Q-010`      | clearing the queue or removing a song can be undone                                                |
 | `MOB-Q-011`      | songs Autoplay added are labelled, with a switch to turn Autoplay off                              |
-| `MOB-Q-012`      | in Hindi the saved queue is named "क़तार N"; English "Queue N" names are not counted               |
+| `MOB-Q-012`      | in Hindi the saved queue is named "क़तार N"; English "Queue N" names are not counted                |
 | `MOB-LYR-001`    | highlights the line being sung and taps jump to a line                                             |
 | `MOB-LYR-002`    | the offset shifts which line is current and where taps land                                        |
 | `MOB-LYR-003`    | plain text view shows the words without timing                                                     |
@@ -888,10 +888,10 @@ navigation mock live in `test-utils/`.
 | `MOB-I18N-004` | the account copy with language: 'hi' switches the app                                                   |
 | `MOB-I18N-005` | sanitizeSettings keeps null/'hi' and drops 'xx'                                                         |
 | `MOB-I18N-006` | formatDate matches Intl.DateTimeFormat('hi', …) after switching                                         |
-| `MOB-I18N-007` | the Settings row opens the sheet and picking हिन्दी saves language: hi                                  |
+| `MOB-I18N-007` | the Settings row opens the sheet and picking हिन्दी saves language: hi                                   |
 | `MOB-I18N-008` | register sends language only when set                                                                   |
 | `MOB-I18N-009` | dates and numbers use the phone variant of the app language (en-IN), else the language, with digits 0-9 |
-| `MOB-I18N-010` | Hindi counts: 0 takes the plural (0 गाने), and one hour in a length is घंटा (1 घंटा 3 मिनट)             |
+| `MOB-I18N-010` | Hindi counts: 0 takes the plural (0 गाने), and one hour in a length is घंटा (1 घंटा 3 मिनट)                |
 
 ## `__tests__/i18n-errors.test.tsx`
 
