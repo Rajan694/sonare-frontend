@@ -205,6 +205,8 @@
     "couldNotLoadArtist": "Could not load artist profile",
     "couldNotLoadPlaylist": "Could not load playlist details",
     "couldNotLoadLibrary": "Couldn't load your library",
+    "couldNotLoadPlaylists": "Couldn't load your playlists",
+    "couldNotLoadSavedPlaylists": "Couldn't load your saved playlists",
     "playlistNotFound": "Playlist not found"
   },
   "folder": {
@@ -432,9 +434,15 @@
     "removedFromLibrary": "Removed from your library",
     "removedFromPlaylist": "Removed from playlist",
     "savedToLibrary": "Saved to your library",
+    "couldNotSaveAlbum": "Could not save album",
+    "couldNotRemoveAlbum": "Could not remove from library",
+    "couldNotFollowArtist": "Could not follow artist",
+    "couldNotUnfollowArtist": "Could not unfollow artist",
     "couldNotRemoveSong": "Could not remove song",
     "couldNotReorderSongs": "Could not reorder songs",
-    "couldNotRemoveLibrary": "Could not remove from library"
+    "couldNotRemoveLibrary": "Could not remove from library",
+    "removedFromFavourites_one": "Removed {{count, number}} song from favourites",
+    "removedFromFavourites_other": "Removed {{count, number}} songs from favourites"
   },
   "view": {
     "grid": "Grid view",

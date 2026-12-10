@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '../../lib/cn';
 import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from './Icon';
+import { pauseToasts, resumeToasts } from '../../store/toasts';
 
 interface ToastProps {
   show: boolean;
@@ -29,6 +30,24 @@ const iconVariants = {
 
 export const Toast = ({ show, title, description, icon, variant = 'neutral', onClose, action }: ToastProps) => {
   const { t } = useTranslation('common');
+  // A toast stays while a pointer or keyboard focus is on it, so it can be read or clicked.
+  const held = React.useRef({ pointer: false, focus: false, paused: false });
+  const syncHold = () => {
+    const pause = held.current.pointer || held.current.focus;
+    if (pause === held.current.paused) return;
+    held.current.paused = pause;
+    if (pause) pauseToasts();
+    else resumeToasts();
+  };
+  React.useEffect(() => {
+    const state = held.current;
+    return () => {
+      if (!state.paused) return;
+      state.paused = false;
+      resumeToasts();
+    };
+  }, []);
+
   return (
     <AnimatePresence>
       {show && (
@@ -37,6 +56,24 @@ export const Toast = ({ show, title, description, icon, variant = 'neutral', onC
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 8, scale: 0.95 }}
           transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+          onPointerEnter={() => {
+            held.current.pointer = true;
+            syncHold();
+          }}
+          onPointerLeave={() => {
+            held.current.pointer = false;
+            syncHold();
+          }}
+          onFocus={() => {
+            held.current.focus = true;
+            syncHold();
+          }}
+          onBlur={(e) => {
+            // Focus moving between the toast's own buttons doesn't let the timer run again.
+            if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return;
+            held.current.focus = false;
+            syncHold();
+          }}
           className={cn(
             'flex items-center gap-3 p-3 pl-4 pr-4 rounded-lg shadow-e3 border min-w-[280px]',
             variants[variant],

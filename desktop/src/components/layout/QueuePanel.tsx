@@ -51,6 +51,8 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  // Pointer reorder: the pressed row's index, and its Y offset inside the row.
+  const dragRef = useRef<{ index: number; startY: number; moved: boolean } | null>(null);
   // Only the upcoming rows in view are drawn; the queue can be long.
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -99,10 +101,67 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
     }
   };
 
-  const onDrop = (to: number) => {
-    if (dragFrom !== null && dragFrom !== to) moveInQueue(dragFrom, to);
+  /** The queue index of the upcoming row under a pointer Y (gaps count as the row above). */
+  const indexAtY = (clientY: number): number | null => {
+    const rows = listRef.current?.querySelectorAll<HTMLElement>('[data-queue-row]') ?? [];
+    let hit: { index: number; bottom: number } | null = null;
+    for (const row of rows) {
+      const rect = row.getBoundingClientRect();
+      if (rect.top > clientY) break;
+      hit = { index: Number(row.dataset.queueRow), bottom: rect.top + rect.height };
+    }
+    return hit && clientY <= hit.bottom + 4 ? hit.index : null;
+  };
+
+  // Pointer reorder from the drag handle: capture the pointer so touch drags keep tracking,
+  // and remember the drop target under the finger.
+  const startPointerDrag = (e: React.PointerEvent<HTMLElement>, index: number) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { index, startY: e.clientY, moved: false };
+    setDragFrom(index);
+    setDropAt(index);
+  };
+
+  const movePointerDrag = (e: React.PointerEvent) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    if (Math.abs(e.clientY - drag.startY) > 4) drag.moved = true;
+    const at = indexAtY(e.clientY);
+    if (at !== null) setDropAt(at);
+  };
+
+  const endPointerDrag = (e: React.PointerEvent) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    dragRef.current = null;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    const to = indexAtY(e.clientY);
+    if (drag.moved && to !== null && to !== drag.index) moveInQueue(drag.index, to);
     setDragFrom(null);
     setDropAt(null);
+  };
+
+  const cancelPointerDrag = () => {
+    dragRef.current = null;
+    setDragFrom(null);
+    setDropAt(null);
+  };
+
+  /** Alt+↑/↓ on a focused upcoming row swaps it with its neighbour. */
+  const reorderKeys = (e: React.KeyboardEvent, index: number) => {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const at = upcoming.findIndex((r) => r.index === index);
+    const neighbour = upcoming[at + (e.key === 'ArrowUp' ? -1 : 1)];
+    if (at < 0 || !neighbour) return;
+    const to = neighbour.index;
+    moveInQueue(index, to);
+    // Keep focus on the moved row so repeated presses keep walking it.
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>(`[data-queue-play="${to}"]`)?.focus();
+    });
   };
 
   return (
@@ -166,9 +225,11 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
             <span className="text-overline text-t3">{t('queuePanel.played')}</span>
             <div className="flex flex-col gap-0.5">
               {played.map(({ track, index }) => (
-                <div
+                <button
                   key={`${track.id}-${index}`}
-                  className="srow p-1.5 sm:px-2 gap-2 rounded-md hover:bg-s2 transition-colors cursor-pointer opacity-60 hover:opacity-100"
+                  type="button"
+                  aria-label={t('queuePanel.trackBy', { title: track.title, artist: track.artist })}
+                  className="srow p-1.5 sm:px-2 gap-2 rounded-md hover:bg-s2 transition-colors cursor-pointer opacity-60 hover:opacity-100 w-full text-left bg-transparent border-0"
                   onClick={() => playAt(index)}
                 >
                   <Artwork src={trackArtwork(track, 64)} alt={track.title} variant="a2" size={36} radius="sm" />
@@ -180,7 +241,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
                     <span className="text-label-s text-t3 truncate">{track.artist}</span>
                   </div>
                   <span className="text-mono-s text-t3 flex-none">{formatDuration(track.durationMs)}</span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -264,43 +325,43 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
               {upcoming.slice(virtual.start, virtual.end).map(({ track, index }) => (
                 <div
                   key={`${track.id}-${index}`}
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.effectAllowed = 'move';
-                    setDragFrom(index);
-                  }}
-                  onDragOver={(e) => {
-                    if (dragFrom === null) return;
-                    e.preventDefault();
-                    setDropAt(index);
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    onDrop(index);
-                  }}
-                  onDragEnd={() => {
-                    setDragFrom(null);
-                    setDropAt(null);
-                  }}
+                  data-queue-row={index}
                   className={cn(
-                    'srow p-1.5 sm:px-2 gap-2 rounded-md hover:bg-s2 transition-colors cursor-pointer group',
+                    'srow p-1.5 sm:px-2 gap-2 rounded-md hover:bg-s2 transition-colors group',
                     dragFrom === index && 'opacity-40',
                     dropAt === index && dragFrom !== index && 'border-t-2 border-acc',
                   )}
-                  onClick={() => playAt(index)}
                 >
-                  <span className="flex-none text-t4 cursor-grab hover:text-t2 p-1" aria-hidden>
+                  <span
+                    role="button"
+                    aria-label={t('queuePanel.reorder', { title: track.title })}
+                    tabIndex={-1}
+                    className="flex-none text-t4 cursor-grab hover:text-t2 p-1 touch-none"
+                    onPointerDown={(e) => startPointerDrag(e, index)}
+                    onPointerMove={movePointerDrag}
+                    onPointerUp={endPointerDrag}
+                    onPointerCancel={cancelPointerDrag}
+                  >
                     <Icon name="menu" size={14} />
                   </span>
-                  <Artwork src={trackArtwork(track, 64)} alt={track.title} variant="a2" size={36} radius="sm" />
-                  <div className="flex flex-col grow gap-0.5 min-w-0">
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-label-l text-t1 truncate">{track.title}</span>
-                      <SourceGlyph source={playsFrom(track, local)} />
+                  <button
+                    type="button"
+                    data-queue-play={index}
+                    aria-label={t('queuePanel.trackBy', { title: track.title, artist: track.artist })}
+                    onKeyDown={(e) => reorderKeys(e, index)}
+                    className="flex items-center gap-2 grow min-w-0 text-left bg-transparent border-0 cursor-pointer p-0 font-inherit text-inherit"
+                    onClick={() => playAt(index)}
+                  >
+                    <Artwork src={trackArtwork(track, 64)} alt={track.title} variant="a2" size={36} radius="sm" />
+                    <span className="flex flex-col grow gap-0.5 min-w-0">
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-label-l text-t1 truncate">{track.title}</span>
+                        <SourceGlyph source={playsFrom(track, local)} />
+                      </span>
+                      <span className="text-label-s text-t3 truncate">{track.artist}</span>
                     </span>
-                    <span className="text-label-s text-t3 truncate">{track.artist}</span>
-                  </div>
-                  <span className="text-mono-s text-t3 flex-none">{formatDuration(track.durationMs)}</span>
+                    <span className="text-mono-s text-t3 flex-none">{formatDuration(track.durationMs)}</span>
+                  </button>
                   <IconButton
                     icon="close"
                     label={t('queuePanel.removeFromQueue')}

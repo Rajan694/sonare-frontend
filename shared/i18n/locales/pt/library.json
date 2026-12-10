@@ -218,6 +218,8 @@
     "couldNotLoadArtist": "Não foi possível carregar o perfil do artista",
     "couldNotLoadPlaylist": "Não foi possível carregar os detalhes da playlist",
     "couldNotLoadLibrary": "Não foi possível carregar sua biblioteca",
+    "couldNotLoadPlaylists": "Não foi possível carregar suas playlists",
+    "couldNotLoadSavedPlaylists": "Não foi possível carregar suas playlists salvas",
     "playlistNotFound": "Playlist não encontrada"
   },
   "folder": {
@@ -458,9 +460,16 @@
     "removedFromLibrary": "Removido da sua biblioteca",
     "removedFromPlaylist": "Removido da playlist",
     "savedToLibrary": "Salvo na sua biblioteca",
+    "couldNotSaveAlbum": "Não foi possível salvar o álbum",
+    "couldNotRemoveAlbum": "Não foi possível remover o álbum da biblioteca",
+    "couldNotFollowArtist": "Não foi possível seguir o artista",
+    "couldNotUnfollowArtist": "Não foi possível deixar de seguir o artista",
     "couldNotRemoveSong": "Não foi possível remover a música",
     "couldNotReorderSongs": "Não foi possível reordenar as músicas",
-    "couldNotRemoveLibrary": "Não foi possível remover da biblioteca"
+    "couldNotRemoveLibrary": "Não foi possível remover da biblioteca",
+    "removedFromFavourites_one": "{{count, number}} música removida dos favoritos",
+    "removedFromFavourites_other": "{{count, number}} músicas removidas dos favoritos",
+    "removedFromFavourites_many": "{{count, number}} músicas removidas dos favoritos"
   },
   "view": {
     "grid": "Visualização em grade",

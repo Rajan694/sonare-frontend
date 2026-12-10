@@ -491,6 +491,26 @@ describe('what the app does by itself, and the way back', () => {
     expect(ids()).toEqual(now);
   });
 
+  it('WEB-P2-001 removing a queued song offers Undo, which puts it back where it was', () => {
+    run(() => store().playTrack(b, [a, b, c]));
+    run(() => store().removeFromQueue(2));
+    expect(ids()).toEqual(['yt:a', 'yt:b']);
+    const toast = lastToast()!;
+    expect(toast).toMatchObject({ title: 'Removed from queue', description: c.title });
+    expect(toast.action?.label).toBe('Undo');
+
+    run(() => toast.action!.onClick());
+    expect(ids()).toEqual(['yt:a', 'yt:b', 'yt:c']);
+    expect(current()).toBe('yt:b');
+
+    // Removing the playing song: Undo brings it back, but the one that took over keeps playing.
+    run(() => store().removeFromQueue(1));
+    expect(ids()).toEqual(['yt:a', 'yt:c']);
+    run(() => lastToast()!.action!.onClick());
+    expect(ids()).toEqual(['yt:a', 'yt:b', 'yt:c']);
+    expect(current()).toBe('yt:c');
+  });
+
   it('WEB-QUEUE-033 no Undo for another song of the same list, and none once another song has started', () => {
     run(() => store().playTrack(a, [a, b, c]));
     run(() => store().playTrack(b, [a, b, c]));

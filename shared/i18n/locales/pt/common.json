@@ -150,6 +150,7 @@
     "noInternetDesc": "Modo Offline ativado - mostrando as músicas deste dispositivo",
     "playingNext": "Tocando a seguir",
     "queueCleared": "Fila limpa",
+    "removedFromQueue": "Removido da fila",
     "queueReplaced": "Sua fila foi substituída",
     "resumingFrom": "Continuando de {{duration}}",
     "resumingFromDesc": "Onde você parou da última vez",
@@ -163,7 +164,8 @@
     "connectionReturned": "Sua conexão voltou",
     "switchedToOnline": "Mudou para o Modo Online",
     "serverContentHidden": "Conteúdo do servidor oculto. A reprodução continua deste dispositivo.",
-    "serverContentRestored": "Conteúdo do servidor restaurado. A reprodução continua."
+    "serverContentRestored": "Conteúdo do servidor restaurado. A reprodução continua.",
+    "somethingWentWrong": "Algo deu errado"
   },
   "tray": {
     "nothingPlaying": "Nada tocando",
@@ -200,5 +202,11 @@
     "hours_many": "{{count, number}} h",
     "hours_other": "{{count, number}} h",
     "hoursMinutes": "{{hours, number}} h {{minutes, number}} min"
+  },
+  "errorBoundary": {
+    "title": "Algo deu errado",
+    "description": "Tente recarregar, ou vá ao início e comece de novo.",
+    "reload": "Recarregar",
+    "goHome": "Ir ao início"
   }
 }

@@ -136,14 +136,12 @@ const Equalizer = () => {
                   onChange={(v) => setBandGain(i, v)}
                   onCommit={commitPreset}
                 />
-                <span className="text-caption @sm:text-label-s font-medium text-t3 truncate text-center w-full">
-                  {band}
-                </span>
+                <span className="text-label-s font-medium text-t3 truncate text-center w-full">{band}</span>
               </div>
             ))}
           </div>
 
-          <span className="text-caption text-t4 text-center">{t('equalizer.dragFader')}</span>
+          <span className="text-label-s text-t4 text-center">{t('equalizer.dragFader')}</span>
 
           <hr className="hr border-ln" />
 

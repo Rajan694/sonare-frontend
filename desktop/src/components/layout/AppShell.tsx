@@ -16,6 +16,7 @@ import ConnectionBanner from './ConnectionBanner';
 import TrackMenu from '../music/TrackMenu';
 import { DialogHost } from '../ui/Dialog';
 import { Toast } from '../ui/Toast';
+import ErrorBoundary from '../ui/ErrorBoundary';
 import TooltipLayer from '../ui/Tooltip';
 import { useToasts, dismissToast } from '../../store/toasts';
 import { fadeRise, transition } from '../../lib/motion';
@@ -163,9 +164,11 @@ const AppShell = () => {
                     transition={transition.normal}
                     className="flex flex-col grow overflow-auto h-full"
                   >
-                    <Suspense fallback={null}>
-                      <FrozenOutlet />
-                    </Suspense>
+                    <ErrorBoundary key={location.pathname}>
+                      <Suspense fallback={null}>
+                        <FrozenOutlet />
+                      </Suspense>
+                    </ErrorBoundary>
                   </motion.div>
                 </AnimatePresence>
               </main>
@@ -185,7 +188,7 @@ const AppShell = () => {
   // 2. Tablet Shell (768px - 1099px)
   if (layout === 'tablet') {
     return (
-      <div className="flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-screen overflow-hidden min-w-0">
+      <div className="flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-dvh overflow-hidden min-w-0">
         {!immersive && <TabletTopbar />}
         <div className="flex grow overflow-hidden min-w-0">
           {!immersive && <IconRail />}
@@ -202,9 +205,11 @@ const AppShell = () => {
                   transition={transition.normal}
                   className="flex flex-col grow overflow-auto h-full min-w-0"
                 >
-                  <Suspense fallback={null}>
-                    <FrozenOutlet />
-                  </Suspense>
+                  <ErrorBoundary key={location.pathname}>
+                    <Suspense fallback={null}>
+                      <FrozenOutlet />
+                    </Suspense>
+                  </ErrorBoundary>
                 </motion.div>
               </AnimatePresence>
             </main>
@@ -224,7 +229,7 @@ const AppShell = () => {
   return (
     <div
       data-shell="phone"
-      className="flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-screen overflow-hidden min-w-0 relative"
+      className="flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-dvh overflow-hidden min-w-0 relative"
     >
       {!immersive && <PhoneTopbar />}
       <main className="flex flex-col grow overflow-hidden min-w-0 relative">
@@ -239,9 +244,11 @@ const AppShell = () => {
             transition={transition.normal}
             className="flex flex-col grow overflow-auto h-full min-w-0"
           >
-            <Suspense fallback={null}>
-              <FrozenOutlet />
-            </Suspense>
+            <ErrorBoundary key={location.pathname}>
+              <Suspense fallback={null}>
+                <FrozenOutlet />
+              </Suspense>
+            </ErrorBoundary>
           </motion.div>
         </AnimatePresence>
       </main>

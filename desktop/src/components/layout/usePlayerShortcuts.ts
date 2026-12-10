@@ -20,7 +20,7 @@ const isTextEntry = (el: HTMLElement) => {
 /**
  * Player keys, anywhere in the app:
  *   Space        play / pause
- *   ← / →        seek 5s back / forward; press twice quickly for the previous / next track
+ *   ← / →        seek 10s back / forward; press twice quickly for the previous / next track
  *   ↑ / ↓        volume up / down
  *
  * Typing always wins. A control reached with Tab also keeps the keys it uses itself (Space

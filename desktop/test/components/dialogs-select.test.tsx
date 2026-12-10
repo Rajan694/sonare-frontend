@@ -204,6 +204,24 @@ const Controlled = ({ onChange, onOpen }: { onChange?: (v: number) => void; onOp
 };
 
 describe('dialog focus', () => {
+  it('WEB-P2-003 Tab stays inside the dialog: it wraps from the last control to the first and back', async () => {
+    const { user } = renderWithProviders(
+      <button onClick={() => void confirmDialog({ title: 'Remove it?', confirmLabel: 'Remove' })}>Remove</button>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Remove it?' });
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    const confirm = within(dialog).getByRole('button', { name: 'Remove' });
+    // A harmless confirm starts on its action (the last control in the panel).
+    expect(confirm).toHaveFocus();
+    await user.tab();
+    expect(cancel).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(confirm).toHaveFocus();
+    await user.click(cancel);
+    await dialogGone();
+  });
+
   it('WEB-DIALOG-008 a closed dialog gives focus back to the control that opened it', async () => {
     const { user } = renderWithProviders(
       <button onClick={() => void confirmDialog({ title: 'Create a free account', confirmLabel: 'Create account' })}>

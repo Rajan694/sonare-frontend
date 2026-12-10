@@ -15,6 +15,7 @@ import { clearSession, setSession } from '../../src/api/auth';
 import { API, apiError, http, HttpResponse, recordRequests, server, useMockServer } from '../helpers/server';
 import { testUser } from '../helpers/fixtures';
 import type { Track } from '../../src/types';
+import * as toasts from '../../src/store/toasts';
 
 // A guest is asked in place first (store/dialogs); these answer "Create account" unless told otherwise.
 const accountPrompt = vi.hoisted(() => ({ answer: true, asked: [] as string[] }));
@@ -196,6 +197,28 @@ describe('useFavourite', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
     release();
     await waitFor(() => expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true'));
+  });
+
+  it('WEB-FAV-014 a failed heart shows an error toast whose Retry saves it again', async () => {
+    setSession('a', 'r', testUser);
+    const shown = vi.spyOn(toasts, 'showToast');
+    let calls = 0;
+    server.use(
+      http.put(`${API}/me/favourites/tracks/:id`, () =>
+        ++calls === 1 ? apiError(500, 'X') : HttpResponse.json({ ok: true }),
+      ),
+    );
+    render(<Heart id="yt:retry1" server={false} />);
+    await userEvent.click(screen.getByRole('button'));
+    await waitFor(() => expect(shown).toHaveBeenCalled());
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+    const toast = shown.mock.calls.at(-1)![0];
+    expect(toast.title).toBe('Could not save to library');
+    expect(toast.action?.label).toBe('Retry');
+    act(() => toast.action!.onClick());
+    await waitFor(() => expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true'));
+    expect(calls).toBe(2);
+    shown.mockRestore();
   });
 
   it('WEB-FAV-009 no track id means not favourite and a no-op toggle', async () => {

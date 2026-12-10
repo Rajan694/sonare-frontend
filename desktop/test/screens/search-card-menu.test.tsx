@@ -102,9 +102,9 @@ describe('search collection cards menu (Phase D4)', () => {
 
     await user.click(albumMoreButtons[0]);
     expect(await screen.findByRole('menu')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add to queue' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add to playlist…' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save to library' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Add to queue' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Add to playlist…' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Save to library' })).toBeInTheDocument();
   });
 
   it('WEB-COLMENU-002 Add to queue fetches the album songs on demand and enqueues them', async () => {
@@ -123,7 +123,7 @@ describe('search collection cards menu (Phase D4)', () => {
     const albumMoreButtons = await screen.findAllByRole('button', { name: 'More options for Test Album' });
     await user.click(albumMoreButtons[0]);
 
-    const addToQueueBtn = await screen.findByRole('button', { name: 'Add to queue' });
+    const addToQueueBtn = await screen.findByRole('menuitem', { name: 'Add to queue' });
     await user.click(addToQueueBtn);
 
     await waitFor(() => {
@@ -148,11 +148,11 @@ describe('search collection cards menu (Phase D4)', () => {
     const albumMoreButtons = await screen.findAllByRole('button', { name: 'More options for Test Album' });
     await user.click(albumMoreButtons[0]);
 
-    const saveBtn = await screen.findByRole('button', { name: 'Save to library' });
+    const saveBtn = await screen.findByRole('menuitem', { name: 'Save to library' });
     await user.click(saveBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Remove from library' })).toBeInTheDocument();
+      expect(screen.getByRole('menuitem', { name: 'Remove from library' })).toBeInTheDocument();
       expect(rec.paths()).toContain('PUT /me/favourites/albums/yt%3Aalbum-1');
     });
 
@@ -164,11 +164,11 @@ describe('search collection cards menu (Phase D4)', () => {
     );
 
     // Clicking Remove from library flips it back and sends DELETE
-    const removeBtn = screen.getByRole('button', { name: 'Remove from library' });
+    const removeBtn = screen.getByRole('menuitem', { name: 'Remove from library' });
     await user.click(removeBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Save to library' })).toBeInTheDocument();
+      expect(screen.getByRole('menuitem', { name: 'Save to library' })).toBeInTheDocument();
       expect(rec.paths()).toContain('DELETE /me/favourites/albums/yt%3Aalbum-1');
     });
   });
@@ -192,7 +192,7 @@ describe('search collection cards menu (Phase D4)', () => {
     const plMoreButtons = await screen.findAllByRole('button', { name: 'More options for Test Playlist' });
     await user.click(plMoreButtons[0]);
 
-    const addToPlBtn = await screen.findByRole('button', { name: 'Add to playlist…' });
+    const addToPlBtn = await screen.findByRole('menuitem', { name: 'Add to playlist…' });
     await user.click(addToPlBtn);
 
     // Picker opens showing own playlists
@@ -224,7 +224,7 @@ describe('search collection cards menu (Phase D4)', () => {
     const albumMoreButtons = await screen.findAllByRole('button', { name: 'More options for Test Album' });
     await user.click(albumMoreButtons[0]);
 
-    const addToQueueBtn = await screen.findByRole('button', { name: 'Add to queue' });
+    const addToQueueBtn = await screen.findByRole('menuitem', { name: 'Add to queue' });
     await user.click(addToQueueBtn);
 
     await waitFor(() => {
@@ -266,7 +266,7 @@ describe('search collection cards menu (Phase D4)', () => {
     const { user } = renderSearchWithMenu('chill', player);
 
     await user.click((await screen.findAllByRole('button', { name: 'More options for Test Playlist' }))[0]);
-    await user.click(await screen.findByRole('button', { name: 'Add to queue' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Add to queue' }));
 
     await waitFor(() => expect(player.enqueue).toHaveBeenCalledWith([...playlistTracks, ...more]));
   });
@@ -290,7 +290,7 @@ describe('search collection cards menu (Phase D4)', () => {
 
     const rec = recordRequests();
     await user.click((await screen.findAllByRole('button', { name: 'More options for Lone Song' }))[0]);
-    expect(await screen.findByRole('button', { name: 'Add to queue' })).toBeInTheDocument();
+    expect(await screen.findByRole('menuitem', { name: 'Add to queue' })).toBeInTheDocument();
     expect(savedLists(rec)).toEqual([]);
 
     await user.keyboard('{Escape}');

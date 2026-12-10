@@ -37,6 +37,7 @@
   "removeFromRecent": "{{entry}} সাম্প্রতিক খোঁজ থেকে সরান",
   "browseCategories": "বিভাগগুলো দেখুন",
   "searchError": "Sonare সার্ভারে পৌঁছানো যাচ্ছে না।",
+  "couldNotSearch": "এখন খোঁজা যায়নি",
   "aiPicks": {
     "title": "AI-এর বাছাই",
     "buttonIdle": "“{{query}}” সম্পর্কে AI-কে জিজ্ঞাসা করুন",
@@ -51,6 +52,8 @@
   "addingToPlaylist": "প্লেলিস্টে যোগ করা হচ্ছে",
   "field": {
     "clear": "খোঁজ মুছুন",
+    "showPassword": "পাসওয়ার্ড দেখান",
+    "hidePassword": "পাসওয়ার্ড লুকান",
     "suggestions": "খোঁজার পরামর্শ"
   },
   "seeAll": {

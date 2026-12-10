@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { cn } from '../../lib/cn';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,6 @@ import { playsFrom, useLocalLibrary } from '../../storage/local';
 import * as player from '../../audio/player';
 
 const MiniPlayer = () => {
-  const navigate = useNavigate();
   const { t } = useTranslation('player');
   const { mode } = useModeStore();
   const { currentTrack, isPlaying, isLoading, playbackError, durationMs, togglePlay, next } = usePlayerStore();
@@ -44,7 +43,12 @@ const MiniPlayer = () => {
         />
       </div>
 
-      <div className="flex items-center gap-3 grow min-w-0 cursor-pointer" onClick={() => navigate('/now-playing')}>
+      {/* A real link, like the desktop player's: focusable, and Enter opens now-playing. */}
+      <Link
+        to="/now-playing"
+        className="flex items-center gap-3 grow min-w-0 no-underline text-inherit"
+        aria-label={t('bottomPlayer.openNowPlaying')}
+      >
         <motion.div layoutId="now-playing-artwork" className="flex-none">
           <Artwork
             src={trackArtwork(currentTrack, 64)}
@@ -68,9 +72,9 @@ const MiniPlayer = () => {
             <span className="text-body-s text-t2 truncate">{currentTrack.artist}</span>
           )}
         </span>
-      </div>
+      </Link>
 
-      <div className="flex items-center gap-0.5 flex-none" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center gap-0.5 flex-none">
         {playbackError ? (
           <IconButton
             icon="sync"

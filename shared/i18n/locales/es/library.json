@@ -218,6 +218,8 @@
     "couldNotLoadArtist": "No se pudo cargar el perfil del artista",
     "couldNotLoadPlaylist": "No se pudieron cargar los detalles de la playlist",
     "couldNotLoadLibrary": "No se pudo cargar tu biblioteca",
+    "couldNotLoadPlaylists": "No se pudieron cargar tus playlists",
+    "couldNotLoadSavedPlaylists": "No se pudieron cargar tus playlists guardadas",
     "playlistNotFound": "Playlist no encontrada"
   },
   "folder": {
@@ -458,9 +460,16 @@
     "removedFromLibrary": "Quitado de tu biblioteca",
     "removedFromPlaylist": "Quitado de la playlist",
     "savedToLibrary": "Guardado en tu biblioteca",
+    "couldNotSaveAlbum": "No se pudo guardar el álbum",
+    "couldNotRemoveAlbum": "No se pudo quitar el álbum de la biblioteca",
+    "couldNotFollowArtist": "No se pudo seguir al artista",
+    "couldNotUnfollowArtist": "No se pudo dejar de seguir al artista",
     "couldNotRemoveSong": "No se pudo quitar la canción",
     "couldNotReorderSongs": "No se pudieron reordenar las canciones",
-    "couldNotRemoveLibrary": "No se pudo quitar de la biblioteca"
+    "couldNotRemoveLibrary": "No se pudo quitar de la biblioteca",
+    "removedFromFavourites_one": "Se quitó {{count, number}} canción de favoritos",
+    "removedFromFavourites_other": "Se quitaron {{count, number}} canciones de favoritos",
+    "removedFromFavourites_many": "Se quitaron {{count, number}} canciones de favoritos"
   },
   "view": {
     "grid": "Vista de cuadrícula",

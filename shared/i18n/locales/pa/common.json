@@ -144,6 +144,7 @@
     "noInternetDesc": "ਆਫ਼ਲਾਈਨ ਮੋਡ 'ਤੇ ਆ ਗਏ - ਇਸ ਡਿਵਾਈਸ ਦਾ ਸੰਗੀਤ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ",
     "playingNext": "ਅੱਗੇ ਚਲਾਇਆ ਜਾਵੇਗਾ",
     "queueCleared": "ਕਤਾਰ ਸਾਫ਼ ਕਰ ਦਿੱਤੀ ਗਈ",
+    "removedFromQueue": "ਕਤਾਰ ਵਿੱਚੋਂ ਹਟਾਇਆ ਗਿਆ",
     "queueReplaced": "ਤੁਹਾਡੀ ਕਤਾਰ ਬਦਲ ਦਿੱਤੀ ਗਈ",
     "resumingFrom": "{{duration}} ਤੋਂ ਫਿਰ ਚੱਲ ਰਿਹਾ ਹੈ",
     "resumingFromDesc": "ਜਿੱਥੇ ਤੁਸੀਂ ਪਿਛਲੀ ਵਾਰ ਛੱਡਿਆ ਸੀ",
@@ -156,7 +157,8 @@
     "connectionReturned": "ਤੁਹਾਡਾ ਕਨੈਕਸ਼ਨ ਵਾਪਸ ਆ ਗਿਆ",
     "switchedToOnline": "ਆਨਲਾਈਨ ਮੋਡ 'ਤੇ ਆ ਗਏ",
     "serverContentHidden": "ਸਰਵਰ ਦਾ ਕੰਟੈਂਟ ਲੁਕਾ ਦਿੱਤਾ ਗਿਆ। ਪਲੇਬੈਕ ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਜਾਰੀ ਹੈ।",
-    "serverContentRestored": "ਸਰਵਰ ਦਾ ਕੰਟੈਂਟ ਵਾਪਸ ਆ ਗਿਆ। ਪਲੇਬੈਕ ਜਾਰੀ ਹੈ।"
+    "serverContentRestored": "ਸਰਵਰ ਦਾ ਕੰਟੈਂਟ ਵਾਪਸ ਆ ਗਿਆ। ਪਲੇਬੈਕ ਜਾਰੀ ਹੈ।",
+    "somethingWentWrong": "ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ"
   },
   "tray": {
     "nothingPlaying": "ਕੁਝ ਨਹੀਂ ਚੱਲ ਰਿਹਾ",
@@ -191,5 +193,11 @@
     "hours_one": "{{count, number}} ਘੰਟਾ",
     "hours_other": "{{count, number}} ਘੰਟੇ",
     "hoursMinutes": "{{hours, number}} ਘੰਟੇ {{minutes, number}} ਮਿੰਟ"
+  },
+  "errorBoundary": {
+    "title": "ਕੁਝ ਗ਼ਲਤ ਹੋ ਗਿਆ",
+    "description": "ਮੁੜ ਲੋਡ ਕਰਨ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਹੋਮ 'ਤੇ ਜਾਓ ਅਤੇ ਫਿਰ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ।",
+    "reload": "ਮੁੜ ਲੋਡ ਕਰੋ",
+    "goHome": "ਹੋਮ 'ਤੇ ਜਾਓ"
   }
 }

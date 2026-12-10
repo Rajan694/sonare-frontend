@@ -5,7 +5,7 @@ import { useModeStore } from '../store/modeContext';
 import { useTranslation } from 'react-i18next';
 import { usePlayerStore } from '../store/playerContext';
 import { useAlbum, usePagedList, useLibraryAlbums } from '../api/hooks';
-import { api } from '../api/api';
+import { api, ApiError } from '../api/api';
 import { requireAccount } from '../api/accountGate';
 import { openTrackMenu } from '../components/music/TrackMenu';
 import DownloadButton from '../components/music/DownloadButton';
@@ -15,6 +15,7 @@ import Button, { IconButton } from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
 import LoadMore from '../components/ui/LoadMore';
 import { EmptyState } from '../components/ui/EmptyState';
+import { showToast } from '../store/toasts';
 import { staggerContainer } from '../lib/motion';
 import { listMs } from '../../../shared/player/queueTime';
 import { roughDuration } from '../lib/format';
@@ -28,7 +29,7 @@ const Album = () => {
   const { currentTrack, playTrack, playShuffled } = usePlayerStore();
   const isOffline = mode === 'offline';
 
-  const { data: album, loading: albumLoading, error: albumError } = useAlbum(id);
+  const { data: album, loading: albumLoading, error: albumError, refetch: refetchAlbum } = useAlbum(id);
   const {
     items: tracks,
     loading: tracksLoading,
@@ -66,6 +67,11 @@ const Album = () => {
         await api.setAlbumFavourite(id, next, album ?? undefined);
       } catch {
         setFavourite(!next);
+        showToast({
+          title: next ? t('library:toast.couldNotSaveAlbum') : t('library:toast.couldNotRemoveAlbum'),
+          action: { label: t('common:actions.retry'), onClick: toggleFavourite },
+          icon: 'info',
+        });
       }
     });
 
@@ -85,20 +91,27 @@ const Album = () => {
   }
 
   if (albumError || !album) {
+    const notFound = albumError instanceof ApiError && albumError.status === 404;
     return (
       <div className="flex items-center justify-center h-full p-8">
         <EmptyState
           icon="disc"
-          title={t('library:error.albumNotFound')}
+          title={notFound ? t('library:error.albumNotFound') : t('library:error.couldNotLoadAlbum')}
           description={
             albumError
               ? errorText(albumError, t('library:error.couldNotLoadAlbum'))
               : t('library:error.couldNotLoadAlbum')
           }
           action={
-            <Link to="/home" className="btn btn-acc">
-              {t('library:album.backHome')}
-            </Link>
+            notFound ? (
+              <Link to="/home" className="btn btn-acc">
+                {t('library:album.backHome')}
+              </Link>
+            ) : (
+              <Button variant="out" size="sm" icon="sync" onClick={refetchAlbum}>
+                {t('common:actions.retry')}
+              </Button>
+            )
           }
         />
       </div>

@@ -8,6 +8,7 @@ import { api, onAiUnavailable } from '../../src/api/api';
 import { clearSession, setSession } from '../../src/api/auth';
 import { setQuery } from '../../src/store/searchSlice';
 import { setAiAvailable } from '../../src/store/aiSlice';
+import { AiPlaylistDialog } from '../../src/components/ai/AiPlaylistDialog';
 import { makePlayer, makeStore, renderWithProviders } from '../helpers/render';
 import { API, apiError, http, HttpResponse, recordRequests, server, useMockServer } from '../helpers/server';
 import { makePlaylist, makeTrack, page, testUser } from '../helpers/fixtures';
@@ -209,6 +210,27 @@ describe('Create with AI', () => {
     );
     return utils;
   };
+
+  it('WEB-P2-004 the AI dialog is one labelled modal; Escape closes it and focus returns to its button', async () => {
+    const Harness = () => {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Create with AI</button>
+          <AiPlaylistDialog open={open} onClose={() => setOpen(false)} />
+        </>
+      );
+    };
+    const { user } = renderWithProviders(<Harness />);
+    const opener = screen.getByRole('button', { name: 'Create with AI' });
+    await user.click(opener);
+    const dialog = await screen.findByRole('dialog', { name: 'Create with AI' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(within(dialog).getByPlaceholderText('e.g. Rainy evening, Hindi acoustic')).toHaveFocus();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
 
   it('WEB-AIUI-007 makes the playlist from the songs found and opens it', async () => {
     searchable(PICKS);

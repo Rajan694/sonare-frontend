@@ -243,7 +243,8 @@ const SongRow = ({
           active={favourite}
           className={cn(
             'inline-flex',
-            !favourite && 'opacity-100 @[480px]:opacity-0 @[480px]:group-hover:opacity-100 transition-opacity',
+            !favourite &&
+              'opacity-100 @[480px]:opacity-0 @[480px]:group-hover:opacity-100 hover-reveal transition-opacity',
           )}
           onClick={(e) => {
             e.stopPropagation();
@@ -254,7 +255,7 @@ const SongRow = ({
           icon="more"
           label={t('library:row.more')}
           size={28}
-          className="opacity-80 @[480px]:opacity-0 group-hover:opacity-100 transition-opacity"
+          className="opacity-80 hover-reveal @[480px]:opacity-0 @[480px]:group-hover:opacity-100 transition-opacity"
           onClick={(e) => openTrackMenu(track, e)}
         />
         {onRemove && (
@@ -263,7 +264,7 @@ const SongRow = ({
             label={t('library:row.remove', { title: track.title })}
             tip={t('library:row.removeTip')}
             size={28}
-            className="opacity-0 group-hover:opacity-100 transition-opacity"
+            className="opacity-0 hover-reveal @[480px]:opacity-0 @[480px]:group-hover:opacity-100 transition-opacity"
             onClick={(e) => {
               e.stopPropagation();
               onRemove();

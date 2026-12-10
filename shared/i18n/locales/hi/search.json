@@ -37,6 +37,7 @@
   "removeFromRecent": "{{entry}} को हाल की खोजों से हटाएँ",
   "browseCategories": "श्रेणियाँ देखें",
   "searchError": "Sonare सर्वर से कनेक्ट नहीं हो पा रहा।",
+  "couldNotSearch": "अभी खोज नहीं हो सकी",
   "aiPicks": {
     "title": "AI के सुझाव",
     "buttonIdle": "“{{query}}” के बारे में AI से पूछें",
@@ -51,6 +52,8 @@
   "addingToPlaylist": "प्लेलिस्ट में जोड़ रहे हैं",
   "field": {
     "clear": "खोज साफ़ करें",
+    "showPassword": "पासवर्ड दिखाएं",
+    "hidePassword": "पासवर्ड छिपाएं",
     "suggestions": "खोज के सुझाव"
   },
   "seeAll": {

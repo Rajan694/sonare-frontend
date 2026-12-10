@@ -16,6 +16,7 @@ import Button, { IconButton } from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
 import { Switch } from '../components/ui/Switch';
 import { EmptyState } from '../components/ui/EmptyState';
+import { CAPS } from '../lib/caps';
 import { cn } from '../lib/cn';
 import i18n, { formatLocale } from '../i18n';
 import { formatDuration } from '../lib/format';
@@ -119,7 +120,9 @@ const Lyrics = () => {
 
   useEffect(() => {
     if (!showSynced || !autoScroll || activeLineIndex < 0) return;
-    lineRefs.current[activeLineIndex]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Under reduced motion the line jumps instead of gliding to the centre.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    lineRefs.current[activeLineIndex]?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
   }, [activeLineIndex, autoScroll, showSynced]);
 
   // Back from signing in: finish what the guest started, once the lyrics have loaded.
@@ -192,6 +195,9 @@ const Lyrics = () => {
   };
 
   const glow = isOffline ? '0 0 30px rgba(255,194,77,.35)' : '0 0 30px rgba(0,226,138,.35)';
+  // Web only: lyrics, titles and error text can be selected and copied; the desktop window
+  // keeps the whole chrome unselectable. CAPS.landing is the web build (!native).
+  const selectable = CAPS.landing ? 'select-text' : undefined;
 
   return (
     <div className="@container relative flex flex-col w-full h-full overflow-hidden bg-bg text-t1 select-none">
@@ -238,8 +244,10 @@ const Lyrics = () => {
               className="shadow-e4 flex-none w-16 h-16 @sm:w-20 @sm:h-20 @3xl:w-[300px] @3xl:h-[300px] rounded-lg @3xl:rounded-xl"
             />
             <div className="flex flex-col min-w-0 gap-1 grow">
-              <span className="text-h3 @3xl:text-h2 font-semibold text-t1 truncate">{currentTrack.title}</span>
-              <span className="text-body-s @3xl:text-body-m text-t2 truncate">
+              <span className={cn('text-title-l @3xl:text-h2 font-semibold text-t1 truncate', selectable)}>
+                {currentTrack.title}
+              </span>
+              <span className={cn('text-body-s @3xl:text-body-m text-t2 truncate', selectable)}>
                 {[currentTrack.artist, currentTrack.album].filter(Boolean).join(' · ')}
               </span>
             </div>
@@ -346,8 +354,8 @@ const Lyrics = () => {
             ) : loadError ? (
               <div className="flex flex-col items-center justify-center gap-3 grow text-center py-16" role="alert">
                 <Icon name="lyrics" size={36} className="text-t4" />
-                <span className="text-title-l text-t2 font-semibold">{t('lyrics.couldNotLoad')}</span>
-                <span className="text-body-s text-t3">{loadErrorMessage(loadError)}</span>
+                <span className={cn('text-title-l text-t2 font-semibold', selectable)}>{t('lyrics.couldNotLoad')}</span>
+                <span className={cn('text-body-s text-t3', selectable)}>{loadErrorMessage(loadError)}</span>
                 <Button variant="out" onClick={() => void refetch()}>
                   {t('lyrics.tryAgain')}
                 </Button>
@@ -381,6 +389,7 @@ const Lyrics = () => {
                           isActive
                             ? 'text-t1 opacity-100 scale-[1.01] origin-left'
                             : 'text-t3 opacity-[0.42] group-hover:opacity-75',
+                          selectable,
                         )}
                         style={isActive ? { textShadow: glow } : undefined}
                       >
@@ -391,7 +400,7 @@ const Lyrics = () => {
                 })}
               </div>
             ) : plainText ? (
-              <p className="text-h2 text-t2 whitespace-pre-line leading-[1.7] pt-2">{plainText}</p>
+              <p className={cn('text-h2 text-t2 whitespace-pre-line leading-[1.7] pt-2', selectable)}>{plainText}</p>
             ) : (
               <div className="flex flex-col items-center justify-center gap-3 grow text-center py-16">
                 <Icon name="lyrics" size={36} className="text-t4" />

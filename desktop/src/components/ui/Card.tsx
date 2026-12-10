@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import Artwork from '../music/Artwork';
+import Artwork, { type ArtVariant } from '../music/Artwork';
 import Icon from './Icon';
 import { useTranslation } from 'react-i18next';
 
 interface CardProps {
   title: string;
   subtitle: string;
-  artVariant?: any;
+  artVariant?: ArtVariant;
   /** Where the card navigates. Without it, clicking the card plays. */
   to?: string;
   thumbnail?: string;
@@ -48,7 +48,7 @@ export const Card = ({ title, subtitle, artVariant = 'a1', to, thumbnail, width 
       )}
       {onPlay && (
         <button
-          className="playbtn playbtn-40 bg-acc shadow-glow-s absolute opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+          className="playbtn playbtn-40 bg-acc shadow-glow-s absolute opacity-0 hover-reveal group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
           style={{ top: width - 48, right: 8 }}
           aria-label={t('card.play', { title })}
           data-tip={t('actions.play')}
@@ -59,7 +59,7 @@ export const Card = ({ title, subtitle, artVariant = 'a1', to, thumbnail, width 
       )}
       {onMore && (
         <button
-          className="ib ib-28 absolute top-2 right-2 bg-black/60 text-t1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+          className="ib ib-28 absolute top-2 right-2 bg-black/60 text-t1 opacity-0 hover-reveal group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
           aria-label={t('card.moreOptionsFor', { title })}
           data-tip={t('card.moreOptions')}
           onClick={onMore}

@@ -4,6 +4,8 @@ import { requireAccount } from './accountGate';
 import { getCurrentUser, onAuthChange } from './auth';
 import type { Track } from '../types';
 import i18n from '../i18n';
+import { showToast } from '../store/toasts';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Favourite state that survives across screens.
@@ -154,6 +156,7 @@ export const useFavouriteLookup = (): typeof isFavourite => {
 /** Binds one heart. */
 export const useFavourite = (track: Track | null | undefined) => {
   const [, force] = useState(0);
+  const { t } = useTranslation(['library', 'common']);
 
   useEffect(() => subscribe(() => force((n) => n + 1)), []);
 
@@ -164,12 +167,18 @@ export const useFavourite = (track: Track | null | undefined) => {
   const toggle = useCallback(() => {
     if (!track) return;
     // Favourites live in the account; a guest is asked to sign in first, then it's saved.
-    requireAccount(i18n.t('library:account.saveSongs'), () =>
-      setFavourite(track.id, !isFavourite(track.id, serverValue), track).catch(() => {
-        // setFavourite already rolled the UI back; nothing useful to show here.
-      }),
-    );
-  }, [track, serverValue]);
+    requireAccount(i18n.t('library:account.saveSongs'), () => {
+      const next = !isFavourite(track.id, serverValue);
+      setFavourite(track.id, next, track).catch(() => {
+        // setFavourite already rolled the UI back; show an error toast with Retry.
+        showToast({
+          title: next ? t('library:toast.couldNotSaveLibrary') : t('library:toast.couldNotRemoveLibrary'),
+          action: { label: t('common:actions.retry'), onClick: toggle },
+          icon: 'info',
+        });
+      });
+    });
+  }, [track, serverValue, t]);
 
   return { favourite, toggle };
 };

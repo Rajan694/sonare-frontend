@@ -6,6 +6,7 @@ import { useModeStore } from '../store/modeContext';
 import { useMyPlaylists, useSavedPlaylists, useAuth } from '../api/hooks';
 import { useOfflinePlaylists } from '../storage/offlinePlaylists';
 import { localLibrary } from '../storage/local';
+import { errorText } from '../i18n';
 import { requireAccount } from '../api/accountGate';
 import { createPlaylistWithPrompt } from '../api/newPlaylist';
 import { AiPlaylistDialog } from '../components/ai/AiPlaylistDialog';
@@ -13,6 +14,7 @@ import { useAiEnabled } from '../components/ai/useAi';
 import Artwork from '../components/music/Artwork';
 import Button from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
+import { EmptyState } from '../components/ui/EmptyState';
 import { staggerContainer, staggerItem, transition } from '../lib/motion';
 import { cn } from '../lib/cn';
 import type { Playlist } from '../types';
@@ -23,8 +25,18 @@ const Playlists = () => {
   const isOffline = mode === 'offline';
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { data: playlistsData, loading: playlistsLoading } = useMyPlaylists(!isOffline);
-  const { data: savedData, loading: savedLoading } = useSavedPlaylists(!isOffline);
+  const {
+    data: playlistsData,
+    loading: playlistsLoading,
+    error: playlistsError,
+    refetch: refetchPlaylists,
+  } = useMyPlaylists(!isOffline);
+  const {
+    data: savedData,
+    loading: savedLoading,
+    error: savedError,
+    refetch: refetchSaved,
+  } = useSavedPlaylists(!isOffline);
   const offline = useOfflinePlaylists();
 
   // Offline: the playlists saved on this device, without asking the server. Online: the
@@ -52,6 +64,31 @@ const Playlists = () => {
   const handleCreatePlaylist = () => requireAccount(t('library:account.createPlaylists'), createPlaylist);
   const aiEnabled = useAiEnabled();
   const [aiOpen, setAiOpen] = React.useState(false);
+
+  // Your own playlists failing (with nothing to show) takes the page; Retry reloads both lists.
+  // Saved playlists failing alone gets a strip above the grid instead (below).
+  const reloadLists = () => {
+    refetchPlaylists();
+    refetchSaved();
+  };
+  const savedFailed = !isOffline && !!savedError && !savedData && !savedLoading;
+  const failedList = playlistsError && !playlistsData ? playlistsError : null;
+  if (failedList && !isOffline && !playlistsLoading) {
+    return (
+      <div className="flex items-center justify-center h-full p-8">
+        <EmptyState
+          icon="playlist"
+          title={t('library:error.couldNotLoadPlaylists')}
+          description={errorText(failedList, t('library:error.couldNotLoadPlaylists'))}
+          action={
+            <Button variant="out" size="sm" icon="sync" onClick={reloadLists}>
+              {t('common:actions.retry')}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
 
   const createPlaylist = async () => {
     const created = await createPlaylistWithPrompt();
@@ -115,6 +152,19 @@ const Playlists = () => {
               {t('library:account.signIn')}
             </Button>
           </Link>
+        </motion.div>
+      )}
+
+      {savedFailed && (
+        <motion.div className="onstrip gap-3" role="alert" variants={staggerItem} transition={transition.normal}>
+          <Icon name="info" size={16} className="text-red flex-none" />
+          <span className="flex flex-col grow gap-px">
+            <span className="text-label-l text-t1">{t('library:error.couldNotLoadSavedPlaylists')}</span>
+            <span className="text-body-s text-t2">{errorText(savedError, '')}</span>
+          </span>
+          <Button variant="out" size="sm" icon="sync" onClick={refetchSaved}>
+            {t('common:actions.retry')}
+          </Button>
         </motion.div>
       )}
 

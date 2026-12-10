@@ -37,6 +37,7 @@
   "removeFromRecent": "{{entry}} ਨੂੰ ਹਾਲ ਦੀਆਂ ਖੋਜਾਂ ਵਿੱਚੋਂ ਹਟਾਓ",
   "browseCategories": "ਸ਼੍ਰੇਣੀਆਂ ਦੇਖੋ",
   "searchError": "Sonare ਸਰਵਰ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਰਹੀ।",
+  "couldNotSearch": "ਹੁਣ ਖੋਜ ਨਹੀਂ ਹੋ ਸਕੀ",
   "aiPicks": {
     "title": "AI ਦੀਆਂ ਚੋਣਾਂ",
     "buttonIdle": "“{{query}}” ਬਾਰੇ AI ਨੂੰ ਪੁੱਛੋ",
@@ -51,6 +52,8 @@
   "addingToPlaylist": "ਪਲੇਲਿਸਟ ਵਿੱਚ ਜੋੜਿਆ ਜਾ ਰਿਹਾ ਹੈ",
   "field": {
     "clear": "ਖੋਜ ਸਾਫ਼ ਕਰੋ",
+    "showPassword": "ਪਾਸਵਰਡ ਵੇਖਾਓ",
+    "hidePassword": "ਪਾਸਵਰਡ ਲੁਕਾਓ",
     "suggestions": "ਖੋਜ ਸੁਝਾਅ"
   },
   "seeAll": {

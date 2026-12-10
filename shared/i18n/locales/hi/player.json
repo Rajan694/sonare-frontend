@@ -312,7 +312,8 @@
     "endOfQueue": "क़तार का अंत",
     "trackBy": "{{artist}} का {{title}}",
     "autoplayPrefix": "ऑटोप्ले · ",
-    "removeTrack": "{{title}} को क़तार से हटाएँ"
+    "removeTrack": "{{title}} को क़तार से हटाएँ",
+    "reorder": "{{title}} को फिर से क्रमित करें"
   },
   "seekButton": {
     "back": "{{seekStep}} सेकंड पीछे",

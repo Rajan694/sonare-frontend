@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CAPS } from '../lib/caps';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,8 @@ import {
 } from '../api/hooks';
 import { saveOfflinePlaylistSongs, useOfflinePlaylists } from '../storage/offlinePlaylists';
 import { localLibrary } from '../storage/local';
-import { api } from '../api/api';
+import { errorText } from '../i18n';
+import { api, ApiError } from '../api/api';
 import { requireAccount } from '../api/accountGate';
 import { showToast } from '../store/toasts';
 import { openTrackMenu } from '../components/music/TrackMenu';
@@ -50,7 +51,12 @@ const PlaylistDetail = () => {
   const offlineOwn = isOffline && isOwnId;
   const offline = useOfflinePlaylists();
   const serverId = offlineOwn ? undefined : id;
-  const { data: playlist, loading: playlistLoading } = usePlaylist(serverId);
+  const {
+    data: playlist,
+    loading: playlistLoading,
+    error: playlistError,
+    refetch: refetchPlaylist,
+  } = usePlaylist(serverId);
   const {
     data: tracksData,
     loading: ownTracksLoading,
@@ -177,6 +183,30 @@ const PlaylistDetail = () => {
     );
   }
 
+  if (playlistError) {
+    const notFound = playlistError instanceof ApiError && playlistError.status === 404;
+    return (
+      <div className="flex items-center justify-center h-full p-8">
+        <EmptyState
+          icon="playlist"
+          title={notFound ? t('library:error.playlistNotFound') : t('library:error.couldNotLoadPlaylist')}
+          description={errorText(playlistError, t('library:error.couldNotLoadPlaylist'))}
+          action={
+            notFound ? (
+              <Link to="/home" className="btn btn-acc">
+                {t('common:nav.home')}
+              </Link>
+            ) : (
+              <Button variant="out" size="sm" icon="sync" onClick={refetchPlaylist}>
+                {t('common:actions.retry')}
+              </Button>
+            )
+          }
+        />
+      </div>
+    );
+  }
+
   if (!info) {
     return (
       <div className="flex items-center justify-center h-full p-8">
@@ -184,6 +214,11 @@ const PlaylistDetail = () => {
           icon="playlist"
           title={t('library:error.playlistNotFound')}
           description={t('library:error.couldNotLoadPlaylist')}
+          action={
+            <Link to="/home" className="btn btn-acc">
+              {t('common:nav.home')}
+            </Link>
+          }
         />
       </div>
     );

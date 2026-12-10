@@ -205,6 +205,8 @@
     "couldNotLoadArtist": "শিল্পীর প্রোফাইল লোড করা যায়নি",
     "couldNotLoadPlaylist": "প্লেলিস্টের বিবরণ লোড করা যায়নি",
     "couldNotLoadLibrary": "আপনার লাইব্রেরি লোড করা যায়নি",
+    "couldNotLoadPlaylists": "আপনার প্লেলিস্টগুলো লোড করা যায়নি",
+    "couldNotLoadSavedPlaylists": "আপনার সেভ করা প্লেলিস্টগুলো লোড করা যায়নি",
     "playlistNotFound": "প্লেলিস্ট পাওয়া যায়নি"
   },
   "folder": {
@@ -432,9 +434,15 @@
     "removedFromLibrary": "আপনার লাইব্রেরি থেকে সরিয়ে ফেলা হয়েছে",
     "removedFromPlaylist": "প্লেলিস্ট থেকে সরিয়ে ফেলা হয়েছে",
     "savedToLibrary": "আপনার লাইব্রেরিতে সেভ করা হয়েছে",
+    "couldNotSaveAlbum": "অ্যালবাম সেভ করা যায়নি",
+    "couldNotRemoveAlbum": "লাইব্রেরি থেকে অ্যালবাম সরানো যায়নি",
+    "couldNotFollowArtist": "শিল্পী ফলো করা যায়নি",
+    "couldNotUnfollowArtist": "শিল্পী অনফলো করা যায়নি",
     "couldNotRemoveSong": "গানটি সরানো যায়নি",
     "couldNotReorderSongs": "গানগুলো সাজানো যায়নি",
-    "couldNotRemoveLibrary": "লাইব্রেরি থেকে সরানো যায়নি"
+    "couldNotRemoveLibrary": "লাইব্রেরি থেকে সরানো যায়নি",
+    "removedFromFavourites_one": "পছন্দের তালিকা থেকে {{count, number}}টি গান সরানো হয়েছে",
+    "removedFromFavourites_other": "পছন্দের তালিকা থেকে {{count, number}}টি গান সরানো হয়েছে"
   },
   "view": {
     "grid": "গ্রিড ভিউ",

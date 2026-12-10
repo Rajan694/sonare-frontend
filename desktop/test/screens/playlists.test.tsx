@@ -145,6 +145,46 @@ describe('playlists page', () => {
     expect(await screen.findByText('3 playlists in your collection')).toBeInTheDocument();
   });
 
+  it('WEB-PLAYLISTS-040 playlist API fails: shows error with Retry that refetches (both lists refetch)', async () => {
+    setSession('a', 'r', testUser);
+    let fail = true;
+    server.use(
+      http.get(`${API}/me/playlists`, () =>
+        fail ? apiError(502, 'BAD_GATEWAY', 'upstream error') : HttpResponse.json(page([])),
+      ),
+      http.get(`${API}/me/saved-playlists`, () =>
+        fail ? apiError(502, 'BAD_GATEWAY', 'upstream error 2') : HttpResponse.json(page([])),
+      ),
+    );
+    renderWithProviders(<Playlists />);
+    expect(await screen.findByText("Couldn't load your playlists")).toBeInTheDocument();
+    const retries = await screen.findAllByRole('button', { name: 'Retry' });
+    expect(retries).toHaveLength(1);
+    fail = false;
+    await fireEvent.click(retries[0]);
+    expect(await screen.findByText(/in your collection/)).toBeInTheDocument();
+  });
+
+  it('WEB-PLAYLISTS-042 saved playlists failing alone keeps your playlists and shows a strip with Retry', async () => {
+    setSession('a', 'r', testUser);
+    let fail = true;
+    server.use(
+      http.get(`${API}/me/playlists`, () =>
+        HttpResponse.json(page([makePlaylist({ id: 'sonare:p1', name: 'Chill' })])),
+      ),
+      http.get(`${API}/me/saved-playlists`, () =>
+        fail ? apiError(502, 'BAD_GATEWAY', 'upstream error') : HttpResponse.json(page([])),
+      ),
+    );
+    renderWithProviders(<Playlists />);
+    const strip = await screen.findByRole('alert');
+    expect(within(strip).getByText("Couldn't load your saved playlists")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Chill/ })).toBeInTheDocument();
+    fail = false;
+    fireEvent.click(within(strip).getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(screen.queryByText("Couldn't load your saved playlists")).not.toBeInTheDocument());
+  });
+
   it('WEB-PLAYLISTS-005 Playlists screen pins Liked Songs first and Most played second (online user only)', async () => {
     // 1. Signed-in online user: both Liked Songs and Most played pinned first
     setSession('a', 'r', testUser);
@@ -341,12 +381,32 @@ describe('playlist page', () => {
     expect(await screen.findByText('Empty playlist')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Play playlist' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'More options' }));
-    expect(within(screen.getByRole('menu')).getByRole('button', { name: 'Delete playlist' })).toBeInTheDocument();
+    expect(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete playlist' })).toBeInTheDocument();
   });
 
   it('WEB-PLAYLIST-008 someone else\'s own-playlist link shows "Playlist not found" to a guest', async () => {
     openPlaylist('sonare:someone');
     expect(await screen.findByText('Playlist not found')).toBeInTheDocument();
+  });
+
+  it('WEB-PLAYLIST-041 playlist detail API fails: shows error with Retry that refetches', async () => {
+    setSession('a', 'r', testUser);
+    let failing = true;
+    server.use(
+      http.get(`${API}/me/playlists/sonare:gym`, () =>
+        failing
+          ? apiError(502, 'BAD_GATEWAY', 'playlist service down')
+          : HttpResponse.json(makePlaylist({ id: 'sonare:gym', name: 'Gym', kind: 'synced', trackCount: 3 })),
+      ),
+      http.get(`${API}/playlists/sonare:gym/tracks`, () => HttpResponse.json(page(songs))),
+    );
+    const { user } = openPlaylist();
+    expect(await screen.findByText('Could not load playlist details')).toBeInTheDocument();
+    expect(screen.getByText('playlist service down')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    failing = false;
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Gym', { selector: '.text-display-m' })).toBeInTheDocument();
   });
 
   it('WEB-PLAYLIST-009 an own playlist is renamed from its menu; the page shows the new name, a failure stays in the dialog', async () => {
@@ -369,7 +429,7 @@ describe('playlist page', () => {
     const { user } = openPlaylist();
     expect(await screen.findByText('Gym', { selector: '.text-display-m' })).toBeInTheDocument();
     await user.click(screen.getAllByRole('button', { name: 'More options' })[0]);
-    await user.click(within(screen.getByRole('menu')).getByRole('button', { name: 'Rename playlist…' }));
+    await user.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Rename playlist…' }));
     await answerPrompt(user, 'Leg day');
     await waitFor(() => expect(sent).toEqual([{ name: 'Leg day' }]));
     expect(await screen.findByText('Leg day', { selector: '.text-display-m' })).toBeInTheDocument();
@@ -377,7 +437,7 @@ describe('playlist page', () => {
 
     fail = true;
     await user.click(screen.getAllByRole('button', { name: 'More options' })[0]);
-    await user.click(within(screen.getByRole('menu')).getByRole('button', { name: 'Rename playlist…' }));
+    await user.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Rename playlist…' }));
     // The dialog stays open with the error and the typed name, to fix or try again.
     const dialog = await submitPrompt(user, 'Arms');
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Database down');

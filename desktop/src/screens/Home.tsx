@@ -11,7 +11,7 @@ import { useLocalLibrary, resolveLocalRefs } from '../storage/local';
 import { useRecentPlays } from '../storage/recentPlays';
 import Icon from '../components/ui/Icon';
 import SongRow, { SongTableHeader } from '../components/music/SongRow';
-import { trackArtwork } from '../components/music/Artwork';
+import { trackArtwork, artVariantAt } from '../components/music/Artwork';
 import Button from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Tile } from '../components/ui/Tile';
@@ -20,6 +20,7 @@ import { staggerContainer, staggerItem, transition } from '../lib/motion';
 import { useLayout } from '../lib/layout';
 import { usePlaybackPosition } from '../store/playbackPosition';
 import { formatDuration } from '../lib/format';
+import { formatLocale } from '../i18n';
 import Artwork from '../components/music/Artwork';
 import { cn } from '../lib/cn';
 import type { Track } from '../types';
@@ -88,7 +89,7 @@ const Home = () => {
   const tiles = tileSource.slice(0, 6).map((t, i) => ({
     title: t.title,
     subtitle: t.artist,
-    artVariant: `a${(i % 12) + 1}` as const,
+    artVariant: artVariantAt(i),
     to: t.albumId ? `/album/${t.albumId}` : undefined,
     track: t,
   }));
@@ -109,7 +110,7 @@ const Home = () => {
     id: t.id,
     title: t.title,
     artist: t.artist,
-    artVariant: `a${((i + 6) % 12) + 1}` as const,
+    artVariant: artVariantAt(i + 6),
     to: t.albumId ? `/album/${t.albumId}` : undefined,
     track: t,
   }));
@@ -241,9 +242,9 @@ const Home = () => {
               ? Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="tile animate-pulse opacity-50 h-14 bg-s4" />
                 ))
-              : tiles.map((tile, i) => (
+              : tiles.map((tile) => (
                   <Tile
-                    key={i}
+                    key={tile.track.id}
                     title={tile.title}
                     subtitle={tile.subtitle}
                     artVariant={tile.artVariant}
@@ -288,7 +289,7 @@ const Home = () => {
                   key={track.id}
                   title={track.title}
                   subtitle={track.artist}
-                  artVariant={`a${((i % 12) + 1) as 1}`}
+                  artVariant={artVariantAt(i)}
                   thumbnail={trackArtwork(track, 140)}
                   to={track.albumId ? `/album/${track.albumId}` : undefined}
                   onPlay={() => handlePlay(track, recentTracks)}
@@ -314,7 +315,7 @@ const Home = () => {
                 key={track.id}
                 title={track.title}
                 subtitle={track.artist}
-                artVariant={`a${((i % 12) + 1) as 1}`}
+                artVariant={artVariantAt(i)}
                 thumbnail={trackArtwork(track, 140)}
                 onPlay={() => handlePlay(track, notPlayedTracks)}
               />
@@ -436,13 +437,21 @@ const Home = () => {
 };
 export default Home;
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+type DayPart = 'morning' | 'afternoon' | 'evening' | 'night';
 
-/** "Thursday evening", the line above the M01 greeting. */
-const dayPart = (now = new Date()) => {
+const GREETING_DAY = {
+  morning: 'greetingDay.morning',
+  afternoon: 'greetingDay.afternoon',
+  evening: 'greetingDay.evening',
+  night: 'greetingDay.night',
+} as const;
+
+/** "Thursday evening", the line above the M01 greeting: the day and part in the app language. */
+const dayPart = (now = new Date()): { day: string; part: DayPart } => {
   const h = now.getHours();
-  const part = h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
-  return `${DAYS[now.getDay()]} ${part}`;
+  const part: DayPart = h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
+  const day = new Intl.DateTimeFormat(formatLocale(), { weekday: 'long' }).format(now);
+  return { day, part };
 };
 
 /** Design M01 (online) / M02 (offline) at phone width. */
@@ -477,6 +486,7 @@ const PhoneHome = ({
   const resume = currentTrack ?? recent[0] ?? null;
   const progress = currentTrack && durationMs ? Math.min(1, position / durationMs) : 0;
   const gold = !isOnline || resume?.source === 'local';
+  const { day, part } = dayPart();
   // Continue listening already shows `resume`: the sections below start with the next song.
   const rest = resume ? recent.filter((t) => t.id !== resume.id) : recent;
   const jumpBackIn = rest.slice(0, 4);
@@ -491,7 +501,7 @@ const PhoneHome = ({
     >
       {isOnline ? (
         <motion.div className="flex flex-col gap-0.5" variants={staggerItem} transition={transition.normal}>
-          <span className="text-body-s text-t3">{dayPart()}</span>
+          <span className="text-body-s text-t3">{t(GREETING_DAY[part], { day })}</span>
           <h1 className="text-h1 text-t1 font-semibold">
             {userName ? t('greeting.user', { name: userName }) : t('greeting.guest')}
           </h1>
@@ -574,7 +584,7 @@ const PhoneHome = ({
                 title={t.title}
                 subtitle={t.artist}
                 width={132}
-                artVariant={`a${((i % 12) + 1) as 1}`}
+                artVariant={artVariantAt(i)}
                 thumbnail={trackArtwork(t, 300)}
                 onPlay={() => onPlay(t, recent)}
               />
@@ -597,7 +607,7 @@ const PhoneHome = ({
                 title={t.title}
                 subtitle={t.artist}
                 width={132}
-                artVariant={`a${((i % 12) + 1) as 1}`}
+                artVariant={artVariantAt(i)}
                 thumbnail={trackArtwork(t, 300)}
                 onPlay={() => onPlay(t, notPlayed)}
               />

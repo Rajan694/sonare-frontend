@@ -39,6 +39,7 @@
   "removeFromRecent": "Eliminar {{entry}} de las búsquedas recientes",
   "browseCategories": "Explora categorías",
   "searchError": "No se puede conectar con el servidor de Sonare.",
+  "couldNotSearch": "No se pudo buscar ahora",
   "aiPicks": {
     "title": "Selección de la IA",
     "buttonIdle": "Pregúntale a la IA sobre “{{query}}”",
@@ -54,6 +55,8 @@
   "addingToPlaylist": "Añadiendo a la playlist",
   "field": {
     "clear": "Limpiar búsqueda",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
     "suggestions": "Sugerencias de búsqueda"
   },
   "seeAll": {

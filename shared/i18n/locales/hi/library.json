@@ -205,6 +205,8 @@
     "couldNotLoadArtist": "कलाकार की प्रोफ़ाइल लोड नहीं हो सकी",
     "couldNotLoadPlaylist": "प्लेलिस्ट की जानकारी लोड नहीं हो सकी",
     "couldNotLoadLibrary": "आपकी लाइब्रेरी लोड नहीं हो सकी",
+    "couldNotLoadPlaylists": "आपकी प्लेलिस्ट लोड नहीं हो सकीं",
+    "couldNotLoadSavedPlaylists": "आपकी सेव की गई प्लेलिस्ट लोड नहीं हो सकीं",
     "playlistNotFound": "प्लेलिस्ट नहीं मिली"
   },
   "folder": {
@@ -432,9 +434,15 @@
     "removedFromLibrary": "आपकी लाइब्रेरी से हटाया गया",
     "removedFromPlaylist": "प्लेलिस्ट से हटाया गया",
     "savedToLibrary": "आपकी लाइब्रेरी में सेव हुआ",
+    "couldNotSaveAlbum": "एल्बम सेव नहीं हो सका",
+    "couldNotRemoveAlbum": "लाइब्रेरी से एल्बम नहीं हटाया जा सका",
+    "couldNotFollowArtist": "कलाकार को फॉलो नहीं हो सका",
+    "couldNotUnfollowArtist": "कलाकार को अनफॉलो नहीं हो सका",
     "couldNotRemoveSong": "गाना नहीं हटाया जा सका",
     "couldNotReorderSongs": "गानों का क्रम नहीं बदला जा सका",
-    "couldNotRemoveLibrary": "लाइब्रेरी से नहीं हटाया जा सका"
+    "couldNotRemoveLibrary": "लाइब्रेरी से नहीं हटाया जा सका",
+    "removedFromFavourites_one": "{{count, number}} गाना पसंदीदा से हटाया गया",
+    "removedFromFavourites_other": "{{count, number}} गाने पसंदीदा से हटाए गए"
   },
   "view": {
     "grid": "ग्रिड व्यू",

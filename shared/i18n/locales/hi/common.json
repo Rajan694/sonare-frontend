@@ -144,6 +144,7 @@
     "noInternetDesc": "ऑफ़लाइन मोड पर आ गए - इस डिवाइस का संगीत दिखाया जा रहा है",
     "playingNext": "इसके बाद चलेगा",
     "queueCleared": "क़तार साफ़ कर दी गई",
+    "removedFromQueue": "क़तार से हटाया गया",
     "queueReplaced": "आपकी क़तार बदल दी गई",
     "resumingFrom": "{{duration}} से फिर चल रहा है",
     "resumingFromDesc": "जहाँ आपने पिछली बार छोड़ा था",
@@ -156,7 +157,8 @@
     "connectionReturned": "आपका कनेक्शन वापस आ गया",
     "switchedToOnline": "ऑनलाइन मोड पर आ गए",
     "serverContentHidden": "सर्वर का कॉन्टेंट छिपा दिया गया। इस डिवाइस से प्लेबैक जारी है।",
-    "serverContentRestored": "सर्वर का कॉन्टेंट वापस आ गया। प्लेबैक जारी है।"
+    "serverContentRestored": "सर्वर का कॉन्टेंट वापस आ गया। प्लेबैक जारी है।",
+    "somethingWentWrong": "कुछ गलत हो गया"
   },
   "tray": {
     "nothingPlaying": "कुछ नहीं चल रहा",
@@ -191,5 +193,11 @@
     "hours_one": "{{count, number}} घंटा",
     "hours_other": "{{count, number}} घंटे",
     "hoursMinutes": "{{hours, number}} घंटे {{minutes, number}} मिनट"
+  },
+  "errorBoundary": {
+    "title": "कुछ गड़बड़ हो गई",
+    "description": "पुनः लोड करने का प्रयास करें, या होम पर जाएं और फिर से शुरू करें।",
+    "reload": "पुनः लोड करें",
+    "goHome": "होम पर जाएं"
   }
 }

@@ -14,45 +14,148 @@ import { parseReleaseNotes } from '../../../../shared/releaseNotes';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../../i18n';
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const focusableIn = (panel: HTMLElement): HTMLElement[] => Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
+
+/** Tab never leaves the dialog, and focus that starts outside is brought back in. */
+const useFocusTrap = (panelRef: React.RefObject<HTMLDivElement | null>) => {
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const items = focusableIn(panel);
+      if (!items.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (!(active instanceof Node) || !panel.contains(active)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    // A body usually focuses its own control first; if none did, start at the top.
+    if (!(document.activeElement instanceof Node) || !panel.contains(document.activeElement)) {
+      focusableIn(panel)[0]?.focus();
+    }
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [panelRef]);
+};
+
+/** Escape closes the dialog, without also reaching the shortcuts / menus underneath. */
+const useEscapeKey = (onClose: () => void) => {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+};
+
+interface DialogShellProps {
+  role?: 'dialog' | 'alertdialog';
+  labelledBy: string;
+  /** The panel's width class, e.g. `max-w-[400px]`. */
+  maxWidth?: string;
+  onClose: () => void;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * The shared modal shell: scrim, animated panel, Escape, Tab trapped inside the panel, and
+ * focus returned to the control that opened it. Mounted only while the dialog is open.
+ */
+export const DialogShell = ({
+  role = 'dialog',
+  labelledBy,
+  maxWidth = 'max-w-[400px]',
+  onClose,
+  className,
+  children,
+}: DialogShellProps) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  // Captured during the first render, before a body moves focus into the panel.
+  const opener = useRef<HTMLElement | null>(
+    typeof document !== 'undefined' && document.activeElement instanceof HTMLElement ? document.activeElement : null,
+  );
+  useFocusTrap(panelRef);
+  useEscapeKey(onClose);
+  useEffect(() => {
+    const el = opener.current;
+    return () => {
+      if (el?.isConnected) el.focus();
+    };
+  }, []);
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[60] flex items-center justify-center px-4"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={transition.fast}
+    >
+      <div className="scrim" aria-hidden onPointerDown={onClose} />
+      <motion.div
+        ref={panelRef}
+        role={role}
+        aria-modal="true"
+        aria-labelledby={labelledBy}
+        className={cn(
+          'relative w-full bg-s2 border border-ln2 rounded-xl shadow-e4 p-6 flex flex-col gap-5',
+          maxWidth,
+          className,
+        )}
+        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 4, scale: 0.98 }}
+        transition={transition.normal}
+      >
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+};
+
 /** Renders the dialog opened with promptDialog / confirmDialog (store/dialogs.ts). */
 export const DialogHost = () => {
   const dialog = useOpenDialog();
   return (
     <AnimatePresence>
       {dialog && (
-        <motion.div
+        <DialogShell
           key={dialog.id}
-          className="fixed inset-0 z-[60] flex items-center justify-center px-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={transition.fast}
+          role={dialog.kind === 'confirm' ? 'alertdialog' : 'dialog'}
+          labelledBy={`dialog-${dialog.id}-title`}
+          maxWidth={dialog.kind === 'releaseNotes' ? 'max-w-[520px]' : 'max-w-[400px]'}
+          onClose={() => cancel(dialog)}
         >
-          <div className="scrim" aria-hidden onPointerDown={() => cancel(dialog)} />
-          <motion.div
-            role={dialog.kind === 'confirm' ? 'alertdialog' : 'dialog'}
-            aria-modal="true"
-            aria-labelledby={`dialog-${dialog.id}-title`}
-            className={cn(
-              'relative w-full bg-s2 border border-ln2 rounded-xl shadow-e4 p-6 flex flex-col gap-5',
-              dialog.kind === 'releaseNotes' ? 'max-w-[520px]' : 'max-w-[400px]',
-            )}
-            initial={{ opacity: 0, y: 8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={transition.normal}
-          >
-            {dialog.kind === 'prompt' ? (
-              <PromptBody dialog={dialog} />
-            ) : dialog.kind === 'confirm' ? (
-              <ConfirmBody dialog={dialog} />
-            ) : dialog.kind === 'releaseNotes' ? (
-              <ReleaseNotesBody dialog={dialog} />
-            ) : (
-              <AddToPlaylistBody dialog={dialog} />
-            )}
-          </motion.div>
-        </motion.div>
+          {dialog.kind === 'prompt' ? (
+            <PromptBody dialog={dialog} />
+          ) : dialog.kind === 'confirm' ? (
+            <ConfirmBody dialog={dialog} />
+          ) : dialog.kind === 'releaseNotes' ? (
+            <ReleaseNotesBody dialog={dialog} />
+          ) : (
+            <AddToPlaylistBody dialog={dialog} />
+          )}
+        </DialogShell>
       )}
     </AnimatePresence>
   );
@@ -62,19 +165,6 @@ const cancel = (dialog: OpenDialog) => {
   if (dialog.kind === 'prompt') dialog.resolve(null);
   else if (dialog.kind === 'confirm' || dialog.kind === 'releaseNotes') dialog.resolve(false);
   else dialog.resolve();
-};
-
-const useEscape = (dialog: OpenDialog) => {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      // Keeps Escape from also reaching the player shortcuts / menus underneath.
-      e.stopPropagation();
-      cancel(dialog);
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [dialog]);
 };
 
 const Heading = ({ id, title, description }: { id: string; title: string; description?: string }) => {
@@ -95,7 +185,6 @@ const PromptBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'prompt' }
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  useEscape(dialog);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -163,7 +252,6 @@ const ConfirmBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'confirm'
   const { options } = dialog;
   const confirmRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
-  useEscape(dialog);
 
   // A destructive one starts on Cancel, so an Enter or Space meant for something else can't delete.
   useEffect(() => {
@@ -197,7 +285,6 @@ const AddToPlaylistBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'ad
   const { data, loading } = useMyPlaylists();
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
-  useEscape(dialog);
   const playlists = data?.items ?? [];
   const what = tracks.length === 1 ? tracks[0].title : t('count.songs', { count: tracks.length });
 
@@ -273,7 +360,6 @@ const ReleaseNotesBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'rel
   const { release } = dialog;
   const notes = parseReleaseNotes(release.notes);
   const actionRef = useRef<HTMLButtonElement>(null);
-  useEscape(dialog);
 
   useEffect(() => {
     actionRef.current?.focus();

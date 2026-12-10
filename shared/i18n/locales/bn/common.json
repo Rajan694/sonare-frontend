@@ -144,6 +144,7 @@
     "noInternetDesc": "অফলাইন মোড চালু হয়েছে - এই ডিভাইসের গান দেখানো হচ্ছে",
     "playingNext": "এরপর বাজবে",
     "queueCleared": "কিউ পরিষ্কার করা হয়েছে",
+    "removedFromQueue": "কিউ থেকে সরানো হয়েছে",
     "queueReplaced": "আপনার কিউ বদল করা হয়েছে",
     "resumingFrom": "{{duration}} থেকে আবার চালু হচ্ছে",
     "resumingFromDesc": "শেষবার যেখানে থেমেছিলেন",
@@ -156,7 +157,8 @@
     "connectionReturned": "আপনার সংযোগ ফিরে এসেছে",
     "switchedToOnline": "অনলাইন মোড চালু হয়েছে",
     "serverContentHidden": "সার্ভার কন্টেন্ট লুকানো হয়েছে। এই ডিভাইস থেকে প্লেব্যাক চলতে থাকবে।",
-    "serverContentRestored": "সার্ভার কন্টেন্ট ফিরে এসেছে। প্লেব্যাক চলছে।"
+    "serverContentRestored": "সার্ভার কন্টেন্ট ফিরে এসেছে। প্লেব্যাক চলছে।",
+    "somethingWentWrong": "কিছু ভুল হয়েছে"
   },
   "tray": {
     "nothingPlaying": "কিছু বাজছে না",
@@ -191,5 +193,11 @@
     "hours_one": "{{count, number}} ঘণ্টা",
     "hours_other": "{{count, number}} ঘণ্টা",
     "hoursMinutes": "{{hours, number}} ঘণ্টা {{minutes, number}} মিনিট"
+  },
+  "errorBoundary": {
+    "title": "কিছু একটা ভুল হয়েছে",
+    "description": "পুনরায় লোড করার চেষ্টা করুন, বা হোমে যান এবং নতুন করে শুরু করুন।",
+    "reload": "পুনরায় লোড করুন",
+    "goHome": "হোমে যান"
   }
 }

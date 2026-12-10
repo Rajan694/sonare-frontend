@@ -205,6 +205,8 @@
     "couldNotLoadArtist": "ਕਲਾਕਾਰ ਪ੍ਰੋਫ਼ਾਈਲ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ",
     "couldNotLoadPlaylist": "ਪਲੇਲਿਸਟ ਦਾ ਵੇਰਵਾ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ",
     "couldNotLoadLibrary": "ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ",
+    "couldNotLoadPlaylists": "ਤੁਹਾਡੀਆਂ ਪਲੇਲਿਸਟਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ",
+    "couldNotLoadSavedPlaylists": "ਤੁਹਾਡੀਆਂ ਸੇਵ ਕੀਤੀਆਂ ਪਲੇਲਿਸਟਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ",
     "playlistNotFound": "ਪਲੇਲਿਸਟ ਨਹੀਂ ਮਿਲੀ"
   },
   "folder": {
@@ -432,9 +434,15 @@
     "removedFromLibrary": "ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ ਹਟਾਇਆ ਗਿਆ",
     "removedFromPlaylist": "ਪਲੇਲਿਸਟ ਤੋਂ ਹਟਾਇਆ ਗਿਆ",
     "savedToLibrary": "ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਸੇਵ ਕੀਤਾ ਗਿਆ",
+    "couldNotSaveAlbum": "ਐਲਬਮ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਿਆ",
+    "couldNotRemoveAlbum": "ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ ਐਲਬਮ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ",
+    "couldNotFollowArtist": "ਕਲਾਕਾਰ ਨੂੰ ਫਾਲੋ ਨਹੀਂ ਹੋ ਸਕਿਆ",
+    "couldNotUnfollowArtist": "ਕਲਾਕਾਰ ਨੂੰ ਅਨਫਾਲੋ ਨਹੀਂ ਹੋ ਸਕਿਆ",
     "couldNotRemoveSong": "ਗਾਣਾ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ",
     "couldNotReorderSongs": "ਗਾਣਿਆਂ ਦਾ ਕ੍ਰਮ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ",
-    "couldNotRemoveLibrary": "ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ"
+    "couldNotRemoveLibrary": "ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ",
+    "removedFromFavourites_one": "ਪਸੰਦੀਦਾ ਤੋਂ {{count, number}} ਗਾਣਾ ਹਟਾਇਆ ਗਿਆ",
+    "removedFromFavourites_other": "ਪਸੰਦੀਦਾ ਤੋਂ {{count, number}} ਗਾਣੇ ਹਟਾਏ ਗਏ"
   },
   "view": {
     "grid": "ਗ੍ਰਿਡ ਵਿਊ",

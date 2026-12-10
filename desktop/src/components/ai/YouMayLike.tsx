@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import Icon from '../ui/Icon';
 import { Card } from '../ui/Card';
-import { trackArtwork } from '../music/Artwork';
+import { trackArtwork, artVariantAt } from '../music/Artwork';
 import { staggerItem, transition } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 import { useTranslation } from 'react-i18next';
@@ -53,7 +53,7 @@ export const YouMayLike = ({ exclude, onPlay, phone = false }: YouMayLikeProps) 
             title={track.title}
             subtitle={reason ?? track.artist}
             width={phone ? 132 : 160}
-            artVariant={`a${((i % 12) + 1) as 1}`}
+            artVariant={artVariantAt(i)}
             thumbnail={trackArtwork(track, phone ? 300 : 140)}
             onPlay={() => onPlay(track, queue)}
           />

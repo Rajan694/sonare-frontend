@@ -313,7 +313,8 @@
     "endOfQueue": "Fin de la cola",
     "trackBy": "{{title}} de {{artist}}",
     "autoplayPrefix": "Reproducción automática · ",
-    "removeTrack": "Quitar {{title}} de la cola"
+    "removeTrack": "Quitar {{title}} de la cola",
+    "reorder": "Reordenar {{title}}"
   },
   "seekButton": {
     "back": "Retroceder {{seekStep}} segundos",

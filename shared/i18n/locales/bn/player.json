@@ -312,7 +312,8 @@
     "endOfQueue": "কিউর শেষ",
     "trackBy": "{{title}} — {{artist}}",
     "autoplayPrefix": "অটোপ্লে · ",
-    "removeTrack": "{{title}} কিউ থেকে সরান"
+    "removeTrack": "{{title}} কিউ থেকে সরান",
+    "reorder": "{{title}} পুনর্বিন্যাস করুন"
   },
   "seekButton": {
     "back": "{{seekStep}} সেকেন্ড পেছনে",

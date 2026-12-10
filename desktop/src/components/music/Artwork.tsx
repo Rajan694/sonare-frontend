@@ -5,7 +5,13 @@ import { isInAppYoutubeAllowed } from '../../youtube/inApp';
 import { getDownloadCover, localArtUrl } from '../../storage/local';
 import { directImageUrl, sizedImageUrl, trackThumbUrl } from '../../../../shared/catalog/images';
 
-type ArtVariant = 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7' | 'a8' | 'a9' | 'a10' | 'a11' | 'a12';
+export type ArtVariant = 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7' | 'a8' | 'a9' | 'a10' | 'a11' | 'a12';
+
+const ART_VARIANTS: readonly ArtVariant[] = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12'];
+
+/** The artwork variant for a list position, cycling through the twelve in order. */
+export const artVariantAt = (index: number): ArtVariant =>
+  ART_VARIANTS[((index % ART_VARIANTS.length) + ART_VARIANTS.length) % ART_VARIANTS.length];
 
 export interface ArtworkProps {
   src?: string | null;

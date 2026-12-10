@@ -150,6 +150,7 @@
     "noInternetDesc": "Modo sin conexión activado: se muestra la música de este dispositivo",
     "playingNext": "Se reproducirá a continuación",
     "queueCleared": "Cola vaciada",
+    "removedFromQueue": "Eliminado de la cola",
     "queueReplaced": "Tu cola fue reemplazada",
     "resumingFrom": "Reanudando desde {{duration}}",
     "resumingFromDesc": "Desde donde lo dejaste la última vez",
@@ -163,7 +164,8 @@
     "connectionReturned": "Tu conexión regresó",
     "switchedToOnline": "Cambiado al modo en línea",
     "serverContentHidden": "Contenido del servidor oculto. La reproducción continúa desde este dispositivo.",
-    "serverContentRestored": "Contenido del servidor restaurado. La reproducción continúa."
+    "serverContentRestored": "Contenido del servidor restaurado. La reproducción continúa.",
+    "somethingWentWrong": "Algo salió mal"
   },
   "tray": {
     "nothingPlaying": "No se reproduce nada",
@@ -200,5 +202,11 @@
     "hours_many": "{{count, number}} h",
     "hours_other": "{{count, number}} h",
     "hoursMinutes": "{{hours, number}} h {{minutes, number}} min"
+  },
+  "errorBoundary": {
+    "title": "Algo salió mal",
+    "description": "Intenta recargar, o vuelve al inicio y comienza de nuevo.",
+    "reload": "Recargar",
+    "goHome": "Ir al inicio"
   }
 }

@@ -1,7 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { Menu, MenuItem } from '../ui/Menu';
 import Icon from '../ui/Icon';
+import { transition } from '../../lib/motion';
+import { useLayout } from '../../lib/layout';
 import { usePlayerStore } from '../../store/playerContext';
 import { showToast } from '../../store/toasts';
 import { useMyPlaylists, useLibraryAlbums, useSavedPlaylists, notifyPlaylistsChanged } from '../../api/hooks';
@@ -44,6 +47,8 @@ interface MenuTarget {
 }
 
 let target: MenuTarget | null = null;
+/** The control that opened the menu: closing gives it focus back. */
+let opener: HTMLElement | null = null;
 const listeners = new Set<() => void>();
 
 const set = (next: MenuTarget | null) => {
@@ -51,10 +56,17 @@ const set = (next: MenuTarget | null) => {
   for (const l of listeners) l();
 };
 
+/** The "more" button (or row) that opened the menu; a right-click row may not take focus itself. */
+const rememberOpener = (e: React.MouseEvent) => {
+  const active = document.activeElement;
+  opener = active instanceof HTMLElement && active !== document.body ? active : (e.currentTarget as HTMLElement);
+};
+
 /** Open for an album or playlist (a search result) whose songs aren't loaded yet. */
 export const openCollectionMenu = (collection: CollectionTarget, e: React.MouseEvent): void => {
   e.preventDefault();
   e.stopPropagation();
+  rememberOpener(e);
   if (e.type === 'contextmenu') {
     set({ tracks: [], collection, x: e.clientX, y: e.clientY });
   } else {
@@ -73,6 +85,7 @@ export const openTrackMenu = (
   e.stopPropagation();
   const list = Array.isArray(tracks) ? tracks : [tracks];
   if (list.length === 0 && !playlist) return;
+  rememberOpener(e);
   if (e.type === 'contextmenu') {
     set({ tracks: list, playlist, x: e.clientX, y: e.clientY });
   } else {
@@ -99,19 +112,29 @@ const TrackMenu = () => {
     () => target,
   );
   const location = useLocation();
+  const wasOpen = useRef(false);
 
   useEffect(() => {
     closeTrackMenu();
   }, [location.pathname]);
 
-  if (!current) return null;
-  return <OpenMenu key={`${current.x},${current.y}`} target={current} />;
+  // Closing hands focus back to the control that opened the menu.
+  useEffect(() => {
+    if (wasOpen.current && !current && opener?.isConnected && document.hasFocus()) opener.focus();
+    wasOpen.current = !!current;
+  }, [current]);
+
+  return (
+    <AnimatePresence>{current && <OpenMenu key={`${current.x},${current.y}`} target={current} />}</AnimatePresence>
+  );
 };
 export default TrackMenu;
 
 const OpenMenu = ({ target }: { target: MenuTarget }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  // Phone: a bottom sheet that slides up, like the queue. Wider windows: a floating menu.
+  const phone = useLayout() === 'phone';
   const { playNext, enqueue } = usePlayerStore();
   const { data: playlists } = useMyPlaylists();
   const { mode } = useModeStore();
@@ -255,121 +278,156 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
 
   const ownPlaylists = playlists?.items ?? [];
 
-  return (
-    <div ref={ref} className="fixed z-50" style={pos} role="menu">
-      <Menu className="min-w-[220px] max-h-[360px] overflow-auto">
-        {picking ? (
-          <>
-            <MenuItem icon="chevron-left" onClick={() => setPicking(false)}>
-              {t('library:menu.back')}
+  const menuBody = picking ? (
+    <>
+      <MenuItem icon="chevron-left" onClick={() => setPicking(false)}>
+        {t('library:menu.back')}
+      </MenuItem>
+      <MenuItem icon="plus" onClick={addToNewPlaylist}>
+        {t('library:menu.newPlaylist')}
+      </MenuItem>
+      {ownPlaylists.map((p) => (
+        <MenuItem key={p.id} icon="playlist" onClick={() => void addToPlaylist(p.id, p.name)}>
+          {p.name}
+        </MenuItem>
+      ))}
+    </>
+  ) : collection ? (
+    <>
+      {loading && (
+        <div className="flex items-center gap-2 px-3 py-1.5 text-label-s text-t3 animate-pulse" role="status">
+          <Icon name="sync" size={14} className="animate-spin" />
+          <span>{t('library:menu.loading')}</span>
+        </div>
+      )}
+      <MenuItem icon="list" disabled={loading} onClick={handleCollectionEnqueue}>
+        {t('library:menu.addToQueue')}
+      </MenuItem>
+      <MenuItem icon="playlist" disabled={loading} onClick={handleCollectionAddToPlaylist}>
+        {t('library:menu.addToPlaylist')}
+      </MenuItem>
+      <SaveCollectionItem collection={collection} />
+    </>
+  ) : (
+    <>
+      {tracks.length > 0 && (
+        <>
+          {single && (
+            <MenuItem icon="play" onClick={run(() => playNext(single))}>
+              {t('library:menu.playNext')}
             </MenuItem>
-            <MenuItem icon="plus" onClick={addToNewPlaylist}>
-              {t('library:menu.newPlaylist')}
+          )}
+          <MenuItem icon="list" onClick={run(() => enqueue(tracks))}>
+            {t('library:menu.addToQueue')}
+          </MenuItem>
+          {single && (
+            <MenuItem icon="heart" onClick={run(toggleFavourite)}>
+              {favourite ? t('library:row.removeFavourite') : t('library:row.addFavourite')}
             </MenuItem>
-            {ownPlaylists.map((p) => (
-              <MenuItem key={p.id} icon="playlist" onClick={() => void addToPlaylist(p.id, p.name)}>
-                {p.name}
+          )}
+          <MenuItem
+            icon="playlist"
+            onClick={() => {
+              // Playlists live in the account: a guest is sent to sign in, then picks one there.
+              if (isAuthenticated()) return setPicking(true);
+              closeTrackMenu();
+              requireAccount(t('library:account.createPlaylists'), () => addToPlaylistDialog(tracks));
+            }}
+          >
+            {t('library:menu.addToPlaylist')}
+          </MenuItem>
+          {CAPS.downloads &&
+            single &&
+            single.source !== 'local' &&
+            (download?.status === 'done' ? (
+              <MenuItem icon="trash" onClick={run(() => void deleteTrackDownload(single))}>
+                {t('library:menu.deleteDownload')}
               </MenuItem>
+            ) : download?.status === 'queued' || download?.status === 'downloading' ? (
+              <MenuItem icon="pause" onClick={run(() => void downloads.pause(single.id))}>
+                {t('library:menu.pauseDownload')}
+              </MenuItem>
+            ) : download ? (
+              <MenuItem icon="download" onClick={run(() => void downloads.resume(single.id))}>
+                {t('library:menu.resumeDownload')}
+              </MenuItem>
+            ) : (
+              mode === 'online' && (
+                <MenuItem icon="download" onClick={run(() => void startTrackDownload(single))}>
+                  {t('library:menu.download')}
+                </MenuItem>
+              )
             ))}
-          </>
-        ) : collection ? (
-          <>
-            {loading && (
-              <div className="flex items-center gap-2 px-3 py-1.5 text-label-s text-t3 animate-pulse" role="status">
-                <Icon name="sync" size={14} className="animate-spin" />
-                <span>{t('library:menu.loading')}</span>
-              </div>
-            )}
-            <MenuItem icon="list" disabled={loading} onClick={handleCollectionEnqueue}>
-              {t('library:menu.addToQueue')}
+          {CAPS.localLibrary && single && localLibrary.localIdFor(single.id) && (
+            <MenuItem icon="folder" onClick={run(() => void localLibrary.showInFolder(single.id))}>
+              {t('library:menu.showInFolder')}
             </MenuItem>
-            <MenuItem icon="playlist" disabled={loading} onClick={handleCollectionAddToPlaylist}>
-              {t('library:menu.addToPlaylist')}
+          )}
+          {single?.albumId && (
+            <MenuItem icon="disc" onClick={run(() => navigate(`/album/${single.albumId}`))}>
+              {t('library:menu.goToAlbum')}
             </MenuItem>
-            <SaveCollectionItem collection={collection} />
-          </>
-        ) : (
-          <>
-            {tracks.length > 0 && (
-              <>
-                {single && (
-                  <MenuItem icon="play" onClick={run(() => playNext(single))}>
-                    {t('library:menu.playNext')}
-                  </MenuItem>
-                )}
-                <MenuItem icon="list" onClick={run(() => enqueue(tracks))}>
-                  {t('library:menu.addToQueue')}
-                </MenuItem>
-                {single && (
-                  <MenuItem icon="heart" onClick={run(toggleFavourite)}>
-                    {favourite ? t('library:row.removeFavourite') : t('library:row.addFavourite')}
-                  </MenuItem>
-                )}
-                <MenuItem
-                  icon="playlist"
-                  onClick={() => {
-                    // Playlists live in the account: a guest is sent to sign in, then picks one there.
-                    if (isAuthenticated()) return setPicking(true);
-                    closeTrackMenu();
-                    requireAccount(t('library:account.createPlaylists'), () => addToPlaylistDialog(tracks));
-                  }}
-                >
-                  {t('library:menu.addToPlaylist')}
-                </MenuItem>
-                {CAPS.downloads &&
-                  single &&
-                  single.source !== 'local' &&
-                  (download?.status === 'done' ? (
-                    <MenuItem icon="trash" onClick={run(() => void deleteTrackDownload(single))}>
-                      {t('library:menu.deleteDownload')}
-                    </MenuItem>
-                  ) : download?.status === 'queued' || download?.status === 'downloading' ? (
-                    <MenuItem icon="pause" onClick={run(() => void downloads.pause(single.id))}>
-                      {t('library:menu.pauseDownload')}
-                    </MenuItem>
-                  ) : download ? (
-                    <MenuItem icon="download" onClick={run(() => void downloads.resume(single.id))}>
-                      {t('library:menu.resumeDownload')}
-                    </MenuItem>
-                  ) : (
-                    mode === 'online' && (
-                      <MenuItem icon="download" onClick={run(() => void startTrackDownload(single))}>
-                        {t('library:menu.download')}
-                      </MenuItem>
-                    )
-                  ))}
-                {CAPS.localLibrary && single && localLibrary.localIdFor(single.id) && (
-                  <MenuItem icon="folder" onClick={run(() => void localLibrary.showInFolder(single.id))}>
-                    {t('library:menu.showInFolder')}
-                  </MenuItem>
-                )}
-                {single?.albumId && (
-                  <MenuItem icon="disc" onClick={run(() => navigate(`/album/${single.albumId}`))}>
-                    {t('library:menu.goToAlbum')}
-                  </MenuItem>
-                )}
-                {single?.artistId && (
-                  <MenuItem icon="mic" onClick={run(() => navigate(`/artist/${single.artistId}`))}>
-                    {t('library:menu.goToArtist')}
-                  </MenuItem>
-                )}
-              </>
-            )}
-            {playlist && (
-              <>
-                {tracks.length > 0 && <hr className="hr mx-2 my-[5px]" />}
-                <MenuItem icon="edit" onClick={run(() => void renamePlaylistWithPrompt(playlist))}>
-                  {t('library:menu.renamePlaylist')}
-                </MenuItem>
-                <MenuItem icon="trash" danger onClick={() => void deletePlaylist(playlist)}>
-                  {t('library:menu.deletePlaylist')}
-                </MenuItem>
-              </>
-            )}
-          </>
-        )}
+          )}
+          {single?.artistId && (
+            <MenuItem icon="mic" onClick={run(() => navigate(`/artist/${single.artistId}`))}>
+              {t('library:menu.goToArtist')}
+            </MenuItem>
+          )}
+        </>
+      )}
+      {playlist && (
+        <>
+          {tracks.length > 0 && <hr className="hr mx-2 my-[5px]" />}
+          <MenuItem icon="edit" onClick={run(() => void renamePlaylistWithPrompt(playlist))}>
+            {t('library:menu.renamePlaylist')}
+          </MenuItem>
+          <MenuItem icon="trash" danger onClick={() => void deletePlaylist(playlist)}>
+            {t('library:menu.deletePlaylist')}
+          </MenuItem>
+        </>
+      )}
+    </>
+  );
+
+  const close = () => closeTrackMenu();
+
+  return phone ? (
+    <motion.div
+      ref={ref}
+      className="fixed inset-0 z-50 flex items-end"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={transition.fast}
+    >
+      <div className="scrim" aria-hidden onPointerDown={close} />
+      <motion.div
+        className="sheet relative w-full max-h-[85dvh] overflow-y-auto pb-2"
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+      >
+        <span className="grab mx-auto" aria-hidden />
+        <Menu onClose={close} className="border-0 shadow-none min-w-0 max-h-none overflow-visible">
+          {menuBody}
+        </Menu>
+      </motion.div>
+    </motion.div>
+  ) : (
+    <motion.div
+      ref={ref}
+      className="fixed z-50"
+      style={pos}
+      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 4, scale: 0.98 }}
+      transition={transition.normal}
+    >
+      <Menu onClose={close} className="min-w-[220px] max-h-[360px] overflow-auto">
+        {menuBody}
       </Menu>
-    </div>
+    </motion.div>
   );
 };
 

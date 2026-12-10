@@ -32,7 +32,6 @@ const trayLabel = (title: string, artist: string): string => {
  */
 const setTray = (): void => {
   if (window.NL_MODE !== 'window') {
-    console.log('INFO: Tray menu is only available in the window mode.');
     return;
   }
   if (window.NL_OS === 'Darwin') {

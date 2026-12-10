@@ -7,10 +7,10 @@ import { useModeStore } from '../store/modeContext';
 import { usePlayerStore } from '../store/playerContext';
 import { useLibrarySongs, useMostPlayed, useLibraryAlbums, useLibraryArtists, useAuth } from '../api/hooks';
 import { loadErrorMessage } from '../api/api';
-import { useFavouriteLookup, unlikeMany } from '../api/favourites';
+import { setFavourite, useFavouriteLookup, unlikeMany } from '../api/favourites';
 import SongRow, { SongTableHeader } from '../components/music/SongRow';
 import { Card } from '../components/ui/Card';
-import Artwork, { trackArtwork } from '../components/music/Artwork';
+import Artwork, { trackArtwork, artVariantAt } from '../components/music/Artwork';
 import Button, { IconButton } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import Icon from '../components/ui/Icon';
@@ -197,8 +197,13 @@ const Library = () => {
 
   const librarySongs = useLibrarySongs({ filter: serverFilter, sort, enabled: !isOffline });
   const { data: mostPlayedData, loading: mostLoading } = useMostPlayed();
-  const { data: albumsData, loading: albumsLoading } = useLibraryAlbums();
-  const { data: artistsData, loading: artistsLoading } = useLibraryArtists();
+  const { data: albumsData, loading: albumsLoading, error: albumsError, refetch: refetchAlbums } = useLibraryAlbums();
+  const {
+    data: artistsData,
+    loading: artistsLoading,
+    error: artistsError,
+    refetch: refetchArtists,
+  } = useLibraryArtists();
 
   const local = useLocalLibrary();
 
@@ -472,12 +477,35 @@ const Library = () => {
       });
       if (!ok) return;
     }
-    try {
-      await unlikeMany(likedSelected.map((t) => t.id));
-      exitSelection();
-    } catch {
-      // unlikeMany rolls back
-    }
+    const removed = likedSelected;
+    const remove = async (): Promise<void> => {
+      try {
+        await unlikeMany(removed.map((tr) => tr.id));
+      } catch {
+        // unlikeMany already rolled the hearts back.
+        showToast({
+          title: t('library:trackList.couldNotRemoveFavourites'),
+          description: t('library:trackList.checkConnection'),
+          action: { label: t('common:actions.retry'), onClick: () => void remove() },
+          icon: 'info',
+        });
+        return;
+      }
+      showToast({
+        title: t('library:toast.removedFromFavourites', { count: removed.length }),
+        icon: 'check',
+        action: {
+          label: t('common:actions.undo'),
+          onClick: () => {
+            Promise.all(removed.map((tr) => setFavourite(tr.id, true, tr))).catch(() =>
+              showToast({ title: t('library:toast.couldNotSaveLibrary'), icon: 'info' }),
+            );
+          },
+        },
+      });
+    };
+    exitSelection();
+    await remove();
   }, [likedSelected, exitSelection, t]);
 
   // Subtitle: prefer meta.total from the server, fall back to counted tracks
@@ -745,13 +773,24 @@ const Library = () => {
                       key={name}
                       title={name}
                       subtitle={t('library:library.songs', { count: group.length })}
-                      artVariant={`a${(i % 12) + 1}` as any}
+                      artVariant={artVariantAt(i)}
                       thumbnail={group.find((t) => t.thumbnail)?.thumbnail}
                       onPlay={() => playTrack(group[0], group, from)}
                     />
                   ))}
                 </div>
               )
+            ) : albumsError ? (
+              <EmptyState
+                icon="disc"
+                title={t('library:error.couldNotLoadLibrary')}
+                description={loadErrorMessage(albumsError)}
+                action={
+                  <Button variant="out" size="sm" icon="sync" onClick={refetchAlbums}>
+                    {t('common:actions.retry')}
+                  </Button>
+                }
+              />
             ) : activeTab === 'Albums' ? (
               <div className="flex gap-4 flex-wrap">
                 {albumsLoading ? (
@@ -772,13 +811,24 @@ const Library = () => {
                       key={album.id}
                       title={album.title}
                       subtitle={album.artist}
-                      artVariant={`a${(i % 12) + 1}` as any}
+                      artVariant={artVariantAt(i)}
                       thumbnail={album.thumbnail || `/api/v1/albums/${album.id}/artwork?size=140`}
                       to={`/album/${album.id}`}
                     />
                   ))
                 )}
               </div>
+            ) : artistsError ? (
+              <EmptyState
+                icon="mic"
+                title={t('library:error.couldNotLoadLibrary')}
+                description={loadErrorMessage(artistsError)}
+                action={
+                  <Button variant="out" size="sm" icon="sync" onClick={refetchArtists}>
+                    {t('common:actions.retry')}
+                  </Button>
+                }
+              />
             ) : activeTab === 'Artists' ? (
               <div className="flex gap-4 flex-wrap">
                 {artistsLoading ? (
@@ -803,7 +853,7 @@ const Library = () => {
                       <Artwork
                         src={artist.thumbnail || `/api/v1/artists/${artist.id}/artwork?size=140`}
                         alt={artist.name}
-                        variant={`a${(i % 12) + 1}` as any}
+                        variant={artVariantAt(i)}
                         size={110}
                         radius="circ"
                       />
@@ -851,7 +901,7 @@ const Library = () => {
                         key={track.id}
                         title={track.title}
                         subtitle={track.artist}
-                        artVariant={`a${(i % 12) + 1}` as any}
+                        artVariant={artVariantAt(i)}
                         thumbnail={trackArtwork(track, 140)}
                         to={track.albumId ? `/album/${track.albumId}` : undefined}
                         onPlay={() => playTrack(track, tracks, from)}

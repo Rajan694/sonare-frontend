@@ -1,6 +1,8 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { CAPS } from './lib/caps';
 import SiteRoot from './SiteRoot';
+import ErrorBoundary from './components/ui/ErrorBoundary';
+import { Skeleton } from './components/ui/Skeleton';
 
 export const isSiteRoute = (pathname: string, caps = CAPS): boolean => {
   return caps.landing && (pathname === '/' || pathname.replace(/\/$/, '') === '/privacy');
@@ -20,6 +22,17 @@ export interface RootProps {
 const defaultLoadAdminApp = () => import('./admin/AdminApp');
 const defaultLoadAppRoot = () => import('./AppRoot');
 
+// The lazy route chunk's fallback stays null for ~200 ms so a fast load never flashes a
+// skeleton, then shows one while the chunk keeps loading.
+const SkeletonFallback = () => {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShow(true), 200);
+    return () => clearTimeout(t);
+  }, []);
+  return show ? <Skeleton /> : null;
+};
+
 export const Root = ({
   pathname = typeof window !== 'undefined' ? window.location.pathname : '/',
   caps = CAPS,
@@ -34,7 +47,7 @@ export const Root = ({
 
   if (isAdmin) {
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<SkeletonFallback />}>
         <AdminApp />
       </Suspense>
     );
@@ -45,8 +58,10 @@ export const Root = ({
   }
 
   return (
-    <Suspense fallback={null}>
-      <AppRoot />
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense fallback={<SkeletonFallback />}>
+        <AppRoot />
+      </Suspense>
+    </ErrorBoundary>
   );
 };

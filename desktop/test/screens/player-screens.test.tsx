@@ -99,6 +99,14 @@ describe('now playing', () => {
     expect(screen.getByRole('link', { name: 'Open queue' })).toHaveAttribute('href', '/queue');
   });
 
+  it('WEB-P2-011 an up-next row is a button that plays its song from the keyboard', async () => {
+    const { user, p } = open();
+    const row = screen.getByRole('button', { name: /Play Up 2 by/ });
+    row.focus();
+    await user.keyboard('{Enter}');
+    expect(p.playTrack).toHaveBeenCalledWith(upNext[2]);
+  });
+
   it('WEB-NP-004 transport, shuffle, repeat and seek go to the player', async () => {
     const { user, p } = open({ positionMs: 50_000, state: { repeat: 'all' } as never });
     await user.click(screen.getByRole('button', { name: 'Play' }));
@@ -308,6 +316,54 @@ describe('lyrics', () => {
     open();
     expect(await screen.findByText('Verse one')).toBeInTheDocument();
     expect(screen.queryByRole('switch', { name: 'Toggle auto-scroll' })).not.toBeInTheDocument();
+  });
+
+  it('WEB-P2-015 auto-scroll jumps instantly under prefers-reduced-motion, and glides otherwise', async () => {
+    const mm = window.matchMedia;
+    const setReduced = (matches: boolean) =>
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        value: vi.fn((q: string) => ({
+          matches: q === '(prefers-reduced-motion: reduce)' ? matches : false,
+          media: q,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      });
+    try {
+      setReduced(true);
+      lyricsEndpoint();
+      open(12_000);
+      await screen.findByText('Second line');
+      await waitFor(() =>
+        expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith(
+          expect.objectContaining({ behavior: 'auto', block: 'center' }),
+        ),
+      );
+
+      vi.mocked(Element.prototype.scrollIntoView).mockClear();
+      setReduced(false);
+      open(12_000);
+      await waitFor(() =>
+        expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith(
+          expect.objectContaining({ behavior: 'smooth', block: 'center' }),
+        ),
+      );
+    } finally {
+      Object.defineProperty(window, 'matchMedia', { writable: true, value: mm });
+    }
+  });
+
+  it('WEB-P2-016 on the web build the lyrics text is selectable', async () => {
+    lyricsEndpoint();
+    open(12_000);
+    const line = await screen.findByText('Second line');
+    // Setup is web (NL_MODE=browser, no NL_PORT), so CAPS.landing is true.
+    expect(line).toHaveClass('select-text');
   });
 
   it('WEB-LYRICS-008 plain-text view drops timestamps; auto-scroll can be switched off and is remembered', async () => {

@@ -779,7 +779,7 @@ const Settings = () => {
         {/* Right Section Content */}
         <div className="flex flex-col grow overflow-y-auto p-8 @[768px]:p-10 gap-7 min-w-0">
           <div className="flex flex-col gap-1">
-            <span className="text-display-s text-t1 font-bold tracking-tight">{currentSection.title}</span>
+            <span className="text-h1 text-t1 font-bold tracking-tight">{currentSection.title}</span>
             <span className="text-body-m text-t2">{currentSection.description}</span>
           </div>
 

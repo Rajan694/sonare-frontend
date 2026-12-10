@@ -186,7 +186,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
       <div className="flex flex-col @[600px]:flex-row @[600px]:items-center justify-between gap-4">
         <div className="flex flex-col gap-1 min-w-0">
           {!embedded && (
-            <h1 className="phone-shell-hide text-display-s @[600px]:text-display-m text-t1 font-bold tracking-tight">
+            <h1 className="phone-shell-hide text-h1 @[600px]:text-display-m text-t1 font-bold tracking-tight">
               {t('library:downloads.title')}
             </h1>
           )}

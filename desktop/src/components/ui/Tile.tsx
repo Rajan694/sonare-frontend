@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import Artwork from '../music/Artwork';
+import Artwork, { type ArtVariant } from '../music/Artwork';
 import Icon from './Icon';
 import { useTranslation } from 'react-i18next';
 
 interface TileProps {
   title: string;
   subtitle: string;
-  artVariant?: any;
+  artVariant?: ArtVariant;
   /** Where the tile navigates. Without it, clicking the tile plays. */
   to?: string;
   thumbnail?: string;

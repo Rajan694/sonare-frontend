@@ -233,18 +233,18 @@ const NowPlaying = () => {
             <div className="flex flex-col gap-1.5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex flex-col min-w-0">
-                  <h1 className="text-h1 @sm:text-display-m @3xl:text-display-l landscape-short:text-h1 text-t1 font-bold tracking-tight truncate">
+                  <h1 className="text-h1 @sm:text-display-m @3xl:text-display landscape-short:text-h1 text-t1 font-bold tracking-tight truncate">
                     {currentTrack.title}
                   </h1>
                   {currentTrack.artistId ? (
                     <Link
                       to={`/artist/${currentTrack.artistId}`}
-                      className="text-h3 @3xl:text-h2 text-t2 hover:text-t1 transition-colors truncate w-fit"
+                      className="text-title-l @3xl:text-h2 text-t2 hover:text-t1 transition-colors truncate w-fit"
                     >
                       {currentTrack.artist}
                     </Link>
                   ) : (
-                    <span className="text-h3 @3xl:text-h2 text-t2 truncate">{currentTrack.artist}</span>
+                    <span className="text-title-l @3xl:text-h2 text-t2 truncate">{currentTrack.artist}</span>
                   )}
                 </div>
               </div>
@@ -437,25 +437,27 @@ const NowPlaying = () => {
 
                 <div className="flex flex-col gap-1 min-h-0 overflow-y-auto pr-1">
                   {upcomingQueue.map((track, i) => (
-                    <div
+                    <button
                       key={track.id || i}
+                      type="button"
+                      aria-label={t('player:nowPlaying.playTrackBy', { title: track.title, artist: track.artist })}
                       onClick={() => playTrack(track)}
-                      className="flex items-center gap-3 p-1.5 rounded-lg hover:bg-s2/80 transition-colors cursor-pointer group"
+                      className="flex items-center gap-3 p-1.5 rounded-lg hover:bg-s2/80 transition-colors cursor-pointer group w-full text-left bg-transparent border-0 font-inherit text-inherit"
                     >
                       <Artwork src={trackArtwork(track, 64)} alt={track.title} variant="a1" size={34} radius="sm" />
-                      <div className="flex flex-col min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="flex flex-col min-w-0 flex-1">
+                        <span className="flex items-center gap-1.5 min-w-0">
                           <span className="text-label-m text-t1 truncate group-hover:text-acc transition-colors font-medium">
                             {track.title}
                           </span>
                           <SourceGlyph source={playsFrom(track, local)} />
-                        </div>
+                        </span>
                         <span className="text-label-s text-t3 truncate">{track.artist}</span>
-                      </div>
+                      </span>
                       {track.durationMs && (
                         <span className="text-mono-s text-t3 flex-none pr-1">{formatDuration(track.durationMs)}</span>
                       )}
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>

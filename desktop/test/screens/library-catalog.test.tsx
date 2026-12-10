@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import Library from '../../src/screens/Library';
 import Album from '../../src/screens/Album';
 import Artist from '../../src/screens/Artist';
@@ -191,6 +191,41 @@ describe('library', () => {
     expect(await screen.findByText('No saved albums')).toBeInTheDocument();
     other.unmount();
     renderWithProviders(<Library />, { route: '/library?view=artists' });
+    expect(await screen.findByText('No artists yet')).toBeInTheDocument();
+  });
+
+  it('WEB-LIBRARY-036 albums tab failure shows Couldn’t load with Retry that refetches', async () => {
+    setSession('a', 'r', testUser);
+    let failing = true;
+    server.use(
+      http.get(`${API}/me/library/albums`, () =>
+        failing ? apiError(502, 'BAD_GATEWAY', 'music service is down') : HttpResponse.json(page([])),
+      ),
+      http.get(`${API}/me/library/artists`, () => HttpResponse.json(page([]))),
+    );
+    renderWithProviders(<Library />, { route: '/library?view=albums' });
+    expect(await screen.findByText("Couldn't load your library")).toBeInTheDocument();
+    expect(screen.getByText('music service is down')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    failing = false;
+    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('No saved albums')).toBeInTheDocument();
+  });
+
+  it('WEB-LIBRARY-037 artists tab failure shows Couldn’t load with Retry that refetches', async () => {
+    setSession('a', 'r', testUser);
+    let failing = true;
+    server.use(
+      http.get(`${API}/me/library/albums`, () => HttpResponse.json(page([]))),
+      http.get(`${API}/me/library/artists`, () =>
+        failing ? apiError(502, 'BAD_GATEWAY', 'music service is down') : HttpResponse.json(page([])),
+      ),
+    );
+    renderWithProviders(<Library />, { route: '/library?view=artists' });
+    expect(await screen.findByText("Couldn't load your library")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    failing = false;
+    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('No artists yet')).toBeInTheDocument();
   });
 
@@ -657,6 +692,49 @@ describe('library', () => {
     rec.stop();
   });
 
+  it('WEB-LIBRARY-038 a bulk unlike that saves offers Undo, which likes the songs again', async () => {
+    setSession('a', 'r', testUser);
+    vi.mocked(showToast).mockClear();
+    server.use(
+      http.delete(`${API}/me/favourites/tracks`, () => HttpResponse.json({ ok: true, removed: 1 })),
+      http.put(`${API}/me/favourites/tracks/:id`, () => HttpResponse.json({ ok: true })),
+    );
+    const rec = recordRequests();
+    const { user } = renderWithProviders(<Library />, { route: '/library?view=favourites' });
+    await screen.findByText('Bravo');
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    await user.click(screen.getByText('Bravo').closest('[role="row"]')!);
+    await user.click(screen.getByRole('button', { name: 'Remove from Liked' }));
+
+    await waitFor(() => expect(showToast).toHaveBeenCalled());
+    const toast = vi.mocked(showToast).mock.calls.at(-1)![0];
+    expect(toast.title).toBe('Removed 1 song from favourites');
+    expect(toast.action?.label).toBe('Undo');
+    act(() => toast.action!.onClick());
+    await waitFor(() => expect(rec.paths()).toContain('PUT /me/favourites/tracks/yt%3Am1'));
+    rec.stop();
+  });
+
+  it('WEB-LIBRARY-039 a bulk unlike that fails shows an error with Retry, which sends it again', async () => {
+    setSession('a', 'r', testUser);
+    vi.mocked(showToast).mockClear();
+    server.use(http.delete(`${API}/me/favourites/tracks`, () => apiError(500, 'X')));
+    const rec = recordRequests();
+    const { user } = renderWithProviders(<Library />, { route: '/library?view=favourites' });
+    await screen.findByText('Bravo');
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    await user.click(screen.getByText('Bravo').closest('[role="row"]')!);
+    await user.click(screen.getByRole('button', { name: 'Remove from Liked' }));
+
+    await waitFor(() => expect(showToast).toHaveBeenCalled());
+    const toast = vi.mocked(showToast).mock.calls.at(-1)![0];
+    expect(toast.title).toBe("Couldn't remove favourites");
+    expect(toast.action?.label).toBe('Retry');
+    act(() => toast.action!.onClick());
+    await waitFor(() => expect(rec.paths().filter((p) => p === 'DELETE /me/favourites/tracks')).toHaveLength(2));
+    rec.stop();
+  });
+
   it('WEB-LIBRARY-031 selection resets on tab change and sort change', async () => {
     setSession('a', 'r', testUser);
     const { user } = renderWithProviders(<Library />);
@@ -867,7 +945,24 @@ describe('album', () => {
     expect(screen.getByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/home');
   });
 
-  it('WEB-ALBUM-004 hearting an album saves it, and a failed un-heart puts the heart back', async () => {
+  it('WEB-ALBUM-038 a server error on an album shows "Could not load album details" and Retry refetches', async () => {
+    let failing = true;
+    server.use(
+      http.get(`${API}/albums/:id`, () =>
+        failing ? apiError(502, 'BAD_GATEWAY', 'upstream blew up') : HttpResponse.json(album),
+      ),
+      http.get(`${API}/albums/:id/tracks`, () => HttpResponse.json(page(albumTracks))),
+    );
+    openAlbum();
+    expect(await screen.findByText('Could not load album details')).toBeInTheDocument();
+    expect(screen.getByText('upstream blew up')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    failing = false;
+    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('In Rainbows')).toBeInTheDocument();
+  });
+
+  it('WEB-ALBUM-004 hearting an album saves it; a failed un-heart puts the heart back and offers Retry', async () => {
     setSession('a', 'r', testUser);
     const rec = recordRequests();
     server.use(
@@ -886,6 +981,12 @@ describe('album', () => {
     await user.click(heart);
     await waitFor(() => expect(rec.paths()).toContain('DELETE /me/favourites/albums/yt%3Ainr'));
     await waitFor(() => expect(heart).toHaveClass('ib-on'));
+    expect(showToast).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        title: 'Could not remove from library',
+        action: expect.objectContaining({ label: 'Retry' }),
+      }),
+    );
     rec.stop();
   });
 
@@ -927,7 +1028,7 @@ describe('album', () => {
     await screen.findAllByRole('row');
     const heroMore = screen.getAllByRole('button', { name: 'More options' })[0];
     await user.click(heroMore);
-    await user.click(within(screen.getByRole('menu')).getByRole('button', { name: 'Add to queue' }));
+    await user.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Add to queue' }));
     expect(player.enqueue).toHaveBeenCalledWith(albumTracks);
   });
 });
@@ -1016,5 +1117,23 @@ describe('artist', () => {
     openArtist();
     expect(await screen.findByText('Artist not found')).toBeInTheDocument();
     expect(screen.getByText('Channel not found')).toBeInTheDocument();
+  });
+
+  it('WEB-ARTIST-039 a server error on an artist shows "Could not load artist profile" and Retry refetches', async () => {
+    let failing = true;
+    server.use(
+      http.get(`${API}/artists/:id`, () =>
+        failing ? apiError(502, 'BAD_GATEWAY', 'artist service down') : HttpResponse.json(artist),
+      ),
+      http.get(`${API}/artists/:id/top-tracks`, () => HttpResponse.json(page([]))),
+      http.get(`${API}/artists/:id/albums`, () => HttpResponse.json(page([]))),
+    );
+    openArtist();
+    expect(await screen.findByText('Could not load artist profile')).toBeInTheDocument();
+    expect(screen.getByText('artist service down')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    failing = false;
+    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText(artist.name)).toBeInTheDocument();
   });
 });

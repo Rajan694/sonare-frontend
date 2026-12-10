@@ -144,6 +144,7 @@
     "noInternetDesc": "Switched to Offline Mode - showing music on this device",
     "playingNext": "Playing next",
     "queueCleared": "Queue cleared",
+    "removedFromQueue": "Removed from queue",
     "queueReplaced": "Your queue was replaced",
     "resumingFrom": "Resuming from {{duration}}",
     "resumingFromDesc": "Where you left off last time",
@@ -156,7 +157,8 @@
     "connectionReturned": "Your connection returned",
     "switchedToOnline": "Switched to Online Mode",
     "serverContentHidden": "Server content hidden. Playback continues from this device.",
-    "serverContentRestored": "Server content restored. Playback continues."
+    "serverContentRestored": "Server content restored. Playback continues.",
+    "somethingWentWrong": "Something went wrong"
   },
   "tray": {
     "nothingPlaying": "Nothing playing",
@@ -191,5 +193,11 @@
     "hours_one": "{{count, number}} h",
     "hours_other": "{{count, number}} h",
     "hoursMinutes": "{{hours, number}} h {{minutes, number}} min"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "description": "Try reloading, or go home and start again.",
+    "reload": "Reload",
+    "goHome": "Go home"
   }
 }

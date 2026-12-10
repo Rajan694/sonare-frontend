@@ -312,7 +312,8 @@
     "endOfQueue": "End of queue",
     "trackBy": "{{title}} by {{artist}}",
     "autoplayPrefix": "Autoplay · ",
-    "removeTrack": "Remove {{title}} from the queue"
+    "removeTrack": "Remove {{title}} from the queue",
+    "reorder": "Reorder {{title}}"
   },
   "seekButton": {
     "back": "Back {{seekStep}} seconds",

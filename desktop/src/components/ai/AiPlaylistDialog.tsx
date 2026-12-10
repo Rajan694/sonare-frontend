@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/api';
 import { showToast } from '../../store/toasts';
-import { transition } from '../../lib/motion';
+import { DialogShell } from '../ui/Dialog';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import { Field } from '../ui/Field';
@@ -30,19 +30,8 @@ export const AiPlaylistDialog = ({ open, onClose }: { open: boolean; onClose: ()
     setStep({ at: 'form' });
     onClose();
   };
-  const closeRef = useRef(close);
-  closeRef.current = close;
-
   useEffect(() => {
-    if (!open) return;
-    inputRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      closeRef.current();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    if (open) inputRef.current?.focus();
   }, [open]);
 
   const text = prompt.trim();
@@ -91,80 +80,62 @@ export const AiPlaylistDialog = ({ open, onClose }: { open: boolean; onClose: ()
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
-          className="fixed inset-0 z-[60] flex items-center justify-center px-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={transition.fast}
-        >
-          <div className="scrim" aria-hidden onPointerDown={close} />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ai-playlist-title"
-            className="relative w-full max-w-[440px] bg-s2 border border-ln2 rounded-xl shadow-e4 p-6 flex flex-col gap-5"
-            initial={{ opacity: 0, y: 8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={transition.normal}
-          >
-            <div className="flex flex-col gap-1.5">
-              <h2
-                id="ai-playlist-title"
-                className="inline-flex items-center gap-2 text-title-l text-t1 font-semibold m-0"
-              >
-                <Icon name="sparkles" size={18} className="text-acc" />
-                {t('ai.title')}
-              </h2>
-              <p className="text-body-m text-t2 m-0">{t('ai.desc')}</p>
-            </div>
+        <DialogShell onClose={close} labelledBy="ai-playlist-title" maxWidth="max-w-[440px]">
+          <div className="flex flex-col gap-1.5">
+            <h2
+              id="ai-playlist-title"
+              className="inline-flex items-center gap-2 text-title-l text-t1 font-semibold m-0"
+            >
+              <Icon name="sparkles" size={18} className="text-acc" />
+              {t('ai.title')}
+            </h2>
+            <p className="text-body-m text-t2 m-0">{t('ai.desc')}</p>
+          </div>
 
-            <label className="flex flex-col gap-2">
-              <span className="text-label-m text-t2">{t('ai.describe')}</span>
-              <Field
-                ref={inputRef}
-                square
-                value={prompt}
-                placeholder={t('ai.placeholder')}
-                maxLength={300}
-                disabled={busy}
-                onChange={(e) => setPrompt(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && void create()}
-              />
-            </label>
+          <label className="flex flex-col gap-2">
+            <span className="text-label-m text-t2">{t('ai.describe')}</span>
+            <Field
+              ref={inputRef}
+              square
+              value={prompt}
+              placeholder={t('ai.placeholder')}
+              maxLength={300}
+              disabled={busy}
+              onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && void create()}
+            />
+          </label>
 
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-label-m text-t2">{t('ai.songs')}</span>
-              <Segmented
-                options={AI_PLAYLIST_SIZES.map((n) => ({ id: String(n), label: String(n) }))}
-                value={String(size)}
-                onChange={(id) => !busy && setSize(Number(id))}
-              />
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-label-m text-t2">{t('ai.songs')}</span>
+            <Segmented
+              options={AI_PLAYLIST_SIZES.map((n) => ({ id: String(n), label: String(n) }))}
+              value={String(size)}
+              onChange={(id) => !busy && setSize(Number(id))}
+            />
+          </div>
 
-            {step.at === 'form' && step.error && (
-              <p className="text-body-s text-red m-0" role="alert">
-                {step.error}
-              </p>
-            )}
-            {busy && (
-              <p className="inline-flex items-center gap-2 text-body-s text-t2 m-0" role="status">
-                <Icon name="sync" size={14} className="animate-spin" />
-                {step.at === 'finding' ? t('ai.find', { searched: step.searched, total: step.total }) : t('ai.asking')}
-              </p>
-            )}
+          {step.at === 'form' && step.error && (
+            <p className="text-body-s text-red m-0" role="alert">
+              {step.error}
+            </p>
+          )}
+          {busy && (
+            <p className="inline-flex items-center gap-2 text-body-s text-t2 m-0" role="status">
+              <Icon name="sync" size={14} className="animate-spin" />
+              {step.at === 'finding' ? t('ai.find', { searched: step.searched, total: step.total }) : t('ai.asking')}
+            </p>
+          )}
 
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={close}>
-                {t('common:actions.cancel')}
-              </Button>
-              <Button type="button" variant="acc" disabled={busy || text.length < 3} onClick={() => void create()}>
-                {t('common:dialog.create')}
-              </Button>
-            </div>
-          </motion.div>
-        </motion.div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={close}>
+              {t('common:actions.cancel')}
+            </Button>
+            <Button type="button" variant="acc" disabled={busy || text.length < 3} onClick={() => void create()}>
+              {t('common:dialog.create')}
+            </Button>
+          </div>
+        </DialogShell>
       )}
     </AnimatePresence>
   );

@@ -521,12 +521,57 @@ describe('queue panel', () => {
 
   it('WEB-LAYOUT-021 dragging a row onto another moves it', () => {
     const { p } = panel();
-    const rows = screen.getAllByRole('button', { name: 'Remove from queue' }).map((b) => b.closest('[draggable]')!);
-    const dataTransfer = { effectAllowed: '' };
-    fireEvent.dragStart(rows[1], { dataTransfer });
-    fireEvent.dragOver(rows[0], { dataTransfer });
-    fireEvent.drop(rows[0], { dataTransfer });
+    const handles = screen.getAllByRole('button', { name: /^Reorder / });
+    const list = screen.getByText('Next One').closest('[data-queue-row]')!.parentElement!;
+    // Rows are measured from the first row's box; jsdom boxes are all zero, so stub them.
+    const rows = list.querySelectorAll('[data-queue-row]');
+    rows.forEach((row, i) => {
+      vi.spyOn(row as HTMLElement, 'getBoundingClientRect').mockReturnValue({
+        top: i * 50,
+        height: 48,
+        width: 300,
+        bottom: i * 50 + 48,
+        left: 0,
+        right: 300,
+        x: 0,
+        y: i * 50,
+        toJSON: () => ({}),
+      } as DOMRect);
+    });
+    fireEvent.pointerDown(handles[1], { pointerId: 1, clientY: 10, button: 0 });
+    fireEvent.pointerMove(handles[1], { pointerId: 1, clientY: 75 });
+    fireEvent.pointerUp(handles[1], { pointerId: 1, clientY: 10 });
     expect(p.moveInQueue).toHaveBeenCalledWith(3, 2);
+  });
+
+  it('WEB-P2-008 Alt+Arrow keys on a focused upcoming row reorder it in the queue', async () => {
+    const { user, p } = panel();
+    const row = screen.getByRole('button', { name: /Next One by/ });
+    row.focus();
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(p.moveInQueue).toHaveBeenCalledWith(2, 3);
+    // Focus follows the song to its new slot (the mock player does not move songs, so that
+    // slot still holds the next row), so repeated presses keep walking the same song.
+    await waitFor(() => expect(document.activeElement).toBe(document.querySelector('[data-queue-play="3"]')));
+    expect(document.activeElement).not.toBe(row);
+  });
+
+  it('WEB-P2-009 upcoming and played rows are buttons that play their song', async () => {
+    const { user, p } = panel();
+    await user.click(screen.getByRole('button', { name: /Next One by/ }));
+    expect(p.playAt).toHaveBeenCalledWith(2);
+    await user.click(screen.getByRole('button', { name: /Before by/ }));
+    expect(p.playAt).toHaveBeenCalledWith(0);
+  });
+
+  it('WEB-P2-010 the mini player body is a link to now-playing; its buttons do not navigate', async () => {
+    const p = makePlayer({ queue: [song], index: 0 });
+    const { user, location } = renderWithProviders(<MiniPlayer />, { player: p, route: '/home' });
+    const link = screen.getByRole('link', { name: 'Open now playing' });
+    await user.click(screen.getByRole('button', { name: 'Next track' }));
+    expect(location()).toBe('/home');
+    await user.click(link);
+    expect(location()).toBe('/now-playing');
   });
 
   it('WEB-LAYOUT-022 Clear drops upcoming songs; with none left it says so', async () => {

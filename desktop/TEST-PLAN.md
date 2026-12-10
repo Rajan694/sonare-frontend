@@ -56,6 +56,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-QUEUE-035` | ordinary songs always start from 0, and a long next song is not prepared for a gapless start                   |
 | `WEB-QUEUE-036` | starting playback with Sonare muted says so; Unmute turns it back up; not again for a while                    |
 | `WEB-QUEUE-037` | Clear says how many songs went, and Undo puts them back after the playing song                                 |
+| `WEB-P2-001`    | removing a queued song offers Undo, which puts it back where it was                                            |
 
 ## `test/components/layout.test.tsx`
 
@@ -82,6 +83,9 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAYOUT-019` | summarises the queue, shows the current song, played songs and what comes next                  |
 | `WEB-LAYOUT-020` | clicking an upcoming song plays it; its X removes it without playing                            |
 | `WEB-LAYOUT-021` | dragging a row onto another moves it                                                            |
+| `WEB-P2-008`     | Alt+Arrow keys on a focused upcoming row reorder it in the queue                                |
+| `WEB-P2-009`     | upcoming and played rows are buttons that play their song                                       |
+| `WEB-P2-010`     | the mini player body is a link to now-playing; its buttons do not navigate                      |
 | `WEB-LAYOUT-022` | Clear drops upcoming songs; with none left it says so                                           |
 | `WEB-LAYOUT-023` | saves the queue as the next "Queue N" playlist and opens it                                     |
 | `WEB-LAYOUT-024` | a guest is asked to sign in first; an empty queue cannot be saved                               |
@@ -155,6 +159,9 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-MUSIC-017` | offers Download, Pause or Delete depending on the download state, and hides Download offline |
 | `WEB-MUSIC-018` | for several songs, only list actions are offered                                             |
 | `WEB-MUSIC-019` | Escape and a click outside close the menu                                                    |
+| `WEB-P2-005`    | opening the menu focuses its first item; arrows, Home and End move between items             |
+| `WEB-P2-006`    | closing the menu gives focus back to the button that opened it                               |
+| `WEB-P2-007`    | at phone width the menu is a bottom sheet; tapping the scrim closes it                       |
 | `WEB-MUSIC-020` | deleting a playlist from its own page asks first, deletes it and leaves the page             |
 | `WEB-MUSIC-021` | a song walks Download → progress (click pauses) → resume → downloaded (confirm deletes)      |
 | `WEB-MUSIC-022` | explains when a deleted download could only be removed from the list                         |
@@ -197,6 +204,17 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-UI-017` | follows a label change live (Play turns into Pause)                                  |
 | `WEB-UI-018` | touch never shows it; Escape and pressing the control hide it                        |
 | `WEB-UI-019` | changing screen hides it                                                             |
+
+## `test/components/errorBoundary.test.tsx`
+
+| ID            | Use case                                                                       |
+| :------------ | :----------------------------------------------------------------------------- |
+| `WEB-ERR-001` | catches a child render error, reports it, and shows Reload + Go home           |
+| `WEB-ERR-002` | Reload calls window.location.reload once                                       |
+| `WEB-ERR-003` | resets and re-renders the children when the route path changes                 |
+| `WEB-ERR-004` | a stale chunk error reloads once; a repeat within 10 s shows the error instead |
+| `WEB-ERR-005` | reports the error to the backend                                               |
+| `WEB-ERR-006` | the skeleton shows its pulse rows                                              |
 
 ## `test/desktop/local.test.ts`
 
@@ -330,7 +348,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-ALBUM-001`   | shows the album, its artist link, year, size and total length                             |
 | `WEB-ALBUM-002`   | play and shuffle play the whole album                                                     |
 | `WEB-ALBUM-003`   | an unknown album shows "Album not found" with the reason                                  |
-| `WEB-ALBUM-004`   | hearting an album saves it, and a failed un-heart puts the heart back                     |
+| `WEB-ALBUM-038`   | album API failure shows "Could not load album details" and Retry refetches                |
+| `WEB-ALBUM-004`   | hearting an album saves it; a failed un-heart puts the heart back and offers Retry        |
 | `WEB-ALBUM-007`   | an album already saved in the library starts hearted                                      |
 | `WEB-ALBUM-005`   | a guest hearting an album is asked to sign up                                             |
 | `WEB-ALBUM-006`   | "More options" opens the menu for all the album's songs                                   |
@@ -339,6 +358,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-ARTIST-003`  | follow and unfollow, with the button following the saved state                            |
 | `WEB-ARTIST-004`  | a failed follow is undone                                                                 |
 | `WEB-ARTIST-005`  | an artist with no songs says so and disables play; an unknown artist is "not found"       |
+| `WEB-ARTIST-039`  | artist API failure shows "Could not load artist profile" and Retry refetches              |
 | `WEB-LIBRARY-011` | artists from liked and playlisted songs show their song count; followed ones say so       |
 | `WEB-LIBRARY-012` | genres show the browse categories and search for their query                              |
 | `WEB-LIBRARY-015` | first page request carries limit, sort, and filter params                                 |
@@ -362,6 +382,10 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LIBRARY-033` | phone and tablet show Songs, Albums, Artists, Downloads tabs; Downloads renders downloads |
 | `WEB-LIBRARY-034` | pinned views render without tabs and with phone back button navigating back or playlists  |
 | `WEB-LIBRARY-035` | Most played view displays plays count in track subtitle below 720px                       |
+| `WEB-LIBRARY-036` | albums tab failure shows "Couldn't load your library" with Retry that refetches           |
+| `WEB-LIBRARY-037` | artists tab failure shows "Couldn't load your library" with Retry that refetches          |
+| `WEB-LIBRARY-038` | a bulk unlike that saves offers Undo, which likes the songs again                         |
+| `WEB-LIBRARY-039` | a bulk unlike that fails shows an error with Retry, which sends it again                  |
 
 ## `test/screens/player-screens.test.tsx`
 
@@ -370,10 +394,13 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-NP-001`     | with nothing playing it points back to Home                                            |
 | `WEB-NP-002`     | shows the song, its album, artist link, stream quality and time left                   |
 | `WEB-NP-003`     | lists the next songs up to the limit, and clicking one plays it                        |
+| `WEB-P2-011`     | an up-next row is a button that plays its song from the keyboard                       |
 | `WEB-NP-004`     | transport, shuffle, repeat and seek go to the player                                   |
 | `WEB-NP-005`     | a playback error is shown with a retry                                                 |
 | `WEB-NP-006`     | leaving goes home on a direct visit                                                    |
 | `WEB-LYRICS-001` | highlights the line at the current position, without naming the catalog source         |
+| `WEB-P2-015`     | auto-scroll jumps instantly under prefers-reduced-motion, and glides otherwise         |
+| `WEB-P2-016`     | on the web build the lyrics text is selectable                                         |
 | `WEB-LYRICS-002` | clicking a line seeks there                                                            |
 | `WEB-LYRICS-003` | a signed-in user nudges the timing: it moves at once and is saved once, after the taps |
 | `WEB-LYRICS-004` | a guest fixing the timing is asked to create an account                                |
@@ -420,6 +447,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PLAYLISTS-004` | in Offline Mode the stored own playlists are shown with device counts; no server call                  |
 | `WEB-PLAYLISTS-005` | Playlists screen pins Liked Songs first and Most played second (online user only)                      |
 | `WEB-PLAYLISTS-006` | until the lists arrive the header says loading, not a count of the pinned cards                        |
+| `WEB-PLAYLISTS-040` | playlist list API fails: shows error with Retry that refetches both lists                              |
+| `WEB-PLAYLISTS-042` | saved playlists failing alone keeps your playlists and shows a strip with Retry                        |
 | `WEB-PLAYLIST-001`  | the user's own playlist shows "Made by you", its length, and an Add songs link                         |
 | `WEB-PLAYLIST-002`  | a public playlist cannot be edited                                                                     |
 | `WEB-PLAYLIST-003`  | play and shuffle play the playlist                                                                     |
@@ -428,6 +457,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PLAYLIST-006`  | dragging reorders at once and saves the move; a failed save restores the order                         |
 | `WEB-PLAYLIST-007`  | an empty playlist says so, cannot play, but can still be deleted from its menu                         |
 | `WEB-PLAYLIST-008`  | someone else's own-playlist link shows "Playlist not found" to a guest                                 |
+| `WEB-PLAYLIST-041`  | playlist detail API fails: shows error with Retry that refetches                                       |
 | `WEB-PLAYLIST-009`  | an own playlist is renamed from its menu; the page shows the new name, a failure stays in the dialog   |
 | `WEB-PLAYLIST-010`  | a YouTube playlist is saved to the library like an album; a guest is asked to sign in                  |
 | `WEB-PLAYLIST-011`  | saved YouTube playlists appear in Saved from YouTube section on Playlists screen                       |
@@ -848,6 +878,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-FAV-011` | a song from search shows a filled heart when the account likes it                               |
 | `WEB-FAV-012` | un-hearting a liked song empties every heart for it; signing out forgets the list               |
 | `WEB-FAV-013` | a token refresh for the same account loads nothing again; a failed load keeps the old behaviour |
+| `WEB-FAV-014` | a failed heart shows an error toast whose Retry saves it again                                  |
 
 ## `test/unit/hooks.test.tsx`
 
@@ -897,6 +928,21 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LIB-015` | picks web, tablet or phone by width and follows resizes                                                            |
 | `WEB-LIB-016` | turns GitHub's generated notes into headings and items without links or authors                                    |
 | `WEB-LIB-017` | a wide window shorter than 640 px gets the tablet shell, so its player bar stays on screen                         |
+
+## `test/unit/reducedMotion.test.tsx`
+
+| ID           | Use case                                                                                  |
+| :----------- | :---------------------------------------------------------------------------------------- |
+| `WEB-P2-012` | styles.css stops app transitions and animations under prefers-reduced-motion              |
+| `WEB-P2-013` | the app mounts motion under a user reduced-motion config, and the body stays unselectable |
+
+## `test/unit/textUtilities.test.ts`
+
+| ID           | Use case                                                                        |
+| :----------- | :------------------------------------------------------------------------------ |
+| `WEB-PL-001` | every text-<name> class in src is a defined @utility, colour class or built-in  |
+| `WEB-PL-002` | the guard catches a fake text-<name> utility on a sample string                 |
+| `WEB-PL-003` | hover-reveal shows on touch screens and under keyboard focus, outside any layer |
 
 ## `test/unit/installId.test.ts`
 
@@ -1054,6 +1100,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-DIALOG-006` | the playlist picker adds the songs to a playlist and says so                                   |
 | `WEB-DIALOG-007` | the picker creates a playlist by name and adds to it; failures keep it open                    |
 | `WEB-DIALOG-008` | a closed dialog gives focus back to the control that opened it                                 |
+| `WEB-P2-003`     | Tab stays inside the dialog: it wraps from the last control to the first and back              |
 | `WEB-SELECT-001` | shows the chosen option; the list marks it and picking another changes it                      |
 | `WEB-SELECT-002` | picking the current option changes nothing                                                     |
 | `WEB-SELECT-003` | works from the keyboard: arrows open and move, Enter picks, Escape closes back to the trigger  |
@@ -1271,6 +1318,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-AIUI-007` | makes the playlist from the songs found and opens it                                             |
 | `WEB-AIUI-008` | too few songs found: says so and makes nothing                                                   |
 | `WEB-AIUI-009` | Cancel while the AI is thinking closes it and makes nothing                                      |
+| `WEB-P2-004`   | the AI dialog is one labelled modal; Escape closes it and focus returns to its button            |
 
 ## `test/screens/ai-admin.test.tsx`
 
@@ -1509,3 +1557,17 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-I18N-LIST-002` | Spanish, Portuguese, Hindi, Bengali and Punjabi use their own "and"      |
 | `WEB-I18N-LIST-003` | one name is that name; no names is empty                                 |
 | `WEB-I18N-LIST-004` | the You may like line joins its artists in the app language (Spanish)    |
+
+## `test/unit/documentTitle.test.tsx`
+
+| ID           | Use case                                                                |
+| :----------- | :---------------------------------------------------------------------- |
+| `WEB-P2-017` | the tab title follows the route, translated                             |
+| `WEB-P2-018` | while playing on the web, the title names the song                      |
+| `WEB-P2-019` | the webmanifest is linked with its theme colour, and sw.js is untouched |
+
+## `test/unit/toasts.test.tsx`
+
+| ID           | Use case                                                               |
+| :----------- | :--------------------------------------------------------------------- |
+| `WEB-P2-002` | a toast is a polite status message that waits while hovered or focused |

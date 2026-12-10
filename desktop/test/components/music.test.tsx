@@ -327,20 +327,21 @@ describe('track menu', () => {
   it('WEB-MUSIC-011 play next and add to queue go to the player and close the menu', async () => {
     const player = makePlayer();
     const { user, menu } = open({ player });
-    await user.click(within(menu()).getByRole('button', { name: 'Play next' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Play next' }));
     expect(player.playNext).toHaveBeenCalledWith(track);
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    // The menu animates out before it leaves the screen.
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
     fireEvent.contextMenu(screen.getByRole('row'), { clientX: 10, clientY: 10 });
-    await user.click(within(menu()).getByRole('button', { name: 'Add to queue' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Add to queue' }));
     expect(player.enqueue).toHaveBeenCalledWith([track]);
   });
 
   it('WEB-MUSIC-012 go to album and go to artist open those pages', async () => {
     const { user, menu, location } = open();
-    await user.click(within(menu()).getByRole('button', { name: 'Go to album' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Go to album' }));
     expect(location()).toBe('/album/yt:inr');
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-    await user.click(within(menu()).getByRole('button', { name: 'Go to artist' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Go to artist' }));
     expect(location()).toBe('/artist/yt:rh');
   });
 
@@ -357,15 +358,15 @@ describe('track menu', () => {
       }),
     );
     const { user, menu } = open();
-    await user.click(within(menu()).getByRole('button', { name: 'Add to playlist…' }));
-    await user.click(await within(menu()).findByRole('button', { name: 'Road trip' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Add to playlist…' }));
+    await user.click(await within(menu()).findByRole('menuitem', { name: 'Road trip' }));
     await waitFor(() =>
       expect(dl.toast).toHaveBeenCalledWith(
         expect.objectContaining({ title: 'Added to Road trip', description: 'Reckoner' }),
       ),
     );
     expect(added).toEqual({ id: 'sonare:road', body: expect.objectContaining({ trackIds: ['yt:reck'] }) });
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   });
 
   it('WEB-MUSIC-014 "New playlist…" creates a synced playlist named by the user and adds the song', async () => {
@@ -383,8 +384,8 @@ describe('track menu', () => {
       }),
     );
     const { user, menu } = open();
-    await user.click(within(menu()).getByRole('button', { name: 'Add to playlist…' }));
-    await user.click(within(menu()).getByRole('button', { name: 'New playlist…' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Add to playlist…' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'New playlist…' }));
     // The app's dialog opens with the song's title as the suggested name.
     expect(await screen.findByDisplayValue('Reckoner')).toBeInTheDocument();
     await answerPrompt(user, '  Late nights  ');
@@ -396,8 +397,8 @@ describe('track menu', () => {
     server.use(http.get(`${API}/me/playlists`, () => HttpResponse.json(page([]))));
     const rec = recordRequests();
     const { user, menu } = open();
-    await user.click(within(menu()).getByRole('button', { name: 'Add to playlist…' }));
-    await user.click(within(menu()).getByRole('button', { name: 'New playlist…' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Add to playlist…' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'New playlist…' }));
     await answerPrompt(user, '');
     rec.stop();
     expect(rec.paths().filter((p) => p.startsWith('POST'))).toEqual([]);
@@ -407,7 +408,7 @@ describe('track menu', () => {
     const navigate = vi.fn();
     bindAccountGateNavigator(navigate);
     const { user, menu } = open();
-    await user.click(within(menu()).getByRole('button', { name: 'Add to playlist…' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Add to playlist…' }));
     // A guest is asked first, over the page; "Create account" goes on to sign-up.
     expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', {
@@ -418,28 +419,28 @@ describe('track menu', () => {
 
   it('WEB-MUSIC-017 offers Download, Pause or Delete depending on the download state, and hides Download offline', async () => {
     const { user, menu, unmount } = open();
-    await user.click(within(menu()).getByRole('button', { name: 'Download' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Download' }));
     expect(dl.api.enqueue).toHaveBeenCalledWith([track]);
 
     act(() => dl.set('yt:reck', { status: 'downloading' }));
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-    await user.click(within(menu()).getByRole('button', { name: 'Pause download' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Pause download' }));
     expect(dl.api.pause).toHaveBeenCalledWith('yt:reck');
 
     act(() => dl.set('yt:reck', { status: 'paused' }));
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-    await user.click(within(menu()).getByRole('button', { name: 'Resume download' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Resume download' }));
     expect(dl.api.resume).toHaveBeenCalledWith('yt:reck');
 
     act(() => dl.set('yt:reck', { status: 'done' }));
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-    await user.click(within(menu()).getByRole('button', { name: 'Delete download' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Delete download' }));
     expect(dl.api.remove).toHaveBeenCalledWith('yt:reck');
     unmount();
 
     act(() => dl.set('yt:reck', null));
     open({ mode: 'offline' });
-    expect(within(screen.getByRole('menu')).queryByRole('button', { name: 'Download' })).not.toBeInTheDocument();
+    expect(within(screen.getByRole('menu')).queryByRole('menuitem', { name: 'Download' })).not.toBeInTheDocument();
   });
 
   it('WEB-MUSIC-018 for several songs, only list actions are offered', () => {
@@ -447,12 +448,12 @@ describe('track menu', () => {
     renderWithProviders(<TrackMenu />);
     act(() => openTrackMenu([track, other], rightClick()));
     const menu = screen.getByRole('menu');
-    expect(within(menu).getByRole('button', { name: 'Add to queue' })).toBeInTheDocument();
-    expect(within(menu).queryByRole('button', { name: 'Play next' })).not.toBeInTheDocument();
-    expect(within(menu).queryByRole('button', { name: 'Go to album' })).not.toBeInTheDocument();
-    expect(within(menu).queryByRole('button', { name: 'Download' })).not.toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Add to queue' })).toBeInTheDocument();
+    expect(within(menu).queryByRole('menuitem', { name: 'Play next' })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole('menuitem', { name: 'Go to album' })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole('menuitem', { name: 'Download' })).not.toBeInTheDocument();
     // A favourite is one song, not a selection.
-    expect(within(menu).queryByRole('button', { name: /favourites/ })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole('menuitem', { name: /favourites/ })).not.toBeInTheDocument();
   });
 
   it('WEB-MUSIC-033 the menu adds and removes a single song as a favourite', async () => {
@@ -465,21 +466,66 @@ describe('track menu', () => {
     // A song untouched by earlier tests, so the menu starts on "Add".
     const fresh = makeTrack({ id: 'yt:fav', title: 'Midnight', albumId: 'yt:a', artistId: 'yt:b' });
     const { user, menu } = open({ tracks: [fresh] });
-    await user.click(within(menu()).getByRole('button', { name: 'Add to favourites' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Add to favourites' }));
     await waitFor(() => expect(rec.paths()).toContain('PUT /me/favourites/tracks/yt%3Afav'));
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
-    await user.click(within(screen.getByRole('menu')).getByRole('button', { name: 'Remove from favourites' }));
+    await user.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Remove from favourites' }));
     await waitFor(() => expect(rec.paths()).toContain('DELETE /me/favourites/tracks/yt%3Afav'));
     rec.stop();
   });
 
-  it('WEB-MUSIC-019 Escape and a click outside close the menu', () => {
-    open();
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  it('WEB-P2-005 opening the menu focuses its first item; arrows, Home and End move between items', async () => {
+    const { user, menu } = open();
+    const items = within(menu()).getAllByRole('menuitem');
+    expect(items[0]).toHaveTextContent('Play next');
+    expect(items[0]).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(items[1]).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(items[2]).toHaveFocus();
+    await user.keyboard('{ArrowUp}{ArrowUp}');
+    expect(items[0]).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(items[items.length - 1]).toHaveFocus();
+    await user.keyboard('{Home}');
+    expect(items[0]).toHaveFocus();
+    // Wrapping past the last item lands back on the first.
+    await user.keyboard('{ArrowUp}');
+    expect(items[items.length - 1]).toHaveFocus();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+  });
+
+  it('WEB-P2-006 closing the menu gives focus back to the button that opened it', async () => {
+    const { user } = open();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'More options' })).toHaveFocus());
+  });
+
+  it('WEB-P2-007 at phone width the menu is a bottom sheet; tapping the scrim closes it', async () => {
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });
+    try {
+      const { user, menu } = open();
+      const sheet = menu().closest('.sheet');
+      expect(sheet).not.toBeNull();
+      expect(within(menu()).getByRole('menuitem', { name: 'Play next' })).toBeInTheDocument();
+      await user.click(document.querySelector('.scrim')!);
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
+    }
+  });
+
+  it('WEB-MUSIC-019 Escape and a click outside close the menu', async () => {
+    const { user } = open();
+    await user.keyboard('{Escape}');
+    // The menu animates out before it leaves the screen.
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: 'More options' }));
     fireEvent.pointerDown(document.body);
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   });
 
   it('WEB-MUSIC-020 deleting a playlist from its own page asks first, deletes it and leaves the page', async () => {
@@ -492,7 +538,7 @@ describe('track menu', () => {
     const { user, location } = renderWithProviders(<TrackMenu />, { route: '/playlist/sonare:p9' });
     const e = rightClick();
     act(() => openPlaylistMenu({ id: 'sonare:p9', name: 'Gym' }, e));
-    fireEvent.click(within(screen.getByRole('menu')).getByRole('button', { name: 'Delete playlist' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete playlist' }));
     expect(await screen.findByRole('alertdialog', { name: 'Delete playlist?' })).toHaveTextContent(
       '"Gym" is deleted from your account. This can\'t be undone.',
     );
@@ -500,7 +546,7 @@ describe('track menu', () => {
     expect(rec.paths().filter((p) => p.startsWith('DELETE'))).toEqual([]);
 
     act(() => openPlaylistMenu({ id: 'sonare:p9', name: 'Gym' }, e));
-    fireEvent.click(within(screen.getByRole('menu')).getByRole('button', { name: 'Delete playlist' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete playlist' }));
     await answerConfirm(user, true);
     await waitFor(() => expect(location()).toBe('/playlist'));
     rec.stop();
@@ -512,7 +558,7 @@ describe('track menu', () => {
     bindAccountGateNavigator(vi.fn());
     server.use(http.get(`${API}/me/playlists`, () => HttpResponse.json(page([makePlaylist({ name: 'Gym' })]))));
     const { user, menu } = open();
-    await user.click(within(menu()).getByRole('button', { name: 'Add to playlist…' }));
+    await user.click(within(menu()).getByRole('menuitem', { name: 'Add to playlist…' }));
     // A guest is asked first, over the page; "Create account" goes on to sign-up.
     expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

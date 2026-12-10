@@ -5,16 +5,17 @@ import { CAPS } from '../lib/caps';
 import { useTranslation } from 'react-i18next';
 import { usePlayerStore } from '../store/playerContext';
 import { useArtist, useArtistTopTracks, usePagedList } from '../api/hooks';
-import { api } from '../api/api';
+import { api, ApiError } from '../api/api';
 import { requireAccount } from '../api/accountGate';
 import { openTrackMenu } from '../components/music/TrackMenu';
 import SongRow from '../components/music/SongRow';
-import Artwork from '../components/music/Artwork';
+import Artwork, { artVariantAt } from '../components/music/Artwork';
 import Button, { IconButton } from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
 import LoadMore from '../components/ui/LoadMore';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Card } from '../components/ui/Card';
+import { showToast } from '../store/toasts';
 import { staggerContainer } from '../lib/motion';
 import type { Track, Album } from '../types';
 import { errorText } from '../i18n';
@@ -24,7 +25,7 @@ const Artist = () => {
   const { id } = useParams();
   const { currentTrack, playTrack, playShuffled } = usePlayerStore();
 
-  const { data: artist, loading: artistLoading, error: artistError } = useArtist(id);
+  const { data: artist, loading: artistLoading, error: artistError, refetch: refetchArtist } = useArtist(id);
   const { data: tracksData, loading: tracksLoading } = useArtistTopTracks(id);
   const {
     items: albums,
@@ -63,6 +64,11 @@ const Artist = () => {
         await api.setArtistFollowing(id, next, artist ?? undefined);
       } catch {
         setFollowing(!next);
+        showToast({
+          title: next ? t('library:toast.couldNotFollowArtist') : t('library:toast.couldNotUnfollowArtist'),
+          action: { label: t('common:actions.retry'), onClick: toggleFollowing },
+          icon: 'info',
+        });
       }
     });
 
@@ -82,20 +88,27 @@ const Artist = () => {
   }
 
   if (artistError || !artist) {
+    const notFound = artistError instanceof ApiError && artistError.status === 404;
     return (
       <div className="flex items-center justify-center h-full p-8">
         <EmptyState
           icon="mic"
-          title={t('library:error.artistNotFound')}
+          title={notFound ? t('library:error.artistNotFound') : t('library:error.couldNotLoadArtist')}
           description={
             artistError
               ? errorText(artistError, t('library:error.couldNotLoadArtist'))
               : t('library:error.couldNotLoadArtist')
           }
           action={
-            <Link to="/home" className="btn btn-acc">
-              {t('library:artist.backHome')}
-            </Link>
+            notFound ? (
+              <Link to="/home" className="btn btn-acc">
+                {t('library:artist.backHome')}
+              </Link>
+            ) : (
+              <Button variant="out" size="sm" icon="sync" onClick={refetchArtist}>
+                {t('common:actions.retry')}
+              </Button>
+            )
           }
         />
       </div>
@@ -224,7 +237,7 @@ const Artist = () => {
                   key={album.id}
                   title={album.title}
                   subtitle={album.year ? String(album.year) : t('library:album.fallback')}
-                  artVariant={`a${((i + 1) % 12 || 12) as 1}`}
+                  artVariant={artVariantAt(i)}
                   thumbnail={album.thumbnail || `/api/v1/albums/${album.id}/artwork?size=140`}
                   to={`/album/${album.id}`}
                 />

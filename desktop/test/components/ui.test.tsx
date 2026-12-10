@@ -201,8 +201,8 @@ describe('toggles and choices', () => {
         </MenuItem>
       </Menu>,
     );
-    await userEvent.click(screen.getByRole('button', { name: /Add to queue/ }));
-    await userEvent.click(screen.getByRole('button', { name: /Delete/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Add to queue/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Delete/ }));
     expect(add).toHaveBeenCalledTimes(1);
     expect(del).not.toHaveBeenCalled();
     expect(screen.getByText('Q')).toHaveClass('kbd');

@@ -37,6 +37,7 @@
   "removeFromRecent": "Remove {{entry}} from recent searches",
   "browseCategories": "Browse categories",
   "searchError": "Can't reach the Sonare server.",
+  "couldNotSearch": "Couldn't search right now",
   "aiPicks": {
     "title": "AI picks",
     "buttonIdle": "Ask AI about “{{query}}”",
@@ -51,6 +52,8 @@
   "addingToPlaylist": "Adding to playlist",
   "field": {
     "clear": "Clear search",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "suggestions": "Search suggestions"
   },
   "seeAll": {

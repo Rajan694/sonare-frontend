@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { MotionConfig } from 'motion/react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import type { Mode, Track } from './types';
 import { CAPS } from './lib/caps';
@@ -26,6 +27,7 @@ import { showToast } from './store/toasts';
 import { noteResume, resumeAt } from './storage/resumePoints';
 import { formatDuration } from './lib/format';
 import { ServerWakeNotice } from './components/ui/ServerWakeNotice';
+import { useDocumentTitle } from './lib/useDocumentTitle';
 import { localLibrary } from './storage/local';
 import { downloads } from './storage/downloads';
 import AppShell from './components/layout/AppShell';
@@ -115,6 +117,12 @@ const samePlayback = (a: Playback, b: player.PlaybackStatus): boolean => {
 // App's toasts come from effects and callbacks that live as long as the app: a fixed `t` with no
 // language looks the language up at each call, so they follow a language change.
 const t = i18n.getFixedT(null, 'common');
+
+/** Runs inside the router + player providers so the tab title can follow both. */
+const DocumentTitle = () => {
+  useDocumentTitle();
+  return null;
+};
 
 const App = () => {
   const [mode, setModeRaw] = useState<Mode>('online');
@@ -611,10 +619,29 @@ const App = () => {
   };
 
   const removeFromQueue = (i: number) => {
+    const removed = playerStateRef.current.queue[i];
+    if (!removed) return;
     setPlayerState((prev) => {
       const next = queueOps.removeAt(prev, i);
       // The playing entry was removed: whatever took its place starts.
       return i === prev.index ? { ...next, playId: prev.playId + 1 } : next;
+    });
+    showToast({
+      title: t('toast.removedFromQueue'),
+      description: removed.title,
+      icon: 'list',
+      action: { label: t('actions.undo'), onClick: () => actionsRef.current.undoRemove(removed, i) },
+    });
+  };
+
+  /** Puts a removed entry back where it was; the song playing then keeps playing. */
+  const undoRemove = (track: Track, at: number) => {
+    setPlayerState((prev) => {
+      const queue = [...prev.queue];
+      const index = Math.min(at, queue.length);
+      queue.splice(index, 0, track);
+      const playing = prev.queue.length ? prev.index + (index <= prev.index ? 1 : 0) : 0;
+      return { ...prev, queue, index: playing };
     });
   };
 
@@ -730,6 +757,7 @@ const App = () => {
     playNext,
     enqueue,
     removeFromQueue,
+    undoRemove,
     moveInQueue,
     clearUpcoming,
     undoClear,
@@ -778,59 +806,63 @@ const App = () => {
   );
 
   return (
-    <ModeContext.Provider value={{ mode: effectiveMode, setMode }}>
-      <PlayerContext.Provider value={playerValue}>
-        <BrowserRouter>
-          <ServerWakeNotice />
-          <Routes>
-            {CAPS.landing ? (
-              <Route
-                path="/"
-                element={
-                  <Suspense fallback={<div className="min-h-[100dvh] bg-bg" />}>
-                    <Landing />
-                  </Suspense>
-                }
-              />
-            ) : (
-              <Route path="/" element={<Navigate to="/home" replace />} />
-            )}
-            {CAPS.landing && (
-              <Route
-                path="/privacy"
-                element={
-                  <Suspense fallback={<div className="min-h-[100dvh] bg-bg" />}>
-                    <Privacy />
-                  </Suspense>
-                }
-              />
-            )}
-            <Route element={<AppShell />}>
-              <Route path="/home" element={<Home />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/library" element={<Library />} />
-              <Route path="/album/:id?" element={<Album />} />
-              <Route path="/artist/:id?" element={<Artist />} />
-              <Route path="/playlists" element={<Playlists />} />
-              <Route path="/playlist" element={<Navigate to="/playlists" replace />} />
-              <Route path="/playlist/:id" element={<PlaylistDetail />} />
-              <Route path="/now-playing" element={<NowPlaying />} />
-              <Route path="/lyrics" element={<Lyrics />} />
-              <Route path="/queue" element={<Queue />} />
-              <Route path="/equalizer" element={<Equalizer />} />
-              {CAPS.offlineMode && <Route path="/mode-switch" element={<ModeSwitch />} />}
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/signin" element={<SignIn />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/verify-email" element={<VerifyEmail />} />
-              <Route path="/folders" element={<Navigate to="/settings?section=connection" replace />} />
-              {CAPS.downloads && <Route path="/downloads" element={<Downloads />} />}
-              <Route path="*" element={<Navigate to="/home" replace />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </PlayerContext.Provider>
-    </ModeContext.Provider>
+    // Motion follows the OS setting: transforms are dropped under reduced motion.
+    <MotionConfig reducedMotion="user">
+      <ModeContext.Provider value={{ mode: effectiveMode, setMode }}>
+        <PlayerContext.Provider value={playerValue}>
+          <BrowserRouter>
+            <DocumentTitle />
+            <ServerWakeNotice />
+            <Routes>
+              {CAPS.landing ? (
+                <Route
+                  path="/"
+                  element={
+                    <Suspense fallback={<div className="min-h-[100dvh] bg-bg" />}>
+                      <Landing />
+                    </Suspense>
+                  }
+                />
+              ) : (
+                <Route path="/" element={<Navigate to="/home" replace />} />
+              )}
+              {CAPS.landing && (
+                <Route
+                  path="/privacy"
+                  element={
+                    <Suspense fallback={<div className="min-h-[100dvh] bg-bg" />}>
+                      <Privacy />
+                    </Suspense>
+                  }
+                />
+              )}
+              <Route element={<AppShell />}>
+                <Route path="/home" element={<Home />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/library" element={<Library />} />
+                <Route path="/album/:id?" element={<Album />} />
+                <Route path="/artist/:id?" element={<Artist />} />
+                <Route path="/playlists" element={<Playlists />} />
+                <Route path="/playlist" element={<Navigate to="/playlists" replace />} />
+                <Route path="/playlist/:id" element={<PlaylistDetail />} />
+                <Route path="/now-playing" element={<NowPlaying />} />
+                <Route path="/lyrics" element={<Lyrics />} />
+                <Route path="/queue" element={<Queue />} />
+                <Route path="/equalizer" element={<Equalizer />} />
+                {CAPS.offlineMode && <Route path="/mode-switch" element={<ModeSwitch />} />}
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/signin" element={<SignIn />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/verify-email" element={<VerifyEmail />} />
+                <Route path="/folders" element={<Navigate to="/settings?section=connection" replace />} />
+                {CAPS.downloads && <Route path="/downloads" element={<Downloads />} />}
+                <Route path="*" element={<Navigate to="/home" replace />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </PlayerContext.Provider>
+      </ModeContext.Provider>
+    </MotionConfig>
   );
 };
 export default App;

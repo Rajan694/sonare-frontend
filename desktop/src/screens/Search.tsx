@@ -10,7 +10,7 @@ import { api } from '../api/api';
 import { showToast } from '../store/toasts';
 import { useLocalLibrary } from '../storage/local';
 import SongRow, { SongTableHeader } from '../components/music/SongRow';
-import Artwork from '../components/music/Artwork';
+import Artwork, { artVariantAt } from '../components/music/Artwork';
 import { openCollectionMenu, openTrackMenu } from '../components/music/TrackMenu';
 import Icon from '../components/ui/Icon';
 import Button from '../components/ui/Button';
@@ -260,7 +260,7 @@ const Search = () => {
     <div className="@container flex flex-col overflow-hidden h-full">
       <h1 className="sr-only">{t('pageTitle')}</h1>
       {addTo && (
-        <div className="onstrip mx-8 mt-6 gap-3 flex-none">
+        <div className="onstrip mx-4 mt-6 gap-3 flex-none @[480px]:mx-8">
           <span className="flex flex-col grow gap-px">
             <span className="text-label-l text-acc">
               {addToPlaylist?.name ? t('addingTo', { name: addToPlaylist.name }) : t('addingToPlaylist')}
@@ -277,8 +277,9 @@ const Search = () => {
 
       {/* Chips bar & Count indicator */}
       {hasQuery && !parsedLink && (
-        <div className="flex items-center justify-between px-8 pt-6 pb-2 flex-none flex-wrap gap-3">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between px-4 @[480px]:px-8 pt-6 pb-2 flex-none gap-3">
+          {/* Chips row: scrollable with fade mask on phone, inline on wider screens. */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar @[480px]:overflow-visible [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] [-webkit-mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] @[480px]:mask-none @[480px]:-webkit-mask-none">
             {CHIPS.map((chip) => (
               <button
                 key={chip.id}
@@ -410,17 +411,21 @@ const Search = () => {
                       ))}
                     </div>
                   ) : searchError ? (
-                    <div className="flex flex-col items-center gap-3 p-4 text-center">
-                      <span className="text-red">{searchError}</span>
-                      <Button
-                        variant="out"
-                        size="sm"
-                        icon="sync"
-                        onClick={() => dispatch(runSearch({ query: debouncedQuery, type: querySearchType }))}
-                      >
-                        {t('common:actions.tryAgain')}
-                      </Button>
-                    </div>
+                    <EmptyState
+                      icon="search"
+                      title={t('search:couldNotSearch')}
+                      description={searchError}
+                      action={
+                        <Button
+                          variant="out"
+                          size="sm"
+                          icon="sync"
+                          onClick={() => dispatch(runSearch({ query: debouncedQuery, type: querySearchType }))}
+                        >
+                          {t('common:actions.tryAgain')}
+                        </Button>
+                      }
+                    />
                   ) : nothingFound ? (
                     <EmptyState
                       icon="search"
@@ -448,7 +453,7 @@ const Search = () => {
                                   className="shadow-xl"
                                 />
                                 <div className="flex flex-col gap-1.5">
-                                  <span className="text-heading-m text-t1 font-semibold">{topSong.title}</span>
+                                  <span className="text-title-l text-t1 font-semibold">{topSong.title}</span>
                                   <span className="text-body-m text-t2">
                                     {topSong.album
                                       ? t('sub.songByAlbum', { artist: topSong.artist, album: topSong.album })
@@ -520,7 +525,7 @@ const Search = () => {
                                         ? `/album/${topCollection.item.id}`
                                         : `/playlist/${topCollection.item.id}`
                                     }
-                                    className="text-heading-m text-t1 font-semibold no-underline hover:underline"
+                                    className="text-title-l text-t1 font-semibold no-underline hover:underline"
                                   >
                                     {topCollection.kind === 'album'
                                       ? (topCollection.item as Album).title
@@ -610,7 +615,7 @@ const Search = () => {
                                 <Artwork
                                   src={artist.thumbnail || `/api/v1/artists/${artist.id}/artwork?size=140`}
                                   alt={artist.name}
-                                  variant={`a${((i % 12) + 1) as 1}`}
+                                  variant={artVariantAt(i)}
                                   size={92}
                                   radius="circ"
                                 />
@@ -634,7 +639,7 @@ const Search = () => {
                                 key={album.id}
                                 title={album.title}
                                 subtitle={t('sub.albumBy', { artist: album.artist })}
-                                artVariant={`a${(i % 12) + 1}` as any}
+                                artVariant={artVariantAt(i)}
                                 thumbnail={album.thumbnail || `/api/v1/albums/${album.id}/artwork?size=140`}
                                 to={`/album/${album.id}`}
                                 onMore={(e) => albumMenu(album)(e)}
@@ -658,7 +663,7 @@ const Search = () => {
                                 key={pl.id}
                                 title={playlistTitle(pl)}
                                 subtitle={playlistSubtitle(pl)}
-                                artVariant={`a${(i % 12) + 1}` as any}
+                                artVariant={artVariantAt(i)}
                                 thumbnail={pl.thumbnail || `/api/v1/albums/${pl.id}/artwork?size=140`}
                                 to={`/playlist/${pl.id}`}
                                 onMore={(e) => playlistMenu(pl)(e)}
@@ -714,7 +719,7 @@ const Search = () => {
                               key={album.id}
                               title={album.title}
                               subtitle={t('sub.albumBy', { artist: album.artist })}
-                              artVariant={`a${(i % 12) + 1}` as any}
+                              artVariant={artVariantAt(i)}
                               thumbnail={album.thumbnail || `/api/v1/albums/${album.id}/artwork?size=140`}
                               to={`/album/${album.id}`}
                               onMore={(e) => albumMenu(album)(e)}
@@ -737,7 +742,7 @@ const Search = () => {
                               <Artwork
                                 src={artist.thumbnail || `/api/v1/artists/${artist.id}/artwork?size=140`}
                                 alt={artist.name}
-                                variant={`a${(i % 12) + 1}` as any}
+                                variant={artVariantAt(i)}
                                 size={110}
                                 radius="circ"
                               />
@@ -758,7 +763,7 @@ const Search = () => {
                               key={pl.id}
                               title={playlistTitle(pl)}
                               subtitle={playlistSubtitle(pl)}
-                              artVariant={`a${(i % 12) + 1}` as any}
+                              artVariant={artVariantAt(i)}
                               thumbnail={pl.thumbnail || `/api/v1/albums/${pl.id}/artwork?size=140`}
                               to={`/playlist/${pl.id}`}
                               onMore={(e) => playlistMenu(pl)(e)}

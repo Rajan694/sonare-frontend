@@ -378,7 +378,33 @@ body {
   flex: none;
 }
 
+/* Hover-only controls (`hover-reveal`) stay visible on touch screens and while their row or card
+   holds keyboard focus. Unlayered, so it beats the opacity utilities at every width. */
+@media (hover: none) {
+  .hover-reveal {
+    opacity: 1;
+  }
+}
+.group:focus-within .hover-reveal {
+  opacity: 1;
+}
+
 @utility focusring {
+  &:focus-visible {
+    outline: 2px solid var(--color-acc);
+    outline-offset: 2px;
+  }
+}
+
+/* Focus ring on interactive controls: only shows for keyboard focus. */
+.btn:focus-visible,
+.ib:focus-visible,
+.chip:focus-visible,
+.tile:focus-visible,
+.sitem:focus-visible,
+.mi:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible {
   outline: 2px solid var(--color-acc);
   outline-offset: 2px;
 }
@@ -639,5 +665,18 @@ body {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+
+  /* App-wide: CSS transitions/animations stop instead of moving (motion/react is handled by
+     MotionConfig in App.tsx). Scroll is left alone — Lyrics picks 'auto' itself. */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }
