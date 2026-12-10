@@ -69,6 +69,7 @@
     "localSongs_one": "{{count, number}} लोकल गाना",
     "localSongs_other": "{{count, number}} लोकल गाने",
     "noTracks": "इस कलाकार का कोई ट्रैक नहीं मिला",
+    "noTracksDesc": "उपलब्ध होते ही शीर्ष ट्रैक यहाँ दिखेंगे।",
     "onThisDevice": "इस डिवाइस पर",
     "popular": "लोकप्रिय",
     "section": "कलाकार",

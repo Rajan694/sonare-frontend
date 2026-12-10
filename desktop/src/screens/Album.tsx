@@ -13,8 +13,10 @@ import SongRow, { SongTableHeader } from '../components/music/SongRow';
 import Artwork from '../components/music/Artwork';
 import Button, { IconButton } from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
+import { Badge } from '../components/ui/ChipBadge';
 import LoadMore from '../components/ui/LoadMore';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SkeletonBlock, SkeletonLine, SkeletonRows } from '../components/ui/Skeleton';
 import { showToast } from '../store/toasts';
 import { staggerContainer } from '../lib/motion';
 import { listMs } from '../../../shared/player/queueTime';
@@ -39,6 +41,7 @@ const Album = () => {
     loadMore,
   } = usePagedList<Track>((cursor) => (id ? api.getAlbumTracks(id, cursor) : Promise.resolve({ items: [] })), [id], {
     enabled: !!id,
+    cacheKey: 'albumTracks',
   });
   const { data: savedAlbums } = useLibraryAlbums();
   const [favouriteOverride, setFavourite] = useState<boolean | null>(null);
@@ -77,13 +80,13 @@ const Album = () => {
 
   if (albumLoading) {
     return (
-      <div className="flex flex-col p-8 gap-6 animate-pulse">
+      <div aria-busy="true" className="flex flex-col p-8 gap-6">
         <div className="flex items-end gap-6 pb-6">
-          <div className="w-[200px] h-[200px] bg-s4 rounded-xl" />
+          <SkeletonBlock className="w-[200px] h-[200px] rounded-xl" />
           <div className="flex flex-col gap-4 grow">
-            <div className="h-4 bg-s4 rounded w-20" />
-            <div className="h-10 bg-s4 rounded w-1/2" />
-            <div className="h-4 bg-s4 rounded w-1/3" />
+            <SkeletonLine className="h-4 w-20" />
+            <SkeletonLine className="h-10 w-1/2" />
+            <SkeletonLine className="h-4 w-1/3" />
           </div>
         </div>
       </div>
@@ -104,9 +107,9 @@ const Album = () => {
           }
           action={
             notFound ? (
-              <Link to="/home" className="btn btn-acc">
+              <Button variant="acc" to="/home">
                 {t('library:album.backHome')}
-              </Link>
+              </Button>
             ) : (
               <Button variant="out" size="sm" icon="sync" onClick={refetchAlbum}>
                 {t('common:actions.retry')}
@@ -167,17 +170,15 @@ const Album = () => {
 
           <div className="flex items-center justify-center @[480px]:justify-start gap-2 flex-wrap">
             {isLocalAlbum ? (
-              <span className="badge bg-local inline-flex items-center gap-1">
-                <Icon name="smartphone" size={9} />
-                <span>{t('library:album.onThisDevice')}</span>
-              </span>
+              <Badge variant="local" icon="smartphone" iconSize={9}>
+                {t('library:album.onThisDevice')}
+              </Badge>
             ) : (
-              <span className="badge bg-cloud inline-flex items-center gap-1">
-                <Icon name="cloud" size={9} />
-                <span>{t('library:album.needsInternet')}</span>
-              </span>
+              <Badge variant="cloud" icon="cloud" iconSize={9}>
+                {t('library:album.needsInternet')}
+              </Badge>
             )}
-            {album.genre && <span className="badge bg-neutral">{album.genre}</span>}
+            {album.genre && <Badge>{album.genre}</Badge>}
           </div>
 
           <div className="flex items-center justify-center @[480px]:justify-start gap-3 mt-1 flex-wrap">
@@ -217,11 +218,7 @@ const Album = () => {
       <div className="flex flex-col gap-0.5 px-4 @[480px]:px-8 pb-8 relative">
         <SongTableHeader />
         {tracksLoading ? (
-          <div className="flex flex-col gap-2 animate-pulse pt-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-14 rounded-[10px] bg-s4" />
-            ))}
-          </div>
+          <SkeletonRows count={5} className="pt-2" />
         ) : (
           <>
             <motion.div

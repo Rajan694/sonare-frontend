@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePlayerStore } from '../store/playerContext';
 import { usePlaybackPosition } from '../store/playbackPosition';
@@ -13,9 +13,11 @@ import { requireAccount } from '../api/accountGate';
 import { isAuthenticated } from '../api/auth';
 import Artwork, { trackArtwork } from '../components/music/Artwork';
 import Button, { IconButton } from '../components/ui/Button';
+import { Badge } from '../components/ui/ChipBadge';
 import Icon from '../components/ui/Icon';
 import { Switch } from '../components/ui/Switch';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SkeletonLine } from '../components/ui/Skeleton';
 import { CAPS } from '../lib/caps';
 import { cn } from '../lib/cn';
 import i18n, { formatLocale } from '../i18n';
@@ -140,9 +142,9 @@ const Lyrics = () => {
           title={t('lyrics.noTrack.title')}
           description={t('lyrics.noTrack.description')}
           action={
-            <Link to="/home" className="btn btn-acc">
+            <Button variant="acc" to="/home">
               {t('nowPlaying.nothingPlaying.goHome')}
-            </Link>
+            </Button>
           }
         />
       </div>
@@ -205,13 +207,13 @@ const Lyrics = () => {
       <div className="ambient pointer-events-none" aria-hidden>
         <i
           className={cn(
-            isOffline ? 'bg-gold' : 'bg-[#2A5AA8]',
+            isOffline ? 'bg-gold' : 'bg-blob-blue',
             'w-[400px] h-[400px] @3xl:w-[560px] @3xl:h-[560px] -top-[160px] @3xl:-top-[280px] -left-[100px] @3xl:-left-[180px]',
           )}
           style={{ opacity: isOffline ? 0.16 : 0.45 }}
         />
         <i
-          className="bg-[#6B3FA0] w-[350px] h-[350px] @3xl:w-[420px] @3xl:h-[420px] -top-[80px] @3xl:-top-[100px] -right-[100px] @3xl:-right-[120px]"
+          className="bg-blob-purple w-[350px] h-[350px] @3xl:w-[420px] @3xl:h-[420px] -top-[80px] @3xl:-top-[100px] -right-[100px] @3xl:-right-[120px]"
           style={{ opacity: 0.3 }}
         />
       </div>
@@ -256,14 +258,11 @@ const Lyrics = () => {
           {hasLyrics && (
             <div className="flex flex-wrap items-center gap-2">
               {source && (
-                <span className={cn('badge', isLocal ? 'bg-local' : 'bg-cloud')}>
-                  <Icon name={isLocal ? 'smartphone' : 'cloud'} size={10} />
-                  <span>{source}</span>
-                </span>
+                <Badge variant={isLocal ? 'local' : 'cloud'} icon={isLocal ? 'smartphone' : 'cloud'}>
+                  {source}
+                </Badge>
               )}
-              <span className="badge bg-neutral">
-                {synced && lines.length > 0 ? t('lyrics.synced') : t('lyrics.plainText')}
-              </span>
+              <Badge>{synced && lines.length > 0 ? t('lyrics.synced') : t('lyrics.plainText')}</Badge>
             </div>
           )}
 
@@ -345,11 +344,11 @@ const Lyrics = () => {
 
           <div className="flex flex-col grow overflow-y-auto pr-2 @3xl:pr-6 pb-12">
             {loading ? (
-              <div className="flex flex-col gap-6 animate-pulse pt-4">
-                <div className="h-8 bg-s4 rounded w-3/4" />
-                <div className="h-8 bg-s4 rounded w-1/2" />
-                <div className="h-8 bg-s4 rounded w-2/3" />
-                <div className="h-8 bg-s4 rounded w-3/5" />
+              <div aria-busy="true" className="flex flex-col gap-6 pt-4">
+                <SkeletonLine className="h-8 w-3/4" />
+                <SkeletonLine className="h-8 w-1/2" />
+                <SkeletonLine className="h-8 w-2/3" />
+                <SkeletonLine className="h-8 w-3/5" />
               </div>
             ) : loadError ? (
               <div className="flex flex-col items-center justify-center gap-3 grow text-center py-16" role="alert">

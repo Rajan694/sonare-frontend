@@ -21,6 +21,7 @@ import TooltipLayer from '../ui/Tooltip';
 import { useToasts, dismissToast } from '../../store/toasts';
 import { fadeRise, transition } from '../../lib/motion';
 import { bindAccountGateNavigator } from '../../api/accountGate';
+import { useScrollRestoration } from '../../lib/useScrollRestoration';
 import { usePlayerShortcuts } from './usePlayerShortcuts';
 import { useLayout } from '../../lib/layout';
 import { useAppDispatch, useAppSelector } from '../../store';
@@ -47,6 +48,10 @@ const FrozenOutlet = () => {
 
 const AppShell = () => {
   const location = useLocation();
+  // Each shell's main scroll container remembers its position per history entry.
+  const desktopScrollRef = useScrollRestoration<HTMLDivElement>(true);
+  const tabletScrollRef = useScrollRestoration<HTMLDivElement>(true);
+  const phoneScrollRef = useScrollRestoration<HTMLDivElement>(true);
   const navigate = useNavigate();
   const toasts = useToasts();
   const layout = useLayout();
@@ -156,6 +161,7 @@ const AppShell = () => {
                 {!immersive && <ConnectionBanner />}
                 <AnimatePresence mode="wait">
                   <motion.div
+                    ref={desktopScrollRef}
                     key={location.pathname}
                     variants={fadeRise}
                     initial="hidden"
@@ -197,6 +203,7 @@ const AppShell = () => {
               {!immersive && <ConnectionBanner />}
               <AnimatePresence mode="wait">
                 <motion.div
+                  ref={tabletScrollRef}
                   key={location.pathname}
                   variants={fadeRise}
                   initial="hidden"
@@ -236,6 +243,7 @@ const AppShell = () => {
         {!immersive && <ConnectionBanner />}
         <AnimatePresence mode="wait">
           <motion.div
+            ref={phoneScrollRef}
             key={location.pathname}
             variants={fadeRise}
             initial="hidden"

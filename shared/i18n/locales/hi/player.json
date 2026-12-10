@@ -298,6 +298,8 @@
     "playlistName": "क़तार {{n}}",
     "couldNotSave": "क़तार सेव नहीं हो सकी",
     "empty": "क़तार खाली है",
+    "emptyDesc": "कोई गाना चलाएँ और वह यहाँ अगले गानों के साथ दिखेगा।",
+    "browse": "संगीत ब्राउज़ करें",
     "saveQueueAria": "क़तार को प्लेलिस्ट के रूप में सेव करें",
     "onPhoneCount_one": "{{count, number}} इस फ़ोन पर",
     "onPhoneCount_other": "{{count, number}} इस फ़ोन पर",

@@ -298,6 +298,8 @@
     "playlistName": "Cola {{n}}",
     "couldNotSave": "No se pudo guardar la cola",
     "empty": "La cola está vacía",
+    "emptyDesc": "Reproduce una canción y aparecerá aquí junto con lo que sigue.",
+    "browse": "Explorar música",
     "saveQueueAria": "Guardar cola como playlist",
     "onPhoneCount_one": "{{count, number}} en este teléfono",
     "onPhoneCount_many": "{{count, number}} en este teléfono",

@@ -69,6 +69,7 @@
     "localSongs_one": "{{count, number}} স্থানীয় গান",
     "localSongs_other": "{{count, number}} স্থানীয় গান",
     "noTracks": "এই শিল্পীর জন্য কোনো ট্র্যাক পাওয়া যায়নি",
+    "noTracksDesc": "পাওয়া গেলেই শীর্ষ ট্র্যাকগুলো এখানে দেখাবে।",
     "onThisDevice": "এই ডিভাইসে",
     "popular": "জনপ্রিয়",
     "section": "শিল্পী",

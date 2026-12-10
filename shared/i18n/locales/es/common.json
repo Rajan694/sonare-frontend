@@ -50,6 +50,7 @@
     "playsWaiting_many": "{{count, number}} de reproducciones pendientes de sincronizar",
     "playsWaiting_other": "{{count, number}} reproducciones pendientes de sincronizar",
     "playlistsNo": "No hay playlists creadas",
+    "playlistsNoDesc": "Las playlists guardadas y creadas aparecerán aquí.",
     "songsNeedInternet": "Las canciones necesitan internet para reproducirse",
     "songsOnDevice_one": "{{count, number}} canción de este dispositivo aún puede reproducirse.",
     "songsOnDevice_many": "{{count, number}} de canciones de este dispositivo aún pueden reproducirse.",
@@ -83,10 +84,10 @@
     "changes": "Cambios",
     "create": "Crear",
     "done": "Listo",
-    "loadingPlaylists": "Cargando playlists…",
     "newPlaylistName": "Nombre de la playlist nueva",
     "noNotes": "Esta versión no tiene notas.",
-    "noPlaylistsYet": "Todavía no hay playlists: escribe un nombre arriba."
+    "noPlaylistsYet": "Todavía no hay playlists: escribe un nombre arriba.",
+    "noPlaylists": "Todavía no hay playlists"
   },
   "nav": {
     "albums": "Álbumes",

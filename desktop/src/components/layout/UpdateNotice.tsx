@@ -21,7 +21,7 @@ export const UpdateDot = ({ className = 'top-0 right-0' }: { className?: string 
     <span
       data-testid="update-dot"
       aria-hidden="true"
-      className={`absolute ${className} w-2.5 h-2.5 rounded-full bg-red ring-2 ring-[#060607] pointer-events-none`}
+      className={`absolute ${className} w-2.5 h-2.5 rounded-full bg-red ring-2 ring-s0 pointer-events-none`}
     />
   );
 };

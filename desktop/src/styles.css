@@ -58,6 +58,14 @@
   --color-red: #ff4d5e;
   --color-blue: #4da3ff;
 
+  /* Ambient blobs (Now Playing, Lyrics) and the Liked Songs tile gradient. */
+  --color-blob-blue: #2a5aa8;
+  --color-blob-green: #0f7a5e;
+  --color-blob-amber: #a86b25;
+  --color-blob-purple: #6b3fa0;
+  --color-liked-a: #4a3b89;
+  --color-liked-b: #1e123f;
+
   /* ===== SPACING ===== */
   --spacing-2xs: 2px;
   --spacing-xs: 4px;
@@ -495,6 +503,14 @@ a:focus-visible,
   font-weight: 600;
   letter-spacing: 0.9px;
   text-transform: uppercase;
+}
+
+@utility text-micro {
+  font-size: 10px;
+}
+
+@utility text-nano {
+  font-size: 9px;
 }
 
 @utility text-mono-m {

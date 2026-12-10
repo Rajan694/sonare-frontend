@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CAPS } from '../lib/caps';
 import { useModeStore } from '../store/modeContext';
@@ -16,6 +15,7 @@ import Button from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Tile } from '../components/ui/Tile';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SkeletonRows, SkeletonTiles } from '../components/ui/Skeleton';
 import { staggerContainer, staggerItem, transition } from '../lib/motion';
 import { useLayout } from '../lib/layout';
 import { usePlaybackPosition } from '../store/playbackPosition';
@@ -174,10 +174,9 @@ const Home = () => {
         </div>
         <div className="flex items-center gap-2.5">
           {!isOnline && CAPS.localLibrary && (
-            <Link to="/settings?section=connection" className="btn btn-out">
-              <Icon name="folder" size={16} />
-              <span>{t('musicFolders')}</span>
-            </Link>
+            <Button variant="out" to="/settings?section=connection" icon="folder">
+              {t('musicFolders')}
+            </Button>
           )}
           {currentTrack ? (
             <Button variant={isOnline ? 'acc' : 'gold'} icon={isPlaying ? 'pause' : 'play'} onClick={togglePlay}>
@@ -205,16 +204,12 @@ const Home = () => {
             <span className="text-label-l text-acc">{t('guestBanner.title')}</span>
             <span className="text-body-s text-t2">{t('guestBanner.desc')}</span>
           </span>
-          <Link to="/signin" state={{ mode: 'signup' }} className="no-underline">
-            <Button variant="acc" size="sm">
-              {t('guestBanner.create')}
-            </Button>
-          </Link>
-          <Link to="/signin" state={{ mode: 'signin' }} className="no-underline">
-            <Button variant="out" size="sm">
-              {t('common:actions.signIn')}
-            </Button>
-          </Link>
+          <Button variant="acc" size="sm" to="/signin" state={{ mode: 'signup' }}>
+            {t('guestBanner.create')}
+          </Button>
+          <Button variant="out" size="sm" to="/signin" state={{ mode: 'signin' }}>
+            {t('common:actions.signIn')}
+          </Button>
         </motion.div>
       )}
 
@@ -226,10 +221,9 @@ const Home = () => {
             <span className="text-label-l text-gold">{t('offlineBanner.title')}</span>
             <span className="text-body-s text-t3">{t('offlineBanner.desc')}</span>
           </span>
-          <button className="btn btn-sm btn-out flex-none" onClick={() => setMode('online')}>
-            <Icon name="cloud" size={14} />
-            <span>{t('offlineBanner.goOnline')}</span>
-          </button>
+          <Button variant="out" size="sm" icon="cloud" className="flex-none" onClick={() => setMode('online')}>
+            {t('offlineBanner.goOnline')}
+          </Button>
         </motion.div>
       )}
 
@@ -238,24 +232,28 @@ const Home = () => {
         <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
           <h2 className="text-h2 text-t1 font-semibold">{tilesTitle}</h2>
           <div className="grid gap-3 grid-cols-1 @[480px]:grid-cols-2 @[960px]:grid-cols-3">
-            {isOnline && trendingLoading && tiles.length === 0
-              ? Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="tile animate-pulse opacity-50 h-14 bg-s4" />
-                ))
-              : tiles.map((tile) => (
-                  <Tile
-                    key={tile.track.id}
-                    title={tile.title}
-                    subtitle={tile.subtitle}
-                    artVariant={tile.artVariant}
-                    to={tile.to}
-                    thumbnail={trackArtwork(tile.track, 64)}
-                    playing={isPlaying && currentTrack?.id === tile.track.id}
-                    onPlay={() =>
-                      currentTrack?.id === tile.track.id ? togglePlay() : handlePlay(tile.track, tileSource)
-                    }
-                  />
-                ))}
+            {isOnline && trendingLoading && tiles.length === 0 ? (
+              <SkeletonTiles
+                count={6}
+                className="col-span-full grid grid-cols-1 @[480px]:grid-cols-2 @[960px]:grid-cols-3 gap-3"
+                tileClassName="tile opacity-50 h-14 w-full rounded-md"
+              />
+            ) : (
+              tiles.map((tile) => (
+                <Tile
+                  key={tile.track.id}
+                  title={tile.title}
+                  subtitle={tile.subtitle}
+                  artVariant={tile.artVariant}
+                  to={tile.to}
+                  thumbnail={trackArtwork(tile.track, 64)}
+                  playing={isPlaying && currentTrack?.id === tile.track.id}
+                  onPlay={() =>
+                    currentTrack?.id === tile.track.id ? togglePlay() : handlePlay(tile.track, tileSource)
+                  }
+                />
+              ))
+            )}
           </div>
         </motion.div>
       )}
@@ -348,21 +346,21 @@ const Home = () => {
             />
           ) : (
             <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
-              {trendingLoading && trendingCards.length === 0
-                ? Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="acard w-[160px] h-[210px] animate-pulse bg-s4 rounded-md flex-none" />
-                  ))
-                : trendingCards.map((card) => (
-                    <Card
-                      key={card.id}
-                      title={card.title}
-                      subtitle={card.artist}
-                      artVariant={card.artVariant}
-                      to={card.to}
-                      thumbnail={trackArtwork(card.track, 140)}
-                      onPlay={() => handlePlay(card.track, trendingTracks)}
-                    />
-                  ))}
+              {trendingLoading && trendingCards.length === 0 ? (
+                <SkeletonTiles count={4} className="contents" />
+              ) : (
+                trendingCards.map((card) => (
+                  <Card
+                    key={card.id}
+                    title={card.title}
+                    subtitle={card.artist}
+                    artVariant={card.artVariant}
+                    to={card.to}
+                    thumbnail={trackArtwork(card.track, 140)}
+                    onPlay={() => handlePlay(card.track, trendingTracks)}
+                  />
+                ))
+              )}
             </div>
           )}
         </motion.div>
@@ -404,15 +402,13 @@ const Home = () => {
               action={
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   {CAPS.localLibrary && (
-                    <Link to="/settings?section=connection" className="btn btn-gold">
-                      <Icon name="folder" size={16} />
-                      <span>{t('addMusicFolder')}</span>
-                    </Link>
+                    <Button variant="gold" to="/settings?section=connection" icon="folder">
+                      {t('addMusicFolder')}
+                    </Button>
                   )}
-                  <button className="btn btn-out" onClick={() => setMode('online')}>
-                    <Icon name="cloud" size={16} />
-                    <span>{t('offlineBanner.goOnline')}</span>
-                  </button>
+                  <Button variant="out" icon="cloud" onClick={() => setMode('online')}>
+                    {t('offlineBanner.goOnline')}
+                  </Button>
                 </div>
               }
             />
@@ -630,7 +626,18 @@ const PhoneHome = ({
             action={retry}
           />
         ) : trendingLoading && trending.length === 0 ? (
-          Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-14 rounded-md bg-s4 animate-pulse" />)
+          <SkeletonRows count={5} rowClassName="rounded-md" />
+        ) : !isOnline && localCount === 0 && trending.length === 0 ? (
+          <EmptyState
+            icon="download"
+            title={t('noMusicTitle')}
+            description={t('offlineEmpty')}
+            action={
+              <Button variant="acc" size="sm" to="/downloads" icon="download">
+                {t('common:nav.downloads')}
+              </Button>
+            }
+          />
         ) : (
           <div className="flex flex-col gap-0.5 -mx-2.5">
             {trending.slice(0, isOnline ? 10 : 50).map((track, i) => (

@@ -146,6 +146,26 @@ describe('dialogs', () => {
     expect(within(screen.getByRole('list', { name: 'toasts' })).getByText('Added to Gym')).toBeInTheDocument();
   });
 
+  it('WEB-P2-032 the add-to-playlist picker shows skeleton rows while loading, then an empty state', async () => {
+    setSession('a', 'r', testUser);
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    server.use(
+      http.get(`${API}/me/playlists`, async () => {
+        await held;
+        return HttpResponse.json(page([]));
+      }),
+    );
+    renderWithProviders(<ToastTitles />);
+    act(() => void addToPlaylistDialog([makeTrack({ id: 'yt:a', title: 'Song A' })]));
+    const dialog = await screen.findByRole('dialog', { name: 'Add to playlist' });
+    expect(within(dialog).getByText('', { selector: '[aria-busy="true"]' })).toBeInTheDocument();
+    expect(within(dialog).queryByText('Loading playlists…')).not.toBeInTheDocument();
+    act(() => release());
+    expect(await within(dialog).findByText('No playlists yet')).toBeInTheDocument();
+    expect(within(dialog).getByText('No playlists yet — name one above.')).toBeInTheDocument();
+  });
+
   it('WEB-DIALOG-007 the picker creates a playlist by name and adds to it; failures keep it open', async () => {
     setSession('a', 'r', testUser);
     const calls: string[] = [];
@@ -166,7 +186,8 @@ describe('dialogs', () => {
     act(() => void addToPlaylistDialog(tracks));
     const dialog = await screen.findByRole('dialog', { name: 'Add to playlist' });
     expect(dialog).toHaveTextContent('2 songs');
-    expect(await within(dialog).findByText('No playlists yet — name one above.')).toBeInTheDocument();
+    expect(await within(dialog).findByText('No playlists yet')).toBeInTheDocument();
+    expect(within(dialog).getByText('No playlists yet — name one above.')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Create' })).toBeDisabled();
 
     await user.type(within(dialog).getByRole('textbox', { name: 'New playlist name' }), 'Late nights{Enter}');

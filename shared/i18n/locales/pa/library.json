@@ -69,6 +69,7 @@
     "localSongs_one": "{{count, number}} ਲੋਕਲ ਗਾਣਾ",
     "localSongs_other": "{{count, number}} ਲੋਕਲ ਗਾਣੇ",
     "noTracks": "ਇਸ ਕਲਾਕਾਰ ਲਈ ਕੋਈ ਟ੍ਰੈਕ ਨਹੀਂ ਮਿਲਿਆ",
+    "noTracksDesc": "ਉਪਲਬਧ ਹੁੰਦੇ ਹੀ ਮੁੱਖ ਟ੍ਰੈਕ ਇੱਥੇ ਦਿਖਣਗੇ।",
     "onThisDevice": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ",
     "popular": "ਪ੍ਰਸਿੱਧ",
     "section": "ਕਲਾਕਾਰ",

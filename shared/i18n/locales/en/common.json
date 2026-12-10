@@ -49,6 +49,7 @@
     "playsWaiting_one": "{{count, number}} play waiting to sync",
     "playsWaiting_other": "{{count, number}} plays waiting to sync",
     "playlistsNo": "No playlists created",
+    "playlistsNoDesc": "Saved and created playlists will appear here.",
     "songsNeedInternet": "Songs need internet to play",
     "songsOnDevice_one": "{{count, number}} song on this device can still play.",
     "songsOnDevice_other": "{{count, number}} songs on this device can still play.",
@@ -78,10 +79,10 @@
     "changes": "Changes",
     "create": "Create",
     "done": "Done",
-    "loadingPlaylists": "Loading playlists…",
     "newPlaylistName": "New playlist name",
     "noNotes": "This release has no notes.",
-    "noPlaylistsYet": "No playlists yet — name one above."
+    "noPlaylistsYet": "No playlists yet — name one above.",
+    "noPlaylists": "No playlists yet"
   },
   "nav": {
     "albums": "Albums",

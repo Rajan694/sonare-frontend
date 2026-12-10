@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../../api/api';
 import SongRow from '../music/SongRow';
 import Icon from '../ui/Icon';
+import Button from '../ui/Button';
 import { useAiEnabled } from './useAi';
 import { searchPlanSongs } from '../../../../shared/ai/resolvePicks';
 import { useTranslation } from 'react-i18next';
@@ -51,9 +52,10 @@ export const AiSearchPicks = ({ query, currentTrackId, onPlay }: AiSearchPicksPr
 
   if (state.step === 'idle' || state.step === 'asking') {
     return (
-      <button
-        type="button"
-        className="btn btn-sm btn-out self-start max-w-full"
+      <Button
+        variant="out"
+        size="sm"
+        className="self-start max-w-full"
         onClick={() => void ask()}
         disabled={state.step === 'asking'}
         aria-busy={state.step === 'asking'}
@@ -66,7 +68,7 @@ export const AiSearchPicks = ({ query, currentTrackId, onPlay }: AiSearchPicksPr
         <span className="truncate">
           {state.step === 'asking' ? t('aiPicks.buttonAsking') : t('aiPicks.buttonIdle', { query: query.trim() })}
         </span>
-      </button>
+      </Button>
     );
   }
 

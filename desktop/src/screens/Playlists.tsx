@@ -13,11 +13,54 @@ import { AiPlaylistDialog } from '../components/ai/AiPlaylistDialog';
 import { useAiEnabled } from '../components/ai/useAi';
 import Artwork from '../components/music/Artwork';
 import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/ChipBadge';
 import Icon from '../components/ui/Icon';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SkeletonBlock, SkeletonLine } from '../components/ui/Skeleton';
 import { staggerContainer, staggerItem, transition } from '../lib/motion';
 import { cn } from '../lib/cn';
 import type { Playlist } from '../types';
+
+/** One card shell for pinned, own and saved playlists; only the art, labels and badge differ. */
+const PlaylistCard = ({
+  to,
+  title,
+  subtitle,
+  badge,
+  dimmed = false,
+  groupHoverTitle = false,
+  art,
+}: {
+  to: string;
+  title: string;
+  subtitle: string;
+  badge: React.ReactNode;
+  dimmed?: boolean;
+  groupHoverTitle?: boolean;
+  art: React.ReactNode;
+}) => (
+  <Link
+    to={to}
+    className={cn(
+      'surf2 p-3.5 rounded-xl no-underline text-inherit flex flex-col gap-3 group hover:border-ln3 transition-colors w-full',
+      dimmed && 'opacity-60',
+    )}
+  >
+    {art}
+    <div className="flex flex-col gap-1 min-w-0">
+      <span
+        className={cn(
+          'text-title-m font-semibold text-t1 truncate',
+          groupHoverTitle && 'group-hover:text-acc transition-colors',
+        )}
+      >
+        {title}
+      </span>
+      <span className="text-body-s text-t2 truncate">{subtitle}</span>
+      <div className="mt-1 flex items-center gap-1.5 flex-wrap">{badge}</div>
+    </div>
+  </Link>
+);
 
 const Playlists = () => {
   const { t } = useTranslation(['library', 'common']);
@@ -142,16 +185,12 @@ const Playlists = () => {
             <span className="text-label-l text-acc">{t('library:account.createAndSync')}</span>
             <span className="text-body-s text-t2">{t('library:account.organizeLibrary')}</span>
           </span>
-          <Link to="/signin" state={{ mode: 'signup' }} className="no-underline">
-            <Button variant="acc" size="sm">
-              {t('library:account.create')}
-            </Button>
-          </Link>
-          <Link to="/signin" state={{ mode: 'signin' }} className="no-underline">
-            <Button variant="out" size="sm">
-              {t('library:account.signIn')}
-            </Button>
-          </Link>
+          <Button variant="acc" size="sm" to="/signin" state={{ mode: 'signup' }}>
+            {t('library:account.create')}
+          </Button>
+          <Button variant="out" size="sm" to="/signin" state={{ mode: 'signin' }}>
+            {t('library:account.signIn')}
+          </Button>
         </motion.div>
       )}
 
@@ -175,48 +214,40 @@ const Playlists = () => {
         transition={transition.normal}
       >
         {/* Liked Songs Card (Always First) */}
-        <Link
+        <PlaylistCard
           to="/library?view=favourites"
-          className="surf2 p-3.5 rounded-xl no-underline text-inherit flex flex-col gap-3 group hover:border-ln3 transition-colors w-full"
-        >
-          <div className="aspect-square w-full rounded-lg bg-gradient-to-br from-[#4A3B89] to-[#1E123F] flex items-center justify-center relative overflow-hidden shadow-lg">
-            <Icon name="heart" size={36} className="text-acc" />
-          </div>
-          <div className="flex flex-col gap-1 min-w-0">
-            <span className="text-title-m font-semibold text-t1 truncate">{t('library:library.liked')}</span>
-            <span className="text-body-s text-t2 truncate">{t('library:playlist.auto')}</span>
-            <div className="mt-1">
-              <span className="badge bg-neutral text-[10px]">{t('library:badge.favourites')}</span>
+          title={t('library:library.liked')}
+          subtitle={t('library:playlist.auto')}
+          badge={<Badge>{t('library:badge.favourites')}</Badge>}
+          art={
+            <div className="aspect-square w-full rounded-lg bg-gradient-to-br from-liked-a to-liked-b flex items-center justify-center relative overflow-hidden shadow-lg">
+              <Icon name="heart" size={36} className="text-acc" />
             </div>
-          </div>
-        </Link>
+          }
+        />
 
         {/* Most played Card (Pinned Second) */}
         {showMostPlayed && (
-          <Link
+          <PlaylistCard
             to="/library?view=most-played"
-            className="surf2 p-3.5 rounded-xl no-underline text-inherit flex flex-col gap-3 group hover:border-ln3 transition-colors w-full"
-          >
-            <div className="aspect-square w-full rounded-lg bg-goldbg flex items-center justify-center relative overflow-hidden shadow-lg">
-              <Icon name="trending" size={36} className="text-gold" />
-            </div>
-            <div className="flex flex-col gap-1 min-w-0">
-              <span className="text-title-m font-semibold text-t1 truncate">{t('library:library.mostPlayed')}</span>
-              <span className="text-body-s text-t2 truncate">{t('common:nav.mostPlayedSub')}</span>
-              <div className="mt-1">
-                <span className="badge bg-neutral text-[10px]">{t('library:badge.topTracks')}</span>
+            title={t('library:library.mostPlayed')}
+            subtitle={t('common:nav.mostPlayedSub')}
+            badge={<Badge>{t('library:badge.topTracks')}</Badge>}
+            art={
+              <div className="aspect-square w-full rounded-lg bg-goldbg flex items-center justify-center relative overflow-hidden shadow-lg">
+                <Icon name="trending" size={36} className="text-gold" />
               </div>
-            </div>
-          </Link>
+            }
+          />
         )}
 
         {/* User / Catalog Playlists */}
         {playlistsLoading
           ? Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="surf2 p-3.5 rounded-xl flex flex-col gap-3 animate-pulse w-full">
-                <div className="aspect-square w-full bg-s4 rounded-lg" />
-                <div className="h-4 bg-s4 rounded w-3/4" />
-                <div className="h-3 bg-s4 rounded w-1/2" />
+              <div key={i} aria-busy="true" className="surf2 p-3.5 rounded-xl flex flex-col gap-3 w-full">
+                <SkeletonBlock className="aspect-square w-full rounded-lg" />
+                <SkeletonLine className="h-4 w-3/4" />
+                <SkeletonLine className="h-3 w-1/2" />
               </div>
             ))
           : playlists.map((playlist, i) => {
@@ -224,58 +255,50 @@ const Playlists = () => {
               const device = isOffline ? onDevice(playlist.id) : null;
               const emptyOffline = !!device && device.have === 0;
               return (
-                <Link
+                <PlaylistCard
                   key={playlist.id}
                   to={`/playlist/${playlist.id}`}
-                  className={cn(
-                    'surf2 p-3.5 rounded-xl no-underline text-inherit flex flex-col gap-3 group hover:border-ln3 transition-colors w-full',
-                    emptyOffline && 'opacity-60',
-                  )}
-                >
-                  <div className="aspect-square w-full rounded-lg relative overflow-hidden shadow-lg">
-                    <Artwork
-                      src={playlist.thumbnail}
-                      variant={artVariant}
-                      size={240}
-                      radius="sm"
-                      rings
-                      alt={playlist.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1 min-w-0">
-                    <span className="text-title-m font-semibold text-t1 truncate group-hover:text-acc transition-colors">
-                      {playlist.name}
-                    </span>
-                    <span className="text-body-s text-t2 truncate">
-                      {device
-                        ? device.have === 0
-                          ? t('library:playlist.emptyDevice')
-                          : t('library:playlist.songsOnDevice', { have: device.have, count: device.total })
-                        : playlist.trackCount
-                          ? t('library:playlist.songs', { count: playlist.trackCount })
-                          : t('library:playlist.fallback')}
-                    </span>
-                    <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                      {playlist.kind === 'local' ? (
-                        <span className="badge bg-local text-[10px] inline-flex items-center gap-1">
-                          <Icon name="smartphone" size={8} />
-                          <span>{t('library:badge.onDevice')}</span>
-                        </span>
-                      ) : playlist.kind === 'synced' ? (
-                        <span className="badge bg-dl text-[10px] inline-flex items-center gap-1">
-                          <Icon name="sync" size={8} />
-                          <span>{t('library:badge.synced')}</span>
-                        </span>
-                      ) : (
-                        <span className="badge bg-cloud text-[10px] inline-flex items-center gap-1">
-                          <Icon name="cloud" size={8} />
-                          <span>{t('library:badge.online')}</span>
-                        </span>
-                      )}
+                  dimmed={emptyOffline}
+                  groupHoverTitle
+                  title={playlist.name}
+                  subtitle={
+                    device
+                      ? device.have === 0
+                        ? t('library:playlist.emptyDevice')
+                        : t('library:playlist.songsOnDevice', { have: device.have, count: device.total })
+                      : playlist.trackCount
+                        ? t('library:playlist.songs', { count: playlist.trackCount })
+                        : t('library:playlist.fallback')
+                  }
+                  badge={
+                    playlist.kind === 'local' ? (
+                      <Badge variant="local" icon="smartphone" iconSize={8}>
+                        {t('library:badge.onDevice')}
+                      </Badge>
+                    ) : playlist.kind === 'synced' ? (
+                      <Badge variant="dl" icon="sync" iconSize={8}>
+                        {t('library:badge.synced')}
+                      </Badge>
+                    ) : (
+                      <Badge variant="cloud" icon="cloud" iconSize={8}>
+                        {t('library:badge.online')}
+                      </Badge>
+                    )
+                  }
+                  art={
+                    <div className="aspect-square w-full rounded-lg relative overflow-hidden shadow-lg">
+                      <Artwork
+                        src={playlist.thumbnail}
+                        variant={artVariant}
+                        size={240}
+                        radius="sm"
+                        rings
+                        alt={playlist.name}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                  </div>
-                </Link>
+                  }
+                />
               );
             })}
       </motion.div>
@@ -290,52 +313,48 @@ const Playlists = () => {
           <div className="grid grid-cols-2 @[640px]:grid-cols-3 @[960px]:grid-cols-4 @[1200px]:grid-cols-5 gap-4">
             {savedLoading
               ? Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="surf2 p-3.5 rounded-xl flex flex-col gap-3 animate-pulse w-full">
-                    <div className="aspect-square w-full bg-s4 rounded-lg" />
-                    <div className="h-4 bg-s4 rounded w-3/4" />
-                    <div className="h-3 bg-s4 rounded w-1/2" />
+                  <div key={i} aria-busy="true" className="surf2 p-3.5 rounded-xl flex flex-col gap-3 w-full">
+                    <SkeletonBlock className="aspect-square w-full rounded-lg" />
+                    <SkeletonLine className="h-4 w-3/4" />
+                    <SkeletonLine className="h-3 w-1/2" />
                   </div>
                 ))
               : savedPlaylists.map((pl, i) => {
                   const artVariant = artVariants[(playlists.length + i) % artVariants.length];
                   return (
-                    <Link
+                    <PlaylistCard
                       key={pl.id}
                       to={`/playlist/${pl.id}`}
-                      className="surf2 p-3.5 rounded-xl no-underline text-inherit flex flex-col gap-3 group hover:border-ln3 transition-colors w-full"
-                    >
-                      <div className="aspect-square w-full rounded-lg relative overflow-hidden shadow-lg">
-                        <Artwork
-                          src={pl.thumbnail}
-                          variant={artVariant}
-                          size={240}
-                          radius="sm"
-                          rings
-                          alt={pl.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <span className="text-title-m font-semibold text-t1 truncate group-hover:text-acc transition-colors">
-                          {pl.name}
-                        </span>
-                        <span className="text-body-s text-t2 truncate">
-                          {pl.owner
-                            ? pl.trackCount != null
-                              ? `${pl.owner} · ${t('library:playlist.songs', { count: pl.trackCount })}`
-                              : pl.owner
-                            : pl.trackCount != null
-                              ? t('library:playlist.songs', { count: pl.trackCount })
-                              : t('library:playlist.youtubePlaylist')}
-                        </span>
-                        <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                          <span className="badge bg-cloud text-[10px] inline-flex items-center gap-1">
-                            <Icon name="cloud" size={8} />
-                            <span>{t('library:badge.youtube')}</span>
-                          </span>
+                      groupHoverTitle
+                      title={pl.name}
+                      subtitle={
+                        pl.owner
+                          ? pl.trackCount != null
+                            ? `${pl.owner} · ${t('library:playlist.songs', { count: pl.trackCount })}`
+                            : pl.owner
+                          : pl.trackCount != null
+                            ? t('library:playlist.songs', { count: pl.trackCount })
+                            : t('library:playlist.youtubePlaylist')
+                      }
+                      badge={
+                        <Badge variant="cloud" icon="cloud" iconSize={8}>
+                          {t('library:badge.youtube')}
+                        </Badge>
+                      }
+                      art={
+                        <div className="aspect-square w-full rounded-lg relative overflow-hidden shadow-lg">
+                          <Artwork
+                            src={pl.thumbnail}
+                            variant={artVariant}
+                            size={240}
+                            radius="sm"
+                            rings
+                            alt={pl.name}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                      </div>
-                    </Link>
+                      }
+                    />
                   );
                 })}
           </div>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import Button, { IconButton } from '../../src/components/ui/Button';
 import { Slider } from '../../src/components/ui/Slider';
 import { Switch } from '../../src/components/ui/Switch';
@@ -168,6 +168,48 @@ describe('toggles and choices', () => {
     expect(sw).toHaveAttribute('aria-checked', 'false');
     await userEvent.click(sw);
     expect(onCheckedChange).toHaveBeenCalledWith(true);
+  });
+
+  it('WEB-P2-034 Button with `to` renders a link with the pill classes and navigates', async () => {
+    const seen: string[] = [];
+    const Probe = () => {
+      seen.push(useLocation().pathname);
+      return null;
+    };
+    render(
+      <MemoryRouter initialEntries={['/start']}>
+        <Routes>
+          <Route
+            path="/start"
+            element={
+              <Button variant="acc" to="/home">
+                Go home
+              </Button>
+            }
+          />
+          <Route path="/home" element={<Probe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const link = screen.getByRole('link', { name: 'Go home' });
+    expect(link).toHaveAttribute('href', '/home');
+    expect(link).toHaveClass('bg-acc');
+    expect(link).not.toHaveAttribute('type');
+    await userEvent.click(link);
+    expect(seen).toContain('/home');
+  });
+
+  it('WEB-P2-026 an active IconButton is pressed; a plain action is not a toggle', () => {
+    render(
+      <>
+        <IconButton icon="heart" label="Save to favourites" active />
+        <IconButton icon="heart" label="Remove from favourites" active={false} />
+        <IconButton icon="play" label="Play" />
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Save to favourites' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Remove from favourites' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Play' })).not.toHaveAttribute('aria-pressed');
   });
 
   it('WEB-UI-010 a segmented control marks the chosen option and reports clicks', async () => {

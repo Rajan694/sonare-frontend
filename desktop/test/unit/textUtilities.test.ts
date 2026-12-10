@@ -90,3 +90,68 @@ describe('hover-only controls', () => {
     expect(uses('components/ui/Card.tsx')).toBe(2); // play, more
   });
 });
+
+describe('Step 2m tokens', () => {
+  it('WEB-P2-036 hard-coded colours and tiny text sizes use defined tokens, applied at their sites', () => {
+    const files = new Map<string, string>();
+    const read = (rel: string) => {
+      if (!files.has(rel)) files.set(rel, readFileSync(join(rootDir, rel), 'utf-8'));
+      return files.get(rel)!;
+    };
+    // s0 token: #060607 lives only in its two definitions; the bars/dot use bg-s0 / ring-s0 (with opacity kept).
+    expect(css.match(/#060607/gi)).toHaveLength(2);
+    expect(read('components/layout/MobileTabBar.tsx')).toContain('bg-s0/95');
+    expect(read('components/layout/TabletTopbar.tsx')).toContain('bg-s0/90');
+    expect(read('components/layout/UpdateNotice.tsx')).toContain('ring-s0');
+    // Blob + liked-tile colours: same values, defined once beside the other colour tokens.
+    for (const [token, hex] of [
+      ['--color-blob-blue', '#2a5aa8'],
+      ['--color-blob-green', '#0f7a5e'],
+      ['--color-blob-amber', '#a86b25'],
+      ['--color-blob-purple', '#6b3fa0'],
+      ['--color-liked-a', '#4a3b89'],
+      ['--color-liked-b', '#1e123f'],
+    ] as const) {
+      expect(css).toContain(`${token}: ${hex}`);
+    }
+    expect(read('screens/NowPlaying.tsx')).toContain('bg-blob-blue');
+    expect(read('screens/NowPlaying.tsx')).toContain('bg-blob-amber');
+    expect(read('screens/NowPlaying.tsx')).toContain('bg-blob-green');
+    expect(read('screens/NowPlaying.tsx')).toContain('bg-blob-purple');
+    expect(read('screens/Lyrics.tsx')).toContain('bg-blob-blue');
+    expect(read('screens/Lyrics.tsx')).toContain('bg-blob-purple');
+    expect(read('screens/Playlists.tsx')).toContain('from-liked-a to-liked-b');
+    // Tiny text: one defined utility each, at every former arbitrary site.
+    expect(css).toMatch(/@utility text-micro \{\s*font-size: 10px;/);
+    expect(css).toMatch(/@utility text-nano \{\s*font-size: 9px;/);
+    expect(read('components/layout/MobileTabBar.tsx')).toContain('text-micro');
+    expect(read('components/spatial/Soundstage.tsx').match(/text-nano/g)).toHaveLength(4);
+    for (const file of allTsx(rootDir)) {
+      const code = readFileSync(file, 'utf-8');
+      expect(code, file).not.toMatch(/text-\[(?:10|9)px\]/);
+      expect(code, file).not.toMatch(/#060607/i);
+    }
+  });
+});
+
+describe('press and hover feel', () => {
+  it('WEB-P2-025 every tappable class has a short transition, a token press and a hover state', () => {
+    const sonareCss = readFileSync(join(rootDir, 'sonare.css'), 'utf-8');
+    const feel = sonareCss.indexOf('press + hover feel');
+    expect(feel).toBeGreaterThan(-1);
+    // Outside any layer, like WEB-PL-003's rules, so they beat Tailwind's layered utilities.
+    expect(sonareCss.lastIndexOf('@layer', feel)).toBe(-1);
+    for (const cls of ['.tile', '.acard', '.sitem', '.ib', '.chip', '.btn']) {
+      expect(sonareCss).toContain(`${cls},`);
+      expect(sonareCss).toContain(`${cls}:active`);
+    }
+    expect(sonareCss).toContain('.mi:active');
+    expect(sonareCss).toMatch(/transform 120ms ease-out/);
+    expect(sonareCss).toMatch(/\.tile:active[\s\S]*?transform: scale\(0\.97\)/);
+    expect(sonareCss).toMatch(/\.tile:hover \{\s*background-color: var\(--s3\)/);
+    expect(sonareCss).toMatch(/\.acard:hover \{\s*background-color: var\(--s2\)/);
+    // Reduced motion: styles.css already zeroes every transition duration (WEB-P2-012).
+    const stylesCss = readFileSync(join(rootDir, 'styles.css'), 'utf-8');
+    expect(stylesCss).toContain('@media (prefers-reduced-motion: reduce)');
+  });
+});

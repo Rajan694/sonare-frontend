@@ -49,6 +49,7 @@
     "playsWaiting_one": "{{count, number}} প্লে সিঙ্ক করতে অপেক্ষা করছে",
     "playsWaiting_other": "{{count, number}} প্লে সিঙ্ক করতে অপেক্ষা করছে",
     "playlistsNo": "কোনো প্লেলিস্ট তৈরি করা নেই",
+    "playlistsNoDesc": "সেভ করা ও তৈরি করা প্লেলিস্ট এখানে দেখাবে।",
     "songsNeedInternet": "গান বাজাতে ইন্টারনেট প্রয়োজন",
     "songsOnDevice_one": "এই ডিভাইসে {{count, number}} গান এখনও বাজতে পারে।",
     "songsOnDevice_other": "এই ডিভাইসে {{count, number}} গান এখনও বাজতে পারে।",
@@ -78,10 +79,10 @@
     "changes": "পরিবর্তন",
     "create": "তৈরি করুন",
     "done": "সম্পন্ন",
-    "loadingPlaylists": "প্লেলিস্ট লোড করা হচ্ছে…",
     "newPlaylistName": "নতুন প্লেলিস্টের নাম",
     "noNotes": "এই রিলিজের কোনো নোট নেই।",
-    "noPlaylistsYet": "এখনও কোনো প্লেলিস্ট নেই — উপরে একটি নাম দিন।"
+    "noPlaylistsYet": "এখনও কোনো প্লেলিস্ট নেই — উপরে একটি নাম দিন।",
+    "noPlaylists": "এখনও কোনো প্লেলিস্ট নেই"
   },
   "nav": {
     "albums": "অ্যালবাম",

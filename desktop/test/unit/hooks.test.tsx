@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import {
+  invalidatePagedCache,
   notifyHistoryCleared,
   notifyPlaylistsChanged,
   useAsync,
@@ -12,6 +13,7 @@ import {
   useLyrics,
   useMostPlayed,
   useMyPlaylists,
+  usePagedList,
   useRecentlyPlayed,
   useSavedPlaylists,
   useNotPlayedLately,
@@ -268,6 +270,46 @@ describe('account data', () => {
     const firstPageFetches = paths.filter((p) => p.startsWith('GET /me/library/tracks') && !p.includes('cursor='));
     expect(firstPageFetches).toHaveLength(0);
     rec.stop();
+  });
+
+  it('WEB-P2-023 usePagedList with a cacheKey shows the cached pages at once, then refreshes', async () => {
+    const t1 = makeTrack({ id: 'yt:c1', title: 'Cached 1' });
+    const t2 = makeTrack({ id: 'yt:c2', title: 'Cached 2' });
+    const fetchPage = (cursor?: string) => Promise.resolve(cursor ? page([t2]) : page([t1], 'c1'));
+    const first = renderHook(() => usePagedList(fetchPage, ['alb1'], { cacheKey: 'albumTracks' }));
+    await waitFor(() => expect(first.result.current.items).toHaveLength(1));
+    expect(first.result.current.loading).toBe(false);
+    await act(async () => first.result.current.loadMore());
+    await waitFor(() => expect(first.result.current.items).toHaveLength(2));
+    first.unmount();
+
+    // Back to the same list: both pages are there straight away, no loading state, while the
+    // first page refreshes in the background (same data here, so nothing visibly changes).
+    const second = renderHook(() => usePagedList(fetchPage, ['alb1'], { cacheKey: 'albumTracks' }));
+    expect(second.result.current.loading).toBe(false);
+    expect(second.result.current.items.map((t) => t.id)).toEqual(['yt:c1', 'yt:c2']);
+    second.unmount();
+  });
+
+  it('WEB-P2-024 invalidatePagedCache drops a cached list, so reopening it loads again', async () => {
+    const t1 = makeTrack({ id: 'yt:d1', title: 'Gone 1' });
+    const fetchPage = () => Promise.resolve(page([t1]));
+    const first = renderHook(() => usePagedList(fetchPage, ['alb2'], { cacheKey: 'albumTracks' }));
+    await waitFor(() => expect(first.result.current.items).toHaveLength(1));
+    first.unmount();
+
+    invalidatePagedCache('albumTracks', 'alb2');
+    const second = renderHook(() => usePagedList(fetchPage, ['alb2'], { cacheKey: 'albumTracks' }));
+    expect(second.result.current.loading).toBe(true);
+    expect(second.result.current.items).toHaveLength(0);
+    await waitFor(() => expect(second.result.current.items).toHaveLength(1));
+    second.unmount();
+
+    // Without an id, every list under the key goes.
+    invalidatePagedCache('albumTracks');
+    const third = renderHook(() => usePagedList(fetchPage, ['alb2'], { cacheKey: 'albumTracks' }));
+    expect(third.result.current.loading).toBe(true);
+    third.unmount();
   });
 
   it('WEB-HOOK-019 useLibrarySongs: enabled=false prevents fetching', async () => {

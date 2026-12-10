@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Activity, ArrowDown, ArrowUp, Check, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/ChipBadge';
 import { Switch } from '../components/ui/Switch';
 import { adminApi, type PipedHealthTestResult } from './api';
 import { useLoad } from './useLoad';
@@ -251,9 +252,9 @@ const Settings = () => {
                   {data?.pipedApiUrl.effective ?? 'Loading…'}
                 </span>
                 {data?.pipedApiUrl.saved ? (
-                  <span className="badge bg-accbg text-acc">Custom override</span>
+                  <Badge variant="acc">Custom override</Badge>
                 ) : (
-                  <span className="badge bg-s3 text-t3">Using .env default</span>
+                  <Badge variant="mutedDim">Using .env default</Badge>
                 )}
               </div>
             </div>

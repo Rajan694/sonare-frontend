@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CAPS } from '../lib/caps';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import Button, { IconButton } from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
 import LoadMore from '../components/ui/LoadMore';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SkeletonCircle, SkeletonLine, SkeletonRows } from '../components/ui/Skeleton';
 import { Card } from '../components/ui/Card';
 import { showToast } from '../store/toasts';
 import { staggerContainer } from '../lib/motion';
@@ -35,6 +36,7 @@ const Artist = () => {
     loadMore,
   } = usePagedList<Album>((cursor) => (id ? api.getArtistAlbums(id, cursor) : Promise.resolve({ items: [] })), [id], {
     enabled: !!id,
+    cacheKey: 'artistAlbums',
   });
 
   const [followingOverride, setFollowing] = useState<boolean | null>(null);
@@ -74,13 +76,13 @@ const Artist = () => {
 
   if (artistLoading) {
     return (
-      <div className="flex flex-col p-8 gap-6 animate-pulse">
+      <div aria-busy="true" className="flex flex-col p-8 gap-6">
         <div className="flex items-end gap-6 pb-6">
-          <div className="w-[180px] h-[180px] bg-s4 rounded-full" />
+          <SkeletonCircle className="w-[180px] h-[180px]" />
           <div className="flex flex-col gap-4 grow">
-            <div className="h-4 bg-s4 rounded w-20" />
-            <div className="h-10 bg-s4 rounded w-1/2" />
-            <div className="h-4 bg-s4 rounded w-1/3" />
+            <SkeletonLine className="h-4 w-20" />
+            <SkeletonLine className="h-10 w-1/2" />
+            <SkeletonLine className="h-4 w-1/3" />
           </div>
         </div>
       </div>
@@ -101,9 +103,9 @@ const Artist = () => {
           }
           action={
             notFound ? (
-              <Link to="/home" className="btn btn-acc">
+              <Button variant="acc" to="/home">
                 {t('library:artist.backHome')}
-              </Link>
+              </Button>
             ) : (
               <Button variant="out" size="sm" icon="sync" onClick={refetchArtist}>
                 {t('common:actions.retry')}
@@ -182,13 +184,13 @@ const Artist = () => {
           <div className="@container flex flex-col gap-3 min-w-0">
             <span className="text-h2 text-t1 font-semibold">{t('library:artist.popular')}</span>
             {tracksLoading ? (
-              <div className="flex flex-col gap-2 animate-pulse pt-2">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="h-14 rounded-[10px] bg-s4" />
-                ))}
-              </div>
+              <SkeletonRows count={5} className="pt-2" />
             ) : tracks.length === 0 ? (
-              <div className="text-t3 py-4">{t('library:artist.noTracks')}</div>
+              <EmptyState
+                icon="music"
+                title={t('library:artist.noTracks')}
+                description={t('library:artist.noTracksDesc')}
+              />
             ) : (
               <motion.div
                 className="flex flex-col gap-0.5"

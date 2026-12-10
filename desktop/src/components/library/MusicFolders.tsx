@@ -6,6 +6,7 @@ import Button, { IconButton } from '../ui/Button';
 import Icon from '../ui/Icon';
 import { Switch } from '../ui/Switch';
 import { EmptyState } from '../ui/EmptyState';
+import { SkeletonRows } from '../ui/Skeleton';
 import { cn } from '../../lib/cn';
 import { formatBytes } from '../../lib/format';
 import { useTranslation } from 'react-i18next';
@@ -105,11 +106,7 @@ export const MusicFolders = () => {
       )}
 
       {!ready ? (
-        <div className="flex flex-col gap-3 animate-pulse">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="surf2 h-20 rounded-xl bg-s4" />
-          ))}
-        </div>
+        <SkeletonRows count={3} className="gap-3" rowClassName="surf2 h-20 rounded-xl" />
       ) : folders.length > 0 ? (
         <div className="flex flex-col gap-6">
           {/* Storage overview row */}

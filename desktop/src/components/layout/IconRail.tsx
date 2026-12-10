@@ -34,6 +34,7 @@ const IconRail = () => {
           <Link
             key={item.to}
             to={item.to}
+            aria-current={active ? 'page' : undefined}
             className={cn(
               'flex flex-col items-center justify-center w-16 h-14 rounded-[14px] gap-1 no-underline transition-colors',
               active ? 'bg-s3 text-acc shadow-sm' : 'text-t3 hover:text-t1 hover:bg-s2/60',

@@ -226,6 +226,36 @@ describe('playlists page', () => {
     expect(screen.queryByRole('link', { name: /Most played/ })).not.toBeInTheDocument();
     offline.unmount();
   });
+
+  it('WEB-P2-035 pinned, own and saved cards share the PlaylistCard shell', async () => {
+    setSession('a', 'r', testUser);
+    server.use(
+      http.get(`${API}/me/playlists`, () =>
+        HttpResponse.json(page([makePlaylist({ id: 'sonare:p1', name: 'Chill', kind: 'synced', trackCount: 4 })])),
+      ),
+      http.get(`${API}/me/saved-playlists`, () =>
+        HttpResponse.json(page([makeSavedPlaylist({ id: 'yt:s1', name: 'Saved Mix', owner: 'Ana' })])),
+      ),
+    );
+    renderWithProviders(<Playlists />);
+    const liked = await screen.findByRole('link', { name: /Liked Songs/ });
+    const own = await screen.findByRole('link', { name: /Chill/ });
+    const saved = await screen.findByRole('link', { name: /Saved Mix/ });
+    for (const [card, title] of [
+      [liked, 'Liked Songs'],
+      [own, 'Chill'],
+      [saved, 'Saved Mix'],
+    ] as const) {
+      expect(card).toHaveClass('surf2');
+      expect(card.querySelector('.aspect-square')).not.toBeNull();
+      expect(within(card).getByText(title)).toHaveClass('text-title-m');
+    }
+    expect(own).toHaveAttribute('href', '/playlist/sonare:p1');
+    expect(within(own).getByText('SYNCED')).toBeInTheDocument();
+    expect(saved).toHaveAttribute('href', '/playlist/yt:s1');
+    expect(within(saved).getByText(/Ana/)).toBeInTheDocument();
+    expect(within(saved).getByText('YOUTUBE')).toBeInTheDocument();
+  });
 });
 
 describe('playlist page', () => {
@@ -279,7 +309,7 @@ describe('playlist page', () => {
     const { container } = openPlaylist();
     expect(await screen.findByText('Made by you · 3 songs')).toBeInTheDocument();
     // The placeholders used a 40%-see-through near-black on black, so the page looked empty.
-    expect(container.querySelectorAll('.animate-pulse .bg-s4').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[aria-busy="true"] .bg-s4').length).toBeGreaterThan(0);
     expect(container.querySelector('[class*="bg-s2/"]')).toBeNull();
     act(() => release());
     expect(await screen.findByText('Made by you · 3 songs · 10 min')).toBeInTheDocument();

@@ -1,14 +1,21 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import type { IconName } from './Icon';
 import Icon from './Icon';
 
-interface ButtonProps extends React.ComponentPropsWithRef<'button'> {
+interface ButtonOwnProps {
   variant?: 'acc' | 'solid' | 'out' | 'ghost' | 'gold';
   size?: 'sm' | 'md' | 'lg';
   icon?: IconName;
   children: React.ReactNode;
+  /** When set, renders a router Link with the same pill classes (a button-styled link). */
+  to?: string;
+  /** Router state for the `to` link. */
+  state?: unknown;
 }
+
+type ButtonProps = ButtonOwnProps & Omit<React.ComponentPropsWithRef<'button'>, keyof ButtonOwnProps>;
 
 const variantClasses = {
   acc: 'bg-acc text-black shadow-glow hover:bg-acc2',
@@ -25,20 +32,35 @@ const sizeClasses = {
   lg: 'h-12 px-[24px] text-[15px]',
 };
 
-const Button = ({ variant = 'solid', size = 'md', icon, children, className, ...props }: ButtonProps) => {
-  return (
-    <button
-      className={cn(
-        // A label never wraps inside its pill (at tablet width "Create account" broke onto two lines).
-        'inline-flex items-center justify-center gap-2 whitespace-nowrap flex-none rounded-full font-sans font-semibold tracking-[-0.1px] border border-transparent cursor-pointer no-underline transition-colors duration-150',
-        sizeClasses[size],
-        variantClasses[variant],
-        className,
-      )}
-      {...props}
-    >
+const Button = ({ variant = 'solid', size = 'md', icon, children, className, to, state, ...props }: ButtonProps) => {
+  const classes = cn(
+    // A label never wraps inside its pill (at tablet width "Create account" broke onto two lines).
+    // Press scale and keyboard focus ring match the legacy .btn (sonare.css, styles.css).
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap flex-none rounded-full font-sans font-semibold tracking-[-0.1px] border border-transparent cursor-pointer no-underline transition duration-150 ease-out active:scale-[0.97] focusring',
+    sizeClasses[size],
+    variantClasses[variant],
+    className,
+  );
+  const content = (
+    <>
       {icon && <Icon name={icon} size={15} />}
       {children}
+    </>
+  );
+  if (to) {
+    // A link, not a button: button-only props (type, disabled) don't belong on the anchor.
+    const linkProps: Record<string, unknown> = { ...props };
+    delete linkProps.type;
+    delete linkProps.disabled;
+    return (
+      <Link to={to} state={state} className={classes} {...(linkProps as Omit<React.ComponentProps<typeof Link>, 'to'>)}>
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <button className={classes} {...props}>
+      {content}
     </button>
   );
 };
@@ -73,6 +95,8 @@ export const IconButton = ({
   return (
     <button
       aria-label={label}
+      // A toggled button (favourite, shuffle, repeat…) says so; a plain action does not.
+      aria-pressed={active === undefined ? undefined : active}
       data-tip={tip ?? label}
       data-tip-kbd={kbd}
       className={cn('ib', dim, active && 'ib-on', bordered && 'ib-bord', className)}

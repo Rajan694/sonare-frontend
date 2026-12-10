@@ -71,12 +71,14 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAYOUT-007` | opens the queue panel and links to lyrics, equalizer and the full-screen player                 |
 | `WEB-LAYOUT-008` | the mini player opens now-playing from its body, but not from its buttons                       |
 | `WEB-LAYOUT-009` | the phone tab bar and tablet rail use one order and names, and highlight the section you are in |
+| `WEB-P2-027`     | nav links carry aria-current="page" on the open page; the open playlist row highlights          |
 | `WEB-LAYOUT-010` | typing stores the query and jumps to the search page; clearing empties it                       |
 | `WEB-LAYOUT-011` | spaces alone do not leave the page; Enter does                                                  |
 | `WEB-LAYOUT-012` | "/" and Ctrl+K focus the search, but not while typing elsewhere                                 |
 | `WEB-LAYOUT-013` | a guest gets no extra sign-in prompts in the sidebar, and "New playlist" asks for an account    |
 | `WEB-LAYOUT-014` | lists the signed-in user's playlists with kind and size                                         |
 | `WEB-LAYOUT-015` | with no playlists yet it says so                                                                |
+| `WEB-P2-030`     | with no playlists the sidebar empty state offers New playlist                                   |
 | `WEB-LAYOUT-016` | creating a playlist names it and opens it; a failure stays in the dialog to fix or try again    |
 | `WEB-LAYOUT-017` | collapses to an icon rail with tooltips, and counts running downloads                           |
 | `WEB-LAYOUT-018` | shows how many plays are waiting to sync                                                        |
@@ -87,6 +89,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-P2-009`     | upcoming and played rows are buttons that play their song                                       |
 | `WEB-P2-010`     | the mini player body is a link to now-playing; its buttons do not navigate                      |
 | `WEB-LAYOUT-022` | Clear drops upcoming songs; with none left it says so                                           |
+| `WEB-P2-029`     | an empty queue shows the empty state and Browse goes home                                       |
 | `WEB-LAYOUT-023` | saves the queue as the next "Queue N" playlist and opens it                                     |
 | `WEB-LAYOUT-024` | a guest is asked to sign in first; an empty queue cannot be saved                               |
 | `WEB-LAYOUT-025` | the phone sheet has its own play button and a close button                                      |
@@ -195,6 +198,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-UI-008` | a disabled or read-only slider ignores input and is not focusable                    |
 | `WEB-UI-009` | a switch reports its state and asks for the opposite on click                        |
 | `WEB-UI-010` | a segmented control marks the chosen option and reports clicks                       |
+| `WEB-P2-026` | an active IconButton is pressed; a plain action is not a toggle                      |
+| `WEB-P2-034` | Button with `to` renders a link with the pill classes and navigates                  |
 | `WEB-UI-011` | menu items run their action; disabled ones do not                                    |
 | `WEB-UI-012` | a field is a labelled text input that passes typing through                          |
 | `WEB-UI-013` | an empty state shows its title, description and action                               |
@@ -215,6 +220,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-ERR-004` | a stale chunk error reloads once; a repeat within 10 s shows the error instead |
 | `WEB-ERR-005` | reports the error to the backend                                               |
 | `WEB-ERR-006` | the skeleton shows its pulse rows                                              |
+| `WEB-P2-020`  | SkeletonLine, SkeletonBlock and SkeletonCircle pulse from tokens, aria-hidden  |
+| `WEB-P2-021`  | SkeletonRows and SkeletonTiles render that many shapes in an aria-busy wrapper |
 
 ## `test/desktop/local.test.ts`
 
@@ -305,10 +312,12 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-HOME-009`   | shows "Haven't played in a while" shelf and plays with the shelf as queue                    |
 | `WEB-HOME-010`   | "Haven't played in a while" shelf is hidden when empty, on error, for guests, or offline     |
 | `WEB-HOME-011`   | phone layout renders "Haven't played in a while" shelf and plays with the shelf as queue     |
+| `WEB-P2-033`     | phone-width Home offline with nothing downloaded points to Downloads                         |
 | `WEB-SEARCH-001` | without a query it offers genres from the server, and a genre searches for its query         |
 | `WEB-SEARCH-002` | shows a top result and songs, with a result count                                            |
 | `WEB-SEARCH-003` | the top result plays within the results                                                      |
 | `WEB-SEARCH-004` | the chips search albums, artists and playlists and link to them                              |
+| `WEB-P2-028`     | search filter chips expose aria-pressed for the active type                                  |
 | `WEB-SEARCH-005` | says when nothing matches                                                                    |
 | `WEB-SEARCH-006` | a failed search shows the error and can be retried                                           |
 | `WEB-SEARCH-007` | a shared ?q= link fills the search box and is removed from the address                       |
@@ -358,6 +367,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-ARTIST-003`  | follow and unfollow, with the button following the saved state                            |
 | `WEB-ARTIST-004`  | a failed follow is undone                                                                 |
 | `WEB-ARTIST-005`  | an artist with no songs says so and disables play; an unknown artist is "not found"       |
+| `WEB-P2-031`      | an artist with no tracks shows Popular with the shared empty state                        |
 | `WEB-ARTIST-039`  | artist API failure shows "Could not load artist profile" and Retry refetches              |
 | `WEB-LIBRARY-011` | artists from liked and playlisted songs show their song count; followed ones say so       |
 | `WEB-LIBRARY-012` | genres show the browse categories and search for their query                              |
@@ -449,6 +459,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PLAYLISTS-006` | until the lists arrive the header says loading, not a count of the pinned cards                        |
 | `WEB-PLAYLISTS-040` | playlist list API fails: shows error with Retry that refetches both lists                              |
 | `WEB-PLAYLISTS-042` | saved playlists failing alone keeps your playlists and shows a strip with Retry                        |
+| `WEB-P2-035`        | pinned, own and saved cards share the PlaylistCard shell                                               |
 | `WEB-PLAYLIST-001`  | the user's own playlist shows "Made by you", its length, and an Add songs link                         |
 | `WEB-PLAYLIST-002`  | a public playlist cannot be edited                                                                     |
 | `WEB-PLAYLIST-003`  | play and shuffle play the playlist                                                                     |
@@ -610,6 +621,15 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-EMAIL-005` | the verify link is sent once (even under StrictMode) and refreshes the signed-in user |
 | `WEB-EMAIL-006` | a used or expired verify link shows the server error                                  |
 | `WEB-EMAIL-007` | a verify link without a token fails without calling the server                        |
+
+## `test/unit/scrollRestoration.test.tsx`
+
+| ID           | Use case                                                                     |
+| :----------- | :--------------------------------------------------------------------------- |
+| `WEB-P2-022` | back restores the saved scroll position; a new entry starts at the top       |
+| `WEB-P2-050` | a container remounted per route restores on the new element, not the old one |
+| `WEB-P2-051` | a new entry on the same page starts at the top without remounting            |
+| `WEB-P2-052` | scrolling while a restore is still retrying stops the restore                |
 
 ## `test/unit/api.test.ts`
 
@@ -902,6 +922,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-HOOK-016` | lyrics for a local file are never requested from the server                          |
 | `WEB-HOOK-017` | lyrics requests name the song; errors surface as the hook error                      |
 | `WEB-HOOK-018` | useLibrarySongs paging and loadAll                                                   |
+| `WEB-P2-023`   | usePagedList with a cacheKey shows the cached pages at once, then refreshes          |
+| `WEB-P2-024`   | invalidatePagedCache drops a cached list, so reopening it loads again                |
 | `WEB-HOOK-019` | useLibrarySongs: enabled=false prevents fetching                                     |
 | `WEB-HOOK-020` | useNotPlayedLately: fetches when signed in and enabled, skips for guests or disabled |
 | `WEB-HOOK-021` | useSavedPlaylists refetches when playlists change anywhere in the app                |
@@ -943,6 +965,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PL-001` | every text-<name> class in src is a defined @utility, colour class or built-in  |
 | `WEB-PL-002` | the guard catches a fake text-<name> utility on a sample string                 |
 | `WEB-PL-003` | hover-reveal shows on touch screens and under keyboard focus, outside any layer |
+| `WEB-P2-025` | every tappable class has a short transition, a token press and a hover state    |
+| `WEB-P2-036` | hard-coded #060607 / blob+gradient hex / text-[10px]/[9px] use defined tokens   |
 
 ## `test/unit/installId.test.ts`
 
@@ -1099,6 +1123,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-DIALOG-005` | opening a dialog cancels the one already open; cancelOpenDialog closes it                      |
 | `WEB-DIALOG-006` | the playlist picker adds the songs to a playlist and says so                                   |
 | `WEB-DIALOG-007` | the picker creates a playlist by name and adds to it; failures keep it open                    |
+| `WEB-P2-032`     | the add-to-playlist picker shows skeleton rows while loading, then an empty state              |
 | `WEB-DIALOG-008` | a closed dialog gives focus back to the control that opened it                                 |
 | `WEB-P2-003`     | Tab stays inside the dialog: it wraps from the last control to the first and back              |
 | `WEB-SELECT-001` | shows the chosen option; the list marks it and picking another changes it                      |

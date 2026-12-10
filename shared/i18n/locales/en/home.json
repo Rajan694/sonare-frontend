@@ -69,6 +69,7 @@
   "continueListeningTo": "Continue listening to {{title}}",
   "yourFavourites": "Your favourites",
   "seeAllFavourites": "See all favourites",
+  "seeAllTrending": "See all trending",
   "all": "All",
   "nothingTrending": "Nothing trending right now.",
   "downloadedOnPhone_one": "{{count, number}} downloaded song on this phone",

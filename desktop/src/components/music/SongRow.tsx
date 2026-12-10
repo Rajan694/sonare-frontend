@@ -4,6 +4,7 @@ import { cn } from '../../lib/cn';
 import { formatDuration } from '../../lib/format';
 import Icon from '../ui/Icon';
 import { IconButton } from '../ui/Button';
+import { Badge } from '../ui/ChipBadge';
 import { SourceGlyph } from '../ui/SourceGlyph';
 import EqualizerBars from './EqualizerBars';
 import Artwork, { trackArtwork } from './Artwork';
@@ -209,15 +210,13 @@ const SongRow = ({
       {/* Source column (>= 480px): only songs on this device are marked; the rest stream. */}
       <div className="hidden @[480px]:flex items-center">
         {progress !== undefined ? (
-          <span className="badge bg-local inline-flex items-center gap-1">
-            <Icon name="smartphone" size={9} />
-            <span>{Math.round(progress * 100)}%</span>
-          </span>
+          <Badge variant="local" icon="smartphone" iconSize={9}>
+            {Math.round(progress * 100)}%
+          </Badge>
         ) : isLocal ? (
-          <span className="badge bg-local inline-flex items-center gap-1">
-            <Icon name="smartphone" size={9} />
-            <span>{t('library:source.local')}</span>
-          </span>
+          <Badge variant="local" icon="smartphone" iconSize={9}>
+            {t('library:source.local')}
+          </Badge>
         ) : null}
       </div>
 

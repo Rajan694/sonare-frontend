@@ -298,6 +298,8 @@
     "playlistName": "Fila {{n}}",
     "couldNotSave": "Não foi possível salvar a fila",
     "empty": "Fila vazia",
+    "emptyDesc": "Toque uma música e ela aparecerá aqui com o que vem a seguir.",
+    "browse": "Explorar música",
     "saveQueueAria": "Salvar fila como playlist",
     "onPhoneCount_one": "{{count, number}} neste celular",
     "onPhoneCount_many": "{{count, number}} neste celular",

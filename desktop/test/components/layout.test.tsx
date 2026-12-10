@@ -212,6 +212,39 @@ describe('mini player and navigation bars', () => {
     // Settings is behind the profile button on every layout, not in the rail.
     expect(within(rail).queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
   });
+
+  it('WEB-P2-027 nav links carry aria-current="page" on the open page, and the open playlist row highlights', async () => {
+    setSession('a', 'r', testUser);
+    server.use(
+      http.get(`${API}/me/playlists`, () =>
+        HttpResponse.json(page([makePlaylist({ id: 'sonare:gym', name: 'Gym', kind: 'synced' })])),
+      ),
+      http.get(`${API}/me/saved-playlists`, () => HttpResponse.json(page([]))),
+    );
+    renderWithProviders(
+      <>
+        <Sidebar />
+        <MobileTabBar />
+        <IconRail />
+      </>,
+      { route: '/playlist/sonare:gym' },
+    );
+    // Three "Main" navs render here: the sidebar's (Home/Search only — its Playlists link sits by
+    // the playlist list), the phone tab bar's and the tablet rail's.
+    const navs = screen.getAllByRole('navigation', { name: 'Main' });
+    expect(navs).toHaveLength(3);
+    for (const nav of navs) {
+      expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+    }
+    const [sidebarNav, tabs, rail] = navs;
+    expect(within(tabs).getByRole('link', { name: 'Playlists' })).toHaveAttribute('aria-current', 'page');
+    expect(within(rail).getByRole('link', { name: 'Playlists' })).toHaveAttribute('aria-current', 'page');
+    expect(within(sidebarNav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+    // The open playlist's own row is current too — and only that row.
+    const gym = await screen.findByRole('link', { name: /Gym/ });
+    expect(gym).toHaveAttribute('aria-current', 'page');
+    expect(gym).toHaveClass('on');
+  });
 });
 
 describe('search field', () => {
@@ -345,6 +378,7 @@ describe('sidebar', () => {
     expect(screen.queryByRole('link', { name: 'Folders' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'New playlist' }));
     // A guest is asked first, over the page; "Create account" goes on to sign-up.
+    // (Guest sees only the header +, signed-in sees the empty-state button too.)
     expect(await answerConfirm(user, true)).toBe('Create a free account');
     expect(navigate).toHaveBeenCalledWith('/signin', expect.anything());
   });
@@ -374,6 +408,14 @@ describe('sidebar', () => {
     expect(await screen.findByText('No playlists created')).toBeInTheDocument();
   });
 
+  it('WEB-P2-030 with no playlists the sidebar empty state offers New playlist', async () => {
+    setSession('a', 'r', testUser);
+    const { user } = renderWithProviders(<Sidebar />);
+    expect(await screen.findByText('Saved and created playlists will appear here.')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'New playlist' })[1]);
+    expect(await screen.findByRole('dialog', { name: 'New playlist' })).toBeInTheDocument();
+  });
+
   it('WEB-LAYOUT-016 creating a playlist names it and opens it; a failure stays in the dialog to fix or try again', async () => {
     setSession('a', 'r', testUser);
     let body: unknown;
@@ -392,7 +434,7 @@ describe('sidebar', () => {
       </>,
     );
     // The app's own dialog asks for the name; the native prompt froze playback.
-    await user.click(screen.getByRole('button', { name: 'New playlist' }));
+    await user.click(screen.getAllByRole('button', { name: 'New playlist' })[0]);
     expect(await screen.findByRole('dialog', { name: 'New playlist' })).toBeInTheDocument();
     await answerPrompt(user, '  Focus  ');
     await waitFor(() => expect(location()).toBe('/playlist/sonare:new'));
@@ -400,7 +442,7 @@ describe('sidebar', () => {
 
     // A failed create keeps the dialog open with the error and the name.
     server.use(http.post(`${API}/me/playlists`, () => apiError(500, 'X', 'Database down')));
-    await user.click(screen.getByRole('button', { name: 'New playlist' }));
+    await user.click(screen.getAllByRole('button', { name: 'New playlist' })[0]);
     const failed = await submitPrompt(user, 'Again');
     expect(await within(failed).findByRole('alert')).toHaveTextContent('Database down');
     expect(within(failed).getByRole('textbox')).toHaveValue('Again');
@@ -414,7 +456,7 @@ describe('sidebar', () => {
     expect(location()).toBe('/playlist/sonare:again');
 
     // A blank name can't be submitted; cancelling creates nothing.
-    await user.click(screen.getByRole('button', { name: 'New playlist' }));
+    await user.click(screen.getAllByRole('button', { name: 'New playlist' })[0]);
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByRole('textbox'), '   ');
     expect(within(dialog).getByRole('button', { name: 'Create' })).toBeDisabled();
@@ -580,6 +622,15 @@ describe('queue panel', () => {
     expect(p.clearUpcoming).toHaveBeenCalled();
     panel({ index: 3 });
     expect(screen.getByText('No upcoming songs in queue')).toBeInTheDocument();
+  });
+
+  it('WEB-P2-029 an empty queue shows the empty state and Browse goes home', async () => {
+    const { user, onClose, location } = panel({ queue: [], index: 0 });
+    expect(screen.getByText('Queue is empty')).toBeInTheDocument();
+    expect(screen.getByText('Play a song and it will show up here with what comes next.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Browse music' }));
+    expect(onClose).toHaveBeenCalled();
+    expect(location()).toBe('/home');
   });
 
   it('WEB-LAYOUT-023 saves the queue as the next "Queue N" playlist and opens it', async () => {

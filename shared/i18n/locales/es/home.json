@@ -72,6 +72,7 @@
   "continueListeningTo": "Continúa escuchando {{title}}",
   "yourFavourites": "Tus favoritos",
   "seeAllFavourites": "Ver todos los favoritos",
+  "seeAllTrending": "Ver todas las tendencias",
   "all": "Todo",
   "nothingTrending": "No hay tendencias en este momento.",
   "downloadedOnPhone_one": "{{count, number}} canción descargada en este teléfono",

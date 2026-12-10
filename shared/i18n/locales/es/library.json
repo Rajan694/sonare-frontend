@@ -73,6 +73,7 @@
     "localSongs_many": "{{count, number}} de canciones locales",
     "localSongs_other": "{{count, number}} canciones locales",
     "noTracks": "No se encontraron pistas para este artista",
+    "noTracksDesc": "Las canciones principales aparecerán aquí cuando estén disponibles.",
     "onThisDevice": "En este dispositivo",
     "popular": "Popular",
     "section": "ARTISTA",

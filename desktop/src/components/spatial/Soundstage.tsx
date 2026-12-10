@@ -233,7 +233,7 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
             x="0"
             y={-DISC_RADIUS - 8}
             textAnchor="middle"
-            className="text-[9px] font-bold fill-t3 uppercase tracking-wider select-none"
+            className="text-nano font-bold fill-t3 uppercase tracking-wider select-none"
           >
             {t('equalizer.spatial.cardinal.front')}
           </text>
@@ -241,7 +241,7 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
             x="0"
             y={DISC_RADIUS + 15}
             textAnchor="middle"
-            className="text-[9px] font-bold fill-t3 uppercase tracking-wider select-none"
+            className="text-nano font-bold fill-t3 uppercase tracking-wider select-none"
           >
             {t('equalizer.spatial.direction.back')}
           </text>
@@ -249,7 +249,7 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
             x={-DISC_RADIUS - 8}
             y="3"
             textAnchor="end"
-            className="text-[9px] font-bold fill-t3 uppercase tracking-wider select-none"
+            className="text-nano font-bold fill-t3 uppercase tracking-wider select-none"
           >
             L
           </text>
@@ -257,7 +257,7 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
             x={DISC_RADIUS + 8}
             y="3"
             textAnchor="start"
-            className="text-[9px] font-bold fill-t3 uppercase tracking-wider select-none"
+            className="text-nano font-bold fill-t3 uppercase tracking-wider select-none"
           >
             R
           </text>

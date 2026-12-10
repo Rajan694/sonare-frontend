@@ -298,6 +298,8 @@
     "playlistName": "ਕਤਾਰ {{n}}",
     "couldNotSave": "ਕਤਾਰ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕੀ",
     "empty": "ਕਤਾਰ ਖ਼ਾਲੀ ਹੈ",
+    "emptyDesc": "ਕੋਈ ਗਾਣਾ ਚਲਾਓ ਅਤੇ ਇਹ ਅਗਲੇ ਗਾਣਿਆਂ ਨਾਲ ਇੱਥੇ ਦਿਖੇਗਾ।",
+    "browse": "ਸੰਗੀਤ ਬ੍ਰਾਊਜ਼ ਕਰੋ",
     "saveQueueAria": "ਕਤਾਰ ਨੂੰ ਪਲੇਲਿਸਟ ਵਜੋਂ ਸੇਵ ਕਰੋ",
     "onPhoneCount_one": "{{count, number}} ਇਸ ਫ਼ੋਨ 'ਤੇ",
     "onPhoneCount_other": "{{count, number}} ਇਸ ਫ਼ੋਨ 'ਤੇ",

@@ -69,6 +69,7 @@
     "localSongs_one": "{{count, number}} local song",
     "localSongs_other": "{{count, number}} local songs",
     "noTracks": "No tracks found for this artist",
+    "noTracksDesc": "Top tracks will appear here once they are available.",
     "onThisDevice": "On this device",
     "popular": "Popular",
     "section": "ARTIST",

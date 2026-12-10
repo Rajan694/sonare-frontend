@@ -1111,12 +1111,25 @@ describe('artist', () => {
     );
     const { unmount } = openArtist();
     expect(await screen.findByText('No tracks found for this artist')).toBeInTheDocument();
+    expect(screen.getByText('Top tracks will appear here once they are available.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Play artist' })).toBeDisabled();
     unmount();
     server.use(http.get(`${API}/artists/:id`, () => apiError(404, 'NOT_FOUND', 'Channel not found')));
     openArtist();
     expect(await screen.findByText('Artist not found')).toBeInTheDocument();
     expect(screen.getByText('Channel not found')).toBeInTheDocument();
+  });
+
+  it('WEB-P2-031 an artist with no tracks shows Popular with the shared empty state', async () => {
+    server.use(
+      http.get(`${API}/artists/:id`, () => HttpResponse.json(artist)),
+      http.get(`${API}/artists/:id/top-tracks`, () => HttpResponse.json(page([]))),
+      http.get(`${API}/artists/:id/albums`, () => HttpResponse.json(page([]))),
+    );
+    openArtist();
+    expect(await screen.findByText('Popular')).toBeInTheDocument();
+    expect(screen.getByText('No tracks found for this artist')).toBeInTheDocument();
+    expect(screen.getByText('Top tracks will appear here once they are available.')).toBeInTheDocument();
   });
 
   it('WEB-ARTIST-039 a server error on an artist shows "Could not load artist profile" and Retry refetches', async () => {

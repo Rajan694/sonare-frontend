@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CAPS } from '../lib/caps';
 import { useTranslation } from 'react-i18next';
@@ -25,8 +25,10 @@ import SongRow, { SongTableHeader } from '../components/music/SongRow';
 import Artwork, { playlistArtwork } from '../components/music/Artwork';
 import Button, { IconButton } from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
+import { Badge } from '../components/ui/ChipBadge';
 import LoadMore from '../components/ui/LoadMore';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SkeletonBlock, SkeletonLine, SkeletonRows } from '../components/ui/Skeleton';
 import { staggerContainer } from '../lib/motion';
 import { cn } from '../lib/cn';
 import { listMs } from '../../../shared/player/queueTime';
@@ -69,7 +71,10 @@ const PlaylistDetail = () => {
     loadingMore,
     moreError,
     loadMore,
-  } = usePagedList<Track>((cursor) => api.getPlaylistTracks(id, cursor), [id], { enabled: !!id && isYouTube });
+  } = usePagedList<Track>((cursor) => api.getPlaylistTracks(id, cursor), [id], {
+    enabled: !!id && isYouTube,
+    cacheKey: 'playlistTracksPaged',
+  });
 
   const offlineMeta = offlineOwn ? offline.playlists.find((p) => p.id === id) : undefined;
   const info = playlist ?? offlineMeta ?? null;
@@ -170,13 +175,13 @@ const PlaylistDetail = () => {
 
   if (playlistLoading && !playlist) {
     return (
-      <div className="flex flex-col p-8 gap-6 animate-pulse">
+      <div aria-busy="true" className="flex flex-col p-8 gap-6">
         <div className="flex items-end gap-6 pb-6">
-          <div className="w-[184px] h-[184px] bg-s4 rounded-xl" />
+          <SkeletonBlock className="w-[184px] h-[184px] rounded-xl" />
           <div className="flex flex-col gap-4 grow">
-            <div className="h-4 bg-s4 rounded w-20" />
-            <div className="h-10 bg-s4 rounded w-1/2" />
-            <div className="h-4 bg-s4 rounded w-1/3" />
+            <SkeletonLine className="h-4 w-20" />
+            <SkeletonLine className="h-10 w-1/2" />
+            <SkeletonLine className="h-4 w-1/3" />
           </div>
         </div>
       </div>
@@ -193,9 +198,9 @@ const PlaylistDetail = () => {
           description={errorText(playlistError, t('library:error.couldNotLoadPlaylist'))}
           action={
             notFound ? (
-              <Link to="/home" className="btn btn-acc">
+              <Button variant="acc" to="/home">
                 {t('common:nav.home')}
-              </Link>
+              </Button>
             ) : (
               <Button variant="out" size="sm" icon="sync" onClick={refetchPlaylist}>
                 {t('common:actions.retry')}
@@ -215,9 +220,9 @@ const PlaylistDetail = () => {
           title={t('library:error.playlistNotFound')}
           description={t('library:error.couldNotLoadPlaylist')}
           action={
-            <Link to="/home" className="btn btn-acc">
+            <Button variant="acc" to="/home">
               {t('common:nav.home')}
-            </Link>
+            </Button>
           }
         />
       </div>
@@ -272,21 +277,17 @@ const PlaylistDetail = () => {
 
           <div className="flex items-center justify-center @[480px]:justify-start gap-2 flex-wrap">
             {info.kind === 'local' && (
-              <span className="badge bg-local inline-flex items-center gap-1">
-                <Icon name="smartphone" size={9} />
-                <span>{t('library:playlist.onThisDevice')}</span>
-              </span>
+              <Badge variant="local" icon="smartphone" iconSize={9}>
+                {t('library:playlist.onThisDevice')}
+              </Badge>
             )}
             {info.kind === 'synced' && (
-              <span className="badge bg-dl inline-flex items-center gap-1">
-                <Icon name="sync" size={9} />
-                <span>{t('library:playlist.badgeSynced')}</span>
-              </span>
+              <Badge variant="dl" icon="sync" iconSize={9}>
+                {t('library:playlist.badgeSynced')}
+              </Badge>
             )}
             {CAPS.offlineDownloads && !offlineOwn && info.downloadedCount !== undefined && info.downloadedCount > 0 && (
-              <span className="badge bg-neutral">
-                {t('library:playlist.downloadedOf', { have: info.downloadedCount, total: tracks.length })}
-              </span>
+              <Badge>{t('library:playlist.downloadedOf', { have: info.downloadedCount, total: tracks.length })}</Badge>
             )}
           </div>
 
@@ -339,11 +340,7 @@ const PlaylistDetail = () => {
       <div className="flex flex-col gap-0.5 px-4 @[480px]:px-8 pb-8 relative">
         <SongTableHeader />
         {tracksLoading ? (
-          <div className="flex flex-col gap-2 animate-pulse pt-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-14 rounded-[10px] bg-s4" />
-            ))}
-          </div>
+          <SkeletonRows count={5} className="pt-2" />
         ) : tracks.length === 0 ? (
           <EmptyState
             icon="music"

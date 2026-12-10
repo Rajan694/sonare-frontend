@@ -4,6 +4,7 @@ import { useModeStore } from '../../store/modeContext';
 import { useNetworkUp } from '../../lib/network';
 import { useLocalLibrary } from '../../storage/local';
 import { CAPS } from '../../lib/caps';
+import Button from '../ui/Button';
 
 /**
  * Online mode with no network: says so at once, above every screen, with what still works.
@@ -32,10 +33,9 @@ const ConnectionBanner = () => {
         <span className="text-body-s text-t3">{detail}</span>
       </span>
       {CAPS.offlineMode && (
-        <button className="btn btn-sm btn-out flex-none" onClick={() => setMode('offline')}>
-          <Icon name="smartphone" size={14} />
-          <span>{t('banner.switchToOffline')}</span>
-        </button>
+        <Button variant="out" size="sm" icon="smartphone" className="flex-none" onClick={() => setMode('offline')}>
+          {t('banner.switchToOffline')}
+        </Button>
       )}
     </div>
   );

@@ -14,7 +14,7 @@ import TrackDownloadButton from '../components/music/TrackDownloadButton';
 import LyricsButton from '../components/music/LyricsButton';
 import SeekButton from '../components/music/SeekButton';
 import { addCurrentToPlaylist } from '../components/layout/BottomPlayer';
-import { IconButton } from '../components/ui/Button';
+import Button, { IconButton } from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
 import { SourceGlyph } from '../components/ui/SourceGlyph';
 import { Slider } from '../components/ui/Slider';
@@ -83,9 +83,9 @@ const NowPlaying = () => {
           title={t('player:nowPlaying.nothingPlaying.title')}
           description={t('player:nowPlaying.nothingPlaying.description')}
           action={
-            <Link to="/home" className="btn btn-acc">
+            <Button variant="acc" to="/home">
               {t('player:nowPlaying.nothingPlaying.goHome')}
-            </Link>
+            </Button>
           }
         />
       </div>
@@ -142,20 +142,20 @@ const NowPlaying = () => {
         <div className="ambient h-dvh pointer-events-none">
           <i
             className={cn(
-              isOffline ? 'bg-gold' : 'bg-[#2A5AA8]',
+              isOffline ? 'bg-gold' : 'bg-blob-blue',
               'w-[400px] h-[400px] @3xl:w-[700px] @3xl:h-[700px] -top-[120px] @3xl:-top-[200px] -left-[100px] @3xl:-left-[180px]',
             )}
             style={{ opacity: isOffline ? 0.18 : 0.45, ...glow }}
           />
           <i
             className={cn(
-              isOffline ? 'bg-[#A86B25]' : 'bg-[#0F7A5E]',
+              isOffline ? 'bg-blob-amber' : 'bg-blob-green',
               'w-[350px] h-[350px] @3xl:w-[560px] @3xl:h-[560px] top-[100px] @3xl:top-[140px] -right-[100px] @3xl:-right-[140px]',
             )}
             style={{ opacity: isOffline ? 0.2 : 0.4, ...glow }}
           />
           <i
-            className="bg-[#6B3FA0] w-[300px] h-[300px] @3xl:w-[460px] @3xl:h-[460px] bottom-[10px] @3xl:top-[440px] left-[50px] @3xl:left-[480px]"
+            className="bg-blob-purple w-[300px] h-[300px] @3xl:w-[460px] @3xl:h-[460px] bottom-[10px] @3xl:top-[440px] left-[50px] @3xl:left-[480px]"
             style={{ opacity: 0.25 }}
           />
         </div>
@@ -253,9 +253,9 @@ const NowPlaying = () => {
               {playbackError && (
                 <div className="flex items-center gap-2 mt-1" role="alert">
                   <span className="text-body-m text-red">{playbackError}</span>
-                  <button className="btn btn-out btn-sm" onClick={() => player.retry().catch(() => {})}>
+                  <Button variant="out" size="sm" onClick={() => player.retry().catch(() => {})}>
                     {t('common:actions.retry')}
-                  </button>
+                  </Button>
                 </div>
               )}
 

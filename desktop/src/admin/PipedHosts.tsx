@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/ChipBadge';
 import { cn } from '../lib/cn';
 import {
   adminApi,
@@ -63,21 +64,21 @@ const NETWORK_LABEL: Record<string, string> = { wifi: 'Wi-Fi', mobile: 'Mobile d
 const MOVING_PHASES = new Set(['updating', 'starting', 'stopping']);
 
 const RoleBadge = ({ role }: { role: PipedHostRole }) => {
-  if (role === 'active') return <span className="badge bg-accbg text-acc">Active</span>;
-  if (role === 'standby') return <span className="badge bg-blue/10 text-blue">Standby</span>;
-  return <span className="badge bg-s3 text-t3">Released</span>;
+  if (role === 'active') return <Badge variant="acc">Active</Badge>;
+  if (role === 'standby') return <Badge variant="blue">Standby</Badge>;
+  return <Badge variant="mutedDim">Released</Badge>;
 };
 
 const HealthBadge = ({ h }: { h: AdminPipedHost }) => {
-  if (h.status === 'ok') return <span className="badge bg-accbg text-acc">Piped up</span>;
+  if (h.status === 'ok') return <Badge variant="acc">Piped up</Badge>;
   if (h.status === 'down') {
     return (
-      <span className="badge bg-red/10 text-red">
+      <Badge variant="red">
         Piped down{h.retryAt && h.retryAt > Date.now() ? `, retry at ${clock(h.retryAt)}` : ''}
-      </span>
+      </Badge>
     );
   }
-  return <span className="badge bg-s3 text-t2">Not checked yet</span>;
+  return <Badge variant="muted">Not checked yet</Badge>;
 };
 
 const CurrentBanner = ({ current, phones, epoch }: { current: PipedHostCurrent; phones: number; epoch: number }) => {
@@ -155,11 +156,11 @@ const Fact = ({ label, children }: { label: string; children: React.ReactNode })
   </div>
 );
 
-const partTone = (state = '') => {
-  if (state === 'running') return 'bg-accbg text-acc';
-  if (/fail|crash|error|exit/.test(state)) return 'bg-red/10 text-red';
-  if (state === 'starting' || state === 'downloading' || state === 'stopping') return 'bg-goldbg text-gold';
-  return 'bg-s3 text-t2';
+const partVariant = (state = ''): import('../components/ui/ChipBadge').BadgeVariant => {
+  if (state === 'running') return 'acc';
+  if (/fail|crash|error|exit/.test(state)) return 'red';
+  if (state === 'starting' || state === 'downloading' || state === 'stopping') return 'gold';
+  return 'muted';
 };
 
 const battery = (b: NonNullable<PipedHostLive['device']>['battery']) => {
@@ -216,7 +217,7 @@ const LiveDetails = ({ reply, stale }: { reply: PipedHostLiveReply; stale: boole
   return (
     <div className={cn('flex flex-col gap-4', stale && 'opacity-60')}>
       <div className="flex flex-wrap items-center gap-2">
-        {s.phase && <span className={cn('badge', s.serving ? 'bg-accbg text-acc' : partTone(s.phase))}>{s.phase}</span>}
+        {s.phase && <Badge variant={s.serving ? 'acc' : partVariant(s.phase)}>{s.phase}</Badge>}
         <span className="text-body-s text-t1">
           {s.serving === true ? 'Serving' : s.serving === false ? 'Not serving' : 'Serving: unknown'}
         </span>
@@ -230,7 +231,11 @@ const LiveDetails = ({ reply, stale }: { reply: PipedHostLiveReply; stale: boole
         <Fact label="Battery">{battery(device?.battery)}</Fact>
         <Fact label="Network">
           {net?.type ? (NETWORK_LABEL[net.type] ?? net.type) : 'Unknown'}
-          {net?.metered && <span className="badge bg-goldbg text-gold ml-1.5">Metered</span>}
+          {net?.metered && (
+            <Badge variant="gold" className="ml-1.5">
+              Metered
+            </Badge>
+          )}
         </Fact>
         <Fact label={`Data this month${data?.month ? ` (${data.month})` : ''}`}>
           {data ? `Wi-Fi ${fmtBytes(data.wifiBytes ?? 0)} · mobile ${fmtBytes(data.mobileBytes ?? 0)}` : 'Unknown'}
@@ -307,7 +312,7 @@ const LiveDetails = ({ reply, stale }: { reply: PipedHostLiveReply; stale: boole
                     {p.lastError && <span className="block text-label-m text-red break-words">{p.lastError}</span>}
                   </td>
                   <td className="py-1.5">
-                    <span className={cn('badge', partTone(p.state))}>{p.state ?? 'unknown'}</span>
+                    <Badge variant={partVariant(p.state)}>{p.state ?? 'unknown'}</Badge>
                   </td>
                   <td className="py-1.5 text-right text-t2 tabular-nums">{fmtInt(p.restarts ?? 0)}</td>
                   <td className="py-1.5 pl-4 text-t3">{p.since ? phoneAgo(p.since) : '-'}</td>
@@ -471,16 +476,20 @@ const HostCard = ({
             <span className="text-title-m text-t1">{h.name}</span>
             <RoleBadge role={h.role} />
             {h.role !== 'released' && <HealthBadge h={h} />}
-            {inUse && <span className="badge bg-acc text-tinv">In use</span>}
-            {offline && <span className="badge bg-red/10 text-red">Offline</span>}
+            {inUse && <Badge variant="solidAcc">In use</Badge>}
+            {offline && <Badge variant="red">Offline</Badge>}
           </div>
           <span className="font-mono text-label-s text-t2 truncate" title={h.apiUrl}>
             {h.apiUrl}
           </span>
           <span className="text-label-m text-t3">
             {NETWORK_LABEL[h.network] ?? h.network}
-            {h.metered && <span className="badge bg-goldbg text-gold ml-1.5">Metered</span>} · hostd{' '}
-            {h.version ?? 'unknown'} · priority {h.priority} · epoch {h.epoch}
+            {h.metered && (
+              <Badge variant="gold" className="ml-1.5">
+                Metered
+              </Badge>
+            )}{' '}
+            · hostd {h.version ?? 'unknown'} · priority {h.priority} · epoch {h.epoch}
           </span>
           <span className="text-label-m text-t3">
             Checked {timeAgo(iso(h.lastCheckedAt))}

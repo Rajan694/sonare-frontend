@@ -11,7 +11,8 @@ import { nextQueuePlaylistName } from '../../../../shared/player/playlistNames';
 import { listMs } from '../../../../shared/player/queueTime';
 import { notifyPlaylistsChanged } from '../../api/hooks';
 import { isAvailableOffline, playsFrom, useLocalLibrary } from '../../storage/local';
-import { IconButton } from '../ui/Button';
+import Button, { IconButton } from '../ui/Button';
+import { EmptyState } from '../ui/EmptyState';
 import Icon from '../ui/Icon';
 import { SourceGlyph } from '../ui/SourceGlyph';
 import Artwork, { trackArtwork } from '../music/Artwork';
@@ -315,7 +316,25 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
         </div>
 
         {/* Upcoming track list */}
-        {upcoming.length === 0 ? (
+        {rows.length === 0 ? (
+          <EmptyState
+            icon="list"
+            title={t('queuePanel.empty')}
+            description={t('queuePanel.emptyDesc')}
+            action={
+              <Button
+                variant="acc"
+                size="sm"
+                onClick={() => {
+                  onClose();
+                  navigate('/home');
+                }}
+              >
+                {t('queuePanel.browse')}
+              </Button>
+            }
+          />
+        ) : upcoming.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center text-body-s text-t4">
             {t('queuePanel.noUpcomingSongs')}
           </div>
@@ -381,14 +400,16 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
 
       {/* Footer action */}
       <div className="flex items-center gap-2 p-3 sm:p-4 border-t border-ln bg-s0/90 flex-none mt-auto">
-        <button
+        <Button
+          variant="out"
+          size="sm"
+          icon="playlist"
+          className="grow w-full"
           onClick={saveAsPlaylist}
           disabled={saving || rows.length === 0}
-          className="btn btn-sm btn-out grow w-full"
         >
-          <Icon name="playlist" size={14} />
           {t('queuePanel.saveAsPlaylist')}
-        </button>
+        </Button>
       </div>
     </div>
   );

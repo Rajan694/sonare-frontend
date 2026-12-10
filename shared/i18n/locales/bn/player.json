@@ -298,6 +298,8 @@
     "playlistName": "কিউ {{n}}",
     "couldNotSave": "কিউ সেভ করা যায়নি",
     "empty": "কিউ খালি",
+    "emptyDesc": "একটি গান চালান, সেটি পরবর্তী গানগুলোর সঙ্গে এখানে দেখাবে।",
+    "browse": "গান ব্রাউজ করুন",
     "saveQueueAria": "কিউ প্লেলিস্ট হিসেবে সেভ করুন",
     "onPhoneCount_one": "এই ফোনে {{count, number}}",
     "onPhoneCount_other": "এই ফোনে {{count, number}}",

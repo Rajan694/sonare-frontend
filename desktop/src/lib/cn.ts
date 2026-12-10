@@ -22,6 +22,8 @@ const twMerge = extendTailwindMerge({
             'label-m',
             'label-s',
             'overline',
+            'micro',
+            'nano',
             'mono-m',
             'mono-s',
           ],

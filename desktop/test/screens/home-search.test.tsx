@@ -201,6 +201,21 @@ describe('home', () => {
     expect(screen.queryByText("Haven't played in a while")).not.toBeInTheDocument();
   });
 
+  it('WEB-P2-033 phone-width Home offline with nothing downloaded points to Downloads', async () => {
+    const oldWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });
+    window.dispatchEvent(new Event('resize'));
+    try {
+      renderWithProviders(<Home />, { mode: 'offline' });
+      expect(await screen.findByText('No music on this device yet')).toBeInTheDocument();
+      expect(screen.getByText("You're offline. Songs you download show up here.")).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Downloads/ })).toHaveAttribute('href', '/downloads');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: oldWidth, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+    }
+  });
+
   it("WEB-HOME-011 phone layout renders 'Haven't played in a while' shelf and plays with the shelf as queue", async () => {
     setSession('a', 'r', testUser);
     const unplayed = [makeTrack({ id: 'yt:un1', title: 'Phone Old Gold', artist: 'Classic' })];
@@ -273,6 +288,17 @@ describe('search', () => {
     const card = (await screen.findByText('Top result')).parentElement!;
     await user.click(within(card).getByRole('button', { name: 'Play Paranoid Android' }));
     expect(player.playTrack).toHaveBeenCalledWith(results[0], results, { kind: 'Search', name: '“android”' });
+  });
+
+  it('WEB-P2-028 search filter chips expose aria-pressed for the active type', async () => {
+    server.use(http.get(`${API}/search`, () => HttpResponse.json(page(results))));
+    const { user } = search('radiohead');
+    await screen.findByText('Top result');
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Albums' })).toHaveAttribute('aria-pressed', 'false');
+    await user.click(screen.getByRole('button', { name: 'Albums' }));
+    expect(screen.getByRole('button', { name: 'Albums' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('WEB-SEARCH-004 the chips search albums, artists and playlists and link to them', async () => {

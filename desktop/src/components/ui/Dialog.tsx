@@ -6,7 +6,9 @@ import { addTracksWithToast, createPlaylistNamed } from '../../api/newPlaylist';
 import { transition } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 import Button from './Button';
+import { EmptyState } from './EmptyState';
 import Icon from './Icon';
+import { SkeletonRows } from './Skeleton';
 import Artwork from '../music/Artwork';
 import { Field } from './Field';
 import { formatBytes, formatDate } from '../../lib/format';
@@ -324,9 +326,9 @@ const AddToPlaylistBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'ad
       </form>
       <div className="flex flex-col gap-0.5 max-h-[280px] overflow-auto -mx-2">
         {loading && playlists.length === 0 ? (
-          <span className="text-body-s text-t3 px-2 py-3">{t('dialog.loadingPlaylists')}</span>
+          <SkeletonRows count={3} className="px-2 py-2" />
         ) : playlists.length === 0 ? (
-          <span className="text-body-s text-t3 px-2 py-3">{t('dialog.noPlaylistsYet')}</span>
+          <EmptyState icon="playlist" title={t('dialog.noPlaylists')} description={t('dialog.noPlaylistsYet')} />
         ) : (
           playlists.map((p, i) => (
             <button

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, RefreshCw } from 'lucide-react';
 import { Segmented } from '../components/ui/Segmented';
+import { Badge } from '../components/ui/ChipBadge';
 import { cn } from '../lib/cn';
 import { adminApi, type RouteStats } from './api';
 import { bucketLabels, fmtCompact, fmtInt, fmtMs, fmtPct } from './format';
@@ -130,7 +131,9 @@ const ApiMetrics = () => {
                     {topRoutes.map((r) => (
                       <tr key={`${r.method} ${r.route}`} className="border-b border-ln last:border-0 hover:bg-s2">
                         <td className="py-2 pr-4 text-left">
-                          <span className="badge bg-s3 text-t2 w-14 justify-center">{r.method}</span>
+                          <Badge variant="muted" className="w-14 justify-center">
+                            {r.method}
+                          </Badge>
                         </td>
                         <td className="py-2 pr-4 text-left">
                           <span className="text-mono-m text-t1 break-all">{r.route}</span>

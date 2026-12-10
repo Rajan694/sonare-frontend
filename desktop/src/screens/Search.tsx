@@ -13,11 +13,13 @@ import SongRow, { SongTableHeader } from '../components/music/SongRow';
 import Artwork, { artVariantAt } from '../components/music/Artwork';
 import { openCollectionMenu, openTrackMenu } from '../components/music/TrackMenu';
 import Icon from '../components/ui/Icon';
+import { Badge } from '../components/ui/ChipBadge';
 import Button from '../components/ui/Button';
 import DownloadButton from '../components/music/DownloadButton';
 import { DEFAULT_GENRES, GenreCard, genreName, genreQuery, genreVariant } from '../components/music/GenreCard';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SkeletonRows } from '../components/ui/Skeleton';
 import { fadeRise, transition } from '../lib/motion';
 import { cn } from '../lib/cn';
 import i18n from '../i18n';
@@ -269,9 +271,9 @@ const Search = () => {
               {added.size > 0 ? t('addedMore', { count: added.size }) : t('searchForMore')}
             </span>
           </span>
-          <Link to={`/playlist/${addTo}`} className="btn btn-acc btn-sm no-underline">
+          <Button variant="acc" size="sm" to={`/playlist/${addTo}`}>
             {t('done')}
-          </Link>
+          </Button>
         </div>
       )}
 
@@ -283,6 +285,7 @@ const Search = () => {
             {CHIPS.map((chip) => (
               <button
                 key={chip.id}
+                aria-pressed={activeChip === chip.id}
                 className={cn('chip', activeChip === chip.id && 'chip-on')}
                 onClick={() => {
                   setActiveChip(chip.id);
@@ -320,10 +323,9 @@ const Search = () => {
         <div className="mx-8 mt-4 offstrip flex-none">
           <Icon name="wifi-off" size={16} />
           <span className="text-body-m text-gold grow">{t('offlineUnavailable')}</span>
-          <button className="btn btn-sm btn-out" onClick={() => setMode('online')}>
-            <Icon name="cloud" size={14} />
-            <span>{t('searchOnlineInstead')}</span>
-          </button>
+          <Button variant="out" size="sm" icon="cloud" onClick={() => setMode('online')}>
+            {t('searchOnlineInstead')}
+          </Button>
         </div>
       )}
 
@@ -347,11 +349,7 @@ const Search = () => {
             >
               {parsedLink ? (
                 linkResult.loading ? (
-                  <div className="flex flex-col gap-2 animate-pulse pt-2">
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="h-14 rounded-[10px] bg-s4" />
-                    ))}
-                  </div>
+                  <SkeletonRows count={6} className="pt-2" />
                 ) : linkResult.error || !linkItem ? (
                   <EmptyState
                     icon="info"
@@ -404,12 +402,7 @@ const Search = () => {
                     />
                   )}
                   {waitingForNetwork ? null : searchLoading || extrasLoading ? (
-                    <div className="flex flex-col gap-2 animate-pulse pt-2" aria-hidden data-testid="search-skeleton">
-                      {/* Plain boxes: the .srow class paints its own (black) background over this one. */}
-                      {Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className="h-14 rounded-[10px] bg-s4" />
-                      ))}
-                    </div>
+                    <SkeletonRows count={6} className="pt-2" data-testid="search-skeleton" />
                   ) : searchError ? (
                     <EmptyState
                       icon="search"
@@ -461,15 +454,13 @@ const Search = () => {
                                   </span>
                                   <div className="flex items-center gap-2 mt-1">
                                     {topSong.source === 'local' || local.downloads.has(topSong.id) ? (
-                                      <span className="badge bg-local inline-flex items-center gap-1">
-                                        <Icon name="smartphone" size={9} />
-                                        <span>{t('onThisDevice')}</span>
-                                      </span>
+                                      <Badge variant="local" icon="smartphone" iconSize={9}>
+                                        {t('onThisDevice')}
+                                      </Badge>
                                     ) : (
-                                      <span className="badge bg-cloud inline-flex items-center gap-1">
-                                        <Icon name="cloud" size={9} />
-                                        <span>{t('needsInternet')}</span>
-                                      </span>
+                                      <Badge variant="cloud" icon="cloud" iconSize={9}>
+                                        {t('needsInternet')}
+                                      </Badge>
                                     )}
                                   </div>
                                 </div>

@@ -3,7 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ErrorBoundary from '../../src/components/ui/ErrorBoundary';
-import { Skeleton } from '../../src/components/ui/Skeleton';
+import {
+  Skeleton,
+  SkeletonBlock,
+  SkeletonCircle,
+  SkeletonLine,
+  SkeletonRows,
+  SkeletonTiles,
+} from '../../src/components/ui/Skeleton';
 
 vi.mock('../../src/lib/errorReporting', () => ({
   reportError: vi.fn(),
@@ -129,5 +136,33 @@ describe('Skeleton', () => {
   it('WEB-ERR-006 shows pulse rows', () => {
     render(<Skeleton />);
     expect(document.querySelectorAll('.animate-pulse > div')).toHaveLength(3);
+  });
+
+  it('WEB-P2-020 SkeletonLine, SkeletonBlock and SkeletonCircle pulse from tokens and stay out of the a11y tree', () => {
+    render(
+      <>
+        <SkeletonLine className="h-4 w-1/2" />
+        <SkeletonBlock className="w-10 h-10 rounded-xl" />
+        <SkeletonCircle className="w-8 h-8" />
+      </>,
+    );
+    const [line, block, circle] = Array.from(document.querySelectorAll('[aria-hidden]'));
+    expect(line).toHaveClass('animate-pulse', 'bg-s4', 'rounded', 'h-4', 'w-1/2');
+    expect(block).toHaveClass('animate-pulse', 'bg-s4', 'rounded-xl');
+    expect(circle).toHaveClass('animate-pulse', 'bg-s4', 'rounded-full');
+  });
+
+  it('WEB-P2-021 SkeletonRows and SkeletonTiles render that many shapes inside an aria-busy wrapper', () => {
+    const { container, rerender } = render(<SkeletonRows count={3} data-testid="rows" />);
+    const rows = screen.getByTestId('rows');
+    expect(rows).toHaveAttribute('aria-busy', 'true');
+    expect(rows.children).toHaveLength(3);
+    expect(rows.firstElementChild).toHaveClass('h-14', 'rounded-[10px]', 'bg-s4', 'animate-pulse');
+    expect(container.querySelectorAll('[aria-hidden]').length).toBe(3);
+
+    rerender(<SkeletonTiles count={2} />);
+    const tiles = container.querySelector('[aria-busy="true"]')!;
+    expect(tiles.children).toHaveLength(2);
+    expect(tiles.firstElementChild).toHaveClass('acard', 'w-[160px]', 'h-[210px]', 'bg-s4');
   });
 });

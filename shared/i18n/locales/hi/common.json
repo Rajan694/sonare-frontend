@@ -49,6 +49,7 @@
     "playsWaiting_one": "{{count, number}} प्ले सिंक होने का इंतज़ार कर रहा है",
     "playsWaiting_other": "{{count, number}} प्ले सिंक होने का इंतज़ार कर रहे हैं",
     "playlistsNo": "कोई प्लेलिस्ट नहीं बनाई गई",
+    "playlistsNoDesc": "सेव की गई और बनाई गई प्लेलिस्ट यहाँ दिखेंगी।",
     "songsNeedInternet": "गाने चलाने के लिए इंटरनेट चाहिए",
     "songsOnDevice_one": "इस डिवाइस पर रखा {{count, number}} गाना अब भी चल सकता है।",
     "songsOnDevice_other": "इस डिवाइस पर रखे {{count, number}} गाने अब भी चल सकते हैं।",
@@ -78,10 +79,10 @@
     "changes": "बदलाव",
     "create": "बनाएँ",
     "done": "हो गया",
-    "loadingPlaylists": "प्लेलिस्ट लोड हो रही हैं…",
     "newPlaylistName": "नई प्लेलिस्ट का नाम",
     "noNotes": "इस रिलीज़ के साथ कोई नोट्स नहीं हैं।",
-    "noPlaylistsYet": "अभी कोई प्लेलिस्ट नहीं — ऊपर एक नाम लिखें।"
+    "noPlaylistsYet": "अभी कोई प्लेलिस्ट नहीं — ऊपर एक नाम लिखें।",
+    "noPlaylists": "अभी कोई प्लेलिस्ट नहीं"
   },
   "nav": {
     "albums": "एल्बम",

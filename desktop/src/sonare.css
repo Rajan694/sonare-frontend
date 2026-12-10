@@ -275,6 +275,41 @@ svg.ic {
   flex: none;
 }
 
+/* ---------- press + hover feel ----------
+   Short transitions and a press (`:active` scale, token-darkened) for everything tappable.
+   These rules are unlayered like the hover rules below them, so they beat Tailwind's layered
+   utilities; the scale is a transform, so it never repaints layout. Under reduced motion the
+   styles.css block already zeroes the transition/anim durations. */
+.tile,
+.acard,
+.sitem,
+.ib,
+.chip,
+.btn,
+.mi {
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.tile:active,
+.acard:active,
+.sitem:active,
+.ib:active,
+.chip:active,
+.btn:active,
+.mi:active {
+  transform: scale(0.97);
+}
+.tile:hover {
+  background-color: var(--s3);
+  border-color: var(--ln2);
+}
+.acard:hover {
+  background-color: var(--s2);
+}
+
 /* ---------- buttons ---------- */
 .btn {
   display: inline-flex;

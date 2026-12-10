@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 import { CAPS } from '../../lib/caps';
 import { downloads, useDownloads } from '../../storage/downloads';
@@ -59,11 +58,9 @@ const DownloadButton = ({ tracks, offline }: { tracks: Track[]; offline: boolean
 
   if (active > 0) {
     return (
-      <Link to="/downloads" className="no-underline">
-        <Button variant="out" icon="loader" className="[&_svg]:animate-spin">
-          {t('download.progressCount', { done, total: server.length })}
-        </Button>
-      </Link>
+      <Button variant="out" to="/downloads" icon="loader" className="[&_svg]:animate-spin">
+        {t('download.progressCount', { done, total: server.length })}
+      </Button>
     );
   }
   if (all) {

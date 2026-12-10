@@ -31,17 +31,76 @@ export interface PagedList<T> {
 }
 
 /**
+ * The last result of each cached loader (useAsync's `cacheKey`), so a screen opened again shows
+ * what it had at once and refreshes it quietly instead of showing a spinner.
+ */
+const cache = new Map<string, unknown>();
+const MAX_CACHED = 80;
+
+const remember = (key: string, value: unknown) => {
+  cache.delete(key);
+  cache.set(key, value);
+  if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value!);
+};
+
+export const clearLoaderCache = (): void => cache.clear();
+
+/**
+ * A refresh of cached data failed for a reason that says nothing about the data (offline, the
+ * server or YouTube down): keep showing it. A clear answer about it (not found, not allowed) is
+ * shown instead.
+ */
+const keepsCached = (err: unknown): boolean => !(err instanceof ApiError && err.status >= 400 && err.status < 500);
+
+/**
+ * What a cached paged list keeps: every page fetched so far, so returning to a list shows the
+ * pages it already had (and where Load more resumes) while a fresh first page loads.
+ */
+interface PagedCacheEntry<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+const pagedCache = new Map<string, PagedCacheEntry<never>>();
+const MAX_PAGED_CACHED = 40;
+
+const rememberPaged = <T>(key: string, entry: PagedCacheEntry<T>): void => {
+  pagedCache.delete(key);
+  pagedCache.set(key, entry as PagedCacheEntry<never>);
+  if (pagedCache.size > MAX_PAGED_CACHED) pagedCache.delete(pagedCache.keys().next().value!);
+};
+
+/** Drop one cached paged list (`cacheKey:id`) or, without an id, every list under `cacheKey`. */
+export const invalidatePagedCache = (cacheKey: string, id?: string): void => {
+  if (id !== undefined) {
+    pagedCache.delete(`${cacheKey}:${id}`);
+    return;
+  }
+  for (const key of [...pagedCache.keys()]) if (key.startsWith(`${cacheKey}:`)) pagedCache.delete(key);
+};
+
+/**
  * A list that comes in pages: the first page loads on its own (again when `deps` change or
  * `refetch` is called), and `loadMore` appends the next one, dropping anything already shown.
+ * With a `cacheKey`, returning to the same list shows the cached pages at once (no loading state)
+ * while the first page refreshes; the item type's first dep is the list id (album/artist/playlist)
+ * — or the whole key when the id is in `deps`. Keyed like `useAsync`'s cache, in memory only.
  */
 export const usePagedList = <T extends { id: string }>(
   fetchPage: (cursor?: string) => Promise<Page<T>>,
   deps: unknown[] = [],
-  options: { enabled?: boolean } = {},
+  options: { enabled?: boolean; cacheKey?: string } = {},
 ): PagedList<T> => {
-  const { enabled = true } = options;
-  const [items, setItems] = useState<T[]>([]);
-  const [loading, setLoading] = useState<boolean>(enabled);
+  const { enabled = true, cacheKey } = options;
+  // The list identity: cacheKey + the id in deps[0] (album/artist/playlist id, or a whole-list key).
+  const id = deps[0];
+  const key = cacheKey
+    ? `${cacheKey}:${typeof id === 'string' || typeof id === 'number' ? id : JSON.stringify(id)}`
+    : null;
+  const [items, setItems] = useState<T[]>(() =>
+    enabled && key && pagedCache.has(key) ? pagedCache.get(key)!.items : [],
+  );
+  const [loading, setLoading] = useState<boolean>(enabled && !(key && pagedCache.has(key)));
   const [error, setError] = useState<Error | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -62,29 +121,40 @@ export const usePagedList = <T extends { id: string }>(
 
     let isMounted = true;
     generation.current += 1;
-    setLoading(true);
+    const cached = key && pagedCache.has(key) ? pagedCache.get(key)! : null;
+    // A cached list is already on screen: keep it up while the first page refreshes.
+    const quiet = !!cached;
+    setLoading(!quiet);
     setError(null);
     setMoreError(null);
-    setNextCursor(null);
+    setNextCursor(cached ? cached.nextCursor : null);
     setLoadingMore(false);
 
     fetchPage()
       .then((page) => {
+        const next = page.meta?.nextCursor ?? null;
+        if (key) rememberPaged(key, { items: page.items, nextCursor: next });
         if (!isMounted) return;
         setItems(page.items);
-        setNextCursor(page.meta?.nextCursor ?? null);
+        setNextCursor(next);
         setLoading(false);
       })
       .catch((err) => {
         if (!isMounted) return;
-        setError(err instanceof Error ? err : new Error(String(err)));
+        // Same rule as useAsync: a refresh that failed for a reason about the network keeps the
+        // cached pages on screen instead of blanking the list with an error.
+        if (!quiet || !keepsCached(err)) {
+          setError(err instanceof Error ? err : new Error(String(err)));
+          if (!quiet) setItems([]);
+          setNextCursor(cached ? cached.nextCursor : null);
+        }
         setLoading(false);
       });
 
     return () => {
       isMounted = false;
     };
-  }, [enabled, trigger, depKey]);
+  }, [enabled, trigger, depKey, key]);
 
   const loadMore = useCallback(() => {
     if (!nextCursor || loadingMore) return;
@@ -96,7 +166,10 @@ export const usePagedList = <T extends { id: string }>(
         if (asked !== generation.current) return;
         setItems((prev) => {
           const seen = new Set(prev.map((item) => item.id));
-          return [...prev, ...page.items.filter((item) => !seen.has(item.id))];
+          const merged = [...prev, ...page.items.filter((item) => !seen.has(item.id))];
+          const next = page.meta?.nextCursor ?? null;
+          if (key) rememberPaged(key, { items: merged, nextCursor: next });
+          return merged;
         });
         setNextCursor(page.meta?.nextCursor ?? null);
       })
@@ -106,7 +179,7 @@ export const usePagedList = <T extends { id: string }>(
       .finally(() => {
         if (asked === generation.current) setLoadingMore(false);
       });
-  }, [nextCursor, loadingMore, depKey]);
+  }, [nextCursor, loadingMore, depKey, key]);
 
   return {
     items,
@@ -136,28 +209,6 @@ export const useAuth = (): { user: User | null; ready: boolean } => {
 
   return { user, ready };
 };
-
-/**
- * The last result of each cached loader (useAsync's `cacheKey`), so a screen opened again shows
- * what it had at once and refreshes it quietly instead of showing a spinner.
- */
-const cache = new Map<string, unknown>();
-const MAX_CACHED = 80;
-
-const remember = (key: string, value: unknown) => {
-  cache.delete(key);
-  cache.set(key, value);
-  if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value!);
-};
-
-export const clearLoaderCache = (): void => cache.clear();
-
-/**
- * A refresh of cached data failed for a reason that says nothing about the data (offline, the
- * server or YouTube down): keep showing it. A clear answer about it (not found, not allowed) is
- * shown instead.
- */
-const keepsCached = (err: unknown): boolean => !(err instanceof ApiError && err.status >= 400 && err.status < 500);
 
 /**
  * With a `cacheKey`, the last result for the same deps shows straight away (no spinner) while a
@@ -354,7 +405,7 @@ export const usePlaylist = (id: string | undefined) => {
 };
 
 export const usePlaylistTracks = (id: string | undefined, cursor?: string, enabled: boolean = true) => {
-  return useAuthAsync(
+  const result = useAuthAsync(
     () =>
       !id
         ? Promise.reject(new Error('Missing playlist id'))
@@ -364,6 +415,14 @@ export const usePlaylistTracks = (id: string | undefined, cursor?: string, enabl
     [id, cursor],
     { enabled: enabled && !!id, accountOnly: !!id && isOwnPlaylist(id), cacheKey: 'playlistTracks' },
   );
+  const { refetch } = result;
+  const own = !!id && isOwnPlaylist(id);
+  useEffect(() => {
+    if (!own) return;
+    window.addEventListener(PLAYLISTS_CHANGED, refetch);
+    return () => window.removeEventListener(PLAYLISTS_CHANGED, refetch);
+  }, [refetch, own]);
+  return result;
 };
 
 // User /me hooks (wait for auth settlement and react to login)
@@ -432,6 +491,10 @@ export const useLibrarySongs = ({
     setTotal(null);
   }, [filter, sortKey, effectiveOrder, user?.id, ready, enabled]);
 
+  // A heart saved anywhere changes the library lists (liking adds, unliking removes from Liked):
+  // drop the cached pages so the next open re-fetches instead of resurrecting the old list.
+  useEffect(() => onFavouritesSaved(() => invalidatePagedCache('librarySongs')), []);
+
   const fetchPage = useCallback(
     (cursor?: string) =>
       api.getLibraryTracks({ filter, sort: sortKey, order: effectiveOrder, limit: 100, cursor }).then((page) => {
@@ -442,7 +505,11 @@ export const useLibrarySongs = ({
     [filter, sortKey, effectiveOrder, user?.id, ready],
   );
 
-  const list = usePagedList(fetchPage, [filter, sortKey, effectiveOrder, user?.id, ready], { enabled });
+  const list = usePagedList(fetchPage, [filter, sortKey, effectiveOrder, user?.id, ready], {
+    enabled,
+    // deps[0] is the filter, so the key is librarySongs:<filter> — a different sort refreshes it.
+    cacheKey: 'librarySongs',
+  });
 
   const loadAll = useCallback(async (): Promise<Track[]> => {
     if (loadedAll) return loadedAll;

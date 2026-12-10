@@ -13,6 +13,7 @@ import Artwork, { trackArtwork } from '../music/Artwork';
 import Button, { IconButton } from '../ui/Button';
 import Icon from '../ui/Icon';
 import { EmptyState } from '../ui/EmptyState';
+import { SkeletonRows } from '../ui/Skeleton';
 import { confirmDialog } from '../../store/dialogs';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -213,11 +214,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
       </div>
 
       {!ready ? (
-        <div className="flex flex-col gap-3 animate-pulse">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="surf2 h-16 rounded-xl bg-s4" />
-          ))}
-        </div>
+        <SkeletonRows count={3} className="gap-3" rowClassName="surf2 h-16 rounded-xl" />
       ) : items.length === 0 ? (
         <EmptyState
           icon="download"

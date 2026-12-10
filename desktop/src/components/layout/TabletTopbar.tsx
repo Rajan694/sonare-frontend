@@ -29,7 +29,7 @@ const TabletTopbar = () => {
   };
 
   return (
-    <header className="flex items-center gap-4 flex-none h-[60px] px-5 border-b border-ln bg-[#060607]/90 z-20">
+    <header className="flex items-center gap-4 flex-none h-[60px] px-5 border-b border-ln bg-s0/90 z-20">
       <Link to="/home" className="flex items-center gap-2.5 flex-none no-underline text-inherit">
         <BrandMark size={26} className="flex-none" />
         <span className="text-title-l text-t1 tracking-tight">Sonare</span>

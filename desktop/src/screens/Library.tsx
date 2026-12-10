@@ -13,6 +13,7 @@ import { Card } from '../components/ui/Card';
 import Artwork, { trackArtwork, artVariantAt } from '../components/music/Artwork';
 import Button, { IconButton } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SkeletonCircle, SkeletonRows, SkeletonTiles } from '../components/ui/Skeleton';
 import Icon from '../components/ui/Icon';
 import { Select } from '../components/ui/Select';
 import LoadMore from '../components/ui/LoadMore';
@@ -566,10 +567,9 @@ const Library = () => {
           {/* Action buttons (Shuffle / Play all) */}
           <div className="flex items-center gap-2.5">
             {CAPS.localLibrary && activeTab === 'Songs' && !isPinnedPage && (
-              <Link to="/settings?section=connection" className="btn btn-out">
-                <Icon name="folder" size={15} />
-                <span>{t('library:action.musicFolders')}</span>
-              </Link>
+              <Button variant="out" to="/settings?section=connection" icon="folder">
+                {t('library:action.musicFolders')}
+              </Button>
             )}
             {isTrackTab && (
               <>
@@ -663,6 +663,7 @@ const Library = () => {
                 <button
                   className={cn('chip chip-sm inline-flex items-center gap-1.5 flex-none', downloadedOnly && 'chip-on')}
                   onClick={() => setDownloadedOnly((prev) => !prev)}
+                  aria-pressed={downloadedOnly}
                 >
                   <Icon name="smartphone" size={13} />
                   <span>{t('library:filter.downloadedOnly')}</span>
@@ -737,11 +738,7 @@ const Library = () => {
             animate="visible"
           >
             {loading ? (
-              <div className="flex flex-col gap-2 animate-pulse">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="h-14 rounded-[10px] bg-s4" />
-                ))}
-              </div>
+              <SkeletonRows count={6} />
             ) : guestTab ? (
               <EmptyState
                 icon="heart"
@@ -749,12 +746,12 @@ const Library = () => {
                 description={t('library:account.livesInAccountDesc')}
                 action={
                   <span className="flex gap-2">
-                    <Link to="/signin" state={{ mode: 'signup' }} className="no-underline">
-                      <Button variant="acc">{t('library:account.create')}</Button>
-                    </Link>
-                    <Link to="/signin" state={{ mode: 'signin' }} className="no-underline">
-                      <Button variant="out">{t('library:account.signIn')}</Button>
-                    </Link>
+                    <Button variant="acc" to="/signin" state={{ mode: 'signup' }}>
+                      {t('library:account.create')}
+                    </Button>
+                    <Button variant="out" to="/signin" state={{ mode: 'signin' }}>
+                      {t('library:account.signIn')}
+                    </Button>
                   </span>
                 }
               />
@@ -794,11 +791,7 @@ const Library = () => {
             ) : activeTab === 'Albums' ? (
               <div className="flex gap-4 flex-wrap">
                 {albumsLoading ? (
-                  <div className="flex gap-4 animate-pulse">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="acard w-[160px] h-[210px] bg-s4 rounded-md" />
-                    ))}
-                  </div>
+                  <SkeletonTiles count={4} />
                 ) : (albumsData?.items || []).length === 0 ? (
                   <EmptyState
                     icon="disc"
@@ -832,9 +825,9 @@ const Library = () => {
             ) : activeTab === 'Artists' ? (
               <div className="flex gap-4 flex-wrap">
                 {artistsLoading ? (
-                  <div className="flex gap-4 animate-pulse">
+                  <div aria-busy="true" className="flex gap-4">
                     {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="w-[160px] h-[160px] bg-s4 rounded-full" />
+                      <SkeletonCircle key={i} className="w-[160px] h-[160px]" />
                     ))}
                   </div>
                 ) : (artistsData?.items || []).length === 0 ? (

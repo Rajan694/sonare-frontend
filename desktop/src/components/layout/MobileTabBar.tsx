@@ -27,7 +27,7 @@ const MobileTabBar = () => {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="flex items-stretch h-16 bg-[#060607]/95 border-t border-ln flex-none pb-[env(safe-area-inset-bottom)] z-20"
+      className="flex items-stretch h-16 bg-s0/95 border-t border-ln flex-none pb-[env(safe-area-inset-bottom)] z-20"
     >
       {MOBILE_TABS.map((tab) => {
         const active = isActive(tab.to);
@@ -35,13 +35,14 @@ const MobileTabBar = () => {
           <Link
             key={tab.to}
             to={tab.to}
+            aria-current={active ? 'page' : undefined}
             className={cn(
               'flex-1 flex flex-col items-center justify-center gap-1 no-underline transition-colors',
               active ? 'text-acc' : 'text-t3 hover:text-t1',
             )}
           >
             <Icon name={tab.icon} size={21} />
-            <span className={cn('text-[10px] font-semibold tracking-[0.3px]', active ? 'text-acc' : 'text-t3')}>
+            <span className={cn('text-micro font-semibold tracking-[0.3px]', active ? 'text-acc' : 'text-t3')}>
               {t(tab.label)}
             </span>
           </Link>

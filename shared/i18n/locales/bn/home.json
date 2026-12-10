@@ -69,6 +69,7 @@
   "continueListeningTo": "{{title}} শোনা চালিয়ে যান",
   "yourFavourites": "আপনার পছন্দের তালিকা",
   "seeAllFavourites": "পছন্দের সব গান দেখুন",
+  "seeAllTrending": "সব ট্রেন্ডিং দেখুন",
   "all": "সব",
   "nothingTrending": "এখন ট্রেন্ডিং কিছু নেই।",
   "downloadedOnPhone_one": "এই ফোনে {{count, number}} ডাউনলোড করা গান",

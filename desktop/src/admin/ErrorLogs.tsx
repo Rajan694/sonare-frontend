@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { Segmented } from '../components/ui/Segmented';
+import { Badge } from '../components/ui/ChipBadge';
 import { cn } from '../lib/cn';
 import { adminApi, type ErrorFilter, type ErrorLog, type ErrorSource } from './api';
 import { fmtDateTime, fmtInt, timeAgo } from './format';
@@ -184,9 +185,9 @@ const ErrorRow = ({
           ) : (
             <ChevronRight size={16} className="text-t3 mt-0.5 flex-none" aria-hidden />
           )}
-          <span className={cn('badge flex-none mt-px', e.source === 'backend' ? 'bg-s3 text-t2' : 'bg-accbg text-acc')}>
+          <Badge variant={e.source === 'backend' ? 'muted' : 'acc'} className="flex-none mt-px">
             {SOURCE_NAMES[e.source]}
-          </span>
+          </Badge>
           <span className="min-w-0 flex-1">
             <span className={cn('block text-mono-m text-t1 break-words', !open && 'line-clamp-2')}>{e.message}</span>
             <span className="block text-label-m text-t3 mt-1 truncate">

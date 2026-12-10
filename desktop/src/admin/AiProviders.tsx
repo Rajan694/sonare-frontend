@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Activity, ArrowDown, ArrowUp, Check, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/ChipBadge';
 import { Switch } from '../components/ui/Switch';
 import { cn } from '../lib/cn';
 import { adminApi, type AdminAiProvider, type AiProviderInput } from './api';
@@ -30,16 +31,16 @@ const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOStrin
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' });
 
 const StatusBadge = ({ p }: { p: AdminAiProvider }) => {
-  if (!p.enabled) return <span className="badge bg-s3 text-t3">Disabled</span>;
-  if (p.status === 'ok') return <span className="badge bg-accbg text-acc">Answering</span>;
+  if (!p.enabled) return <Badge variant="mutedDim">Disabled</Badge>;
+  if (p.status === 'ok') return <Badge variant="acc">Answering</Badge>;
   if (p.status === 'down') {
     return (
-      <span className="badge bg-red/10 text-red">
+      <Badge variant="red">
         Down{p.retryAt && p.retryAt > Date.now() ? `, retry at ${clock(p.retryAt)}` : ', retrying'}
-      </span>
+      </Badge>
     );
   }
-  return <span className="badge bg-s3 text-t2">Not checked yet</span>;
+  return <Badge variant="muted">Not checked yet</Badge>;
 };
 
 /** Name, URL, key and model; the key may stay empty when editing (keeps the current one). */

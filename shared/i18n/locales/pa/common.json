@@ -49,6 +49,7 @@
     "playsWaiting_one": "{{count, number}} ਪਲੇ ਸਿੰਕ ਹੋਣ ਦਾ ਇੰਤਜ਼ਾਰ ਕਰ ਰਿਹਾ ਹੈ",
     "playsWaiting_other": "{{count, number}} ਪਲੇ ਸਿੰਕ ਹੋਣ ਦਾ ਇੰਤਜ਼ਾਰ ਕਰ ਰਹੇ ਹਨ",
     "playlistsNo": "ਕੋਈ ਪਲੇਲਿਸਟ ਨਹੀਂ ਬਣਾਈ ਗਈ",
+    "playlistsNoDesc": "ਸੇਵ ਕੀਤੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਪਲੇਲਿਸਟਾਂ ਇੱਥੇ ਦਿਖਣਗੀਆਂ।",
     "songsNeedInternet": "ਗਾਣੇ ਚਲਾਉਣ ਲਈ ਇੰਟਰਨੈੱਟ ਲੋੜੀਂਦਾ ਹੈ",
     "songsOnDevice_one": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਰੱਖਿਆ {{count, number}} ਗਾਣਾ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦਾ ਹੈ।",
     "songsOnDevice_other": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਰੱਖੇ {{count, number}} ਗਾਣੇ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦੇ ਹਨ।",
@@ -78,10 +79,10 @@
     "changes": "ਤਬਦੀਲੀਆਂ",
     "create": "ਬਣਾਓ",
     "done": "ਹੋ ਗਿਆ",
-    "loadingPlaylists": "ਪਲੇਲਿਸਟ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ…",
     "newPlaylistName": "ਨਵੀਂ ਪਲੇਲਿਸਟ ਦਾ ਨਾਮ",
     "noNotes": "ਇਸ ਰਿਲੀਜ਼ ਦਾ ਕੋਈ ਨੋਟ ਨਹੀਂ ਹੈ।",
-    "noPlaylistsYet": "ਅਜੇ ਕੋਈ ਪਲੇਲਿਸਟ ਨਹੀਂ — ਉੱਪਰ ਇੱਕ ਨਾਮ ਦਿਓ।"
+    "noPlaylistsYet": "ਅਜੇ ਕੋਈ ਪਲੇਲਿਸਟ ਨਹੀਂ — ਉੱਪਰ ਇੱਕ ਨਾਮ ਦਿਓ।",
+    "noPlaylists": "ਅਜੇ ਕੋਈ ਪਲੇਲਿਸਟ ਨਹੀਂ"
   },
   "nav": {
     "albums": "ਐਲਬਮ",

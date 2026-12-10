@@ -298,6 +298,8 @@
     "playlistName": "Queue {{n}}",
     "couldNotSave": "Could not save the queue",
     "empty": "Queue is empty",
+    "emptyDesc": "Play a song and it will show up here with what comes next.",
+    "browse": "Browse music",
     "saveQueueAria": "Save queue as a playlist",
     "onPhoneCount_one": "{{count, number}} on this phone",
     "onPhoneCount_other": "{{count, number}} on this phone",

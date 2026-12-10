@@ -69,6 +69,7 @@
   "continueListeningTo": "{{title}} सुनना जारी रखें",
   "yourFavourites": "आपके पसंदीदा",
   "seeAllFavourites": "सभी पसंदीदा देखें",
+  "seeAllTrending": "ट्रेंडिंग सभी देखें",
   "all": "सभी",
   "nothingTrending": "अभी कुछ भी ट्रेंडिंग नहीं है।",
   "downloadedOnPhone_one": "इस फ़ोन पर {{count, number}} डाउनलोड किया गया गाना",

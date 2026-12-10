@@ -8,7 +8,8 @@ import { requireAccount } from '../../api/accountGate';
 import { createPlaylistWithPrompt } from '../../api/newPlaylist';
 import Icon from '../ui/Icon';
 import { BrandMark } from '../ui/BrandMark';
-import { IconButton } from '../ui/Button';
+import Button, { IconButton } from '../ui/Button';
+import { EmptyState } from '../ui/EmptyState';
 import Artwork, { playlistArtwork } from '../music/Artwork';
 import { openPlaylistMenu } from '../music/TrackMenu';
 import { useSyncStatus } from '../../api/sync';
@@ -144,6 +145,7 @@ const Sidebar = () => {
               <Link
                 key={item.to}
                 to={item.to}
+                aria-current={isActive(item.to) ? 'page' : undefined}
                 className={cn('sitem', collapsed && 'justify-center px-0', isActive(item.to) && 'on')}
                 {...tip(label)}
               >
@@ -167,6 +169,7 @@ const Sidebar = () => {
               <Link
                 key={item.to}
                 to={item.to}
+                aria-current={location.pathname + location.search === item.to ? 'page' : undefined}
                 className={cn(
                   'sitem',
                   collapsed && 'justify-center px-0',
@@ -195,6 +198,7 @@ const Sidebar = () => {
           <div className={cn('flex items-center gap-1 pb-1', collapsed ? 'flex-col' : 'pr-1')}>
             <Link
               to="/playlists"
+              aria-current={isActive('/playlists') ? 'page' : undefined}
               className={cn('sitem grow', collapsed && 'justify-center px-0', isActive('/playlists') && 'on')}
               {...tip(t('nav.playlists'))}
             >
@@ -215,6 +219,7 @@ const Sidebar = () => {
               <Link
                 key={item.to}
                 to={item.to}
+                aria-current={location.pathname + location.search === item.to ? 'page' : undefined}
                 className={cn(
                   'sitem h-11',
                   collapsed && 'justify-center px-0',
@@ -240,7 +245,18 @@ const Sidebar = () => {
                 <div key={i} className="sitem h-11 animate-pulse bg-s4 rounded" />
               ))
             ) : !user ? null : playlists.length === 0 && savedPlaylists.length === 0 ? (
-              !collapsed && <span className="text-body-s text-t3 px-3 py-2">{t('connection.playlistsNo')}</span>
+              !collapsed && (
+                <EmptyState
+                  icon="playlist"
+                  title={t('connection.playlistsNo')}
+                  description={t('connection.playlistsNoDesc')}
+                  action={
+                    <Button variant="out" size="sm" icon="plus" onClick={handleCreatePlaylist}>
+                      {t('nav.newPlaylist')}
+                    </Button>
+                  }
+                />
+              )
             ) : (
               <>
                 {playlists.map((pl, i) => {
@@ -249,7 +265,12 @@ const Sidebar = () => {
                     <Link
                       key={pl.id}
                       to={`/playlist/${pl.id}`}
-                      className={cn('sitem h-11', collapsed && 'justify-center px-0')}
+                      aria-current={location.pathname === `/playlist/${pl.id}` ? 'page' : undefined}
+                      className={cn(
+                        'sitem h-11',
+                        collapsed && 'justify-center px-0',
+                        location.pathname === `/playlist/${pl.id}` && 'on',
+                      )}
                       onContextMenu={(e) => openPlaylistMenu(pl, e)}
                       {...tip(pl.name)}
                     >
@@ -285,7 +306,12 @@ const Sidebar = () => {
                   <Link
                     key={pl.id}
                     to={`/playlist/${pl.id}`}
-                    className={cn('sitem h-11', collapsed && 'justify-center px-0')}
+                    aria-current={location.pathname === `/playlist/${pl.id}` ? 'page' : undefined}
+                    className={cn(
+                      'sitem h-11',
+                      collapsed && 'justify-center px-0',
+                      location.pathname === `/playlist/${pl.id}` && 'on',
+                    )}
                     {...tip(pl.name)}
                   >
                     <Artwork
