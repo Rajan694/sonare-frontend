@@ -1,19 +1,7 @@
 import i18n, { formatLocale } from '../i18n';
 import { roughDurationParts } from '../../../shared/player/queueTime';
 
-export const formatDuration = (ms: number | null | undefined): string => {
-  if (ms === undefined || ms === null || isNaN(ms) || ms < 0) return '0:00';
-  const totalSecs = Math.floor(ms / 1000);
-  const mins = Math.floor(totalSecs / 60);
-  const secs = totalSecs % 60;
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
-};
-
-export const formatBytes = (bytes: number): string => {
-  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
-  if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(0)} MB`;
-  return `${(bytes / 1e3).toFixed(0)} KB`;
-};
+export { formatDuration, formatBytes } from '../../../shared/format';
 
 export const formatDate = (date: Date | number | string, options?: Intl.DateTimeFormatOptions): string => {
   const d = date instanceof Date ? date : new Date(date);

@@ -659,7 +659,7 @@ const PipedHosts = () => {
   useEffect(() => {
     const timer = setInterval(reload, PIPED_HOSTS_POLL.list);
     return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload is a new function each render; [] keeps one timer
   }, []);
 
   const hosts = sortHosts(data?.hosts ?? []);

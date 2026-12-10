@@ -85,7 +85,7 @@ export const SignInScreen = () => {
       const account = useAuthStore.getState().user;
       if (isSignUp && account?.emailVerified === false) setVerifying(account.email);
       else leave();
-    } catch (e: any) {
+    } catch (e: unknown) {
       succeeded.current = false;
       setError(isNetworkError(e) ? t('errors:network') : errorText(e, t('errors:somethingWrong')));
     } finally {

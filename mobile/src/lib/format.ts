@@ -1,5 +1,6 @@
 import i18n, { formatLocale } from '../i18n';
 import { roughDurationParts } from '../../../shared/player/queueTime';
+import { formatBytes as sharedFormatBytes } from '../../../shared/format';
 
 export const formatDate = (date: Date | number | string, options?: Intl.DateTimeFormatOptions): string => {
   const d = date instanceof Date ? date : new Date(date);
@@ -29,12 +30,7 @@ export const formatRelativeTime = (date: Date | number | string, now = Date.now(
   return rtf.format(diffYears, 'year');
 };
 
-export const formatDuration = (ms: number): string => {
-  const totalSeconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-};
+export { formatDuration } from '../../../shared/format';
 
 export const generatePeaks = (trackId: string, count: number): number[] => {
   const seed = trackId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -54,11 +50,8 @@ export const songCount = (n: number | null | undefined): string => {
   return i18n.t('common:count.songs', { count: n ?? 0 });
 };
 
-export const formatBytes = (bytes: number): string => {
-  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
-  if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1e3))} KB`;
-};
+/** Mobile's rounding (one-decimal MB, KB with a minimum of 1); see shared/format. */
+export const formatBytes = (bytes: number): string => sharedFormatBytes(bytes, 'mobile');
 
 /** "12 min", "1 h 5 min", "2 h": a length to take in at a glance. */
 export const roughDuration = (ms: number): string => {

@@ -76,7 +76,7 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
         icon: 'playlist',
       });
       handleClose();
-    } catch (e: any) {
+    } catch (e: unknown) {
       setNote(errorText(e, t('playlist.couldNotAdd')));
     }
   };
@@ -87,7 +87,7 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
     try {
       const playlist = await useLibraryStore.getState().createPlaylist(text.trim());
       await addTo(playlist.id, playlist.name);
-    } catch (e: any) {
+    } catch (e: unknown) {
       setNote(errorText(e, t('playlist.couldNotCreate')));
     }
   };

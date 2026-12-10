@@ -29,7 +29,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
     try {
       await verifyEmailCode(digits);
       onVerified?.();
-    } catch (e: any) {
+    } catch (e: unknown) {
       setError(errorText(e, t('verifyEmailCode.error')));
     } finally {
       setBusy(null);
@@ -43,7 +43,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
       await resendVerification();
       setCode('');
       setSent(true);
-    } catch (e: any) {
+    } catch (e: unknown) {
       setError(errorText(e, t('verifyEmailCode.errorCouldNotSendEmail')));
     } finally {
       setBusy(null);

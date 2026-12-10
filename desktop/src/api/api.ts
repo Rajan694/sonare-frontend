@@ -138,7 +138,7 @@ const request = async <T>(path: string, options: RequestOptions = {}): Promise<T
     return {} as T;
   }
 
-  let data: any;
+  let data: unknown;
   try {
     data = await res.json();
   } catch {

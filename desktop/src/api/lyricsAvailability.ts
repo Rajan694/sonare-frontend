@@ -98,7 +98,7 @@ export const useLyricsAvailability = (track: LyricsTrack | null | undefined): Ly
       // Remembered above; the screen shows the reason if it is opened.
     });
     // The id and the script decide the request; a fresh object for the same song asks nothing new.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the id, not the track object
   }, [trackId, lyricsScript]);
   return trackId && isCatalog(trackId) ? status.get(trackId) : undefined;
 };

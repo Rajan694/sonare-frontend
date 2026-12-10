@@ -8,3 +8,4 @@ export * from './cursor.js';
 export * from './catalog.js';
 export * from './peaks.js';
 export * from './meta.js';
+export * from './genres.js';

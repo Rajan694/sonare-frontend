@@ -1,119 +1,32 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { CAPS } from '../lib/caps';
 import { useLocalLibrary, resolveLocalRefs } from '../storage/local';
 import { useModeStore } from '../store/modeContext';
 import { usePlayerStore } from '../store/playerContext';
 import { useLibrarySongs, useMostPlayed, useLibraryAlbums, useLibraryArtists, useAuth } from '../api/hooks';
-import { loadErrorMessage } from '../api/api';
 import { setFavourite, useFavouriteLookup, unlikeMany } from '../api/favourites';
-import SongRow, { SongTableHeader } from '../components/music/SongRow';
-import { Card } from '../components/ui/Card';
-import Artwork, { trackArtwork, artVariantAt } from '../components/music/Artwork';
+import { SongTableHeader } from '../components/music/SongRow';
 import Button, { IconButton } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
-import { SkeletonCircle, SkeletonRows, SkeletonTiles } from '../components/ui/Skeleton';
+import { SkeletonRows } from '../components/ui/Skeleton';
 import Icon from '../components/ui/Icon';
 import { Select } from '../components/ui/Select';
-import LoadMore from '../components/ui/LoadMore';
 import { addToPlaylistDialog, confirmDialog } from '../store/dialogs';
 import { showToast } from '../store/toasts';
 import { downloads as downloadsStorage } from '../storage/downloads';
-import { DownloadsView } from '../components/downloads/DownloadsView';
-import { staggerContainer, transition } from '../lib/motion';
+import { staggerContainer } from '../lib/motion';
 import { cn } from '../lib/cn';
 import { useVirtualRows } from '../lib/useVirtualRows';
 import { useLayout } from '../lib/layout';
 import { useTranslation } from 'react-i18next';
 import type { Track } from '../types';
+import { TABS, sortTracks, mergeSongs, type Tab, type SortKey } from './library/helpers';
+import { AlbumsTab, ArtistsTab, DownloadsTab, LocalGroupsTab, SelectionBar, SongsTab } from './library';
 
-// Folders live in Settings > Connection mode (/settings?section=connection), opened from the Songs tab's Folders button.
-// Genres live in Search ("Browse categories"); the Library no longer has a Genres tab.
-// Phone and tablet tabs: Songs, Albums, Artists, Downloads (when CAPS.downloads is enabled).
-const TABS_WITH_DOWNLOADS = ['Songs', 'Albums', 'Artists', 'Downloads'] as const;
-const TABS_WITHOUT_DOWNLOADS = ['Songs', 'Albums', 'Artists'] as const;
-export const TABS = CAPS.downloads ? TABS_WITH_DOWNLOADS : TABS_WITHOUT_DOWNLOADS;
-export type Tab = (typeof TABS)[number];
-
-type SortKey = 'addedAt' | 'title' | 'artist' | 'album' | 'durationMs' | 'playCount';
-
-/** Compare two tracks by key. Missing values sort last regardless of direction. */
-export const compareBy =
-  (key: SortKey, desc: boolean = false) =>
-  (a: Track, b: Track): number => {
-    const va = a[key];
-    const vb = b[key];
-    const aMissing = va === undefined || va === null || va === '';
-    const bMissing = vb === undefined || vb === null || vb === '';
-    if (aMissing && bMissing) return 0;
-    if (aMissing) return 1;
-    if (bMissing) return -1;
-    const res =
-      typeof va === 'number' && typeof vb === 'number'
-        ? va - vb
-        : String(va).localeCompare(String(vb), undefined, { sensitivity: 'base' });
-    return desc ? -res : res;
-  };
-
-/** Client-side sort for device-local files using compareBy. */
-export const sortTracks = (list: Track[], key: SortKey, desc: boolean): Track[] => {
-  return [...list].sort(compareBy(key, desc));
-};
-
-/**
- * Merge server songs with local device files.
- * - Drops local files already represented in the server list.
- * - When serverHasMore is true, drops local files that sort after the last loaded server song.
- * - Interleaves the remaining local files with server songs using the same comparator.
- */
-export const mergeSongs = (
-  server: Track[],
-  localFiles: Track[],
-  key: SortKey,
-  desc: boolean,
-  serverHasMore: boolean,
-): Track[] => {
-  const serverIds = new Set(server.map((t) => t.id));
-  let localOnly = localFiles.filter((t) => !serverIds.has(t.id));
-
-  const cmp = compareBy(key, desc);
-
-  if (serverHasMore) {
-    const lastServer = server.at(-1);
-    if (lastServer) {
-      localOnly = localOnly.filter((t) => cmp(t, lastServer) <= 0);
-    }
-  }
-
-  localOnly = sortTracks(localOnly, key, desc);
-
-  const merged: Track[] = [];
-  let si = 0;
-  let li = 0;
-  while (si < server.length || li < localOnly.length) {
-    const s = server[si];
-    const l = localOnly[li];
-    if (!s) {
-      merged.push(l);
-      li++;
-      continue;
-    }
-    if (!l) {
-      merged.push(s);
-      si++;
-      continue;
-    }
-    if (cmp(l, s) <= 0) {
-      merged.push(l);
-      li++;
-    } else {
-      merged.push(s);
-      si++;
-    }
-  }
-  return merged;
-};
+export { TABS, compareBy, sortTracks, mergeSongs } from './library/helpers';
+export type { Tab, SortKey } from './library/helpers';
 
 const Library = () => {
   const { t } = useTranslation(['library', 'common']);
@@ -726,7 +639,7 @@ const Library = () => {
 
       {/* Main content list/grid / downloads view */}
       {activeTab === 'Downloads' ? (
-        <DownloadsView embedded />
+        <DownloadsTab />
       ) : (
         <AnimatePresence mode="wait">
           <motion.div
@@ -756,269 +669,69 @@ const Library = () => {
                 }
               />
             ) : isOffline && (activeTab === 'Albums' || activeTab === 'Artists') ? (
-              local.tracks.length === 0 ? (
-                <EmptyState
-                  icon="folder"
-                  title={t('library:empty.device')}
-                  description={t('library:empty.deviceDesc')}
-                />
-              ) : (
-                <div className="flex gap-4 flex-wrap">
-                  {/* eslint-disable-next-line i18next/no-literal-string -- the field to group by */}
-                  {groupLocal(activeTab === 'Albums' ? 'album' : 'artist').map(([name, group], i) => (
-                    <Card
-                      key={name}
-                      title={name}
-                      subtitle={t('library:library.songs', { count: group.length })}
-                      artVariant={artVariantAt(i)}
-                      thumbnail={group.find((t) => t.thumbnail)?.thumbnail}
-                      onPlay={() => playTrack(group[0], group, from)}
-                    />
-                  ))}
-                </div>
-              )
-            ) : albumsError ? (
-              <EmptyState
-                icon="disc"
-                title={t('library:error.couldNotLoadLibrary')}
-                description={loadErrorMessage(albumsError)}
-                action={
-                  <Button variant="out" size="sm" icon="sync" onClick={refetchAlbums}>
-                    {t('common:actions.retry')}
-                  </Button>
-                }
+              <LocalGroupsTab
+                t={t}
+                hasLocalTracks={local.tracks.length > 0}
+                groups={groupLocal(activeTab === 'Albums' ? 'album' : 'artist')}
+                playTrack={playTrack}
+                from={from}
               />
-            ) : activeTab === 'Albums' ? (
-              <div className="flex gap-4 flex-wrap">
-                {albumsLoading ? (
-                  <SkeletonTiles count={4} />
-                ) : (albumsData?.items || []).length === 0 ? (
-                  <EmptyState
-                    icon="disc"
-                    title={t('library:empty.albums')}
-                    description={t('library:empty.albumsDesc')}
-                  />
-                ) : (
-                  albumsData?.items.map((album, i) => (
-                    <Card
-                      key={album.id}
-                      title={album.title}
-                      subtitle={album.artist}
-                      artVariant={artVariantAt(i)}
-                      thumbnail={album.thumbnail || `/api/v1/albums/${album.id}/artwork?size=140`}
-                      to={`/album/${album.id}`}
-                    />
-                  ))
-                )}
-              </div>
-            ) : artistsError ? (
-              <EmptyState
-                icon="mic"
-                title={t('library:error.couldNotLoadLibrary')}
-                description={loadErrorMessage(artistsError)}
-                action={
-                  <Button variant="out" size="sm" icon="sync" onClick={refetchArtists}>
-                    {t('common:actions.retry')}
-                  </Button>
-                }
+            ) : albumsError || activeTab === 'Albums' ? (
+              <AlbumsTab
+                t={t}
+                albumsData={albumsData}
+                albumsLoading={albumsLoading}
+                albumsError={albumsError}
+                refetchAlbums={refetchAlbums}
               />
-            ) : activeTab === 'Artists' ? (
-              <div className="flex gap-4 flex-wrap">
-                {artistsLoading ? (
-                  <div aria-busy="true" className="flex gap-4">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <SkeletonCircle key={i} className="w-[160px] h-[160px]" />
-                    ))}
-                  </div>
-                ) : (artistsData?.items || []).length === 0 ? (
-                  <EmptyState
-                    icon="mic"
-                    title={t('library:empty.artists')}
-                    description={t('library:empty.artistsDesc')}
-                  />
-                ) : (
-                  artistsData?.items.map((artist, i) => (
-                    <Link
-                      key={artist.id}
-                      to={`/artist/${artist.id}`}
-                      className="acard w-[160px] no-underline text-inherit flex flex-col items-center text-center p-3 surf2 rounded-lg"
-                    >
-                      <Artwork
-                        src={artist.thumbnail || `/api/v1/artists/${artist.id}/artwork?size=140`}
-                        alt={artist.name}
-                        variant={artVariantAt(i)}
-                        size={110}
-                        radius="circ"
-                      />
-                      <span className="text-label-l text-t1 truncate mt-2 w-full">{artist.name}</span>
-                      <span className="text-label-s text-t3 truncate">
-                        {artist.following
-                          ? t('library:artist.following')
-                          : artist.songCount
-                            ? t('library:library.songsInLibrary', { count: artist.songCount })
-                            : t('library:artist.fallback')}
-                      </span>
-                    </Link>
-                  ))
-                )}
-              </div>
-            ) : songsFailed && tracks.length === 0 ? (
-              <EmptyState
-                icon="wifi-off"
-                title={t('library:error.couldNotLoadLibrary')}
-                description={loadErrorMessage(librarySongs.error)}
-                action={
-                  <Button variant="out" size="sm" icon="sync" onClick={librarySongs.refetch}>
-                    {t('common:actions.tryAgain')}
-                  </Button>
-                }
-              />
-            ) : tracks.length === 0 && !librarySongs.loading ? (
-              <EmptyState
-                icon="music"
-                title={t('library:empty.songs')}
-                description={
-                  activeTab === 'Songs' && !isLikedView
-                    ? t('library:empty.songsDesc')
-                    : isLikedView
-                      ? t('library:empty.liked')
-                      : t('library:empty.goOnline')
-                }
+            ) : artistsError || activeTab === 'Artists' ? (
+              <ArtistsTab
+                t={t}
+                artistsData={artistsData}
+                artistsLoading={artistsLoading}
+                artistsError={artistsError}
+                refetchArtists={refetchArtists}
               />
             ) : (
-              <>
-                {view === 'grid' ? (
-                  <div className="flex gap-4 flex-wrap">
-                    {tracks.map((track, i) => (
-                      <Card
-                        key={track.id}
-                        title={track.title}
-                        subtitle={track.artist}
-                        artVariant={artVariantAt(i)}
-                        thumbnail={trackArtwork(track, 140)}
-                        to={track.albumId ? `/album/${track.albumId}` : undefined}
-                        onPlay={() => playTrack(track, tracks, from)}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div data-virtual-rows className="flex flex-col gap-0.5 shrink-0" style={virtual.style}>
-                    {tracks.slice(virtual.start, virtual.end).map((track, i) => {
-                      const absoluteIndex = virtual.start + i;
-                      return (
-                        <SongRow
-                          key={track.id}
-                          track={track}
-                          index={absoluteIndex + 1}
-                          isActive={currentTrack?.id === track.id}
-                          onClick={() => playTrack(track, tracks, from)}
-                          showPlays
-                          showPlaysSubtitle={isMostPlayedView}
-                          selected={isSelecting ? selectedIds.has(track.id) : undefined}
-                          onToggleSelect={
-                            isSelecting ? (e) => handleToggleSelect(track.id, absoluteIndex, e) : undefined
-                          }
-                        />
-                      );
-                    })}
-                  </div>
-                )}
-                {/* Load more: only for server-paged views when not filtered to device-only */}
-                {(isSongsTab || isLikedView) &&
-                  !isOffline &&
-                  sourceFilter !== 'local' &&
-                  !downloadedOnly &&
-                  librarySongs.hasMore && (
-                    <LoadMore
-                      loading={librarySongs.loadingMore}
-                      error={librarySongs.moreError}
-                      onClick={librarySongs.loadMore}
-                    />
-                  )}
-              </>
+              <SongsTab
+                t={t}
+                tracks={tracks}
+                view={view}
+                virtual={virtual}
+                currentTrack={currentTrack}
+                playTrack={playTrack}
+                from={from}
+                isSelecting={isSelecting}
+                selectedIds={selectedIds}
+                onToggleSelect={handleToggleSelect}
+                isMostPlayedView={isMostPlayedView}
+                isLikedView={isLikedView}
+                songsFailed={songsFailed}
+                librarySongs={librarySongs}
+                isSongsTab={isSongsTab}
+                isOffline={isOffline}
+                sourceFilter={sourceFilter}
+                downloadedOnly={downloadedOnly}
+                activeTab={activeTab}
+              />
             )}
           </motion.div>
         </AnimatePresence>
       )}
 
-      {/* Floating selection action bar */}
-      <AnimatePresence>
-        {isSelecting && selectedIds.size > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={transition.fast}
-            className="absolute bottom-[16px] left-1/2 -translate-x-1/2 z-40 bg-s1/95 backdrop-blur-md border border-ln rounded-full shadow-2xl px-[16px] py-[8px] flex items-center gap-[8px] max-w-[calc(100%-32px)] overflow-x-auto"
-            role="toolbar"
-            aria-label={t('library:action.selectionActions')}
-          >
-            <span className="text-body-s font-semibold text-t1 whitespace-nowrap pl-[8px] pr-[4px] flex-none">
-              {t('library:selection.count', { count: selectedIds.size })}
-            </span>
-            <div className="h-[16px] w-[1px] bg-ln flex-none" />
-            <Button
-              variant="out"
-              size="sm"
-              icon="list"
-              onClick={handleEnqueue}
-              aria-label={t('common:actions.addToQueue')}
-              data-tip={t('common:actions.addToQueue')}
-              className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
-            >
-              <span className="hidden @[720px]:inline">{t('common:actions.addToQueue')}</span>
-            </Button>
-            <Button
-              variant="out"
-              size="sm"
-              icon="plus"
-              onClick={handleAddToPlaylist}
-              aria-label={t('library:action.addToPlaylist')}
-              data-tip={t('library:action.addToPlaylist')}
-              className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
-            >
-              <span className="hidden @[720px]:inline">{t('library:action.addToPlaylist')}</span>
-            </Button>
-            {CAPS.downloads && !isOffline && (
-              <Button
-                variant="out"
-                size="sm"
-                icon="download"
-                onClick={handleDownload}
-                disabled={downloadable.length === 0}
-                aria-label={t('common:actions.download')}
-                data-tip={t('common:actions.download')}
-                className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
-              >
-                <span className="hidden @[720px]:inline">{t('common:actions.download')}</span>
-              </Button>
-            )}
-            <Button
-              variant="out"
-              size="sm"
-              icon="heart"
-              onClick={handleRemoveLiked}
-              disabled={likedSelected.length === 0}
-              aria-label={t('library:action.removeFromLiked')}
-              data-tip={t('library:action.removeFromLiked')}
-              className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
-            >
-              <span className="hidden @[720px]:inline">{t('library:action.removeFromLiked')}</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              icon="close"
-              onClick={exitSelection}
-              aria-label={t('common:actions.cancel')}
-              data-tip={t('common:actions.cancel')}
-              className="flex-none whitespace-nowrap px-[8px] @[720px]:px-[14px]"
-            >
-              <span className="hidden @[720px]:inline">{t('common:actions.cancel')}</span>
-            </Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <SelectionBar
+        t={t}
+        isSelecting={isSelecting}
+        selectedCount={selectedIds.size}
+        onEnqueue={handleEnqueue}
+        onAddToPlaylist={handleAddToPlaylist}
+        onDownload={() => void handleDownload()}
+        downloadableCount={downloadable.length}
+        onRemoveLiked={() => void handleRemoveLiked()}
+        likedSelectedCount={likedSelected.length}
+        isOffline={isOffline}
+        onExit={exitSelection}
+      />
     </div>
   );
 };

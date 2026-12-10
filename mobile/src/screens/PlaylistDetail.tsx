@@ -150,7 +150,7 @@ export const PlaylistDetailScreen = () => {
           onPress: () => void undoRemove(track, index, remaining),
         },
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       setEntries(previous);
       showErrorSnackbar(e, () => void removeAt(index), t('playlist.couldNotRemoveSong'));
     }
@@ -180,7 +180,7 @@ export const PlaylistDetailScreen = () => {
       if (entryId) setEntries(next.map((row, i) => (i === at ? { ...row, entryId } : row)));
       tracksQuery.refetch();
       reloadLists();
-    } catch (e: any) {
+    } catch (e: unknown) {
       setEntries(without);
       showErrorSnackbar(e, () => void undoRemove(track, index, without), t('playlist.couldNotAdd'));
     }
@@ -196,7 +196,7 @@ export const PlaylistDetailScreen = () => {
     const [moved] = next.splice(index, 1);
     next.splice(to, 0, moved);
     setEntries(next);
-    api.reorderPlaylist(id, { entryId: track.entryId, to }).catch((e: any) => {
+    api.reorderPlaylist(id, { entryId: track.entryId, to }).catch((e: unknown) => {
       setEntries(previous);
       showErrorSnackbar(e, () => moveEntry(index, by), t('playlist.couldNotMoveSong'));
     });
@@ -228,7 +228,7 @@ export const PlaylistDetailScreen = () => {
       playlist.refetch();
       reloadLists();
       showSnackbar({ title: t('playlist.renamed'), subtitle: trimmedName, icon: 'check' });
-    } catch (e: any) {
+    } catch (e: unknown) {
       setRenameError(errorText(e, t('playlist.couldNotRenameShort')));
     } finally {
       setSaving(false);

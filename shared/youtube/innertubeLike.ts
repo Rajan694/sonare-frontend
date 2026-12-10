@@ -52,16 +52,16 @@ export interface YTMusicItemOverlay {
       };
     };
   } | null;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** A section inside a music search response or suggestions response. */
 export interface YTMusicSection {
   /** Contents of the section: search result items. */
-  contents?: any[];
+  contents?: unknown[];
   /** Continuation token for the next page. */
   continuation?: string | null;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** A search suggestion item (SearchSuggestion or MusicResponsiveListItem). */
@@ -72,13 +72,13 @@ export interface YTSuggestionItem {
   title?: string | { text?: string } | null;
   /** Name for artist items. */
   name?: string | { text?: string } | null;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** A suggestions section. */
 export interface YTSuggestionsSection {
-  contents?: any[];
-  [key: string]: any;
+  contents?: YTMusicSection[];
+  [key: string]: unknown;
 }
 
 /** Basic info about a video. */
@@ -127,8 +127,8 @@ export interface YTBasicInfoResult {
 /** Return value of music.search. */
 export interface YTMusicSearchResult {
   /** Main sections of the search response. */
-  contents?: any[];
-  [key: string]: any;
+  contents?: YTMusicSection[];
+  [key: string]: unknown;
 }
 
 /** The music sub-service of Innertube. */
@@ -144,13 +144,13 @@ export interface YTVideoItem {
   id?: string;
   content_id?: string;
   type?: string;
-  title?: any;
+  title?: string | { text?: string } | null;
   metadata?: any;
   author?: any;
   duration?: any;
   thumbnails?: any;
   content_image?: any;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** Playlist info returned by getPlaylist. */
@@ -160,7 +160,7 @@ export interface YTPlaylistInfo {
   author?: any;
   total_items?: string | number;
   thumbnails?: YTThumbnail[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** Return value of getPlaylist. */
@@ -172,7 +172,7 @@ export interface YTPlaylistResult {
   page?: {
     contents_memo?: unknown;
   };
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** Channel header returned by getChannel. */
@@ -183,7 +183,7 @@ export interface YTChannelHeader {
   subscribers?: any;
   banner?: any;
   content?: any;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** Return value of getChannel. */
@@ -197,23 +197,17 @@ export interface YTChannelResult {
   page?: {
     contents_memo?: unknown;
   };
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** Actions service for calling Innertube endpoints directly. */
 export interface YTActionsLike {
-  execute(
-    endpoint: string,
-    payload: Record<string, unknown>,
-  ): Promise<any>;
+  execute(endpoint: string, payload: Record<string, unknown>): Promise<any>;
 }
 
 /** The minimal Innertube interface used by createYoutubeiSource. */
 export interface InnertubeLike {
-  getBasicInfo(
-    videoId: string,
-    opts?: { client?: string },
-  ): Promise<YTBasicInfoResult>;
+  getBasicInfo(videoId: string, opts?: { client?: string }): Promise<YTBasicInfoResult>;
   getPlaylist?(id: string): Promise<YTPlaylistResult>;
   getChannel?(id: string): Promise<YTChannelResult>;
   getTrending?(): Promise<any>;

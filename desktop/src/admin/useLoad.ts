@@ -26,7 +26,7 @@ export const useLoad = <T>(load: () => Promise<T>, deps: DependencyList) => {
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps decide when `load` (a new closure each render) runs again
   }, [...deps, nonce]);
 
   return { data, setData, error, loading, reload: () => setNonce((n) => n + 1) };

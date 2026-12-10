@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { ApiError } from '../../../shared/api/client';
+import { appendPageItems, asError, createBoundedCache, keepsCached } from '../../../shared/paging';
 import { api } from './api';
 import { onFavouritesSaved } from './favourites';
 import { fetchLyrics } from './lyricsAvailability';
@@ -32,25 +32,12 @@ export interface PagedList<T> {
 
 /**
  * The last result of each cached loader (useAsync's `cacheKey`), so a screen opened again shows
- * what it had at once and refreshes it quietly instead of showing a spinner.
+ * what it had at once and refreshes it quietly instead of showing a spinner. Bounded LRU logic
+ * is shared (shared/paging.ts); desktop keeps 80 loader entries and 40 paged lists.
  */
-const cache = new Map<string, unknown>();
-const MAX_CACHED = 80;
-
-const remember = (key: string, value: unknown) => {
-  cache.delete(key);
-  cache.set(key, value);
-  if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value!);
-};
+const cache = createBoundedCache<unknown>(80);
 
 export const clearLoaderCache = (): void => cache.clear();
-
-/**
- * A refresh of cached data failed for a reason that says nothing about the data (offline, the
- * server or YouTube down): keep showing it. A clear answer about it (not found, not allowed) is
- * shown instead.
- */
-const keepsCached = (err: unknown): boolean => !(err instanceof ApiError && err.status >= 400 && err.status < 500);
 
 /**
  * What a cached paged list keeps: every page fetched so far, so returning to a list shows the
@@ -61,14 +48,7 @@ interface PagedCacheEntry<T> {
   nextCursor: string | null;
 }
 
-const pagedCache = new Map<string, PagedCacheEntry<never>>();
-const MAX_PAGED_CACHED = 40;
-
-const rememberPaged = <T>(key: string, entry: PagedCacheEntry<T>): void => {
-  pagedCache.delete(key);
-  pagedCache.set(key, entry as PagedCacheEntry<never>);
-  if (pagedCache.size > MAX_PAGED_CACHED) pagedCache.delete(pagedCache.keys().next().value!);
-};
+const pagedCache = createBoundedCache<PagedCacheEntry<never>>(40);
 
 /** Drop one cached paged list (`cacheKey:id`) or, without an id, every list under `cacheKey`. */
 export const invalidatePagedCache = (cacheKey: string, id?: string): void => {
@@ -76,7 +56,7 @@ export const invalidatePagedCache = (cacheKey: string, id?: string): void => {
     pagedCache.delete(`${cacheKey}:${id}`);
     return;
   }
-  for (const key of [...pagedCache.keys()]) if (key.startsWith(`${cacheKey}:`)) pagedCache.delete(key);
+  for (const key of pagedCache.keys()) if (key.startsWith(`${cacheKey}:`)) pagedCache.delete(key);
 };
 
 /**
@@ -133,7 +113,7 @@ export const usePagedList = <T extends { id: string }>(
     fetchPage()
       .then((page) => {
         const next = page.meta?.nextCursor ?? null;
-        if (key) rememberPaged(key, { items: page.items, nextCursor: next });
+        if (key) pagedCache.set(key, { items: page.items, nextCursor: next } as PagedCacheEntry<never>);
         if (!isMounted) return;
         setItems(page.items);
         setNextCursor(next);
@@ -144,7 +124,7 @@ export const usePagedList = <T extends { id: string }>(
         // Same rule as useAsync: a refresh that failed for a reason about the network keeps the
         // cached pages on screen instead of blanking the list with an error.
         if (!quiet || !keepsCached(err)) {
-          setError(err instanceof Error ? err : new Error(String(err)));
+          setError(asError(err));
           if (!quiet) setItems([]);
           setNextCursor(cached ? cached.nextCursor : null);
         }
@@ -165,10 +145,9 @@ export const usePagedList = <T extends { id: string }>(
       .then((page) => {
         if (asked !== generation.current) return;
         setItems((prev) => {
-          const seen = new Set(prev.map((item) => item.id));
-          const merged = [...prev, ...page.items.filter((item) => !seen.has(item.id))];
+          const merged = appendPageItems(prev, page.items);
           const next = page.meta?.nextCursor ?? null;
-          if (key) rememberPaged(key, { items: merged, nextCursor: next });
+          if (key) pagedCache.set(key, { items: merged, nextCursor: next } as PagedCacheEntry<never>);
           return merged;
         });
         setNextCursor(page.meta?.nextCursor ?? null);
@@ -254,7 +233,7 @@ export const useAsync = <T>(
 
     asyncFn()
       .then((res) => {
-        if (key) remember(key, res);
+        if (key) cache.set(key, res);
         if (isMounted) {
           setData(res);
           setLoading(false);
@@ -501,7 +480,7 @@ export const useLibrarySongs = ({
         if (!cursor && page.meta?.total !== undefined) setTotal(page.meta.total);
         return page;
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new user or session must fetch again
     [filter, sortKey, effectiveOrder, user?.id, ready],
   );
 

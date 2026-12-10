@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Page } from '../data/types';
+import { appendPageItems, asError } from '../../../shared/paging';
 
 export interface PagedState<T> {
   items: T[];
@@ -14,20 +15,6 @@ export interface PagedState<T> {
   loadMore: () => void;
   refetch: () => void;
 }
-
-const asError = (err: unknown): Error => (err instanceof Error ? err : new Error(String(err)));
-
-/** Appends a page, leaving out anything whose id is already listed (a page can overlap the last one). */
-const append = <T extends { id: string }>(page: T[], items: T[]): T[] => {
-  const seen = new Set(items.map((item) => item.id));
-  const next = [...items];
-  for (const item of page) {
-    if (seen.has(item.id)) continue;
-    seen.add(item.id);
-    next.push(item);
-  }
-  return next;
-};
 
 /**
  * A list the server returns a page at a time (`meta.nextCursor`): the first page loads on mount
@@ -96,7 +83,7 @@ export const usePagedList = <T extends { id: string }>(
       .current(cursor)
       .then((page) => {
         if (gen !== generation.current) return;
-        setItems((prev) => append(page.items, prev));
+        setItems((prev) => appendPageItems(prev, page.items));
         setCursor(page.meta?.nextCursor);
       })
       .catch((err) => gen === generation.current && setLoadMoreError(asError(err)))

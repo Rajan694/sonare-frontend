@@ -252,7 +252,7 @@ export const useDownloadsStore = create<DownloadsStore>((set, get, store) => {
         artworkUrl: artworkUrl(item, 640),
         treeUri: item.treeUri,
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       fail(id, errorText(e, i18n.t('library:download.failed')));
     }
   };

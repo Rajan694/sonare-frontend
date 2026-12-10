@@ -929,6 +929,16 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-HOOK-021` | useSavedPlaylists refetches when playlists change anywhere in the app                |
 | `WEB-HOOK-022` | useRecentlyPlayed and useMostPlayed refetch when history is cleared                  |
 
+## `test/unit/sharedHelpers.test.ts`
+
+| ID            | Use case                                                                                                        |
+| :------------ | :---------------------------------------------------------------------------------------------------------------- |
+| `WEB-P5-001`  | DEFAULT_GENRES is the server list, genreQuery falls back to the name, genreName translates only known genres  |
+| `WEB-P5-002`  | hasInternet honours navigator.onLine only when asked, and probes both endpoints                                |
+| `WEB-P5-003`  | formatDuration treats bad input as 0:00, and formatBytes keeps both apps rounding styles                      |
+| `WEB-P5-004`  | createAccountGate runs signed-in actions at once and parks a guest action until taken                           |
+| `WEB-P5-005`  | appendPageItems dedupes by id, asError wraps, keepsCached keeps network failures, bounded cache evicts oldest |
+
 ## `test/unit/lib.test.ts`
 
 | ID            | Use case                                                                                                           |

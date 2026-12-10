@@ -1,31 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from './api';
-import { ApiError } from '../../../shared/api/client';
+import { appendPageItems, asError, createBoundedCache, keepsCached } from '../../../shared/paging';
 import type { Track, Page } from './types';
 import { fetchAllPages } from '../../../shared/api/pages';
 
 /**
  * The last result of each cached loader (useAsync's `cacheKey`, usePagedTracks' first page), so a
  * screen opened again shows what it had at once and refreshes it quietly instead of spinning.
+ * Bounded LRU logic is shared (shared/paging.ts); mobile keeps 60 entries.
  */
-const cache = new Map<string, unknown>();
-const MAX_CACHED = 60;
-
-const remember = (key: string, value: unknown) => {
-  cache.delete(key);
-  cache.set(key, value);
-  if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value!);
-};
+const cache = createBoundedCache<unknown>(60);
 
 export const clearLoaderCache = (): void => cache.clear();
-
-/**
- * A refresh of cached data failed for a reason that says nothing about the data (offline, the
- * server or YouTube down): keep showing it. A clear answer about it (not found, not allowed) is
- * shown instead.
- */
-const keepsCached = (err: unknown): boolean => !(err instanceof ApiError && err.status >= 400 && err.status < 500);
 
 export interface AsyncState<T> {
   data: T | null;
@@ -85,14 +72,14 @@ export const useAsync = <T>(
     loadRef
       .current()
       .then((res) => {
-        if (key) remember(key, res);
+        if (key) cache.set(key, res);
         if (live) setData(res);
       })
       .catch((err) => {
         if (quiet && !keepsCached(err)) cache.delete(key!);
         if (!live || (quiet && keepsCached(err))) return;
         if (quiet) setData(null);
-        setError(err instanceof Error ? err : new Error(String(err)));
+        setError(asError(err));
       })
       .finally(() => {
         if (live) {
@@ -168,8 +155,6 @@ export const usePagedTracks = (
   const generation = useRef(0);
   const lastDepKey = useRef<string | null>(null);
 
-  const asError = (err: unknown) => (err instanceof Error ? err : new Error(String(err)));
-
   // Pull-to-refresh shows its spinner; the quiet focus refetch below does not.
   const reload = useCallback(() => setNonce((n) => n + 1), []);
   const refetch = useCallback(() => {
@@ -205,7 +190,7 @@ export const usePagedTracks = (
     api
       .libraryTracks({ filter, sort, limit: PAGE })
       .then((page: Page<Track>) => {
-        remember(firstKey, page);
+        cache.set(firstKey, page);
         if (gen !== generation.current) return;
         setItems(page.items);
         setCursor(page.meta?.nextCursor);
@@ -247,10 +232,7 @@ export const usePagedTracks = (
       .then((page: Page<Track>) => {
         if (gen !== generation.current) return;
         // Drop ids already in the list (pages can overlap by one).
-        setItems((prev) => {
-          const seen = new Set(prev.map((t) => t.id));
-          return [...prev, ...page.items.filter((t) => !seen.has(t.id))];
-        });
+        setItems((prev) => appendPageItems(prev, page.items));
         setCursor(page.meta?.nextCursor);
       })
       .catch((err: unknown) => {

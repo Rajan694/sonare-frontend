@@ -104,7 +104,7 @@ export const PlaylistsScreen = () => {
       setCreating(false);
       setName('');
       navigation.navigate('Playlist', { id: playlist.id });
-    } catch (e: any) {
+    } catch (e: unknown) {
       setCreateError(errorText(e, t('playlist.couldNotCreatePrompt')));
     } finally {
       setSaving(false);

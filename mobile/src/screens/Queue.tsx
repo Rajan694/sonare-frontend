@@ -82,7 +82,7 @@ export const QueueScreen = () => {
         await api.addToPlaylist(playlist.id, tracks);
         await useLibraryStore.getState().reloadPlaylists();
         setSaved(t('queuePanel.savedAs', { name }));
-      } catch (e: any) {
+      } catch (e: unknown) {
         setSaved(errorText(e, t('queuePanel.couldNotSave')));
       }
     });
