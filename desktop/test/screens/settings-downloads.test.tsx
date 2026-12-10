@@ -37,6 +37,11 @@ const h = vi.hoisted(() => {
   };
 });
 
+// Downloads are the window's (CAPS.downloads); these tests drive its download controls.
+const caps = vi.hoisted(() => ({ downloads: true }));
+vi.mock('../../src/lib/caps', async (importOriginal) =>
+  (await import('../helpers/caps')).capsWith(await importOriginal(), caps),
+);
 vi.mock('../../src/store/toasts', () => ({ showToast: h.toast, dismissToast: () => {}, useToasts: () => [] }));
 vi.mock('../../src/storage/downloads', () => ({
   downloads: h.dl,
@@ -99,6 +104,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  caps.downloads = true;
   clearSession();
   vi.clearAllMocks();
   vi.restoreAllMocks();
@@ -140,15 +146,18 @@ describe('settings', () => {
   });
 
   it('WEB-SETTINGS-003 the web build shows no desktop-only sections, on either layout', () => {
+    caps.downloads = false;
     const { w, phone } = openSettings();
     const nav = w.getAllByRole('button').map((b) => b.textContent);
-    expect(nav).toEqual(expect.arrayContaining(['Account', 'Playback', 'Downloads', 'Audio & effects', 'About']));
+    expect(nav).toEqual(expect.arrayContaining(['Account', 'Playback', 'Audio & effects', 'About']));
+    expect(nav).not.toContain('Downloads');
     expect(nav).not.toContain('Connection mode');
     expect(nav).not.toContain('Library & scanning');
     // The phone layout stacks every section on one page.
-    for (const title of ['Account', 'Playback', 'Downloads', 'Audio & effects', 'About']) {
+    for (const title of ['Account', 'Playback', 'Audio & effects', 'About']) {
       expect(phone.getByText(title, { selector: '.text-overline' })).toBeInTheDocument();
     }
+    expect(phone.queryByText('Downloads', { selector: '.text-overline' })).not.toBeInTheDocument();
     expect(phone.queryByText('Connection mode')).not.toBeInTheDocument();
     expect(w.queryByText('Music folders')).not.toBeInTheDocument();
     expect(phone.queryByText('Music folders')).not.toBeInTheDocument();
@@ -263,6 +272,14 @@ describe('settings', () => {
     expect(tabs).toEqual(['Account', 'Playback', 'Downloads', 'Audio & effects', 'Language', 'About']);
     expect(phone.getByRole('tab', { name: 'Account' })).toHaveAttribute('aria-selected', 'true');
     expect(phone.getByRole('tab', { name: 'Account' })).toHaveClass('chip-on');
+  });
+
+  it('WEB-SETTINGS-021 the web build has no Downloads chip or section', () => {
+    caps.downloads = false;
+    const { phone, phoneEl } = openSettings();
+    const tabs = phone.getAllByRole('tab').map((t) => t.textContent);
+    expect(tabs).toEqual(['Account', 'Playback', 'Audio & effects', 'Language', 'About']);
+    expect(phoneEl.querySelector('[data-section="downloads"]')).toBeNull();
   });
 
   it('WEB-SETTINGS-014 tapping a phone quick-jump chip calls scroll on that section', async () => {

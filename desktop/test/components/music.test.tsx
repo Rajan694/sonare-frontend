@@ -19,6 +19,11 @@ import { makePlaylist, makeTrack, page, testUser } from '../helpers/fixtures';
 import { answerConfirm, answerPrompt } from '../helpers/dialogs';
 
 /** A download store the test controls: each state is set directly. */
+// Downloads are the window's (CAPS.downloads); these tests drive its download controls.
+const caps = vi.hoisted(() => ({ downloads: true }));
+vi.mock('../../src/lib/caps', async (importOriginal) =>
+  (await import('../helpers/caps')).capsWith(await importOriginal(), caps),
+);
 const dl = vi.hoisted(() => {
   const items = new Map<string, Partial<DownloadItem>>();
   const listeners = new Set<() => void>();

@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.annotation.OptIn
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
@@ -262,9 +263,19 @@ class SonarePlaybackService : MediaSessionService() {
   }
 
   override fun onTaskRemoved(rootIntent: Intent?) {
-    // Swiping the app away keeps music going; with nothing playing, shut down instead.
-    val player = session?.player
-    if (player == null || !player.playWhenReady || player.mediaItemCount == 0) stopSelf()
+    // Swiping the app away from Recents closes it: the music stops (no fade) and the
+    // notification goes with the service.
+    engine?.let {
+      it.finishFade()
+      it.active.pause()
+    }
+    // The app's own controller keeps the service bound, so stopSelf() alone leaves it (and the
+    // notification) up. Releasing the session disconnects every controller; the app hears it
+    // (SonarePlayerModule's closedListener) and connects afresh when it plays again.
+    session?.release()
+    session = null
+    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+    stopSelf()
   }
 
   override fun onDestroy() {

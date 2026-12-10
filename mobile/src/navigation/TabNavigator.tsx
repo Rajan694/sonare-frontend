@@ -1,7 +1,7 @@
 import React from 'react';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, type BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HomeScreen } from '../screens/Home';
@@ -50,6 +50,21 @@ const tabStack = (rootName: string, getRoot: () => React.ComponentType<any>) => 
   };
 };
 
+/*
+ * The library's tab button draws a borderless ripple with no radius, which spreads across the
+ * tab cell and past the bar. This one is the app's accent wash in a circle about the icon's size.
+ */
+const TAB_RIPPLE = { color: 'rgba(0,226,138,0.12)', borderless: true, radius: 50 } as const;
+
+const TabButton = ({
+  href: _href,
+  pressColor: _pressColor,
+  pressOpacity: _pressOpacity,
+  hoverEffect: _hoverEffect,
+  android_ripple: _ripple,
+  ...props
+}: BottomTabBarButtonProps) => <Pressable {...props} android_ripple={TAB_RIPPLE} />;
+
 const HomeStack = tabStack('HomeRoot', () => HomeScreen);
 const LibraryStack = tabStack('LibraryRoot', () => require('../screens/Library').LibraryScreen);
 const PlaylistsStack = tabStack('PlaylistsRoot', () => require('../screens/Playlists').PlaylistsScreen);
@@ -78,6 +93,7 @@ export const TabNavigator = () => {
         id={undefined}
         screenOptions={{
           headerShown: false,
+          tabBarButton: TabButton,
           tabBarPosition: wide ? 'left' : 'bottom',
           tabBarVariant: wide ? 'material' : 'uikit',
           // Labels under the icons keep the rail narrow (beside them, the sidebar takes a third of the screen).

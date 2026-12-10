@@ -35,7 +35,13 @@ data class Transitions(val crossfadeMs: Long = 0, val gapless: Boolean = false)
 private enum class RampType { IN, OUT }
 
 /** A play / pause / skip fade on one player; [onDone] runs when it ends (pause, load the next track). */
-private data class Ramp(val player: ExoPlayer, val type: RampType, val onDone: (() -> Unit)? = null)
+private data class Ramp(
+  val player: ExoPlayer,
+  val type: RampType,
+  val onDone: (() -> Unit)? = null,
+  /** A fade-out that ends in a pause (not one before loading the next track). */
+  val pausing: Boolean = false,
+)
 
 /**
  * The service's audio engine: two ExoPlayers, each with [SonareAudioProcessor] in its audio
@@ -190,7 +196,7 @@ class PlaybackEngine(private val context: Context, private val dataSourceFactory
         active.playWhenReady = autoplay
       }
     }
-    if (fades && active.isPlaying) startRamp(active, RampType.OUT, start) else start()
+    if (fades && active.isPlaying) startRamp(active, RampType.OUT, onDone = start) else start()
   }
 
   /** Plays; with fades on, from silence up to full volume. */
@@ -209,7 +215,7 @@ class PlaybackEngine(private val context: Context, private val dataSourceFactory
     finishRamp()
     val player = active
     if (fades && player.isPlaying) {
-      startRamp(player, RampType.OUT) {
+      startRamp(player, RampType.OUT, pausing = true) {
         player.pause()
         player.volume = 1f
       }
@@ -283,10 +289,17 @@ class PlaybackEngine(private val context: Context, private val dataSourceFactory
     ramp.onDone?.invoke()
   }
 
-  private fun startRamp(player: ExoPlayer, type: RampType, onDone: (() -> Unit)? = null) {
+  /**
+   * Paused but still fading out: the player keeps playing (and says so) for [SIMPLE_FADE_MS]. JS
+   * is told it is paused already, or it would take that for a resume and play again.
+   */
+  val isPausing: Boolean
+    get() = currentRamp?.let { it.pausing && it.player === active } == true
+
+  private fun startRamp(player: ExoPlayer, type: RampType, pausing: Boolean = false, onDone: (() -> Unit)? = null) {
     finishRamp()
     rampElapsedMs = 0
-    currentRamp = Ramp(player, type, onDone)
+    currentRamp = Ramp(player, type, onDone, pausing)
     main.post(rampTick)
   }
 

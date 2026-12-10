@@ -22,6 +22,8 @@ vi.mock('../../src/lib/caps', async (importOriginal) => {
     ...mod,
     CAPS: {
       ...mod.CAPS,
+      // The window's: downloads (the tabs, the batch button) that join the local library.
+      downloads: true,
       offlineDownloads: true,
     },
   };
@@ -821,7 +823,7 @@ describe('library', () => {
     expect(cancelBtn.querySelector('span')?.className).toContain('hidden @[720px]:inline');
   });
 
-  it('WEB-LIBRARY-033 phone and tablet show Songs, Albums, Artists, Downloads tabs; Downloads renders downloads', async () => {
+  it('WEB-LIBRARY-033 in the window, phone and tablet show Songs, Albums, Artists, Downloads tabs; Downloads renders downloads', async () => {
     setSession('a', 'r', testUser);
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 400 });
     window.dispatchEvent(new Event('resize'));

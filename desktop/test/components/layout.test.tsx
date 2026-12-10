@@ -23,6 +23,11 @@ import { API, apiError, http, HttpResponse, server, useMockServer } from '../hel
 import { makePlaylist, makeSavedPlaylist, makeTrack, page, testUser } from '../helpers/fixtures';
 import { answerPrompt, answerConfirm, dialogGone, submitPrompt } from '../helpers/dialogs';
 
+// Downloads are the window's (CAPS.downloads); these tests drive its download controls.
+const caps = vi.hoisted(() => ({ downloads: true }));
+vi.mock('../../src/lib/caps', async (importOriginal) =>
+  (await import('../helpers/caps')).capsWith(await importOriginal(), caps),
+);
 const dl = vi.hoisted(() => ({ active: 0 }));
 vi.mock('../../src/storage/downloads', () => ({
   downloads: { enqueue: vi.fn(), pause: vi.fn(), resume: vi.fn(), remove: vi.fn(), removeMany: vi.fn() },

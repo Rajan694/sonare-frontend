@@ -12,8 +12,8 @@ const native = isNeutralino() && typeof window !== 'undefined' && window.NL_MODE
 export const CAPS = {
   localLibrary: native,
   offlineMode: native,
-  /** The Downloads screen: native saves into a folder, web saves through the browser. */
-  downloads: true,
+  /** Downloads (the screen, its Settings section, the download buttons): the window only. */
+  downloads: native,
   /** Downloads join the local library, so they play from disk and in Offline mode. */
   offlineDownloads: native,
   nativeEq: native,

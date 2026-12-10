@@ -38,6 +38,8 @@ const PLAY_THRESHOLD_MS = 30_000;
 
 /** Which track the native player holds, once its stream has been handed over. */
 let loadedId: string | null = null;
+/** The player service closed under a loaded song (swiped from Recents): Play loads it again. */
+let closed = false;
 let listen: { trackId: string; startedAt: number; counted: boolean } | null = null;
 /** The previous progress event, so each level covers the stretch between two of them. */
 let lastProgress: { trackId: string; positionMs: number } | null = null;
@@ -399,6 +401,7 @@ const stopLeftSong = () => {
 
 const loadCurrent = async () => {
   const token = ++loadToken;
+  closed = false;
   loadedId = null;
   listen = null;
   endedHandled = false;
@@ -565,6 +568,20 @@ const startAudio = () => {
 
   SonarePlayer.onStreamRefused(swapRefusedStream);
 
+  // Swiped from Recents: the service stopped the music and went, with the song it held. The
+  // song stays current, paused where it was; playing it again loads it from there.
+  SonarePlayer.onClosed(() => {
+    const player = usePlayerStore.getState();
+    ++loadToken; // a load still in flight lands on the old service
+    loadedId = null;
+    listen = null;
+    nextSent = undefined;
+    closed = !!player.currentTrack;
+    if (player.currentTrack) usePlayerStore.setState({ startAtMs: player.positionMs || null });
+    player.setBuffering(false);
+    if (player.isPlaying) player.setIsPlaying(false);
+  });
+
   // Gapless or crossfade: the player already started the next track. Move the queue along.
   SonarePlayer.onAdvance(({ mediaId }) => {
     const player = usePlayerStore.getState();
@@ -666,6 +683,13 @@ const startAudio = () => {
       }
       if (state.currentTrack && state.currentTrack.id === advancedTo) adopt(state.currentTrack.id);
       else loadCurrent(); // the new load carries play state and starts from 0
+      return;
+    }
+    if (closed && state.seekRequest && state.seekRequest.nonce !== prev.seekRequest?.nonce) {
+      usePlayerStore.setState({ startAtMs: state.seekRequest.ms || null });
+    }
+    if (closed && state.isPlaying && !prev.isPlaying) {
+      loadCurrent();
       return;
     }
     if (state.queue !== prev.queue || state.repeat !== prev.repeat) prepareNext();

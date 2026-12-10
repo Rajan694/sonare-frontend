@@ -14,6 +14,11 @@ import { makeTrack, page, testUser } from '../helpers/fixtures';
 import { useFakeHindi } from '../helpers/fakeHindi';
 
 const dl = vi.hoisted(() => ({ byId: new Map<string, { status: string }>(), one: undefined as unknown }));
+// Downloads are the window's (CAPS.downloads); these tests drive its download controls.
+const caps = vi.hoisted(() => ({ downloads: true }));
+vi.mock('../../src/lib/caps', async (importOriginal) =>
+  (await import('../helpers/caps')).capsWith(await importOriginal(), caps),
+);
 vi.mock('../../src/store/toasts', () => ({ showToast: vi.fn(), dismissToast: () => {}, useToasts: () => [] }));
 vi.mock('../../src/storage/downloads', () => ({
   downloads: {

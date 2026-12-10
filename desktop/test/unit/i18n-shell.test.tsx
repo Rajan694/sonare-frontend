@@ -13,6 +13,11 @@ import { API, http, HttpResponse, server, useMockServer } from '../helpers/serve
 import { makePlaylist, page, testUser } from '../helpers/fixtures';
 import { useFakeHindi } from '../helpers/fakeHindi';
 
+// Downloads are the window's (CAPS.downloads); these tests drive its download controls.
+const caps = vi.hoisted(() => ({ downloads: true }));
+vi.mock('../../src/lib/caps', async (importOriginal) =>
+  (await import('../helpers/caps')).capsWith(await importOriginal(), caps),
+);
 vi.mock('../../src/storage/downloads', () => ({
   downloads: { enqueue: vi.fn(), pause: vi.fn(), resume: vi.fn(), remove: vi.fn(), removeMany: vi.fn() },
   useDownloads: () => ({ ready: true, items: [], byId: new Map(), activeCount: 0 }),

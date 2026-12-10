@@ -5,6 +5,7 @@ import { cn } from '../../src/lib/cn';
 import { formatBytes, formatDuration, generatePeaks } from '../../src/lib/format';
 import { hasInternet } from '../../src/lib/connectivity';
 import { useLayout } from '../../src/lib/layout';
+import { TABS } from '../../src/screens/library/helpers';
 import { parseReleaseNotes } from '../../../shared/releaseNotes';
 import { API, http, HttpResponse, server, useMockServer } from '../helpers/server';
 
@@ -18,11 +19,11 @@ afterEach(() => {
 });
 
 describe('capabilities and formatting', () => {
-  it('WEB-LIB-001 the web build has no local library, offline mode, native EQ or update check, and includes admin and the intro page', () => {
+  it('WEB-LIB-001 the web build has no local library, offline mode, downloads, native EQ or update check, and includes admin and the intro page', () => {
     expect(CAPS).toEqual({
       localLibrary: false,
       offlineMode: false,
-      downloads: true,
+      downloads: false,
       offlineDownloads: false,
       nativeEq: false,
       admin: true,
@@ -32,6 +33,8 @@ describe('capabilities and formatting', () => {
       getAppReminder: true,
     });
     expect(CLIENT).toBe('web');
+    // So the phone Library has no Downloads tab.
+    expect(TABS).toEqual(['Songs', 'Albums', 'Artists']);
   });
 
   it('WEB-LIB-002 cn merges Tailwind classes and knows the custom type scale is a size, not a colour', () => {

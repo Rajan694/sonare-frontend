@@ -68,7 +68,7 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
 
   private fun connect() {
     val token = SessionToken(context, ComponentName(context, SonarePlaybackService::class.java))
-    val future = MediaController.Builder(context, token).buildAsync()
+    val future = MediaController.Builder(context, token).setListener(closedListener).buildAsync()
     connecting = future
     future.addListener(
       {
@@ -111,6 +111,21 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
       ContextCompat.getMainExecutor(context),
     )
   }
+
+  /**
+   * The service went away under the app (swiped from Recents): drop the dead controller, so the
+   * next call connects afresh, and tell JS the song it held is gone.
+   */
+  private val closedListener =
+    object : MediaController.Listener {
+      override fun onDisconnected(c: MediaController) {
+        if (controller !== c) return // released by invalidate()
+        c.removeListener(listener)
+        controller = null
+        stopProgress()
+        emit(EVENT_CLOSED, Arguments.createMap())
+      }
+    }
 
   private val listener =
     object : Player.Listener {
@@ -165,8 +180,10 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
     emit(
       EVENT_STATE,
       Arguments.createMap().apply {
-        putBoolean("playWhenReady", player.playWhenReady)
-        putBoolean("isPlaying", player.isPlaying)
+        // A pause that is still fading out counts as paused (see PlaybackEngine.isPausing).
+        val pausing = PlaybackEngine.instance?.isPausing == true
+        putBoolean("playWhenReady", player.playWhenReady && !pausing)
+        putBoolean("isPlaying", player.isPlaying && !pausing)
         putBoolean("buffering", player.playbackState == Player.STATE_BUFFERING)
         putBoolean("ended", player.playbackState == Player.STATE_ENDED)
         putString("mediaId", player.currentMediaItem?.mediaId)
@@ -430,8 +447,10 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
       RemoteCommands.listener = null
       EngineEvents.advanceListener = null
       EngineEvents.refusedListener = null
-      controller?.release()
+      // Cleared first: release() calls closedListener, which must not report this as closed.
+      val c = controller
       controller = null
+      c?.release()
     }
     super.invalidate()
   }
@@ -445,5 +464,6 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
     private const val EVENT_REMOTE = "SonarePlayer.remote"
     private const val EVENT_ADVANCE = "SonarePlayer.advance"
     private const val EVENT_REFUSED = "SonarePlayer.streamRefused"
+    private const val EVENT_CLOSED = "SonarePlayer.closed"
   }
 }

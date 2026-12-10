@@ -206,4 +206,6 @@ export const SonarePlayer = {
   onAdvance: (handler: (e: { mediaId: string }) => void) => on('advance', handler),
   /** The server refused a stream url (403) while loading; the player retries for a while. */
   onStreamRefused: (handler: (e: { mediaId: string | null; url: string }) => void) => on('streamRefused', handler),
+  /** The player service closed (the app was swiped from Recents) and took the loaded song with it. */
+  onClosed: (handler: () => void) => on('closed', handler),
 };
