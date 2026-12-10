@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo } from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, ScrollView, Pressable, RefreshControl } from 'react-native';
 import { Text } from '../ui/Text';
 import { IconButton } from '../ui/IconButton';
 import { Button } from '../ui/Button';
@@ -7,6 +7,7 @@ import { Artwork } from './Artwork';
 import { formatBytes, formatDate } from '../../lib/format';
 import Icon from '../ui/Icon';
 import { artworkUrl } from '../../data/config';
+import { useBottomOverlayHeight } from '../../hooks/useBottomOverlayHeight';
 import { usePlayerStore } from '../../store/player';
 import { useModeStore } from '../../store/mode';
 import {
@@ -97,7 +98,7 @@ const Row = ({
   );
 };
 
-export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number }) => {
+export const DownloadsView = () => {
   const items = useDownloadsStore((s) => s.items);
   const location = useDownloadsStore((s) => s.location);
   const ready = useDownloadsStore((s) => s.ready);
@@ -105,10 +106,20 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
   const mode = useModeStore((s) => s.mode);
   const currentId = usePlayerStore((s) => s.currentTrack?.id);
   const { t } = useTranslation('library');
+  const bottom = useBottomOverlayHeight();
 
   useEffect(() => {
     useDownloadsStore.getState().checkFiles();
   }, []);
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await useDownloadsStore.getState().checkFiles();
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const list = useMemo(() => Object.values(items).sort((a, b) => b.addedAt - a.addedAt), [items]);
   const active = list.filter((d) => d.status !== 'done');
@@ -130,9 +141,12 @@ export const DownloadsView = ({ paddingBottom = 160 }: { paddingBottom?: number 
   return (
     <ScrollView
       className="flex-1"
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+      }
       contentContainerStyle={{
         paddingHorizontal: 20,
-        paddingBottom,
+        paddingBottom: bottom,
         gap: 18,
       }}
     >

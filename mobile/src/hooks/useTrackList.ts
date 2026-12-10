@@ -296,7 +296,12 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
       : online && (pagedQuery?.loading ?? false) && !pagedQuery?.items.length;
   const trackError =
     kind === 'mostPlayed' ? (online ? mostPlayed.error : null) : online ? (pagedQuery?.error ?? null) : null;
-  const trackRefetch = kind === 'mostPlayed' ? mostPlayed.refetch : (pagedQuery?.refetch ?? (() => {}));
+  const trackRefetch = kind === 'mostPlayed' ? mostPlayed.refetch : pagedQuery?.refetch;
+  const refreshing = (kind === 'mostPlayed' ? mostPlayed.refetching : (pagedQuery?.refetching ?? false)) && online;
+  const onRefresh = useCallback(() => {
+    if (!online) return;
+    trackRefetch?.();
+  }, [online, trackRefetch]);
 
   return {
     kind,
@@ -332,6 +337,8 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
     trackLoading,
     trackError,
     trackRefetch,
+    refreshing,
+    onRefresh,
     pagedQuery,
     favouriteIds,
   };

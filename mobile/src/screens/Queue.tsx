@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, FlatList, Pressable } from 'react-native';
+import { View, FlatList, Pressable, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../components/ui/Text';
@@ -14,7 +14,7 @@ import { useRowDrag } from '../hooks/useRowDrag';
 import { IconButton } from '../components/ui/IconButton';
 import { Button } from '../components/ui/Button';
 import { useModeStore } from '../store/mode';
-import { localUriFor } from '../store/downloads';
+import { localUriFor, useDownloadsStore } from '../store/downloads';
 import { isAutoplayAdded } from '../store/autoplay';
 import { useDevicePrefsStore } from '../store/devicePrefs';
 import { showSnackbar } from '../store/snackbar';
@@ -55,6 +55,14 @@ export const QueueScreen = () => {
   const autoplayOn = useDevicePrefsStore((st) => st.autoplaySimilar);
   const setAutoplayOn = useDevicePrefsStore((st) => st.setAutoplaySimilar);
   const [saved, setSaved] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = () => {
+    setRefreshing(true);
+    useDownloadsStore
+      .getState()
+      .checkFiles()
+      .finally(() => setRefreshing(false));
+  };
   // A drag on a row turns the list's own scrolling off, so the drag can't scroll it.
   const [dragging, setDragging] = useState(false);
 
@@ -144,6 +152,9 @@ export const QueueScreen = () => {
       <FlatList
         className="flex-1"
         data={upcomingQueue}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+        }
         keyExtractor={(item, i) => `${item.id}-${currentIndex + 1 + i}`}
         // Rows are a fixed height, so the list can size and scroll without measuring them.
         getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}

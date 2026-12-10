@@ -14,6 +14,7 @@ import { EQ_LABELS, EQ_MAX_DB, currentGains, useAudioStore } from '../store/audi
 import { cn } from '../lib/cn';
 import Icon from '../components/ui/Icon';
 import { SpatialAudioSection } from '../components/spatial/SpatialAudioSection';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 
@@ -60,6 +61,7 @@ export const EqualizerScreen = () => {
   const accent = isGold ? '#FFC24D' : '#00E28A';
 
   const preset = useSettingsStore((state) => state.eqPreset);
+  const bottom = useBottomOverlayHeight();
   const gapless = useSettingsStore((state) => state.gapless);
   const normalization = useSettingsStore((state) => state.normalization);
   const updateSettings = useSettingsStore((state) => state.update);
@@ -101,7 +103,7 @@ export const EqualizerScreen = () => {
         }
       />
 
-      <ScrollView className="flex-1 px-5 pt-2" contentContainerStyle={{ paddingBottom: 160, gap: 16 }}>
+      <ScrollView className="flex-1 px-5 pt-2" contentContainerStyle={{ paddingBottom: bottom, gap: 16 }}>
         <View className={cn('gap-4', !enabled && 'opacity-50')}>
           {/* Presets */}
           <ScrollView

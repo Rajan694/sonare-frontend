@@ -24,7 +24,13 @@ export const Text = React.forwardRef<React.ComponentRef<typeof RNText>, TextProp
   const family = className && /\bfont-mono\b/.test(className) ? '' : 'font-sans ';
   const indicStyle = hasIndic(children) ? [style, { letterSpacing: 0, lineHeight: undefined }] : style;
   return (
-    <RNText ref={ref} className={`${family}${className ?? ''}`} style={indicStyle} {...props}>
+    <RNText
+      ref={ref}
+      className={`${family}${className ?? ''}`}
+      style={indicStyle}
+      maxFontSizeMultiplier={props.maxFontSizeMultiplier ?? 1.35}
+      {...props}
+    >
       {children}
     </RNText>
   );

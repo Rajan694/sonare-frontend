@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, FlatList, Pressable } from 'react-native';
+import { View, FlatList, Pressable, RefreshControl } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Screen } from '../components/layout/Screen';
@@ -24,6 +24,7 @@ import type { Track } from '../data/types';
 import { roughDuration, songCount } from '../lib/format';
 import { playShuffled } from '../lib/playShuffled';
 import { requireAccount } from '../data/accountGate';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useCollectionMenuStore, queueCollection } from '../store/collectionMenu';
 import Icon from '../components/ui/Icon';
 import { listMs } from '../../../shared/player/queueTime';
@@ -44,6 +45,12 @@ export const AlbumScreen = () => {
   const tracksQuery = usePagedList<Track>((cursor) => api.albumTracks(id, cursor), [id]);
   const tracks = tracksQuery.items;
   const info = album.data;
+  const bottom = useBottomOverlayHeight();
+  const refreshing = album.refetching || tracksQuery.refetching;
+  const onRefresh = () => {
+    album.refetch();
+    tracksQuery.refetch();
+  };
 
   const { isSaved: favourite, toggle: toggleFavourite } = useSavedAlbum(
     id,
@@ -87,6 +94,9 @@ export const AlbumScreen = () => {
       <FlatList
         data={tracks}
         keyExtractor={(item, index) => `${item.id}:${index}`}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+        }
         ListHeaderComponent={
           <View className="px-5 pt-2 pb-4 items-center">
             <View className="items-center mb-3.5">
@@ -109,21 +119,26 @@ export const AlbumScreen = () => {
               {meta ? <Text className="text-t3 text-bs text-center mt-0.5">{meta}</Text> : null}
             </View>
 
-            {/* Badges row */}
-            <View className="flex-row items-center gap-2 mb-4">
-              <Badge
-                label={info?.source === 'local' ? t('album.onThisDevice') : t('album.needsInternet')}
-                variant={info?.source === 'local' ? 'local' : 'cloud'}
-                icon={
-                  <Icon
-                    name={info?.source === 'local' ? 'smartphone' : 'cloud'}
-                    size={10}
-                    color={info?.source === 'local' ? '#FFC24D' : '#00E28A'}
-                  />
-                }
-              />
-              {info?.downloaded && <Badge label={t('downloads.downloaded')} variant="download" />}
-            </View>
+            {/* Badges row: nothing until the album itself has loaded — before that the
+                source is unknown, so "Needs internet" would be a guess. */}
+            {info ? (
+              <View className="flex-row items-center gap-2 mb-4">
+                <Badge
+                  label={info.source === 'local' ? t('album.onThisDevice') : t('album.needsInternet')}
+                  variant={info.source === 'local' ? 'local' : 'cloud'}
+                  icon={
+                    <Icon
+                      name={info.source === 'local' ? 'smartphone' : 'cloud'}
+                      size={10}
+                      color={info.source === 'local' ? '#FFC24D' : '#00E28A'}
+                    />
+                  }
+                />
+                {info.downloaded && <Badge label={t('downloads.downloaded')} variant="download" />}
+              </View>
+            ) : (
+              <View className="mb-4" />
+            )}
 
             {/* Actions Bar */}
             <View className="flex-row items-center justify-between w-full pt-1 px-1">
@@ -211,10 +226,12 @@ export const AlbumScreen = () => {
           />
         )}
         ListEmptyComponent={
+          // Either query failing shows the error, so Retry refetches both: retrying only
+          // the tracks left a failed album-info load stuck on the error screen.
           <StateView
-            loading={tracksQuery.loading}
+            loading={tracksQuery.loading || album.loading}
             error={tracksQuery.error || album.error}
-            onRetry={tracksQuery.refetch}
+            onRetry={onRefresh}
             empty={t('album.noSongs')}
           />
         }
@@ -227,7 +244,7 @@ export const AlbumScreen = () => {
             />
           ) : undefined
         }
-        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 160 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: bottom }}
       />
     </Screen>
   );

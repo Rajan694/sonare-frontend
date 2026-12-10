@@ -12,7 +12,7 @@ import { requireAccount } from '../../data/accountGate';
 import { useSavedAlbum } from '../../data/savedAlbums';
 import { usePlayerStore } from '../../store/player';
 import { useCollectionMenuStore, type CollectionTarget } from '../../store/collectionMenu';
-import { showQueuedSnackbar } from '../../store/snackbar';
+import { showErrorSnackbar, showQueuedSnackbar } from '../../store/snackbar';
 import { PlaylistPicker } from './TrackMenuHost';
 import type { Track } from '../../data/types';
 
@@ -64,7 +64,13 @@ const CollectionMenu = ({ target }: { target: CollectionTarget }) => {
           fn(loaded);
         }
       })
-      .catch(() => {});
+      .catch((e) =>
+        showErrorSnackbar(
+          e,
+          () => pendingActionRef.current && performWithTracks(pendingActionRef.current),
+          t('menu.couldNotLoadTracks'),
+        ),
+      );
   };
 
   const handleAddToQueue = () => {
@@ -95,7 +101,7 @@ const CollectionMenu = ({ target }: { target: CollectionTarget }) => {
     if (pendingActionRef.current) {
       performWithTracks(pendingActionRef.current);
     } else {
-      loadTracks().catch(() => {});
+      loadTracks().catch((e) => showErrorSnackbar(e, handleRetry, t('menu.couldNotLoadTracks')));
     }
   };
 
@@ -149,22 +155,22 @@ const CollectionPlaylistPicker = ({
   const error = useCollectionMenuStore((s) => s.error);
   const loadTracks = useCollectionMenuStore((s) => s.loadTracks);
 
+  const retryLoad = React.useCallback(
+    () => loadTracks().catch((e) => showErrorSnackbar(e, retryLoad, t('menu.couldNotLoadTracks'))),
+    [loadTracks, t],
+  );
+
   React.useEffect(() => {
     if (tracks === null && !loading && !error) {
-      loadTracks().catch(() => {});
+      retryLoad();
     }
-  }, [tracks, loading, error, loadTracks]);
+  }, [tracks, loading, error, retryLoad]);
 
   if (error) {
     return (
       <View className="py-6 items-center justify-center gap-4">
         <Text className="text-red text-bs text-center px-4">{error}</Text>
-        <Button
-          variant="ghost"
-          size="sm"
-          onPress={() => loadTracks().catch(() => {})}
-          accessibilityLabel={t('menu.retryLoadingAria')}
-        >
+        <Button variant="ghost" size="sm" onPress={retryLoad} accessibilityLabel={t('menu.retryLoadingAria')}>
           {t('common:actions.retry')}
         </Button>
       </View>

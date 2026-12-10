@@ -175,6 +175,9 @@ gradle.taskGraph.whenReady { taskGraph ->
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    // Android 12+ splash screen (installSplashScreen in MainActivity; theme in values/styles.xml).
+    implementation("androidx.core:core-splashscreen:1.0.1")
+
     // Playback engine for com.sonare.app.player (background audio, media session, lock screen).
     implementation("androidx.media3:media3-exoplayer:1.8.0")
     implementation("androidx.media3:media3-session:1.8.0")

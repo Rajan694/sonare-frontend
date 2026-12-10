@@ -42,12 +42,14 @@ export const Button = ({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={disabled ? { disabled: true } : undefined}
+      hitSlop={size === 'sm' ? { top: 8, bottom: 8, left: 0, right: 0 } : undefined}
       className={cn(
         // cn() only joins classes, so a caller's justify-* can't override a default one.
         'flex-row items-center rounded-full',
         !/\bjustify-/.test(className ?? '') && 'justify-center',
-        size === 'sm' && 'h-[32px] px-3.5 gap-1.5',
-        size === 'md' && 'h-[40px] px-[18px] gap-2',
+        size === 'sm' && 'min-h-[32px] px-3.5 gap-1.5',
+        size === 'md' && 'min-h-[40px] px-[18px] gap-2',
         size === 'lg' && 'h-[48px] px-6 gap-2.5',
         variant === 'accent' && 'bg-acc shadow-glow-acc',
         variant === 'gold' && 'bg-gold shadow-glow-gold',

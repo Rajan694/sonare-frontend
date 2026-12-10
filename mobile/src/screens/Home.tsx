@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, ScrollView, Pressable, RefreshControl } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useNavigation } from '@react-navigation/native';
@@ -23,6 +23,7 @@ import { usePhoneTracks } from '../store/localMusic';
 import { formatDuration } from '../lib/format';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { cn } from '../lib/cn';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import Icon from '../components/ui/Icon';
 import { YouMayLike } from '../components/ai/YouMayLike';
 import { useUpdateWaiting } from '../components/UpdatePrompt';
@@ -83,20 +84,23 @@ export const HomeScreen = () => {
   const notPlayedTracks = signedIn && online && !notPlayed.error ? playable(notPlayed.data?.items) : [];
   const trendingTracks = trending.data?.items ?? [];
   const resume = currentTrack ?? (online ? recentTracks[0] : null);
+  const bottom = useBottomOverlayHeight();
   // Continue listening already shows `resume`: Jump back in starts with the next song.
   const jumpBackIn = recentTracks.filter((track) => track.id !== resume?.id).slice(0, 4);
   // History still on its way (a cold start on a slow connection): its sections keep their place,
   // so Trending doesn't jump down the screen when it lands.
   const recentPending = online && signedIn && recent.loading && !recent.data;
 
-  const refresh = () => {
-    if (online) {
-      recent.refetch();
+  const refreshing = recent.refetching || favourites.refetching || notPlayed.refetching || trending.refetching;
+  const refresh = useCallback(() => {
+    if (!online) return;
+    recent.refetch();
+    if (signedIn) {
       favourites.refetch();
       notPlayed.refetch();
-      trending.refetch();
     }
-  };
+    trending.refetch();
+  }, [online, signedIn, recent, favourites, notPlayed, trending]);
 
   const onResume = () => {
     if (!resume) return;
@@ -171,9 +175,9 @@ export const HomeScreen = () => {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 150 }}
+        contentContainerStyle={{ paddingBottom: bottom }}
         refreshControl={
-          <RefreshControl refreshing={false} onRefresh={refresh} tintColor="#00E28A" colors={['#00E28A']} />
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#00E28A" colors={['#00E28A']} />
         }
       >
         <View className="px-5 pt-1 pb-6 gap-[22px]">

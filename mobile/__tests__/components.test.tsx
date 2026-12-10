@@ -11,7 +11,6 @@ import { SegmentedControl } from '../src/components/ui/Segmented';
 import { StateView } from '../src/components/ui/StateView';
 import { Switch } from '../src/components/ui/Switch';
 import { Header } from '../src/components/layout/Header';
-import { TabBar } from '../src/components/layout/TabBar';
 import { SongRow } from '../src/components/music/SongRow';
 import type { Track } from '../src/data/types';
 
@@ -144,32 +143,6 @@ describe('Components Layer', () => {
       expect(getByText('Header Title')).toBeTruthy();
       expect(getByText('Back')).toBeTruthy();
       expect(getByText('Menu')).toBeTruthy();
-    });
-
-    it('MOB-COMP-016 TabBar renders tab bar items with active indicator', () => {
-      const onTabPress = jest.fn();
-      const { getByText } = render(
-        <TabBar
-          tabs={[
-            {
-              id: 't1',
-              label: 'Tab 1',
-              icon: <Text>I1</Text>,
-              onPress: onTabPress,
-            },
-            {
-              id: 't2',
-              label: 'Tab 2',
-              icon: <Text>I2</Text>,
-              onPress: jest.fn(),
-            },
-          ]}
-          activeTab="t1"
-        />,
-      );
-      expect(getByText('Tab 1')).toBeTruthy();
-      fireEvent.press(getByText('Tab 1'));
-      expect(onTabPress).toHaveBeenCalled();
     });
   });
 

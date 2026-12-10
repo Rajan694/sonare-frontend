@@ -30,6 +30,8 @@ const keepsCached = (err: unknown): boolean => !(err instanceof ApiError && err.
 export interface AsyncState<T> {
   data: T | null;
   loading: boolean;
+  /** True while a refetch after the first load is in flight (cached refreshes keep `loading` false). */
+  refetching: boolean;
   error: Error | null;
   refetch: () => void;
 }
@@ -58,14 +60,21 @@ export const useAsync = <T>(
   const [loading, setLoading] = useState(enabled && !(key && cache.has(key)));
   const [error, setError] = useState<Error | null>(null);
   const [nonce, setNonce] = useState(0);
+  const [refetching, setRefetching] = useState(false);
   const loadRef = useRef(load);
   loadRef.current = load;
 
-  const refetch = useCallback(() => setNonce((n) => n + 1), []);
+  // Pull-to-refresh shows its spinner; the quiet focus refetch below does not.
+  const reload = useCallback(() => setNonce((n) => n + 1), []);
+  const refetch = useCallback(() => {
+    setRefetching(true);
+    reload();
+  }, [reload]);
 
   useEffect(() => {
     if (!enabled) {
       setLoading(false);
+      setRefetching(false);
       return;
     }
     let live = true;
@@ -85,7 +94,12 @@ export const useAsync = <T>(
         if (quiet) setData(null);
         setError(err instanceof Error ? err : new Error(String(err)));
       })
-      .finally(() => live && setLoading(false));
+      .finally(() => {
+        if (live) {
+          setLoading(false);
+          setRefetching(false);
+        }
+      });
     return () => {
       live = false;
     };
@@ -96,12 +110,12 @@ export const useAsync = <T>(
   useFocusEffect(
     useCallback(() => {
       if (!enabled || !refetchOnFocus) return;
-      if (focusedOnce.current) refetch();
+      if (focusedOnce.current) reload();
       focusedOnce.current = true;
-    }, [enabled, refetchOnFocus, refetch]),
+    }, [enabled, refetchOnFocus, reload]),
   );
 
-  return { data, loading, error, refetch };
+  return { data, loading, refetching, error, refetch };
 };
 
 export type LibrarySort = 'addedAt' | 'playCount' | 'title' | 'artist' | 'album' | 'durationMs';
@@ -110,6 +124,8 @@ export interface PagedTracksState {
   items: Track[];
   total: number | null;
   loading: boolean;
+  /** True while a refetch after the first page is in flight (cached refreshes keep `loading` false). */
+  refetching: boolean;
   loadingMore: boolean;
   error: Error | null;
   loadMoreError: Error | null;
@@ -148,12 +164,18 @@ export const usePagedTracks = (
   const cursorRef = useRef<string | undefined>(undefined);
   cursorRef.current = cursor;
   const [nonce, setNonce] = useState(0);
+  const [refetching, setRefetching] = useState(false);
   const generation = useRef(0);
   const lastDepKey = useRef<string | null>(null);
 
   const asError = (err: unknown) => (err instanceof Error ? err : new Error(String(err)));
 
-  const refetch = useCallback(() => setNonce((n) => n + 1), []);
+  // Pull-to-refresh shows its spinner; the quiet focus refetch below does not.
+  const reload = useCallback(() => setNonce((n) => n + 1), []);
+  const refetch = useCallback(() => {
+    setRefetching(true);
+    reload();
+  }, [reload]);
   // Skip the first focus: initial effect loaded on mount / enabled toggle.
   const focusedOnce = useRef(false);
 
@@ -161,6 +183,7 @@ export const usePagedTracks = (
     const gen = ++generation.current;
     if (!enabled) {
       setLoading(false);
+      setRefetching(false);
       setItems([]);
       setTotal(null);
       setCursor(undefined);
@@ -197,7 +220,10 @@ export const usePagedTracks = (
         setError(asError(err));
       })
       .finally(() => {
-        if (gen === generation.current) setLoading(false);
+        if (gen === generation.current) {
+          setLoading(false);
+          setRefetching(false);
+        }
       });
   }, [enabled, nonce, depKey, firstKey, filter, sort]);
 
@@ -206,9 +232,9 @@ export const usePagedTracks = (
   useFocusEffect(
     useCallback(() => {
       if (!refetchOnFocus || !enabledRef.current) return;
-      if (focusedOnce.current) refetch();
+      if (focusedOnce.current) reload();
       focusedOnce.current = true;
-    }, [refetchOnFocus, refetch]),
+    }, [refetchOnFocus, reload]),
   );
 
   const loadMore = useCallback(() => {
@@ -255,6 +281,7 @@ export const usePagedTracks = (
     items,
     total,
     loading,
+    refetching,
     loadingMore,
     error,
     loadMoreError,

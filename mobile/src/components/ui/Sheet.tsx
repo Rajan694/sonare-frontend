@@ -4,6 +4,7 @@ import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, run
 import { springs } from '../../lib/motion';
 import { useTranslation } from 'react-i18next';
 import { GestureHandlerRootView, PanGestureHandler, PanGestureHandlerGestureEvent } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface SheetProps {
   visible: boolean;
@@ -17,6 +18,8 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
   const { t } = useTranslation('common');
   // The window's height now, not at start-up: the phone may have turned sideways since.
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
+  // Clear the home indicator / gesture bar below the sheet.
+  const { bottom: insetBottom } = useSafeAreaInsets();
   const translateY = useSharedValue(SCREEN_HEIGHT);
   const opacity = useSharedValue(0);
 
@@ -101,8 +104,8 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
           <KeyboardAvoidingView behavior="padding">
             <PanGestureHandler enabled={visible} onGestureEvent={onGestureEvent as any} onEnded={onGestureEnd as any}>
               <SheetComponent
-                style={[sheetStyle, { maxHeight: SCREEN_HEIGHT * 0.9 }]}
-                className="bg-s1 rounded-t-3xl pt-2 pb-8 border-t border-ln mt-24"
+                style={[sheetStyle, { maxHeight: SCREEN_HEIGHT * 0.9, paddingBottom: insetBottom + 32 }]}
+                className="bg-s1 rounded-t-3xl pt-2 border-t border-ln mt-24"
               >
                 <View className="w-12 h-1 bg-ln3 rounded-full self-center mb-6" />
                 {children}

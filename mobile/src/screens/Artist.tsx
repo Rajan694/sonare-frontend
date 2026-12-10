@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, FlatList, ScrollView, Pressable } from 'react-native';
+import { View, FlatList, ScrollView, Pressable, RefreshControl } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Screen } from '../components/layout/Screen';
@@ -19,6 +19,8 @@ import { requireAccount } from '../data/accountGate';
 import { useAuthStore } from '../data/auth';
 import { playShuffled } from '../lib/playShuffled';
 import Icon from '../components/ui/Icon';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
+import { showErrorSnackbar } from '../store/snackbar';
 
 export const ArtistScreen = () => {
   const navigation = useNavigation<any>();
@@ -38,6 +40,13 @@ export const ArtistScreen = () => {
   const albums = useAsync(() => api.artistAlbums(id), [id]);
   const tracks = top.data?.items ?? [];
   const info = artist.data;
+  const bottom = useBottomOverlayHeight();
+  const refreshing = artist.refetching || top.refetching || albums.refetching;
+  const onRefresh = () => {
+    artist.refetch();
+    top.refetch();
+    albums.refetch();
+  };
 
   const [following, setFollowing] = useState(false);
   useEffect(() => setFollowing(!!info?.following), [info?.following]);
@@ -46,7 +55,14 @@ export const ArtistScreen = () => {
     requireAccount(t('account.followArtists'), async () => {
       const next = !following;
       setFollowing(next);
-      await api.setFollowing(id, next, info ?? undefined).catch(() => setFollowing(!next));
+      await api.setFollowing(id, next, info ?? undefined).catch((e) => {
+        setFollowing(!next);
+        showErrorSnackbar(
+          e,
+          () => void toggleFollow(),
+          t(next ? 'library:toast.couldNotFollowArtist' : 'library:toast.couldNotUnfollowArtist'),
+        );
+      });
     });
 
   const shufflePlay = () => {
@@ -72,6 +88,9 @@ export const ArtistScreen = () => {
       <FlatList
         data={tracks}
         keyExtractor={(item, index) => `${item.id}:${index}`}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+        }
         ListHeaderComponent={
           <View>
             <View className="px-5 pt-2 pb-4 items-center">
@@ -135,7 +154,13 @@ export const ArtistScreen = () => {
           />
         )}
         ListFooterComponent={
-          (albums.data?.items.length ?? 0) > 0 ? (
+          albums.error ? (
+            // The albums strip failed on its own: say so where it belongs, with a Retry
+            // that refetches everything (the tracks above are fine, but one tap is simpler).
+            <View className="mt-4 mb-8 px-2">
+              <StateView error={albums.error} onRetry={onRefresh} />
+            </View>
+          ) : (albums.data?.items.length ?? 0) > 0 ? (
             <View className="mt-4 mb-8">
               <View className="flex-row items-baseline justify-between px-2 mb-3">
                 <Text className="text-h2 font-semibold text-t1">{t('artist.albums')}</Text>
@@ -169,14 +194,15 @@ export const ArtistScreen = () => {
           ) : undefined
         }
         ListEmptyComponent={
+          // Any of the three failing shows here, so Retry refetches all of them.
           <StateView
-            loading={top.loading}
+            loading={top.loading || artist.loading}
             error={top.error || artist.error}
-            onRetry={top.refetch}
+            onRetry={onRefresh}
             empty={t('artist.noSongs')}
           />
         }
-        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 160 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: bottom }}
       />
     </Screen>
   );

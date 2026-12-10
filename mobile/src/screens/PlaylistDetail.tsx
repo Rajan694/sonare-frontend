@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, FlatList, Pressable, Alert } from 'react-native';
+import { View, FlatList, Pressable, Alert, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Text } from '../components/ui/Text';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -38,6 +38,8 @@ import { useCollectionMenuStore, queueCollection } from '../store/collectionMenu
 import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
 import { listMs } from '../../../shared/player/queueTime';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
+import { showErrorSnackbar } from '../store/snackbar';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../i18n';
 
@@ -85,10 +87,23 @@ export const PlaylistDetailScreen = () => {
     t('account.savePlaylists'),
     info && !own ? playlistMeta(info) : undefined,
   );
+  const bottom = useBottomOverlayHeight();
   const from = info ? { kind: 'Playlist', name: info.name } : undefined;
   const tracksQuery = useAsync(() => api.myPlaylistTracks(id), [id], { enabled: own && online, refetchOnFocus: true });
   const pagedTracks = usePagedList<Track>((cursor) => api.playlistTracks(id, cursor), [id], { enabled: !own });
   const playlistItems = tracksQuery.data?.items;
+  const refreshing =
+    online && (playlist.refetching || publicPlaylist.refetching || tracksQuery.refetching || pagedTracks.refetching);
+  const onRefresh = () => {
+    if (!online) return;
+    if (own) {
+      playlist.refetch();
+      tracksQuery.refetch();
+    } else {
+      publicPlaylist.refetch();
+      pagedTracks.refetch();
+    }
+  };
   // An own playlist is edited on the phone first (remove / reorder), seeded from the query.
   const [entries, setEntries] = useState<Track[]>([]);
   useEffect(() => {
@@ -107,6 +122,13 @@ export const PlaylistDetailScreen = () => {
   // The same "3 h 9 min" as the queue and the desktop app.
   const totalDurationMs = listMs(tracks);
 
+  /** Refreshes the Playlists tab list after an edit here; a failure is said with a Retry. */
+  const reloadLists = () =>
+    useLibraryStore
+      .getState()
+      .reloadPlaylists()
+      .catch((e) => showErrorSnackbar(e, reloadLists, t('error.couldNotLoadPlaylists')));
+
   /** Drops the row straight away; a failure puts it back and says why. */
   const removeAt = async (index: number) => {
     const track = entries[index];
@@ -116,10 +138,7 @@ export const PlaylistDetailScreen = () => {
     try {
       await api.removeFromPlaylist(id, { entryId: track.entryId, index });
       playlist.refetch();
-      useLibraryStore
-        .getState()
-        .reloadPlaylists()
-        .catch(() => {});
+      reloadLists();
     } catch (e: any) {
       setEntries(previous);
       Alert.alert(t('playlist.couldNotRemoveSong'), errorText(e, t('trackList.checkConnection')));
@@ -166,10 +185,7 @@ export const PlaylistDetailScreen = () => {
       await api.updatePlaylist(id, { name: trimmedName, description: description.trim() });
       setRenameOpen(false);
       playlist.refetch();
-      useLibraryStore
-        .getState()
-        .reloadPlaylists()
-        .catch(() => {});
+      reloadLists();
     } catch (e: any) {
       setRenameError(errorText(e, t('playlist.couldNotRenameShort')));
     } finally {
@@ -233,6 +249,11 @@ export const PlaylistDetailScreen = () => {
       <FlatList
         data={tracks}
         scrollEnabled={!dragging}
+        refreshControl={
+          online ? (
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+          ) : undefined
+        }
         keyExtractor={(item, index) => item.entryId ?? `${item.id}:${index}`}
         ListHeaderComponent={
           <View>
@@ -403,7 +424,7 @@ export const PlaylistDetailScreen = () => {
             />
           ) : undefined
         }
-        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 160 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: bottom }}
       />
 
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)}>

@@ -20,6 +20,7 @@ import { GuestPrompt } from '../components/ui/GuestPrompt';
 import { songCount } from '../lib/format';
 import { cn } from '../lib/cn';
 import { SegmentedControl } from '../components/ui/Segmented';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useNavigation } from '@react-navigation/native';
 import { usePhoneTracks } from '../store/localMusic';
 import { TrackListView } from '../components/music/TrackListView';
@@ -114,8 +115,10 @@ export const LibraryScreen = () => {
     enabled: online && !!userId && activeTab === 'artists',
     refetchOnFocus: true,
   });
+  const refreshing = albums.refetching || artists.refetching;
 
   const phoneTracks = usePhoneTracks();
+  const bottom = useBottomOverlayHeight();
   const offlineAlbums = useMemo(() => groupByAlbum(phoneTracks), [phoneTracks]);
   const offlineArtists = useMemo(() => groupByArtist(phoneTracks), [phoneTracks]);
 
@@ -236,7 +239,7 @@ export const LibraryScreen = () => {
                       </Text>
                     </Pressable>
                   )}
-                  contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 140 }}
+                  contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
                 />
               )
             ) : offlineArtists.length === 0 ? (
@@ -265,7 +268,7 @@ export const LibraryScreen = () => {
                     </Text>
                   </Pressable>
                 )}
-                contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 140 }}
+                contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
               />
             )
           ) : activeTab === 'albums' ? (
@@ -294,7 +297,7 @@ export const LibraryScreen = () => {
               )}
               refreshControl={
                 <RefreshControl
-                  refreshing={false}
+                  refreshing={refreshing}
                   onRefresh={albums.refetch}
                   tintColor="#00E28A"
                   colors={['#00E28A']}
@@ -308,7 +311,7 @@ export const LibraryScreen = () => {
                   empty={t('empty.albumsMobile')}
                 />
               }
-              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 140 }}
+              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
             />
           ) : (
             <FlatList
@@ -340,7 +343,7 @@ export const LibraryScreen = () => {
               )}
               refreshControl={
                 <RefreshControl
-                  refreshing={false}
+                  refreshing={refreshing}
                   onRefresh={artists.refetch}
                   tintColor="#00E28A"
                   colors={['#00E28A']}
@@ -354,7 +357,7 @@ export const LibraryScreen = () => {
                   empty={t('empty.artistsMobile')}
                 />
               }
-              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 140 }}
+              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
             />
           )}
         </View>

@@ -12,7 +12,7 @@ import { navigationRef, requireAccount } from '../../data/accountGate';
 import { openInCurrentTab } from '../../navigation/openInCurrentTab';
 import { songCount } from '../../lib/format';
 import { usePlayerStore } from '../../store/player';
-import { useLibraryStore } from '../../store/library';
+import { toggleFavouriteOrSay, useLibraryStore } from '../../store/library';
 import { useTrackMenuStore } from '../../store/trackMenu';
 import { useDownloadsStore } from '../../store/downloads';
 import { useModeStore } from '../../store/mode';
@@ -180,14 +180,7 @@ const Menu = ({ track }: { track: Track }) => {
       <MenuItem
         icon="heart"
         label={favourite ? t('row.removeFavourite') : t('row.addFavourite')}
-        onPress={run(() =>
-          requireAccount(t('account.saveSongs'), () =>
-            useLibraryStore
-              .getState()
-              .toggleFavourite(track)
-              .catch(() => {}),
-          ),
-        )}
+        onPress={run(() => requireAccount(t('account.saveSongs'), () => toggleFavouriteOrSay(track)))}
       />
       <MenuItem
         icon="plus"

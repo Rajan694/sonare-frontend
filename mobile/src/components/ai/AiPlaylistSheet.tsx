@@ -11,6 +11,7 @@ import { useLibraryStore } from '../../store/library';
 import { AI_PLAYLIST_SIZES, createAiPlaylist } from '../../../../shared/ai/aiPlaylist';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../../i18n';
+import { showErrorSnackbar } from '../../store/snackbar';
 
 type Step = { at: 'form'; error?: string } | { at: 'asking' } | { at: 'finding'; searched: number; total: number };
 
@@ -23,7 +24,14 @@ const makeAiPlaylist = (options: Parameters<typeof createAiPlaylist>[1]) =>
       create: async (draft) => {
         const playlist = await useLibraryStore.getState().createPlaylist(draft.name);
         if (draft.description)
-          await api.updatePlaylist(playlist.id, { description: draft.description }).catch(() => {});
+          await api
+            .updatePlaylist(playlist.id, { description: draft.description })
+            .catch((e) =>
+              showErrorSnackbar(
+                e,
+                () => void api.updatePlaylist(playlist.id, { description: draft.description }).catch(() => {}),
+              ),
+            );
         return playlist;
       },
       addTracks: api.addToPlaylist,
@@ -80,7 +88,17 @@ export const AiPlaylistSheet = ({
       useLibraryStore
         .getState()
         .reloadPlaylists()
-        .catch(() => {});
+        .catch((e) =>
+          showErrorSnackbar(
+            e,
+            () =>
+              void useLibraryStore
+                .getState()
+                .reloadPlaylists()
+                .catch(() => {}),
+            t('error.couldNotLoadPlaylists'),
+          ),
+        );
       setPrompt('');
       close();
       onCreated(result.playlist.id, result.kind === 'created' ? result.songs : null);

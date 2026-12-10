@@ -1,8 +1,14 @@
 import React from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { cn } from '../../lib/cn';
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle } from 'react-native-svg';
 import { artGradients } from '../../data/gradients';
+import { durations } from '../../lib/motion';
+
+// An image already in cache is shown at once; only a load that actually took
+// a while gets the fade, so scrolling a list of covers doesn't shimmer.
+const INSTANT_LOAD_MS = 50;
 
 // cn() only joins classes, so a caller's rounded-* can't override a default one.
 const radius = (className?: string) => (/\brounded-/.test(className ?? '') ? '' : 'rounded-md');
@@ -37,13 +43,40 @@ export const Artwork = ({
   const gradKey = uri && artGradients[uri] ? uri : null;
   const hasRings = rings || className?.includes('art-rings');
 
+  const opacity = useSharedValue(0);
+  const reduceMotion = React.useRef(false);
+  const requestedAt = React.useRef(0);
+  React.useEffect(() => {
+    let alive = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (alive) reduceMotion.current = enabled ?? false;
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  // A new (or fallback) cover starts invisible; onLoad decides the fade.
+  React.useEffect(() => {
+    opacity.value = 0;
+    requestedAt.current = Date.now();
+  }, [uri, opacity]);
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  const onLoad = () => {
+    if (reduceMotion.current || Date.now() - requestedAt.current < INSTANT_LOAD_MS) {
+      opacity.value = 1;
+    } else {
+      opacity.value = withTiming(1, { duration: durations.fast });
+    }
+  };
+
   if (isHttp && uri) {
     return (
       <AnimatedImageComponent
         source={{ uri }}
         onError={() => setFailed((f) => ({ ...f, [uri]: true }))}
+        onLoad={onLoad}
         className={cn(radius(className), 'overflow-hidden bg-s3', className)}
-        style={{ width: size, height: size }}
+        style={[{ width: size, height: size }, fadeStyle]}
         sharedTransitionTag={sharedTransitionTag}
         accessibilityIgnoresInvertColors
       />

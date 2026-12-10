@@ -11,6 +11,7 @@ import { Button } from '../components/ui/Button';
 import { Switch } from '../components/ui/Switch';
 import { Chip } from '../components/ui/Chip';
 import { useSectionJump } from '../hooks/useSectionJump';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useModeStore } from '../store/mode';
 import { useNetworkStore } from '../store/network';
 import { useAuthStore } from '../data/auth';
@@ -84,6 +85,7 @@ export const SettingsScreen = () => {
   const musicPermission = useLocalMusicStore((state) => state.permission);
   const phoneSongs = useLocalMusicStore((state) => state.songs);
   const hiddenFolders = useLocalMusicStore((state) => state.hidden);
+  const bottom = useBottomOverlayHeight();
   const foldersSummary = React.useMemo(() => {
     if (musicPermission !== 'granted') return t('folders.allowAccess');
     const folders = musicFolders({ songs: phoneSongs, hidden: hiddenFolders });
@@ -200,7 +202,7 @@ export const SettingsScreen = () => {
         onScrollBeginDrag={sections.onScrollBeginDrag}
         scrollEventThrottle={16}
         className="flex-1 px-5 pt-2"
-        contentContainerStyle={{ paddingBottom: 160, gap: 18 }}
+        contentContainerStyle={{ paddingBottom: bottom, gap: 18 }}
       >
         {/* Account Profile Card */}
         <View className="bg-s1 border border-ln rounded-lg p-3.5 flex-row items-center gap-3.5">

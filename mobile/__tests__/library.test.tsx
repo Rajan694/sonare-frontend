@@ -428,14 +428,14 @@ describe('Library screen — multi-select (M2)', () => {
     expect(await findByText('Song One')).toBeTruthy();
 
     const listBefore = UNSAFE_getByType(FlatList);
-    expect(listBefore.props.contentContainerStyle.paddingBottom).toBe(140);
+    expect(listBefore.props.contentContainerStyle.paddingBottom).toBe(80);
 
     const selectBtn = getByLabelText('Select');
     fireEvent.press(selectBtn);
 
     // Padding grows in selection mode to clear the selection action bar
     const listAfter = UNSAFE_getByType(FlatList);
-    expect(listAfter.props.contentContainerStyle.paddingBottom).toBe(196);
+    expect(listAfter.props.contentContainerStyle.paddingBottom).toBe(136);
 
     // Header shows count
     expect(getByText('0 selected')).toBeTruthy();

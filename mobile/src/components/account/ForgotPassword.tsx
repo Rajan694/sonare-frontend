@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { Field } from '../ui/Field';
@@ -34,6 +34,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
   const [busy, setBusy] = useState<'send' | 'verify' | 'save' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
+  const confirmRef = useRef<React.ComponentRef<typeof import('react-native').TextInput>>(null);
   const address = email.trim().toLowerCase();
   const digits = code.replace(/\D/g, '');
 
@@ -208,9 +209,11 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           autoComplete="new-password"
           textContentType="newPassword"
           returnKeyType="next"
+          onSubmitEditing={() => confirmRef.current?.focus()}
           accessibilityLabel={t('resetPassword.newPasswordLabel')}
         />
         <Field
+          ref={confirmRef}
           placeholder={t('forgotPassword.repeatNewPasswordPlaceholder')}
           value={confirm}
           onChangeText={setConfirm}

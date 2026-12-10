@@ -48,7 +48,6 @@ navigation mock live in `test-utils/`.
 | `MOB-COMP-011` | StateView renders loading indicator, error with retry, or empty message    |
 | `MOB-COMP-012` | Switch renders toggle switch and handles onValueChange                     |
 | `MOB-COMP-014` | Header renders navigation header with left, title, and right actions       |
-| `MOB-COMP-016` | TabBar renders tab bar items with active indicator                         |
 | `MOB-COMP-018` | SongRow renders track info, duration, favourite heart, and long-press menu |
 
 ## `__tests__/data.test.tsx`
@@ -125,23 +124,79 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/lib.test.tsx`
 
+| ID            | Use case                                     |
+| :------------ | :------------------------------------------- |
+| `MOB-LIB-002` | formatDuration formats ms to mm:ss correctly |
+
+## `__tests__/hooks.test.tsx`
+
+| ID            | Use case                                                                                        |
+| :------------ | :---------------------------------------------------------------------------------------------- |
+| `MOB-P3-001`  | useBottomOverlayHeight returns tab bar plus home indicator; adds mini player when a track loads |
+| `MOB-LIB-003` | generatePeaks returns deterministic pseudo-random peak heights                                  |
+| `MOB-LIB-004` | songCount handles singular, plural, and zero/null counts                                        |
+| `MOB-LIB-005` | hasInternet resolves true when endpoint responds                                                |
+| `MOB-LIB-006` | hasInternet resolves false when all endpoints fail or abort                                     |
+| `MOB-LIB-007` | displays Alert and resolves true when user confirms deletion                                    |
+| `MOB-LIB-008` | resolves false when user cancels deletion                                                       |
+| `MOB-LIB-009` | shows error alert and resolves false when delete fails                                          |
+| `MOB-LIB-010` | displays Alert and deletes files from downloads store                                           |
+| `MOB-LIB-011` | alerts user if finished files could not be deleted from storage                                 |
+| `MOB-LIB-012` | reportError posts the error with its kind, fatality and platform                                |
+| `MOB-LIB-013` | offline failures are not reported, repeats wait a minute, and a session sends at most 20        |
+| `MOB-LIB-014` | installErrorReporting reports uncaught errors and unhandled rejections, then hands them on      |
+| `MOB-LIB-044` | without Hermes promise tracking, uncaught errors are still reported                             |
+| `MOB-LIB-045` | names a saved queue one past the highest "Queue N"; other names are ignored                     |
+
+## `__tests__/p3-refresh.test.tsx`
+
+| ID           | Use case                                                               |
+| :----------- | :--------------------------------------------------------------------- |
+| `MOB-P3-002` | Playlists shows loading (not "No playlists yet") until playlistsLoaded |
+| `MOB-P3-003` | Playlists pull-to-refresh sets refreshing while reloadPlaylists runs   |
+| `MOB-P3-004` | Home pull-to-refresh spins while queries refetch, then stops           |
+| `MOB-P3-005` | Library Albums pull-to-refresh spins while albums refetch              |
+| `MOB-P3-006` | useTrackList onRefresh sets refreshing while the paged query reloads   |
+| `MOB-P3-007` | Album pull-to-refresh refetches album info and tracks                  |
+| `MOB-P3-008` | Artist pull-to-refresh refetches artist, top tracks and albums         |
+| `MOB-P3-009` | PlaylistDetail (public) pull-to-refresh refetches playlist and tracks  |
+| `MOB-P3-010` | Downloads pull-to-refresh re-checks downloaded files                   |
+| `MOB-P3-011` | Queue pull-to-refresh re-checks downloaded files                       |
+| `MOB-P3-012` | A refocus refetches quietly; only pull-to-refresh shows the spinner    |
+
+## `__tests__/p3-errors.test.tsx`
+
+| ID           | Use case                                                                  |
+| :----------- | :------------------------------------------------------------------------ |
+| `MOB-P3-013` | showErrorSnackbar reports, shows Retry, and Retry runs the action again   |
+| `MOB-P3-014` | MiniPlayer like failure rolls the heart back; Retry likes the song        |
+| `MOB-P3-015` | Artist follow failure turns Follow back; Retry follows                    |
+| `MOB-P3-016` | Playlists saved-list failure shows the error with Retry, which reloads it |
+| `MOB-P3-017` | Library load: one part failing still applies the rest; Retry reloads all  |
+| `MOB-P3-018` | PlaylistDetail rename: failed list refresh after saving shows Retry       |
+| `MOB-P3-019` | a signed-in launch with no connection loads the library quietly           |
+
+## `__tests__/p3-retries.test.tsx`
+
+| ID           | Use case                                                                  |
+| :----------- | :------------------------------------------------------------------------ |
+| `MOB-P3-020` | Album Retry refetches album info and tracks when either failed            |
+| `MOB-P3-021` | Artist albums failure is shown with Retry, and Retry refetches everything |
+| `MOB-P3-022` | Album "Needs internet" badge waits for the album to load                  |
+
+## `__tests__/p3-boundary.test.tsx`
+
+| ID           | Use case                                                   |
+| :----------- | :--------------------------------------------------------- |
+| `MOB-P3-023` | a throwing render is reported as fatal and shows Try again |
+| `MOB-P3-024` | Try again clears the error and renders the children afresh |
+
+## `__tests__/p3-coldstart.test.tsx`
+
 | ID            | Use case                                                                                         |
 | :------------ | :----------------------------------------------------------------------------------------------- |
-| `MOB-LIB-002` | formatDuration formats ms to mm:ss correctly                                                     |
-| `MOB-LIB-003` | generatePeaks returns deterministic pseudo-random peak heights                                   |
-| `MOB-LIB-004` | songCount handles singular, plural, and zero/null counts                                         |
-| `MOB-LIB-005` | hasInternet resolves true when endpoint responds                                                 |
-| `MOB-LIB-006` | hasInternet resolves false when all endpoints fail or abort                                      |
-| `MOB-LIB-007` | displays Alert and resolves true when user confirms deletion                                     |
-| `MOB-LIB-008` | resolves false when user cancels deletion                                                        |
-| `MOB-LIB-009` | shows error alert and resolves false when delete fails                                           |
-| `MOB-LIB-010` | displays Alert and deletes files from downloads store                                            |
-| `MOB-LIB-011` | alerts user if finished files could not be deleted from storage                                  |
-| `MOB-LIB-012` | reportError posts the error with its kind, fatality and platform                                 |
-| `MOB-LIB-013` | offline failures are not reported, repeats wait a minute, and a session sends at most 20         |
-| `MOB-LIB-014` | installErrorReporting reports uncaught errors and unhandled rejections, then hands them on       |
-| `MOB-LIB-044` | without Hermes promise tracking, uncaught errors are still reported                              |
-| `MOB-LIB-045` | names a saved queue one past the highest "Queue N"; other names are ignored                      |
+| `MOB-P3-025`  | the boot view shows the BrandMark over the spinner while the session loads                       |
+| `MOB-P3-026`  | the NavigationContainer gets the app dark theme colours                                          |
 | `MOB-LIB-050` | a translated name counts only names in that language, wherever the number sits                   |
 | `MOB-LIB-046` | playShuffled turns shuffle on, keeps every song and starts from one of them                      |
 | `MOB-LIB-047` | matches title, artist and album ignoring case and accents, and needs every word                  |
@@ -878,3 +933,49 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 | `MOB-I18N-LIST-002` | Spanish, Portuguese, Hindi, Bengali and Punjabi use their own "and"   |
 | `MOB-I18N-LIST-003` | one name is that name; no names is empty                              |
 | `MOB-I18N-LIST-004` | the You may like line joins its artists in the app language (Spanish) |
+
+## `__tests__/p4-screen.test.tsx`
+
+| ID           | Use case                                                                     |
+| :----------- | :--------------------------------------------------------------------------- |
+| `MOB-P4-001` | default paints an opaque black status bar with light content                 |
+| `MOB-P4-002` | transparent lets content show through behind the status bar, scrolled or not |
+
+## `__tests__/p4-artwork.test.tsx`
+
+| ID           | Use case                                                     |
+| :----------- | :----------------------------------------------------------- |
+| `MOB-P4-003` | a slow load fades in with the fast duration token            |
+| `MOB-P4-004` | a near-instant (cached) load is shown at once, no fade       |
+| `MOB-P4-005` | reduce-motion shows the cover at once even after a slow load |
+| `MOB-P4-006` | a failed first url fades the fallback in by the same rule    |
+
+## `__tests__/p4-forms.test.tsx`
+
+| ID           | Use case                                                               |
+| :----------- | :--------------------------------------------------------------------- |
+| `MOB-P4-007` | Text caps the font scale by default and honours an explicit multiplier |
+| `MOB-P4-008` | password field toggles visibility with a labelled eye button           |
+| `MOB-P4-009` | plain field shows no password toggle and still clears                  |
+| `MOB-P4-010` | focused field gets the accent border; blur restores it                 |
+| `MOB-P4-011` | returnKeyType / onSubmitEditing pass through                           |
+| `MOB-P4-012` | disabled Button reports accessibilityState.disabled; enabled does not  |
+| `MOB-P4-013` | small Button reaches 48 dp with hitSlop; Chip heights are minimums     |
+
+## `__tests__/p4-haptics.test.ts`
+
+| ID           | Use case                                        |
+| :----------- | :---------------------------------------------- |
+| `MOB-P4-014` | each named effect calls its native method once  |
+| `MOB-P4-015` | a missing native module is a no-op, not a crash |
+
+## `__tests__/p4-primitives.test.tsx`
+
+| ID           | Use case                                                         |
+| :----------- | :--------------------------------------------------------------- |
+| `MOB-P4-016` | Pressable carries the android ripple and forwards press handlers |
+| `MOB-P4-017` | Pressable reports disabled state while disabled                  |
+| `MOB-P4-018` | Skeleton primitives render line, block, circle and row shapes    |
+| `MOB-P4-019` | Skeleton shimmers by default and is static under reduce-motion   |
+| `MOB-P4-020` | EmptyState shows icon, title, body and runs its action           |
+| `MOB-P4-021` | EmptyState without body or action shows only the icon and title  |

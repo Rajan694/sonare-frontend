@@ -38,8 +38,10 @@ import {
 } from '../lib/localSearch';
 import { AiSearchPicks } from '../components/ai/AiSearchPicks';
 import { parseYouTubeLink } from '../../../shared/catalog/ids';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useTranslation } from 'react-i18next';
 import i18n, { errorText } from '../i18n';
+import { showErrorSnackbar } from '../store/snackbar';
 
 const ONLINE_FILTERS = ['all', 'songs', 'albums', 'artists', 'playlists', 'genres'] as const;
 const OFFLINE_FILTERS = ['all', 'songs', 'albums', 'artists', 'playlists', 'folders'] as const;
@@ -233,6 +235,7 @@ export const SearchScreen = () => {
   const online = modeOnline && connected;
   // "Add to playlist" mode: only where the playlist can be written to.
   const addMode = !!addTo && online;
+  const bottom = useBottomOverlayHeight();
 
   // The songs already added to the playlist from here; the + turns into a check.
   const [added, setAdded] = useState<Set<string>>(new Set());
@@ -245,7 +248,17 @@ export const SearchScreen = () => {
       useLibraryStore
         .getState()
         .reloadPlaylists()
-        .catch(() => {});
+        .catch((e) =>
+          showErrorSnackbar(
+            e,
+            () =>
+              void useLibraryStore
+                .getState()
+                .reloadPlaylists()
+                .catch(() => {}),
+            t('library:error.couldNotLoadPlaylists'),
+          ),
+        );
     } catch (e: any) {
       setAdded((prev) => {
         const next = new Set(prev);
@@ -475,7 +488,7 @@ export const SearchScreen = () => {
         {suggestions.length > 0 ? (
           <ScrollView
             className="flex-1"
-            contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 140 }}
+            contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: bottom }}
             keyboardShouldPersistTaps="handled"
             accessibilityLabel={t('field.suggestions')}
           >
@@ -507,7 +520,7 @@ export const SearchScreen = () => {
             className="flex-1"
             contentContainerStyle={{
               paddingHorizontal: 20,
-              paddingBottom: 140,
+              paddingBottom: bottom,
               gap: 16,
             }}
             keyboardShouldPersistTaps="handled"
@@ -854,7 +867,7 @@ export const SearchScreen = () => {
             className="flex-1"
             contentContainerStyle={{
               paddingHorizontal: 20,
-              paddingBottom: 140,
+              paddingBottom: bottom,
               gap: 16,
             }}
             keyboardShouldPersistTaps="handled"
@@ -867,7 +880,7 @@ export const SearchScreen = () => {
             className="flex-1"
             contentContainerStyle={{
               paddingHorizontal: 20,
-              paddingBottom: 140,
+              paddingBottom: bottom,
               gap: 16,
             }}
             keyboardShouldPersistTaps="handled"

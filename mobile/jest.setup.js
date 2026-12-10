@@ -23,6 +23,12 @@ const mockSonarePlayerNative = {
   setSpatialAudio: jest.fn(),
 };
 
+const mockSonareHapticsNative = {
+  tap: jest.fn(),
+  longPress: jest.fn(),
+  toggle: jest.fn(),
+};
+
 const mockSonareUpdatesNative = {
   download: jest.fn().mockResolvedValue(7),
   status: jest.fn().mockResolvedValue({ state: 'running', bytes: 0, total: 100 }),
@@ -181,7 +187,8 @@ jest.mock('react-native', () => {
           : null;
       const footer =
         typeof props.ListFooterComponent === 'function' ? props.ListFooterComponent() : props.ListFooterComponent;
-      return [header, items, empty, footer];
+      const refreshControl = props.refreshControl ?? null;
+      return [refreshControl, header, items, empty, footer];
     },
     TextInput: 'TextInput',
     ActivityIndicator: 'ActivityIndicator',
@@ -260,6 +267,7 @@ jest.mock('react-native', () => {
     NativeModules: {
       SonarePlayer: mockSonarePlayerNative,
       SonareDownloads: mockSonareDownloadsNative,
+      SonareHaptics: mockSonareHapticsNative,
       SonareUpdates: mockSonareUpdatesNative,
       SonareLibrary: {
         scan: jest.fn().mockResolvedValue([]),
@@ -387,6 +395,7 @@ const mockReanimated = {
     return val;
   },
   withRepeat: (val) => val,
+  cancelAnimation: () => {},
   withSequence: (...vals) => vals[0],
   withDelay: (_d, val) => val,
   runOnJS: (fn) => fn,
@@ -521,6 +530,7 @@ module.exports = {
   mockSonareUpdatesNative,
   mockSonarePlayerNative,
   mockSonareDownloadsNative,
+  mockSonareHapticsNative,
   mockEventEmitter,
   MockXMLHttpRequest,
 };

@@ -3,11 +3,28 @@ import { KeyboardAvoidingView, ScrollView, StatusBar, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cn } from '../../lib/cn';
 
+// RN 0.87 dropped the Android-only StatusBar props (backgroundColor,
+// translucent) from its types (and css-interop's StatusBarProps augmentation
+// shadows the real one), but the StatusBar runtime still merges them into
+// its stack. Type the extra fields on top of the component's own props and
+// pass them via a spread, which is checked against this type instead.
+type ScreenStatusBarProps = React.ComponentProps<typeof StatusBar> & {
+  backgroundColor?: string;
+  translucent?: boolean;
+};
+
 interface ScreenProps {
   children: React.ReactNode;
   scrollable?: boolean;
   className?: string;
   contentContainerClassName?: string;
+  /**
+   * `'default'` (the default) paints an opaque black status bar.
+   * `'transparent'` lets content show through behind it, for screens that
+   * draw over the status bar (e.g. Now Playing art later); the caller owns
+   * the top inset then.
+   */
+  statusBar?: 'default' | 'transparent';
 }
 
 // Edge-to-edge (Android 15+) ignores adjustResize, so the window no longer shrinks for the
@@ -21,15 +38,26 @@ const KeyboardSafe = ({ children }: { children: React.ReactNode }) => (
   </KeyboardAvoidingView>
 );
 
-export const Screen = ({ children, scrollable = true, className, contentContainerClassName }: ScreenProps) => {
+export const Screen = ({
+  children,
+  scrollable = true,
+  className,
+  contentContainerClassName,
+  statusBar = 'default',
+}: ScreenProps) => {
   // Sideways, the camera cutout is on the left or the right: keep content clear of it.
   const { left, right } = useSafeAreaInsets();
   const sides = { paddingLeft: left, paddingRight: right };
+  const transparent = statusBar === 'transparent';
+  const statusBarProps: ScreenStatusBarProps = {
+    barStyle: 'light-content',
+    backgroundColor: transparent ? 'transparent' : '#000000',
+    translucent: transparent,
+  };
   if (scrollable) {
     return (
       <View className="flex-1 bg-bg" style={sides}>
-        {/* @ts-ignore */}
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
+        <StatusBar {...statusBarProps} />
         <KeyboardSafe>
           <ScrollView
             className={cn('flex-1', className)}
@@ -45,8 +73,7 @@ export const Screen = ({ children, scrollable = true, className, contentContaine
 
   return (
     <View className="flex-1 bg-bg" style={sides}>
-      {/* @ts-ignore */}
-      <StatusBar barStyle="light-content" backgroundColor="#000000" />
+      <StatusBar {...statusBarProps} />
       <KeyboardSafe>
         <View className={cn('flex-1', className)}>{children}</View>
       </KeyboardSafe>

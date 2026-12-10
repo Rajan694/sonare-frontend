@@ -6,7 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { cn } from '../../lib/cn';
 import { useModeStore } from '../../store/mode';
 import { usePlayerStore } from '../../store/player';
-import { useLibraryStore } from '../../store/library';
+import { toggleFavouriteOrSay, useLibraryStore } from '../../store/library';
 import { Artwork } from './Artwork';
 import { SourceGlyph } from './SourceGlyph';
 import { RAIL_WIDTH, useWideLayout } from '../../lib/wideLayout';
@@ -33,7 +33,6 @@ export const MiniPlayer = () => {
   const playNext = usePlayerStore((state) => state.playNext);
   const artUri = useTrackArtwork(currentTrack, 140);
   const favourite = useLibraryStore((s) => (currentTrack ? !!s.favouriteIds[currentTrack.id] : false));
-  const toggleFavourite = useLibraryStore((s) => s.toggleFavourite);
   // A finished download plays from the phone.
   const onPhone = useDownloadsStore(
     (s) => !!currentTrack && s.items[currentTrack.id]?.status === 'done' && !s.items[currentTrack.id]?.missing,
@@ -133,7 +132,7 @@ export const MiniPlayer = () => {
             size={32}
             onPress={() => {
               if (!currentTrack) return;
-              requireAccount(t('library:account.saveSongs'), () => toggleFavourite(currentTrack).catch(() => {}));
+              requireAccount(t('library:account.saveSongs'), () => toggleFavouriteOrSay(currentTrack));
             }}
             accessibilityLabel={favourite ? t('bottomPlayer.removeFromFavourites') : t('bottomPlayer.addToFavourites')}
           />

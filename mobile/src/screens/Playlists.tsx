@@ -30,13 +30,18 @@ import { AiPlaylistSheet } from '../components/ai/AiPlaylistSheet';
 import { useAiEnabled } from '../store/ai';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../i18n';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
+import { showErrorSnackbar } from '../store/snackbar';
 
 export const PlaylistsScreen = () => {
   const { t } = useTranslation(['library', 'common', 'errors']);
+  const bottom = useBottomOverlayHeight();
   const navigation = useNavigation<any>();
   const mode = useModeStore((state) => state.mode);
   const net = useNetInfo();
   const playlists = useLibraryStore((state) => state.playlists);
+  const playlistsLoaded = useLibraryStore((state) => state.playlistsLoaded);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [creating, setCreating] = useState(false);
   // A failed create is said in the sheet, which keeps the name: the page's list is still fine.
@@ -67,15 +72,17 @@ export const PlaylistsScreen = () => {
     api
       .savedPlaylists()
       .then((res) => setSavedYtPlaylists(res.items))
-      .catch(() => {});
-  }, []);
+      .catch((e) => showErrorSnackbar(e, reloadSavedPlaylists, t('error.couldNotLoadSavedPlaylists')));
+  }, [t]);
 
   const reload = useCallback(() => {
     if (useAuthStore.getState().status !== 'signedIn') return;
+    setRefreshing(true);
     useLibraryStore
       .getState()
       .reloadPlaylists()
-      .then(() => setError(null), setError);
+      .then(() => setError(null), setError)
+      .finally(() => setRefreshing(false));
     reloadSavedPlaylists();
   }, [reloadSavedPlaylists]);
   const startCreating = () =>
@@ -269,15 +276,15 @@ export const PlaylistsScreen = () => {
           );
         }}
         refreshControl={
-          <RefreshControl refreshing={false} onRefresh={reload} tintColor="#00E28A" colors={['#00E28A']} />
+          <RefreshControl refreshing={refreshing} onRefresh={reload} tintColor="#00E28A" colors={['#00E28A']} />
         }
         ListEmptyComponent={
           online && !signedIn ? (
             <GuestPrompt icon="playlist" title={t('playlist.guestTitle')} body={t('playlist.guestBody')} />
           ) : online ? (
             <View className="items-center py-8">
-              <StateView error={error} onRetry={reload} empty={t('playlist.noneYet')} />
-              {!error && (
+              <StateView loading={!playlistsLoaded} error={error} onRetry={reload} empty={t('playlist.noneYet')} />
+              {!error && playlistsLoaded && (
                 <Button variant="outline" size="sm" onPress={startCreating} className="mt-4">
                   {t('playlist.new')}
                 </Button>
@@ -328,7 +335,7 @@ export const PlaylistsScreen = () => {
             </View>
           ) : undefined
         }
-        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 140 }}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: bottom }}
       />
 
       <Sheet visible={creating} onClose={() => setCreating(false)}>

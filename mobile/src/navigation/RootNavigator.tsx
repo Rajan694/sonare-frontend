@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TabNavigator } from './TabNavigator';
 import { useDownloadsStore } from '../store/downloads';
@@ -24,8 +24,28 @@ import { useOfflinePlaylistsStore } from '../store/offlinePlaylists';
 import { cn } from '../lib/cn';
 import { ServerWakeNotice } from '../components/ui/ServerWakeNotice';
 import { useTranslation } from 'react-i18next';
+import { ErrorBoundary } from '../components/ErrorBoundary';
+import { BrandMark } from '../components/ui/BrandMark';
 
 const Stack = createNativeStackNavigator<Record<string, object | undefined>, undefined>();
+
+/**
+ * The navigator's own colours, in the app's: screens are drawn over this while they
+ * mount and during transitions, so a new screen never flashes the default theme's
+ * white (background #07070A to match the splash/window, card s1, border ln, text t1).
+ */
+const navTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: '#07070A',
+    card: '#0B0B0D',
+    primary: '#FFFFFF',
+    text: '#FFFFFF',
+    border: '#1A1A1F',
+    notification: '#00E28A',
+  },
+};
 
 const ModeToast = () => {
   const insets = useSafeAreaInsets();
@@ -130,8 +150,12 @@ export const RootNavigator = () => {
   useSessionEffects(status);
 
   if (status === 'loading') {
+    // The boot view: the logo where the bare spinner was, over the splash colour, so
+    // the splash hands over to this without a visible change. The spinner stays under
+    // it for the long wait (a slow server waking up).
     return (
-      <View className="flex-1 bg-bg items-center justify-center">
+      <View className="flex-1 bg-[#07070A] items-center justify-center gap-6">
+        <BrandMark size={72} />
         <ActivityIndicator color="#00E28A" />
         <ServerWakeNotice />
       </View>
@@ -139,35 +163,37 @@ export const RootNavigator = () => {
   }
 
   return (
-    <NavigationContainer ref={navigationRef}>
-      <ModeToast />
-      <ServerWakeNotice />
-      <Stack.Navigator
-        id={undefined}
-        screenOptions={{
-          headerShown: false,
-          animation: 'slide_from_bottom',
-        }}
-      >
-        <Stack.Screen name="Tabs" component={TabNavigator} />
-        {/* These load the first time they open, not at launch. */}
-        <Stack.Screen name="NowPlaying" getComponent={() => require('../screens/NowPlaying').NowPlayingScreen} />
-        <Stack.Screen name="Lyrics" getComponent={() => require('../screens/Lyrics').LyricsScreen} />
-        <Stack.Screen name="Queue" getComponent={() => require('../screens/Queue').QueueScreen} />
-        {/* Opened from Now Playing, over it; from Settings it opens inside the tab. */}
-        <Stack.Screen name="Equalizer" getComponent={() => require('../screens/Equalizer').EqualizerScreen} />
-        {/* A sheet over the screen it was opened from, which stays visible (dimmed) behind it. */}
-        <Stack.Screen
-          name="ModeSwitch"
-          getComponent={() => require('../screens/ModeSwitch').ModeSwitchScreen}
-          options={{ presentation: 'transparentModal', animation: 'fade' }}
-        />
-        <Stack.Screen name="SignIn" getComponent={() => require('../screens/SignIn').SignInScreen} />
-      </Stack.Navigator>
-      <TrackMenuHost />
-      <CollectionMenuHost />
-      <SnackbarHost />
-      <PlayerSheetsHost />
-    </NavigationContainer>
+    <ErrorBoundary>
+      <NavigationContainer ref={navigationRef} theme={navTheme}>
+        <ModeToast />
+        <ServerWakeNotice />
+        <Stack.Navigator
+          id={undefined}
+          screenOptions={{
+            headerShown: false,
+            animation: 'slide_from_bottom',
+          }}
+        >
+          <Stack.Screen name="Tabs" component={TabNavigator} />
+          {/* These load the first time they open, not at launch. */}
+          <Stack.Screen name="NowPlaying" getComponent={() => require('../screens/NowPlaying').NowPlayingScreen} />
+          <Stack.Screen name="Lyrics" getComponent={() => require('../screens/Lyrics').LyricsScreen} />
+          <Stack.Screen name="Queue" getComponent={() => require('../screens/Queue').QueueScreen} />
+          {/* Opened from Now Playing, over it; from Settings it opens inside the tab. */}
+          <Stack.Screen name="Equalizer" getComponent={() => require('../screens/Equalizer').EqualizerScreen} />
+          {/* A sheet over the screen it was opened from, which stays visible (dimmed) behind it. */}
+          <Stack.Screen
+            name="ModeSwitch"
+            getComponent={() => require('../screens/ModeSwitch').ModeSwitchScreen}
+            options={{ presentation: 'transparentModal', animation: 'fade' }}
+          />
+          <Stack.Screen name="SignIn" getComponent={() => require('../screens/SignIn').SignInScreen} />
+        </Stack.Navigator>
+        <TrackMenuHost />
+        <CollectionMenuHost />
+        <SnackbarHost />
+        <PlayerSheetsHost />
+      </NavigationContainer>
+    </ErrorBoundary>
   );
 };

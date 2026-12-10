@@ -4,6 +4,8 @@ import type { Page } from '../data/types';
 export interface PagedState<T> {
   items: T[];
   loading: boolean;
+  /** True while a refetch after the first load is in flight. */
+  refetching: boolean;
   error: Error | null;
   /** A cursor came back with the last page: there is another one. */
   hasMore: boolean;
@@ -44,6 +46,7 @@ export const usePagedList = <T extends { id: string }>(
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<Error | null>(null);
   const [nonce, setNonce] = useState(0);
+  const [refetching, setRefetching] = useState(false);
 
   const fetchRef = useRef(fetchPage);
   fetchRef.current = fetchPage;
@@ -51,11 +54,15 @@ export const usePagedList = <T extends { id: string }>(
   /** Bumped for every load of a new first page; older replies are ignored. */
   const generation = useRef(0);
 
-  const refetch = useCallback(() => setNonce((n) => n + 1), []);
+  const refetch = useCallback(() => {
+    setRefetching(true);
+    setNonce((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     if (!enabled) {
       setLoading(false);
+      setRefetching(false);
       return;
     }
     const gen = ++generation.current;
@@ -72,7 +79,12 @@ export const usePagedList = <T extends { id: string }>(
         setCursor(page.meta?.nextCursor);
       })
       .catch((err) => gen === generation.current && setError(asError(err)))
-      .finally(() => gen === generation.current && setLoading(false));
+      .finally(() => {
+        if (gen === generation.current) {
+          setLoading(false);
+          setRefetching(false);
+        }
+      });
   }, [enabled, nonce, depKey]);
 
   const loadMore = useCallback(() => {
@@ -94,6 +106,7 @@ export const usePagedList = <T extends { id: string }>(
   return {
     items,
     loading,
+    refetching,
     error,
     hasMore: !!cursor,
     loadingMore,

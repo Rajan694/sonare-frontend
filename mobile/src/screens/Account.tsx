@@ -13,7 +13,8 @@ import { api } from '../data/api';
 import { dropPendingPlays } from '../data/sync';
 import { useAiStore } from '../store/ai';
 import { useTranslation } from 'react-i18next';
-import i18n, { errorText } from '../i18n';
+import { i18n, errorText } from '../i18n';
+import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { isNetworkError } from '../../../shared/i18n/errorText';
 
 const messageOf = (e: unknown, fallback: string): string =>
@@ -283,6 +284,7 @@ export const AccountScreen = () => {
   const { t } = useTranslation(['settings', 'common']);
   const navigation = useNavigation<any>();
   const user = useAuthStore((s) => s.user);
+  const bottom = useBottomOverlayHeight();
 
   // Signed out (or the account deleted) while here: nothing left to show.
   useEffect(() => {
@@ -305,7 +307,7 @@ export const AccountScreen = () => {
       {user && (
         <ScrollView
           className="flex-1 px-5 pt-2"
-          contentContainerStyle={{ paddingBottom: 160, gap: 18 }}
+          contentContainerStyle={{ paddingBottom: bottom, gap: 18 }}
           keyboardShouldPersistTaps="handled"
         >
           <Section title={t('account.email.title')}>

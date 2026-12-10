@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { api } from '../data/api';
 import type { Playlist, Track } from '../data/types';
+import { showErrorSnackbar } from './snackbar';
+import { isNetworkError } from '../../../shared/i18n/errorText';
+import i18n from '../i18n';
 
 /**
  * The signed-in user's favourites, playlists and followed artists, shared so a heart toggled on one screen
@@ -9,6 +12,7 @@ import type { Playlist, Track } from '../data/types';
 interface LibraryStore {
   favouriteIds: Record<string, true>;
   playlists: Playlist[];
+  playlistsLoaded: boolean;
   followingArtistIds: Record<string, true>;
   load: () => Promise<void>;
   reset: () => void;
@@ -31,13 +35,22 @@ const followKey = (artistId: string) => (artistId.startsWith('yt:') ? artistId :
 export const useLibraryStore = create<LibraryStore>((set, get) => ({
   favouriteIds: {},
   playlists: [],
+  playlistsLoaded: false,
   followingArtistIds: {},
 
   load: async () => {
+    // One snackbar for the whole load, and none offline: a signed-in launch without a
+    // connection is normal, and the downloads still play.
+    let failure: unknown;
+    const failed = <T>(p: Promise<T>): Promise<T | null> =>
+      p.catch((e) => {
+        if (!isNetworkError(e)) failure ??= e;
+        return null;
+      });
     const [favourites, lists, artists] = await Promise.all([
-      api.favouriteIds().catch(() => null),
-      api.myPlaylists().catch(() => null),
-      api.libraryArtists().catch(() => null),
+      failed(api.favouriteIds()),
+      failed(api.myPlaylists()),
+      failed(api.libraryArtists()),
     ]);
     set({
       ...(favourites && {
@@ -50,10 +63,12 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
           artists.items.filter((a) => a.following).map((a) => [followKey(a.id), true as const]),
         ),
       }),
+      playlistsLoaded: true,
     });
+    if (failure) showErrorSnackbar(failure, () => void get().load(), i18n.t('library:error.couldNotLoadLibrary'));
   },
 
-  reset: () => set({ favouriteIds: {}, playlists: [], followingArtistIds: {} }),
+  reset: () => set({ favouriteIds: {}, playlists: [], playlistsLoaded: false, followingArtistIds: {} }),
 
   isFavourite: (trackId) => !!get().favouriteIds[trackId],
 
@@ -87,8 +102,13 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
   },
 
   reloadPlaylists: async () => {
-    const lists = await api.myPlaylists();
-    set({ playlists: lists.items });
+    try {
+      const lists = await api.myPlaylists();
+      set({ playlists: lists.items, playlistsLoaded: true });
+    } catch (e) {
+      set({ playlistsLoaded: true });
+      throw e;
+    }
   },
 
   createPlaylist: async (name) => {
@@ -107,7 +127,16 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
     await api.addToPlaylist(playlistId, tracks);
     await get()
       .reloadPlaylists()
-      .catch(() => {});
+      .catch((e) =>
+        showErrorSnackbar(
+          e,
+          () =>
+            void get()
+              .reloadPlaylists()
+              .catch(() => {}),
+          i18n.t('library:error.couldNotLoadPlaylists'),
+        ),
+      );
   },
 
   removeFavourites: async (trackIds: string[]) => {
@@ -125,3 +154,21 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
     }
   },
 }));
+
+/**
+ * Hearts or un-hearts a song; when the server refuses, the heart is already back and a
+ * snackbar says which way failed, with Retry trying the same change again.
+ */
+export const toggleFavouriteOrSay = (track: Track): void => {
+  const liking = !useLibraryStore.getState().favouriteIds[track.id];
+  useLibraryStore
+    .getState()
+    .toggleFavourite(track)
+    .catch((e) =>
+      showErrorSnackbar(
+        e,
+        () => toggleFavouriteOrSay(track),
+        i18n.t(liking ? 'library:toast.couldNotSaveLibrary' : 'library:toast.couldNotRemoveLibrary'),
+      ),
+    );
+};

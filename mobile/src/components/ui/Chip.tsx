@@ -34,7 +34,7 @@ export const Chip = ({
       })}
       className={cn(
         'flex-row items-center rounded-full border flex-none',
-        size === 'sm' ? 'h-[26px] px-2.5 gap-1.5' : 'h-[32px] px-3.5 gap-1.5',
+        size === 'sm' ? 'min-h-[26px] px-2.5 gap-1.5' : 'min-h-[32px] px-3.5 gap-1.5',
         // One background and border at a time: cn() only joins, so two bg-* classes fight.
         !active
           ? 'bg-s2 border-ln2'

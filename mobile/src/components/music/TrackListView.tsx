@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View, useWindowDimensions } from 'react-native';
 import { useGrid } from '../../hooks/useGrid';
+import { useBottomOverlayHeight } from '../../hooks/useBottomOverlayHeight';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
 import { Button } from '../ui/Button';
@@ -61,7 +62,6 @@ export const SORTS: { value: LibrarySort; readonly label: string }[] = [
 
 const TAB_BAR_HEIGHT = 64;
 const MINI_PLAYER_HEIGHT = 64;
-const BASE_BOTTOM_PADDING = 140;
 const SELECTION_BAR_HEIGHT = 56;
 
 interface TrackListViewProps {
@@ -161,6 +161,8 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
     </>
   );
 
+  const bottom = useBottomOverlayHeight();
+
   return (
     <View className="flex-1">
       {!landscape && toolbar}
@@ -209,8 +211,8 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
         refreshControl={
           state.online ? (
             <RefreshControl
-              refreshing={false}
-              onRefresh={state.trackRefetch}
+              refreshing={state.refreshing}
+              onRefresh={state.onRefresh}
               tintColor="#00E28A"
               colors={['#00E28A']}
             />
@@ -245,7 +247,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
         }
         contentContainerStyle={{
           paddingHorizontal: 12,
-          paddingBottom: state.selectionMode ? BASE_BOTTOM_PADDING + SELECTION_BAR_HEIGHT : BASE_BOTTOM_PADDING,
+          paddingBottom: state.selectionMode ? bottom + SELECTION_BAR_HEIGHT : bottom,
         }}
       />
 

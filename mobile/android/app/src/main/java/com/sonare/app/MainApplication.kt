@@ -10,6 +10,7 @@ import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.sonare.app.buildinfo.SonareBuildPackage
 import com.sonare.app.updates.SonareUpdatesPackage
 import com.sonare.app.downloads.SonareDownloadsPackage
+import com.sonare.app.haptics.SonareHapticsPackage
 import com.sonare.app.library.SonareLibraryPackage
 import com.sonare.app.player.SonarePlayerPackage
 
@@ -24,6 +25,7 @@ class MainApplication : Application(), ReactApplication {
           // add(MyReactNativePackage())
           add(SonarePlayerPackage())
           add(SonareDownloadsPackage())
+          add(SonareHapticsPackage())
           add(SonareLibraryPackage())
           add(SonareBuildPackage())
           add(SonareUpdatesPackage())

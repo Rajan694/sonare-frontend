@@ -534,6 +534,15 @@ const GLYPHS = {
       </>
     ),
   },
+  eye: {
+    solid: false,
+    body: (
+      <>
+        <Path d="M3 12s4-5.8 9-5.8 9 5.8 9 5.8-4 5.8-9 5.8-9-5.8-9-5.8z" />
+        <Circle cx="12" cy="12" r="2.8" />
+      </>
+    ),
+  },
   'eye-off': {
     solid: false,
     body: (

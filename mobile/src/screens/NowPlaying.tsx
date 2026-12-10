@@ -9,7 +9,7 @@ import { IconButton } from '../components/ui/IconButton';
 import { Button } from '../components/ui/Button';
 import { useModeStore } from '../store/mode';
 import { usePlayerStore } from '../store/player';
-import { useLibraryStore } from '../store/library';
+import { toggleFavouriteOrSay, useLibraryStore } from '../store/library';
 import { useTrackMenuStore } from '../store/trackMenu';
 import { useLyricsAvailabilityStore } from '../store/lyricsAvailability';
 import { useDevicePrefsStore } from '../store/devicePrefs';
@@ -210,14 +210,7 @@ export const NowPlayingScreen = () => {
               />
             }
             size={44}
-            onPress={() =>
-              requireAccount(t('library:account.saveSongs'), () =>
-                useLibraryStore
-                  .getState()
-                  .toggleFavourite(currentTrack)
-                  .catch(() => {}),
-              )
-            }
+            onPress={() => requireAccount(t('library:account.saveSongs'), () => toggleFavouriteOrSay(currentTrack))}
             accessibilityLabel={favourite ? t('nowPlaying.removeFromFavourites') : t('nowPlaying.addToFavourites')}
           />
           <IconButton

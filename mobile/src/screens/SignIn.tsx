@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, ScrollView, Pressable, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator, KeyboardAvoidingView, TextInput } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -49,6 +49,8 @@ export const SignInScreen = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const emailRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Said after a forgotten password was replaced.
@@ -185,10 +187,12 @@ export const SignInScreen = () => {
                       autoComplete="name"
                       textContentType="name"
                       returnKeyType="next"
+                      onSubmitEditing={() => emailRef.current?.focus()}
                       accessibilityLabel={t('signUp.namePlaceholder')}
                     />
                   )}
                   <Field
+                    ref={emailRef}
                     placeholder={t('signIn.emailLabel')}
                     value={email}
                     onChangeText={setEmail}
@@ -197,9 +201,11 @@ export const SignInScreen = () => {
                     keyboardType="email-address"
                     textContentType="emailAddress"
                     returnKeyType="next"
+                    onSubmitEditing={() => passwordRef.current?.focus()}
                     accessibilityLabel={t('signIn.emailLabel')}
                   />
                   <Field
+                    ref={passwordRef}
                     placeholder={isSignUp ? t('signUp.passwordPlaceholder') : t('signIn.passwordLabel')}
                     value={password}
                     onChangeText={setPassword}
