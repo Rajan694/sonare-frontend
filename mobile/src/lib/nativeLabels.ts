@@ -90,11 +90,15 @@ export const pushNativeLabels = (): boolean => {
   return true;
 };
 
-/** Pushes the labels now, at startup, and again whenever the app's language changes. */
-export const startNativeLabels = () => {
+/**
+ * Pushes the labels now, at startup, and again whenever the app's language changes, then calls
+ * [onLanguageChange] for native texts built elsewhere (the widget queue's "N min left").
+ */
+export const startNativeLabels = (onLanguageChange?: () => void) => {
   pushNativeLabels();
   i18n.on('languageChanged', () => {
     pushNativeLabels();
+    onLanguageChange?.();
   });
 };
 

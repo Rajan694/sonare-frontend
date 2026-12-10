@@ -50,6 +50,23 @@ class WidgetQueueTest {
   }
 
   @Test
+  fun `the 2 x 1 widget drops its artwork when two cells are too narrow`() {
+    assertFalse(WidgetLayouts.smallShowsArtwork(130))
+    assertTrue(WidgetLayouts.smallShowsArtwork(158))
+    assertTrue(WidgetLayouts.smallShowsArtwork(180))
+    // Not known yet: the artwork shows.
+    assertTrue(WidgetLayouts.smallShowsArtwork(0))
+  }
+
+  @Test
+  fun `the widened 2 x 1 widget gets previous too`() {
+    assertFalse(WidgetLayouts.smallShowsPrevious(0))
+    assertFalse(WidgetLayouts.smallShowsPrevious(158))
+    assertTrue(WidgetLayouts.smallShowsPrevious(208))
+    assertTrue(WidgetLayouts.smallShowsPrevious(310))
+  }
+
+  @Test
   fun `durations read as m ss or h mm ss`() {
     assertEquals("4:28", WidgetLayouts.duration(268_000))
     assertEquals("0:30", WidgetLayouts.duration(30_400))

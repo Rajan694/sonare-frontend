@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The 2 x 1 widget: artwork, play/pause and next, on the same translucent panel as the player widget. -->
+<!-- The 2 x 1 widget: artwork, play/pause and next, on the same translucent panel as the player widget.
+     Too narrow for all three (a 5-column home screen), the artwork and spacer go and the buttons centre;
+     widened, previous shows before play/pause. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_small_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
-    android:gravity="center_vertical"
+    android:gravity="center"
     android:orientation="horizontal"
     android:padding="10dp">
 
@@ -18,9 +20,22 @@
         android:src="@drawable/widget_artwork_placeholder" />
 
     <FrameLayout
+        android:id="@+id/widget_small_spacer"
         android:layout_width="0dp"
         android:layout_height="1dp"
         android:layout_weight="1" />
+
+    <ImageButton
+        android:id="@+id/widget_small_previous"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginEnd="6dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Previous"
+        android:padding="11dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_skip_back"
+        android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/widget_small_play_pause"

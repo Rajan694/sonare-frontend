@@ -1,5 +1,6 @@
 import { i18n } from '../src/i18n';
 import { NATIVE_LABEL_NAMES, pushNativeLabels, startNativeLabels } from '../src/lib/nativeLabels';
+import { widgetQueue } from '../src/lib/widgetQueue';
 import { useDownloadsStore, type DownloadItem } from '../src/store/downloads';
 
 const { mockSonarePlayerNative, mockSonareDownloadsNative } = require('../jest.setup');
@@ -73,5 +74,27 @@ describe('Mobile native labels (widgets and notifications)', () => {
     useDownloadsStore.setState({ items: queued(3) });
     expect(mockSonareDownloadsNative.setActive).toHaveBeenLastCalledWith(3, '3 गाने डाउनलोड हो रहे हैं');
     useDownloadsStore.setState({ items: {} });
+  });
+
+  it('MOB-I18N-NATIVE-005 a language change also resends the widget queue, whose time left is translated', async () => {
+    await i18n.changeLanguage('en');
+    const track = { id: 'a', title: 'A', artist: 'X', durationMs: 4 * 60_000 } as never;
+    const queue = [track, { ...(track as object), id: 'b' } as never];
+    const source = {
+      queue,
+      index: 0,
+      currentTrack: track,
+      gold: false,
+      shuffle: false,
+      repeat: 'off' as const,
+      seekStep: 10,
+    };
+    const english = widgetQueue(source).timeLeft;
+    expect(english).toMatch(/left/);
+    const resend = jest.fn(() => widgetQueue(source).timeLeft);
+    startNativeLabels(resend);
+    await i18n.changeLanguage('hi');
+    expect(resend).toHaveBeenCalledTimes(1);
+    expect(resend.mock.results[0].value).not.toBe(english);
   });
 });

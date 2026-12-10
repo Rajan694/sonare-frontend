@@ -642,8 +642,9 @@ const startAudio = () => {
     if (state.gapless !== prev.gapless) prepareNext();
   });
   pushHeadsetSettings();
-  // Widget and notification texts in the app's language: now, and again on every language change.
-  startNativeLabels();
+  // Widget and notification texts in the app's language: now, and again on every language change
+  // (the widget queue too, for its translated time left).
+  startNativeLabels(pushWidgetQueue);
   useDevicePrefsStore.subscribe((state, prev) => {
     if (state.headsetActions !== prev.headsetActions) {
       pushHeadsetSettings();

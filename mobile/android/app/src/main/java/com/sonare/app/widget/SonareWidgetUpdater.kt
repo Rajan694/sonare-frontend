@@ -102,6 +102,7 @@ object SonareWidgetUpdater {
     views.setOnClickPendingIntent(R.id.widget_small_artwork, openApp)
     views.setContentDescription(R.id.widget_small_artwork, NativeLabels.text("openApp", context))
     views.setContentDescription(R.id.widget_small_next, NativeLabels.text("next", context))
+    views.setContentDescription(R.id.widget_small_previous, NativeLabels.text("previous", context))
     views.setInt(R.id.widget_small_play_pause, "setBackgroundResource", playBackground(queue.gold))
     views.setInt(R.id.widget_small_play_pause, "setColorFilter", WidgetColors.ON_ACCENT)
 
@@ -118,13 +119,25 @@ object SonareWidgetUpdater {
     if (live) {
       views.setOnClickPendingIntent(R.id.widget_small_play_pause, buttonIntent(context, ACTION_PLAY_PAUSE, 101))
       views.setOnClickPendingIntent(R.id.widget_small_next, buttonIntent(context, ACTION_NEXT, 102))
+      views.setOnClickPendingIntent(R.id.widget_small_previous, buttonIntent(context, ACTION_PREVIOUS, 103))
     } else {
       views.setOnClickPendingIntent(R.id.widget_small_play_pause, openApp)
       views.setOnClickPendingIntent(R.id.widget_small_next, openApp)
+      views.setOnClickPendingIntent(R.id.widget_small_previous, openApp)
     }
 
     setArtwork(context, views, R.id.widget_small_artwork, state, 10f)
-    manager.updateAppWidget(appWidgetIds, views)
+    for (id in appWidgetIds) {
+      // The portrait width: too narrow for the artwork, only play/pause and next show; widened,
+      // previous joins them.
+      val widthDp = manager.getAppWidgetOptions(id)?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
+      val full = WidgetLayouts.smallShowsArtwork(widthDp)
+      views.setViewVisibility(R.id.widget_small_artwork, if (full) View.VISIBLE else View.GONE)
+      views.setViewVisibility(R.id.widget_small_spacer, if (full) View.VISIBLE else View.GONE)
+      val previous = WidgetLayouts.smallShowsPrevious(widthDp)
+      views.setViewVisibility(R.id.widget_small_previous, if (previous) View.VISIBLE else View.GONE)
+      manager.updateAppWidget(id, views)
+    }
   }
 
   private fun updateLarge(

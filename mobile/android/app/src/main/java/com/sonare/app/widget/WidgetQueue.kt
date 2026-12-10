@@ -83,6 +83,21 @@ object WidgetLayouts {
   /** Tall enough for the played song above the playing one and most of the next (~2.5 rows). */
   const val PLAYED_ROW_MIN_HEIGHT_DP = 300
 
+  /**
+   * Wide enough for the 2 x 1 widget's artwork, play and next: 10 + 44 + 44 + 6 + 44 + 10 dp.
+   * A 2-cell widget on a 5-column home screen is narrower (~130 dp) and would squeeze out next.
+   */
+  const val SMALL_ARTWORK_MIN_WIDTH_DP = 158
+
+  /** Wide enough for previous too, before play/pause: another 44 + 6 dp. */
+  const val SMALL_PREVIOUS_MIN_WIDTH_DP = SMALL_ARTWORK_MIN_WIDTH_DP + 50
+
+  /** [widthDp] is the 2 x 1 widget's portrait width; 0 (the launcher hasn't said yet) shows the artwork. */
+  fun smallShowsArtwork(widthDp: Int): Boolean = widthDp <= 0 || widthDp >= SMALL_ARTWORK_MIN_WIDTH_DP
+
+  /** Whether the widened 2 x 1 widget has room for previous; not until the launcher gives a width. */
+  fun smallShowsPrevious(widthDp: Int): Boolean = widthDp >= SMALL_PREVIOUS_MIN_WIDTH_DP
+
   /** Whether the queue list starts with the played song or, when short, with the playing one. */
   fun showsPlayed(heightDp: Int): Boolean = heightDp >= PLAYED_ROW_MIN_HEIGHT_DP
 
