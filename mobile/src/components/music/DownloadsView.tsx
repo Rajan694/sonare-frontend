@@ -136,6 +136,7 @@ export const DownloadsView = () => {
       usePlayerStore.getState().playTrack(track, queue.some((queued) => queued.id === track.id) ? queue : [track], {
         kind: 'Library',
         name: t('downloads.title'),
+        nameKey: 'library:downloads.title',
       });
   };
 

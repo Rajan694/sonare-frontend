@@ -84,7 +84,11 @@ describe('Home', () => {
     expect(getByText('Welcome back, Alice')).toBeTruthy();
     fireEvent.press(await findByLabelText('Continue listening to Recent A'));
     // Only this account's server songs, without repeats, make up the queue.
-    expect(playTrack).toHaveBeenCalledWith(recent[0], recent, { kind: 'Recently played', name: 'Jump back in' });
+    expect(playTrack).toHaveBeenCalledWith(recent[0], recent, {
+      kind: 'Recently played',
+      name: 'Jump back in',
+      nameKey: 'home:tilesTitle.jumpBackIn',
+    });
     expect(queryByText('Other phone')).toBeNull();
   });
 
@@ -252,6 +256,7 @@ describe('Home', () => {
     expect(playTrack).toHaveBeenCalledWith(older1, [older1, older2], {
       kind: 'Home',
       name: "Haven't played in a while",
+      nameKey: 'home:notPlayedInAWhile',
     });
   });
 

@@ -109,7 +109,11 @@ describe('library', () => {
     expect(await screen.findByText('3 songs in your library')).toBeInTheDocument();
     expect(titles()).toEqual(['Bravo', 'alpha', 'Charlie']);
     await user.click(screen.getByRole('button', { name: 'Play all' }));
-    expect(player.playTrack).toHaveBeenCalledWith(mine[0], mine, { kind: 'Library', name: 'Songs' });
+    expect(player.playTrack).toHaveBeenCalledWith(mine[0], mine, {
+      kind: 'Library',
+      name: 'Songs',
+      nameKey: 'library:tab.songs',
+    });
   });
 
   it('WEB-LIBRARY-002 shuffle plays every saved song in some order', async () => {
@@ -120,7 +124,7 @@ describe('library', () => {
     await user.click(screen.getByRole('button', { name: 'Shuffle' }));
     const [queue, from] = vi.mocked(player.playShuffled).mock.calls[0];
     expect(queue.map((t) => t.id).sort()).toEqual(['yt:m1', 'yt:m2', 'yt:m3']);
-    expect(from).toEqual({ kind: 'Library', name: 'Songs' });
+    expect(from).toEqual({ kind: 'Library', name: 'Songs', nameKey: 'library:tab.songs' });
   });
 
   it('WEB-LIBRARY-003 sorts by title (case-insensitive), then reverses on a second click; sorts by duration', async () => {
@@ -160,7 +164,11 @@ describe('library', () => {
     await user.click(screen.getByRole('button', { name: 'Grid view' }));
     await waitFor(() => expect(screen.queryAllByRole('row')).toHaveLength(0));
     await user.click(screen.getByRole('button', { name: 'Play Charlie' }));
-    expect(player.playTrack).toHaveBeenCalledWith(mine[2], mine, { kind: 'Library', name: 'Songs' });
+    expect(player.playTrack).toHaveBeenCalledWith(mine[2], mine, {
+      kind: 'Library',
+      name: 'Songs',
+      nameKey: 'library:tab.songs',
+    });
   });
 
   it('WEB-LIBRARY-006 tabs are reflected in the address, and the address opens a tab', async () => {
@@ -401,7 +409,7 @@ describe('library', () => {
       expect(player.playTrack).toHaveBeenCalledWith(
         mine[0],
         expect.arrayContaining([localTrack, page2Track, ...mine]),
-        { kind: 'Library', name: 'Songs' },
+        { kind: 'Library', name: 'Songs', nameKey: 'library:tab.songs' },
       );
     });
   });

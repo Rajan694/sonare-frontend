@@ -42,7 +42,9 @@ export const YouMayLike = ({ exclude }: { exclude: readonly Track[] }) => {
         {found.songs.map(({ track, reason }, idx) => (
           <Animated.View key={track.id} entering={FadeIn.delay(idx * 40)} className="w-[132px]">
             <Pressable
-              onPress={() => playTrack(track, queue, { kind: 'Home', name: t('youMayLike.title') })}
+              onPress={() =>
+                playTrack(track, queue, { kind: 'Home', name: t('youMayLike.title'), nameKey: 'home:youMayLike.title' })
+              }
               accessibilityRole="button"
               accessibilityLabel={t('resumeSection.playAria', { title: track.title })}
             >

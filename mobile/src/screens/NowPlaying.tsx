@@ -19,6 +19,7 @@ import type { Track } from '../data/types';
 import { requireAccount } from '../data/accountGate';
 import { useNavigation } from '@react-navigation/native';
 import { formatDuration, playingFromKind } from '../lib/format';
+import { playingFromName } from '../i18n';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../lib/cn';
 import { Waveform } from '../components/music/Waveform';
@@ -421,7 +422,7 @@ export const NowPlayingScreen = () => {
                 {t('nowPlaying.playingFrom', { kind: playingFromKind(eyebrow.kind) })}
               </Text>
               <Text className="text-ll font-semibold text-t1 truncate max-w-[200px]" numberOfLines={1}>
-                {eyebrow.name}
+                {playingFromName(eyebrow)}
               </Text>
             </View>
           ) : undefined

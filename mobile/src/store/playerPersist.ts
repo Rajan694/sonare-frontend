@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from '../data/api';
 import { useAuthStore } from '../data/auth';
 import type { Track } from '../data/types';
+import { readPlayingFrom } from '../../../shared/player/savedQueue';
 import { usePlayerStore, type PlayingFrom, type RestoredPlayer } from './player';
 
 /**
@@ -48,10 +49,7 @@ const toRestored = (saved: Partial<Saved>): RestoredPlayer | null => {
     positionMs: typeof saved.positionMs === 'number' && saved.positionMs > 0 ? saved.positionMs : 0,
     shuffle: saved.shuffle === true,
     repeat: saved.repeat === 'all' || saved.repeat === 'one' ? saved.repeat : 'off',
-    playingFrom:
-      saved.playingFrom && typeof saved.playingFrom.name === 'string' && typeof saved.playingFrom.kind === 'string'
-        ? saved.playingFrom
-        : null,
+    playingFrom: readPlayingFrom(saved.playingFrom),
   };
 };
 

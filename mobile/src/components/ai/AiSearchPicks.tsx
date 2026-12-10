@@ -92,7 +92,13 @@ export const AiSearchPicks = ({ query }: { query: string }) => {
               track={track}
               index={index}
               isActive={currentTrack?.id === track.id}
-              onPress={() => playTrack(track, state.songs, { kind: 'Search', name: t('aiPicks.title') })}
+              onPress={() =>
+                playTrack(track, state.songs, {
+                  kind: 'Search',
+                  name: t('aiPicks.title'),
+                  nameKey: 'search:aiPicks.title',
+                })
+              }
             />
           ))}
         </View>

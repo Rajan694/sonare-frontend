@@ -128,7 +128,11 @@ describe('You may like', () => {
     fireEvent.press(first.getByLabelText('Play Lut Gaye'));
     const queue = playTrack.mock.calls[0][1]!;
     expect(queue.map((t) => t.title)).toEqual(['Channa Mereya', 'Lut Gaye', 'Kesariya']);
-    expect(playTrack.mock.calls[0][2]).toEqual({ kind: 'Home', name: 'You may like' });
+    expect(playTrack.mock.calls[0][2]).toEqual({
+      kind: 'Home',
+      name: 'You may like',
+      nameKey: 'home:youMayLike.title',
+    });
     first.unmount();
 
     const searches = (api.search as jest.Mock).mock.calls.length;
@@ -196,7 +200,7 @@ describe('Ask AI on the search screen', () => {
     expect(screen.getAllByText('Qismat')).toHaveLength(1);
     fireEvent.press(screen.getAllByText('Qismat')[0]);
     expect(playTrack.mock.calls[0][1]!.map((t) => t.title)).toEqual(['Soch', 'Qismat']);
-    expect(playTrack.mock.calls[0][2]).toEqual({ kind: 'Search', name: 'AI picks' });
+    expect(playTrack.mock.calls[0][2]).toEqual({ kind: 'Search', name: 'AI picks', nameKey: 'search:aiPicks.title' });
   });
 
   it('MOB-AI-006 a failed AI search says so in one line', async () => {

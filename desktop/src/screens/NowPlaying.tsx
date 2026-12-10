@@ -20,6 +20,7 @@ import { SourceGlyph } from '../components/ui/SourceGlyph';
 import { Slider } from '../components/ui/Slider';
 import { EmptyState } from '../components/ui/EmptyState';
 import { formatDuration } from '../lib/format';
+import { playingFromName } from '../i18n';
 import { cn } from '../lib/cn';
 import * as player from '../audio/player';
 import { isAvailableOffline, playsFrom, useLocalLibrary } from '../storage/local';
@@ -110,7 +111,9 @@ const NowPlaying = () => {
       <span className="text-overline text-t3 uppercase tracking-wider">
         {t('player:nowPlaying.playingFrom', { kind: kindLabel(from.kind) })}
       </span>
-      <span className="text-label-m text-t1 truncate max-w-[200px] @sm:max-w-[320px] font-medium">{from.name}</span>
+      <span className="text-label-m text-t1 truncate max-w-[200px] @sm:max-w-[320px] font-medium">
+        {playingFromName(from)}
+      </span>
     </span>
   ) : null;
 

@@ -115,6 +115,28 @@ describe('bringing the queue back', () => {
     expect(player.usePlayerStore.getState().currentTrack).toBeNull();
   });
 
+  it('MOB-RESTORE-007 a "playing from" saved in Hindi keeps its key, so it shows in today’s language; a damaged key is dropped', async () => {
+    const liked = { kind: 'Library', name: 'पसंद किए गाने', nameKey: 'library:library.liked' };
+    const save = (playingFrom: unknown) =>
+      AsyncStorage.setItem(
+        'sonare.playerState',
+        JSON.stringify({ queue: [a, b], currentId: a.id, positionMs: 0, shuffle: false, repeat: 'off', playingFrom }),
+      );
+    await save(liked);
+    let mods = fresh();
+    mods.persist.watchPlayerPersistence();
+    await waitFor(() => expect(mods.player.usePlayerStore.getState().currentTrack?.id).toBe(a.id));
+    expect(mods.player.usePlayerStore.getState().playingFrom).toEqual(liked);
+    const { playingFromName } = require('../src/i18n') as typeof import('../src/i18n');
+    expect(playingFromName(mods.player.usePlayerStore.getState().playingFrom!)).toBe('Liked Songs');
+
+    await save({ kind: 'Library', name: 'Liked', nameKey: 7, nameArgs: 'x' });
+    mods = fresh();
+    mods.persist.watchPlayerPersistence();
+    await waitFor(() => expect(mods.player.usePlayerStore.getState().currentTrack?.id).toBe(a.id));
+    expect(mods.player.usePlayerStore.getState().playingFrom).toEqual({ kind: 'Library', name: 'Liked' });
+  });
+
   it('MOB-RESTORE-004 a fresh install signed in gets the queue the account remembers', async () => {
     const { player, persist, api, auth } = fresh();
     jest.spyOn(api.api, 'playerState').mockResolvedValue({

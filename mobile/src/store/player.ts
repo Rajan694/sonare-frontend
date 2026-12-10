@@ -4,6 +4,7 @@ import {
   append,
   dropsQueue,
   insertNext,
+  type PlayingFrom,
   positionOf,
   type QueueState,
   shuffledFrom,
@@ -47,12 +48,8 @@ const sayNothingPlayable = () =>
     icon: 'download',
   });
 
-/** Where the queue came from, for Now Playing's "Playing from …" eyebrow. */
-export interface PlayingFrom {
-  /** "Album", "Playlist", "Artist", "Search", "Library"… */
-  kind: string;
-  name: string;
-}
+/** Where the queue came from, for Now Playing's "Playing from …" eyebrow (shared/player/queue). */
+export type { PlayingFrom };
 
 /** What's saved to bring the queue back after the app was closed (store/playerPersist.ts). */
 export interface RestoredPlayer {

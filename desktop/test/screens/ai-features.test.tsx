@@ -184,7 +184,7 @@ describe('Ask AI on the search screen', () => {
     expect(player.playTrack).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Qismat' }),
       [expect.objectContaining({ title: 'Soch' }), expect.objectContaining({ title: 'Qismat' })],
-      { kind: 'Search', name: 'AI picks' },
+      { kind: 'Search', name: 'AI picks', nameKey: 'search:aiPicks.title' },
     );
   });
 

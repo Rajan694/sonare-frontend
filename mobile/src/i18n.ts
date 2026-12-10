@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import { DEFAULT_LANGUAGE, isLanguageCode, type LanguageCode } from '../../shared/i18n/languages';
 import { I18N_OPTIONS, resources } from '../../shared/i18n/resources';
 import { errorText as translateError, type Translator } from '../../shared/i18n/errorText';
+import { playingFromName as resolvePlayingFrom, type PlayingFrom } from '../../shared/player/queue';
 import { PSEUDO_LANGUAGE, pseudoResources } from '../../shared/i18n/pseudo';
 import { addLatinNumberFormat, withLatinDigits } from '../../shared/i18n/latinDigits';
 
@@ -59,6 +60,9 @@ export const formatLocale = (): string => {
  */
 export const errorText = (err: unknown, fallback?: string): string =>
   translateError(i18n as unknown as Translator, err, fallback);
+
+/** Now Playing's "Playing from" name: in the app language when the app wrote it (shared/player/queue). */
+export const playingFromName = (from: PlayingFrom): string => resolvePlayingFrom(i18n as unknown as Translator, from);
 
 export { i18n };
 export default i18n;

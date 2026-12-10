@@ -287,7 +287,13 @@ const Search = () => {
                     <AiSearchPicks
                       query={debouncedQuery}
                       currentTrackId={currentTrack?.id}
-                      onPlay={(track, queue) => playTrack(track, queue, { kind: 'Search', name: t('aiPicks.title') })}
+                      onPlay={(track, queue) =>
+                        playTrack(track, queue, {
+                          kind: 'Search',
+                          name: t('aiPicks.title'),
+                          nameKey: 'search:aiPicks.title',
+                        })
+                      }
                     />
                   )}
                   {waitingForNetwork ? null : searchLoading || extrasLoading ? (

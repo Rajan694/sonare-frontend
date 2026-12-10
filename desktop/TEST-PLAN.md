@@ -450,6 +450,15 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LYRICS-013` | a guest who signs in to fix the timing gets that change saved                          |
 | `WEB-LYRICS-014` | LRCLIB down says so and retries, instead of "No lyrics"                                |
 
+## `test/screens/playing-from.test.tsx`
+
+| ID                 | Use case                                                                                                      |
+| :----------------- | :------------------------------------------------------------------------------------------------------------ |
+| `WEB-PLAYFROM-001` | Now Playing shows a "Playing from" name started in Hindi in English, and follows a switch back                |
+| `WEB-PLAYFROM-002` | user names show as saved; a key fills its placeholders; an unknown key falls back to the name                 |
+| `WEB-PLAYFROM-003` | the same list started again in another language is the same "Playing from" (no Undo); other arguments are not |
+| `WEB-PLAYFROM-004` | a saved key and its arguments come back; a damaged one is dropped and the name kept                           |
+
 ## `test/screens/playlists.test.tsx`
 
 | ID                  | Use case                                                                                               |
@@ -1459,6 +1468,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-RESTORE-004` | signed in, a newer queue from another device replaces this one's             |
 | `WEB-RESTORE-005` | a queue from the account arriving after something was played changes nothing |
 | `WEB-RESTORE-006` | an account queue older than the device's changes nothing                     |
+| `WEB-RESTORE-007` | a "Playing from" saved in Hindi comes back with its key and reads in English |
 | `WEB-MEDIA-001`   | lock-screen and media-key controls drive the player and show the song        |
 
 ## `test/unit/serverWake.test.tsx`

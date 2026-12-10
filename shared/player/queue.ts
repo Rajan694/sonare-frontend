@@ -6,14 +6,46 @@
  * turning it off keeps that order.
  */
 
+import type { Translator } from '../i18n/errorText';
+
 export type Repeat = 'off' | 'all' | 'one';
 
 /** Where the queue came from, for Now Playing's "Playing from …". */
 export interface PlayingFrom {
   /** "Album", "Playlist", "Artist", "Search", "Library"… */
   kind: string;
+  /**
+   * The name as it read when the queue started. An album, playlist or artist name is shown as
+   * is; with `nameKey` it's only the fallback (a saved queue from an older build has no key).
+   */
   name: string;
+  /**
+   * The catalog key of a name the app itself wrote ('library:library.liked'), so the line
+   * follows the app language instead of the one the queue was started in.
+   */
+  nameKey?: string;
+  /** What `nameKey`'s {{placeholders}} are filled with, e.g. { query: 'lofi' }. */
+  nameArgs?: Record<string, string | number>;
 }
+
+/** The name to show for `from`, in today's app language when the app wrote it. */
+export const playingFromName = (i18n: Pick<Translator, 't' | 'exists'>, from: PlayingFrom): string =>
+  from.nameKey && i18n.exists(from.nameKey) ? i18n.t(from.nameKey, from.nameArgs) : from.name;
+
+const sameArgs = (a: PlayingFrom['nameArgs'] = {}, b: PlayingFrom['nameArgs'] = {}): boolean => {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
+};
+
+/**
+ * The same "Playing from": the same kind and name. Names the app wrote compare by key, so
+ * Liked started in Hindi and again after a switch to English is still the same list.
+ */
+export const samePlayingFrom = (a: PlayingFrom, b: PlayingFrom): boolean => {
+  if (a.kind !== b.kind) return false;
+  if (a.nameKey && b.nameKey) return a.nameKey === b.nameKey && sameArgs(a.nameArgs, b.nameArgs);
+  return a.name === b.name;
+};
 
 export interface QueueState<T> {
   queue: T[];
@@ -75,7 +107,7 @@ export const dropsQueue = <T extends Item>(
 ): boolean => {
   const lined = state.queue.slice(state.index + 1);
   if (!state.queue[state.index] || !lined.length) return false;
-  if (before && now && before.kind === now.kind && before.name === now.name) return false;
+  if (before && now && samePlayingFrom(before, now)) return false;
   const kept = new Set(list.map((t) => t.id));
   return lined.some((t) => !kept.has(t.id));
 };
@@ -83,7 +115,12 @@ export const dropsQueue = <T extends Item>(
 /** Switching shuffle on reorders the queue around the playing entry; off keeps the order. */
 export const toggleShuffle = <T, S extends QueueState<T>>(state: S): S => {
   if (state.shuffle || !state.queue[state.index]) return { ...state, shuffle: !state.shuffle };
-  return { ...state, shuffle: true, queue: shuffledFrom(state.queue, state.index), index: 0 };
+  return {
+    ...state,
+    shuffle: true,
+    queue: shuffledFrom(state.queue, state.index),
+    index: 0,
+  };
 };
 
 /** The position one step forward or back (Next / Previous); -1 at either end unless repeat all wraps. */
@@ -112,7 +149,11 @@ export const insertNext = <T extends Item, S extends QueueState<T>>(state: S, it
   const moved = new Set(adding.map((t) => t.id));
   const kept = state.queue.filter((t, i) => i === state.index || !moved.has(t.id));
   const index = state.queue.slice(0, state.index).filter((t) => !moved.has(t.id)).length;
-  return { ...state, queue: [...kept.slice(0, index + 1), ...adding, ...kept.slice(index + 1)], index };
+  return {
+    ...state,
+    queue: [...kept.slice(0, index + 1), ...adding, ...kept.slice(index + 1)],
+    index,
+  };
 };
 
 /** Adds `items` at the end, skipping songs the queue already has. */

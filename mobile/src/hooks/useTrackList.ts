@@ -8,7 +8,7 @@ import { useModeStore } from '../store/mode';
 import { useLibraryStore } from '../store/library';
 import { useDownloadsStore } from '../store/downloads';
 import { tracksInFolder, useLocalMusicStore, usePhoneTracks } from '../store/localMusic';
-import { usePlayerStore } from '../store/player';
+import { usePlayerStore, type PlayingFrom } from '../store/player';
 import { playShuffled } from '../lib/playShuffled';
 import { showQueuedSnackbar, showSnackbar, showErrorSnackbar } from '../store/snackbar';
 import { songCount } from '../lib/format';
@@ -24,17 +24,19 @@ export interface UseTrackListOptions {
   enabled?: boolean;
 }
 
-// Where the queue came from, in the language it was played in.
-const fromOf = (kind: TrackListKind, folder: string | undefined): { kind: string; name: string } => {
+// Where the queue came from; the catalog key lets Now Playing show it in today's language.
+const fromOf = (kind: TrackListKind, folder: string | undefined): PlayingFrom => {
   switch (kind) {
     case 'all':
-      return { kind: 'Library', name: i18n.t('library:trackList.yourSongs') };
+      return { kind: 'Library', name: i18n.t('library:trackList.yourSongs'), nameKey: 'library:trackList.yourSongs' };
     case 'liked':
-      return { kind: 'Library', name: i18n.t('library:library.liked') };
+      return { kind: 'Library', name: i18n.t('library:library.liked'), nameKey: 'library:library.liked' };
     case 'mostPlayed':
-      return { kind: 'Library', name: i18n.t('library:library.mostPlayed') };
+      return { kind: 'Library', name: i18n.t('library:library.mostPlayed'), nameKey: 'library:library.mostPlayed' };
     default:
-      return { kind: 'Folder', name: folder ?? i18n.t('library:folder.colFolder') };
+      return folder
+        ? { kind: 'Folder', name: folder }
+        : { kind: 'Folder', name: i18n.t('library:folder.colFolder'), nameKey: 'library:folder.colFolder' };
   }
 };
 

@@ -94,6 +94,13 @@ export const OnlineResults = ({
   setFilter,
 }: OnlineResultsProps) => {
   const { t } = useTranslation(['search', 'common', 'library']);
+  // The key goes along so Now Playing's "Playing from" follows a language switch.
+  const searchFrom = {
+    kind: 'Search',
+    name: t('queueName', { query: q }),
+    nameKey: 'search:queueName',
+    nameArgs: { query: q },
+  };
   return (
     <ScrollView
       className="flex-1"
@@ -230,8 +237,7 @@ export const OnlineResults = ({
                   remember();
                   if (topResult.kind === 'album') navigation.navigate('Album', { id: topResult.id });
                   else if (topResult.kind === 'artist') navigation.navigate('Artist', { id: topResult.id });
-                  else if (topResult.kind === 'track')
-                    playTrack(topResult, tracks, { kind: 'Search', name: t('queueName', { query: q }) });
+                  else if (topResult.kind === 'track') playTrack(topResult, tracks, searchFrom);
                   else if (topResult.kind === 'playlist') navigation.navigate('Playlist', { id: topResult.id });
                 }}
                 className="bg-s1 border border-ln rounded-lg p-3 flex-row items-center gap-3.5"
@@ -329,7 +335,7 @@ export const OnlineResults = ({
                     isActive={currentTrack?.id === item.id}
                     onPress={() => {
                       remember();
-                      playTrack(item, tracks, { kind: 'Search', name: t('queueName', { query: q }) });
+                      playTrack(item, tracks, searchFrom);
                     }}
                     trailing={addMode ? addButton(item) : undefined}
                   />

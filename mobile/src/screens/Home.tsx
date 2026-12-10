@@ -110,7 +110,12 @@ export const HomeScreen = () => {
   const onResume = () => {
     if (!resume) return;
     if (currentTrack?.id === resume.id) setIsPlaying(!isPlaying);
-    else playTrack(resume, recentTracks, { kind: 'Recently played', name: t('tilesTitle.jumpBackIn') });
+    else
+      playTrack(resume, recentTracks, {
+        kind: 'Recently played',
+        name: t('tilesTitle.jumpBackIn'),
+        nameKey: 'home:tilesTitle.jumpBackIn',
+      });
   };
 
   const firstName = user?.displayName?.split(' ')[0] || (signedIn ? user?.displayName : null);
@@ -296,6 +301,7 @@ export const HomeScreen = () => {
                             playTrack(track, recentTracks, {
                               kind: 'Recently played',
                               name: t('tilesTitle.jumpBackIn'),
+                              nameKey: 'home:tilesTitle.jumpBackIn',
                             })
                           }
                           className="bg-s2 border border-ln rounded-sm p-2 pr-3.5 flex-row items-center gap-3"
@@ -352,6 +358,7 @@ export const HomeScreen = () => {
                             playTrack(item, notPlayedTracks, {
                               kind: 'Home',
                               name: t('notPlayedInAWhile'),
+                              nameKey: 'home:notPlayedInAWhile',
                             })
                           }
                           accessibilityRole="button"
@@ -411,7 +418,11 @@ export const HomeScreen = () => {
                       <Animated.View key={item.id} entering={FadeIn.delay(idx * 40)} className="w-[132px]">
                         <Pressable
                           onPress={() =>
-                            playTrack(item, favouriteTracks, { kind: 'Library', name: t('yourFavourites') })
+                            playTrack(item, favouriteTracks, {
+                              kind: 'Library',
+                              name: t('yourFavourites'),
+                              nameKey: 'home:yourFavourites',
+                            })
                           }
                           accessibilityRole="button"
                           accessibilityLabel={t('resumeSection.playAria', { title: item.title })}
@@ -456,18 +467,22 @@ export const HomeScreen = () => {
                       emptyIcon="trending"
                     />
                   ) : (
-                    trendingTracks
-                      .slice(0, 8)
-                      .map((item, index) => (
-                        <SongRow
-                          key={item.id}
-                          track={item}
-                          index={index}
-                          showIndex
-                          isActive={currentTrack?.id === item.id}
-                          onPress={() => playTrack(item, trendingTracks, { kind: 'Home', name: t('trendingNow') })}
-                        />
-                      ))
+                    trendingTracks.slice(0, 8).map((item, index) => (
+                      <SongRow
+                        key={item.id}
+                        track={item}
+                        index={index}
+                        showIndex
+                        isActive={currentTrack?.id === item.id}
+                        onPress={() =>
+                          playTrack(item, trendingTracks, {
+                            kind: 'Home',
+                            name: t('trendingNow'),
+                            nameKey: 'home:trendingNow',
+                          })
+                        }
+                      />
+                    ))
                   )}
                 </View>
               </View>
@@ -525,7 +540,11 @@ export const HomeScreen = () => {
                         index={index}
                         isActive={currentTrack?.id === item.id}
                         onPress={() =>
-                          playTrack(item, offlineTracks, { kind: 'This phone', name: t('downloadedSongs') })
+                          playTrack(item, offlineTracks, {
+                            kind: 'This phone',
+                            name: t('downloadedSongs'),
+                            nameKey: 'home:downloadedSongs',
+                          })
                         }
                       />
                     ))}

@@ -64,6 +64,7 @@ import App from '../../src/App';
 import * as player from '../../src/audio/player';
 import { setSession } from '../../src/api/auth';
 import { getPlaybackPosition } from '../../src/store/playbackPosition';
+import { playingFromName } from '../../src/i18n';
 
 useMockServer(http.get(`${API}/me/settings`, () => HttpResponse.json({})));
 
@@ -148,6 +149,14 @@ describe('bringing the queue back', () => {
     const stored = JSON.parse(localStorage.getItem('sonare_player')!);
     expect(stored).toMatchObject({ index: 2, repeat: 'off', playingFrom: { kind: 'Playlist', name: 'Mix' } });
     expect(stored.queue.map((t: { id: string }) => t.id)).toEqual(['yt:a', 'yt:b', 'yt:c']);
+  });
+
+  it('WEB-RESTORE-007 a "Playing from" saved in Hindi comes back with its key and reads in English', () => {
+    const liked = { kind: 'Library', name: 'पसंद किए गाने', nameKey: 'library:library.liked' };
+    localStorage.setItem('sonare_player', JSON.stringify(saved({ playingFrom: liked })));
+    render(<App />);
+    expect(store().state.playingFrom).toEqual(liked);
+    expect(playingFromName(store().state.playingFrom!)).toBe('Liked Songs');
   });
 
   it("WEB-RESTORE-004 signed in, a newer queue from another device replaces this one's", async () => {

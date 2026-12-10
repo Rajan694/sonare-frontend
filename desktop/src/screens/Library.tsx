@@ -28,6 +28,14 @@ import { AlbumsTab, ArtistsTab, DownloadsTab, LocalGroupsTab, SelectionBar, Song
 export { TABS, compareBy, sortTracks, mergeSongs } from './library/helpers';
 export type { Tab, SortKey } from './library/helpers';
 
+/** Each tab's name in the library catalog. */
+const TAB_KEYS = {
+  Songs: 'tab.songs',
+  Albums: 'tab.albums',
+  Artists: 'tab.artists',
+  Downloads: 'tab.downloads',
+} as const satisfies Record<Tab, string>;
+
 const Library = () => {
   const { t } = useTranslation(['library', 'common']);
   const { mode } = useModeStore();
@@ -45,18 +53,7 @@ const Library = () => {
   const matchedTab = viewParam ? TABS.find((tab) => slug(tab) === viewParam) : undefined;
   const activeTab: Tab = matchedTab ?? 'Songs';
   const setActiveTab = (tab: Tab) => setParams(tab === 'Songs' ? {} : { view: slug(tab) }, { replace: true });
-  const tabLabel = (tab: Tab): string => {
-    switch (tab) {
-      case 'Songs':
-        return t('tab.songs');
-      case 'Albums':
-        return t('tab.albums');
-      case 'Artists':
-        return t('tab.artists');
-      case 'Downloads':
-        return t('tab.downloads');
-    }
-  };
+  const tabLabel = (tab: Tab): string => t(TAB_KEYS[tab]);
   // The full sidebar links every view (?view=); phones and tablets have no sidebar, so they get tabs.
   // Pinned views (Favourites, Most played) render without the tab row.
   const layout = useLayout();
@@ -200,10 +197,9 @@ const Library = () => {
   }
 
   const isTrackTab = activeTab === 'Songs' || isFavouritesView || isMostPlayedView;
-  const from = {
-    kind: 'Library',
-    name: isLikedView ? t('library.liked') : isMostPlayedView ? t('library.mostPlayed') : tabLabel(activeTab),
-  };
+  // The key goes along so Now Playing's "Playing from" follows a language switch.
+  const fromKey = isLikedView ? 'library.liked' : isMostPlayedView ? 'library.mostPlayed' : TAB_KEYS[activeTab];
+  const from = { kind: 'Library', name: t(fromKey), nameKey: `library:${fromKey}` };
   // Songs rows are ~58px (measured once drawn); the container is remounted (and its scroll reset) by the key below.
   const virtual = useVirtualRows({
     count: tracks.length,
