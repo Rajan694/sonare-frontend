@@ -16,7 +16,7 @@ import { View, ActivityIndicator, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from '../components/ui/Icon';
 import { Text } from '../components/ui/Text';
-import Animated, { FadeInUp, FadeOutUp, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { PlayerSheetsHost } from '../components/music/PlayerSheets';
 import { useDevicePrefsStore } from '../store/devicePrefs';
 import { useRecentSearchesStore } from '../store/recentSearches';
@@ -85,8 +85,9 @@ const ModeToast = () => {
   const gold = toast.mode === 'offline';
   return (
     <Animated.View
-      entering={FadeInUp.springify().damping(20).reduceMotion(ReduceMotion.System)}
-      exiting={FadeOutUp.reduceMotion(ReduceMotion.System)}
+      // A plain short fade: the mode toggle stays calm (no drop-in or bounce).
+      entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}
+      exiting={FadeOut.duration(150).reduceMotion(ReduceMotion.System)}
       className={cn(
         'absolute left-5 right-5 z-50 flex-row items-start gap-3 px-3.5 py-3 rounded-[14px] bg-s1 border shadow-e3',
         gold ? 'border-[rgba(255,194,77,0.32)]' : 'border-[rgba(0,226,138,0.32)]',

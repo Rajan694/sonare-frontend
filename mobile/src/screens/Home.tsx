@@ -23,7 +23,6 @@ import { useAsync } from '../data/hooks';
 import type { Track } from '../data/types';
 import { usePhoneTracks } from '../store/localMusic';
 import { formatDuration } from '../lib/format';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { cn } from '../lib/cn';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import Icon from '../components/ui/Icon';
@@ -90,11 +89,21 @@ export const HomeScreen = () => {
   // Continue listening already shows `resume`: Jump back in starts with the next song.
   const jumpBackIn = recentTracks.filter((track) => track.id !== resume?.id).slice(0, 4);
   // History still on its way (a cold start on a slow connection): its sections keep their place,
-  // so Trending doesn't jump down the screen when it lands.
-  const recentPending = online && signedIn && recent.loading && !recent.data;
+  // so Trending doesn't jump down the screen when it lands. Only on the first load: a reload
+  // (switching back to Online) of a shelf that last came back empty or failed doesn't flash a
+  // placeholder that then disappears.
+  const firstLoad = React.useRef({ recent: true, notPlayed: true, favourites: true });
+  const recentPending = online && signedIn && firstLoad.current.recent && recent.loading && !recent.data;
   // The other shelves hold their place the same way, each until its own list lands.
-  const notPlayedPending = online && signedIn && notPlayed.loading && !notPlayed.data;
-  const favouritesPending = online && signedIn && favourites.loading && !favourites.data;
+  const notPlayedPending = online && signedIn && firstLoad.current.notPlayed && notPlayed.loading && !notPlayed.data;
+  const favouritesPending =
+    online && signedIn && firstLoad.current.favourites && favourites.loading && !favourites.data;
+  React.useEffect(() => {
+    if (!online || !signedIn) return;
+    if (!recent.loading) firstLoad.current.recent = false;
+    if (!notPlayed.loading) firstLoad.current.notPlayed = false;
+    if (!favourites.loading) firstLoad.current.favourites = false;
+  }, [online, signedIn, recent.loading, notPlayed.loading, favourites.loading]);
 
   const refreshing = recent.refetching || favourites.refetching || notPlayed.refetching || trending.refetching;
   const refresh = useCallback(() => {
@@ -294,8 +303,8 @@ export const HomeScreen = () => {
                 <View className="gap-3">
                   <Text className="text-h2 font-semibold text-t1">{t('tilesTitle.jumpBackIn')}</Text>
                   <View className="flex-row flex-wrap justify-between" style={{ rowGap: 10 }}>
-                    {jumpBackIn.map((track, i) => (
-                      <Animated.View key={track.id} entering={FadeIn.delay(i * 30)} className="w-[48.5%]">
+                    {jumpBackIn.map((track) => (
+                      <View key={track.id} className="w-[48.5%]">
                         <Pressable
                           onPress={() =>
                             playTrack(track, recentTracks, {
@@ -318,7 +327,7 @@ export const HomeScreen = () => {
                             </Text>
                           </View>
                         </Pressable>
-                      </Animated.View>
+                      </View>
                     ))}
                   </View>
                 </View>
@@ -351,8 +360,8 @@ export const HomeScreen = () => {
                     className="-mx-5"
                     contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}
                   >
-                    {notPlayedTracks.map((item, idx) => (
-                      <Animated.View key={item.id} entering={FadeIn.delay(idx * 40)} className="w-[132px]">
+                    {notPlayedTracks.map((item) => (
+                      <View key={item.id} className="w-[132px]">
                         <Pressable
                           onPress={() =>
                             playTrack(item, notPlayedTracks, {
@@ -372,7 +381,7 @@ export const HomeScreen = () => {
                             {item.artist}
                           </Text>
                         </Pressable>
-                      </Animated.View>
+                      </View>
                     ))}
                   </ScrollView>
                 </View>
@@ -414,8 +423,8 @@ export const HomeScreen = () => {
                     className="-mx-5"
                     contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}
                   >
-                    {favouriteTracks.slice(0, 10).map((item, idx) => (
-                      <Animated.View key={item.id} entering={FadeIn.delay(idx * 40)} className="w-[132px]">
+                    {favouriteTracks.slice(0, 10).map((item) => (
+                      <View key={item.id} className="w-[132px]">
                         <Pressable
                           onPress={() =>
                             playTrack(item, favouriteTracks, {
@@ -435,7 +444,7 @@ export const HomeScreen = () => {
                             {item.artist}
                           </Text>
                         </Pressable>
-                      </Animated.View>
+                      </View>
                     ))}
                   </ScrollView>
                 </View>

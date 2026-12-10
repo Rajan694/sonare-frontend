@@ -5,6 +5,7 @@ import {
   DOWNLOADS,
   LINUX_DOWNLOADS,
   RELEASES_PAGE,
+  availableDownload,
   downloadUrl,
   releaseLabel,
   type DownloadKey,
@@ -59,6 +60,8 @@ const Card = ({
 
 /** Android, Linux (three formats), Windows and the web app, the visitor's own first. */
 export const DownloadSection = ({ releases, os }: { releases: AppRelease[] | null; os: VisitorOs }) => {
+  // The setup, with the portable .exe as a smaller link; just the .exe for releases before the setup.
+  const windows = availableDownload(releases, 'setup');
   const cards: { key: VisitorOs | 'web'; node: React.ReactNode }[] = [
     {
       key: 'android',
@@ -110,12 +113,21 @@ export const DownloadSection = ({ releases, os }: { releases: AppRelease[] | nul
     {
       key: 'windows',
       node: (
-        <Card icon={Monitor} title="Windows" subtitle={DOWNLOADS.exe.hint} featured={os === 'windows'}>
-          <a className={primaryBtn} href={downloadUrl(releases, DOWNLOADS.exe)} download>
+        <Card icon={Monitor} title="Windows" subtitle={DOWNLOADS[windows].hint} featured={os === 'windows'}>
+          <a className={primaryBtn} href={downloadUrl(releases, DOWNLOADS[windows])} download>
             <Download size={18} aria-hidden="true" />
-            {DOWNLOADS.exe.label}
+            Download for Windows
           </a>
-          <Meta releases={releases} k="exe" />
+          <Meta releases={releases} k={windows} />
+          {windows === 'setup' && (
+            <a
+              className="focus-visible:focusring self-center rounded text-body-s text-t2 underline underline-offset-2 hover:text-t1"
+              href={downloadUrl(releases, DOWNLOADS.exe)}
+              download
+            >
+              Or the portable .exe, nothing to install
+            </a>
+          )}
         </Card>
       ),
     },

@@ -184,7 +184,7 @@ export const llmsTxt = (): string =>
     `- [Web app](${SITE_URL}/home): runs in any modern browser, no install`,
     `- [Android APK](${REPO_PAGE}/releases/latest): ${DOWNLOADS.apk.hint}`,
     `- [Linux AppImage, .deb or .tar.gz](${REPO_PAGE}/releases/latest): ${DOWNLOADS.appimage.hint}`,
-    `- [Windows .exe](${REPO_PAGE}/releases/latest): ${DOWNLOADS.exe.hint}`,
+    `- [Windows setup or portable .exe](${REPO_PAGE}/releases/latest): ${DOWNLOADS.setup.hint}`,
     '',
     '## FAQ',
     '',

@@ -225,6 +225,27 @@ describe('intro page', () => {
     );
   });
 
+  it('WEB-LAND-027 Windows gets the setup once the release carries one, with the portable .exe beside it', async () => {
+    visitAs(UA.windows);
+    const names = ['.apk', '.AppImage', '.deb', '.tar.gz', '.exe', '-setup.exe'].map((ext) => `sonare-v1.7.0${ext}`);
+    server.use(http.get(LATEST_RELEASE_API, () => HttpResponse.json(githubRelease('v1.7.0', names))));
+    const file = (name: string) => `https://github.com/Rajan694/sonare/releases/download/v1.7.0/${name}`;
+    renderWithProviders(<Landing />);
+    await vi.waitFor(() =>
+      expect(hero().getByRole('link', { name: 'Download for Windows' })).toHaveAttribute(
+        'href',
+        file('sonare-v1.7.0-setup.exe'),
+      ),
+    );
+    expect(hero().getByText('setup.exe · v1.7.0 · 34 MB')).toBeInTheDocument();
+    const downloads = within(document.getElementById('download')!);
+    expect(downloads.getByRole('link', { name: /Download for Windows/ })).toHaveAttribute(
+      'href',
+      file('sonare-v1.7.0-setup.exe'),
+    );
+    expect(downloads.getByRole('link', { name: /portable \.exe/ })).toHaveAttribute('href', file('sonare-v1.7.0.exe'));
+  });
+
   it("WEB-LAND-023 reads GitHub's release: versioned and pre-1.6 names, other files left out", () => {
     const current = fromGitHubRelease(
       githubRelease('v1.6.0', [
@@ -233,11 +254,14 @@ describe('intro page', () => {
         'sonare-v1.6.0.exe.sha256',
         'sonare-v1.6.0.AppImage',
         'other-v1.6.0.exe',
+        'sonare-v1.6.0-portable.exe',
+        'sonare-v1.6.0-setup.exe',
       ]),
     );
     expect(current.map((r) => [r.platform, r.format, r.version, r.fileName])).toEqual([
       ['android', 'apk', '1.6.0', 'sonare-v1.6.0.apk'],
       ['linux', 'appimage', '1.6.0', 'sonare-v1.6.0.AppImage'],
+      ['windows', 'setup', '1.6.0', 'sonare-v1.6.0-setup.exe'],
     ]);
     expect(current[0]).toMatchObject({
       id: '1',
@@ -304,6 +328,7 @@ describe('download helpers', () => {
     expect(detectOs({ userAgent: UA.mac, userAgentData: { platform: 'Windows' } })).toBe('windows');
     expect(featuredDownload('other')).toBeNull();
     expect(featuredDownload('linux')).toBe('appimage');
+    expect(featuredDownload('windows')).toBe('setup');
   });
 
   it('WEB-LAND-011 releaseLabel matches platform and format, and skips missing builds', () => {

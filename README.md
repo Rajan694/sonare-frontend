@@ -38,14 +38,14 @@ for everything).
 ./buildFE.sh <dev|prod> <android|linux|windows|web|all> [version]
 
 ./buildFE.sh prod android               # release APK, patch version bumped
-./buildFE.sh prod linux windows 1.2.0   # .tar.gz + .deb + .AppImage, and the .exe, as 1.2.0
+./buildFE.sh prod linux windows 1.2.0   # .tar.gz + .deb + .AppImage, the .exe and setup, as 1.2.0
 ./buildFE.sh dev web                    # the web app against the dev API
 ```
 
 Builds land in `dist/releases/`. `./buildFE.sh prod all` gives every platform one version and
 also copies the files to publish into `dist/releases/github/`, named with their version
-(`sonare-v1.6.0.apk`, `.AppImage`, `.deb`, `.tar.gz` and `.exe`, the extension saying the
-platform): attach all of them to a GitHub release of `Rajan694/sonare`
+(`sonare-v1.6.0.apk`, `.AppImage`, `.deb`, `.tar.gz`, `.exe` and `-setup.exe`, the extension
+saying the platform; the setup needs NSIS's `makensis`): attach all of them to a GitHub release of `Rajan694/sonare`
 tagged `v<version>` (the release workflow does this for a pushed tag). The names change with
 every version, so the intro page and the get-the-app card take each file's link from the
 backend's `/releases` (until it answers, the buttons open the releases page), and the apps'

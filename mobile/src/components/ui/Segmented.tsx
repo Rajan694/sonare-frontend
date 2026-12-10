@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from './Text';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import { springs } from '../../lib/motion';
+import Animated, { ReduceMotion, useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { cn } from '../../lib/cn';
 import Icon from './Icon';
 
@@ -26,7 +25,11 @@ export const SegmentedControl = ({
   const slidePosition = useSharedValue(activeIndex);
 
   React.useEffect(() => {
-    slidePosition.value = withSpring(activeIndex, springs.slide);
+    // A short, plain slide: no spring, so the pill just moves to its option.
+    slidePosition.value = withTiming(activeIndex, {
+      duration: 140,
+      reduceMotion: ReduceMotion.System,
+    });
   }, [activeIndex, slidePosition]);
 
   const animatedStyle = useAnimatedStyle(() => {

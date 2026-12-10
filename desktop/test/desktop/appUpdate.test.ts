@@ -85,14 +85,29 @@ describe('app updates', () => {
     expect(findLatest(list, 'linux', ['appimage'])).toBeNull();
   });
 
-  it('DSK-070 the install kind comes first: AppImage, the .deb in /opt/sonare, else the archive; Windows the .exe', async () => {
+  it('DSK-070 the install kind comes first: AppImage, the .deb in /opt/sonare, else the archive; Windows the setup or the .exe', async () => {
     expect((await installFormats())[0]).toBe('tar.gz');
     (window as unknown as { NL_PATH: string }).NL_PATH = '/opt/sonare';
     expect((await installFormats())[0]).toBe('deb');
     env.APPIMAGE = '/home/me/Sonare.AppImage';
     expect((await installFormats())[0]).toBe('appimage');
     (window as unknown as { NL_OS: string }).NL_OS = 'Windows';
-    expect((await installFormats())[0]).toBe('exe');
+    (window as unknown as { NL_PATH: string }).NL_PATH = 'C:/Users/me/Downloads';
+    expect((await installFormats()).slice(0, 2)).toEqual(['exe', 'setup']);
+    // The setup leaves its uninstaller beside Sonare.exe.
+    (window as unknown as { NL_PATH: string }).NL_PATH = 'C:/Users/me/AppData/Local/Programs/Sonare';
+    writeFile('C:/Users/me/AppData/Local/Programs/Sonare/uninstall.exe', 'MZ');
+    expect((await installFormats()).slice(0, 2)).toEqual(['setup', 'exe']);
+  });
+
+  it('DSK-105 opening the Windows setup closes Sonare, so the setup can replace it; other files leave it open', async () => {
+    const { app } = (await import('../helpers/fakeNeutralino')).lib;
+    app.exit.mockClear();
+    await openUpdate('/home/me/Downloads/sonare-v1.3.0.exe', 'exe');
+    expect(app.exit).not.toHaveBeenCalled();
+    await openUpdate('C:/Users/me/Downloads/sonare-v1.3.0-setup.exe', 'setup');
+    expect(opened.at(-1)).toBe('C:/Users/me/Downloads/sonare-v1.3.0-setup.exe');
+    expect(app.exit).toHaveBeenCalledTimes(1);
   });
 
   it('DSK-071 checkForUpdate compares this app (1.2.0) with the builds uploaded on the admin page', async () => {

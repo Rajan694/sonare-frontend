@@ -17,7 +17,15 @@ import { Showcase } from '../components/landing/Showcase';
 import { DownloadSection } from '../components/landing/DownloadSection';
 import { SiteFooter } from '../components/landing/SiteFooter';
 import { useReveal, isReducedMotion } from '../components/landing/useReveal';
-import { DOWNLOADS, detectOs, downloadUrl, featuredDownload, fetchDownloads, releaseLabel } from '../lib/downloads';
+import {
+  DOWNLOADS,
+  availableDownload,
+  detectOs,
+  downloadUrl,
+  featuredDownload,
+  fetchDownloads,
+  releaseLabel,
+} from '../lib/downloads';
 import { FAQ, FEATURES, SITE_DESCRIPTION, SITE_TITLE, type FeatureIcon } from '../lib/site';
 
 /**
@@ -167,7 +175,8 @@ const Landing = () => {
     };
   }, []);
 
-  const featuredLabel = featured ? releaseLabel(releases, DOWNLOADS[featured]) : null;
+  const offered = featured && availableDownload(releases, featured);
+  const featuredLabel = offered ? releaseLabel(releases, DOWNLOADS[offered]) : null;
 
   return (
     <div className="min-h-[100dvh] overflow-x-clip bg-bg font-sans text-t1">
@@ -233,9 +242,9 @@ const Landing = () => {
             </p>
 
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              {featured ? (
+              {offered ? (
                 <>
-                  <a className={primaryBtn} href={downloadUrl(releases, DOWNLOADS[featured])} download>
+                  <a className={primaryBtn} href={downloadUrl(releases, DOWNLOADS[offered])} download>
                     <Download size={19} aria-hidden="true" />
                     Download for {OS_NAMES[os as keyof typeof OS_NAMES]}
                   </a>
@@ -256,7 +265,7 @@ const Landing = () => {
               )}
             </div>
             <p className="mt-4 h-4 font-mono text-mono-s text-t3">
-              {featured && featuredLabel ? `${DOWNLOADS[featured].ext} · ${featuredLabel}` : ''}
+              {offered && featuredLabel ? `${DOWNLOADS[offered].ext.replace(/^-/, '')} · ${featuredLabel}` : ''}
             </p>
           </div>
 

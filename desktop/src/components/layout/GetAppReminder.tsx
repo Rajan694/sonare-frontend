@@ -5,7 +5,7 @@ import type { TFunction } from 'i18next';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import { useAuth } from '../../api/hooks';
-import { DOWNLOADS, downloadUrl, fetchDownloads, type DownloadKey } from '../../lib/downloads';
+import { DOWNLOADS, availableDownload, downloadUrl, fetchDownloads, type DownloadKey } from '../../lib/downloads';
 import type { AppRelease } from '../../types';
 import { usePlayerStore } from '../../store/playerContext';
 import {
@@ -25,6 +25,7 @@ const appCopy = (
   switch (offer) {
     case 'apk':
       return { button: t('getApp.downloadApk'), body: t('getApp.apkBody') };
+    case 'setup':
     case 'exe':
       return { button: t('getApp.downloadWindows'), body: t('getApp.desktopBody') };
     case 'appimage':
@@ -129,7 +130,12 @@ export const GetAppReminder = ({ hidden = false }: { hidden?: boolean }) => {
             <Button variant="ghost" size="sm" onClick={close}>
               {t('common:actions.notNow')}
             </Button>
-            <a className={downloadBtn} href={downloadUrl(releases, DOWNLOADS[offer])} download onClick={close}>
+            <a
+              className={downloadBtn}
+              href={downloadUrl(releases, DOWNLOADS[availableDownload(releases, offer)])}
+              download
+              onClick={close}
+            >
               <Icon name="download" size={15} />
               {copy.button}
             </a>

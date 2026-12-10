@@ -10,7 +10,7 @@ import { useModeStore } from '../store/mode';
 import { useSettingsStore } from '../data/settings';
 import { usePhoneTracks } from '../store/localMusic';
 import { offerMusicAccess } from '../lib/musicAccess';
-import Animated, { FadeIn, FadeOut, Layout, ReduceMotion, SlideInDown } from 'react-native-reanimated';
+import Animated, { ReduceMotion, SlideInDown } from 'react-native-reanimated';
 import Icon, { type IconName } from '../components/ui/Icon';
 import { useTranslation } from 'react-i18next';
 
@@ -60,8 +60,8 @@ export const ModeSwitchScreen = () => {
         accessibilityLabel={t('common:actions.cancel')}
       />
       <Animated.View
-        entering={SlideInDown.springify().damping(22).reduceMotion(ReduceMotion.System)}
-        layout={Layout.springify().damping(20).reduceMotion(ReduceMotion.System)}
+        // One plain slide up; switching Online/Offline inside the sheet swaps content without animating.
+        entering={SlideInDown.duration(200).reduceMotion(ReduceMotion.System)}
         className="bg-s1 rounded-t-2xl border-t border-ln2 px-[22px] pt-2.5"
         style={{ paddingBottom: insets.bottom + 22 }}
       >
@@ -86,10 +86,7 @@ export const ModeSwitchScreen = () => {
           </Text>
         </View>
 
-        <Animated.View
-          layout={Layout.springify().damping(20).reduceMotion(ReduceMotion.System)}
-          className="bg-s0 border border-ln2 rounded-lg px-3.5 py-3 mb-5"
-        >
+        <View className="bg-s0 border border-ln2 rounded-lg px-3.5 py-3 mb-5">
           <Text className="text-t3 text-ov uppercase mb-1.5">
             {offline ? t('connection.staysAvailable') : t('modeSwitch.comesBack')}
           </Text>
@@ -106,25 +103,18 @@ export const ModeSwitchScreen = () => {
           )}
 
           {offline && (
-            <Animated.View
-              entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)}
-              exiting={FadeOut.duration(200).reduceMotion(ReduceMotion.System)}
-            >
+            <View>
               <View className="h-px bg-ln my-2.5" />
               <Text className="text-t3 text-ov uppercase mb-1.5">{t('connection.hiddenWhileOffline')}</Text>
               <Item icon="cloud" label={t('modeSwitch.serverLibraryTrending')} kept={false} />
               <Item icon="search" label={t('modeSwitch.onlineSearchResults')} kept={false} />
               <Item icon="refresh" label={t('modeSwitch.playlistSync')} kept={false} />
-            </Animated.View>
+            </View>
           )}
-        </Animated.View>
+        </View>
 
         {offline && (
-          <Animated.View
-            entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)}
-            exiting={FadeOut.duration(200).reduceMotion(ReduceMotion.System)}
-            className="flex-row items-center gap-3 mb-5"
-          >
+          <View className="flex-row items-center gap-3 mb-5">
             <Switch
               value={stayOffline}
               onValueChange={setStayOffline}
@@ -135,7 +125,7 @@ export const ModeSwitchScreen = () => {
               <Text className="text-t1 text-tm font-medium">{t('connection.stayOffline')}</Text>
               <Text className="text-t3 text-bs">{t('modeSwitch.reconnectsOnWifi')}</Text>
             </View>
-          </Animated.View>
+          </View>
         )}
 
         <View className="flex-row gap-3">

@@ -1,0 +1,147 @@
+; The Windows setup (sonare-vX.Y.Z-setup.exe). ../../buildFE.sh (package_windows) builds it with
+;   makensis -DVERSION=1.7.0 -DAPP_EXE=<the built .exe> -DICON=<sonare.ico> -DOUTFILE=<setup.exe> windows-setup.nsi
+;
+; It installs for the current user only, into %LOCALAPPDATA%\Programs\Sonare, so it never asks
+; for admin rights. The app keeps its data in the user's data folder (dataLocation "system"), not
+; here, so updating or uninstalling leaves the library, settings and downloads alone.
+;
+; Updates: the app downloads the newer setup, opens it and quits (storage/appUpdate.ts). A setup
+; that finds Sonare already installed skips straight to installing over it, waits for the app to
+; close, and opens it again at the end.
+
+Unicode true
+ManifestDPIAware true
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+
+!include "MUI2.nsh"
+!include "LogicLib.nsh"
+!include "FileFunc.nsh"
+
+!define NAME "Sonare"
+!define EXE "Sonare.exe"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sonare"
+
+Name "${NAME}"
+OutFile "${OUTFILE}"
+InstallDir "$LOCALAPPDATA\Programs\Sonare"
+BrandingText "Sonare ${VERSION}"
+
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey "ProductName" "${NAME}"
+VIAddVersionKey "ProductVersion" "${VERSION}"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "FileDescription" "Sonare Setup"
+VIAddVersionKey "LegalCopyright" "Sonare"
+
+Var Updating
+
+!define MUI_ICON "${ICON}"
+!define MUI_UNICON "${ICON}"
+!define MUI_ABORTWARNING
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
+!define MUI_FINISHPAGE_RUN_TEXT "Open Sonare"
+
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
+!insertmacro MUI_PAGE_WELCOME
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE "English"
+
+; Waits up to 10 s for this user's Sonare to quit (the app closes itself when it opens an
+; update), then offers to close it: a running Sonare.exe can't be replaced.
+!macro CLOSE_SONARE un
+Function ${un}CloseSonare
+  StrCpy $R1 0
+  ReadEnvStr $R3 USERNAME
+  check:
+    nsExec::ExecToStack '"$SYSDIR\cmd.exe" /c ""$SYSDIR\tasklist.exe" /NH /FI "IMAGENAME eq ${EXE}" /FI "USERNAME eq $R3" | "$SYSDIR\find.exe" /I "${EXE}""'
+    Pop $R0
+    Pop $R2
+    ${If} $R0 != 0
+      Return
+    ${EndIf}
+    ${If} $R1 == 0
+      DetailPrint "Waiting for Sonare to close..."
+    ${EndIf}
+    IntOp $R1 $R1 + 1
+    ${If} $R1 < 20
+      Sleep 500
+      Goto check
+    ${EndIf}
+    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Sonare is still running.$\r$\n$\r$\nClick OK to close it and continue, or Cancel to stop." IDOK close
+    Quit
+  close:
+    DetailPrint "Closing Sonare..."
+    nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM ${EXE} /FI "USERNAME eq $R3"'
+    Pop $R0
+    Sleep 1000
+FunctionEnd
+!macroend
+!insertmacro CLOSE_SONARE ""
+!insertmacro CLOSE_SONARE "un."
+
+Function .onInit
+  StrCpy $Updating 0
+  ReadRegStr $R0 HKCU "${UNINST_KEY}" "InstallLocation"
+  ${If} $R0 != ""
+  ${AndIf} ${FileExists} "$R0\${EXE}"
+    StrCpy $INSTDIR $R0
+    StrCpy $Updating 1
+  ${EndIf}
+FunctionEnd
+
+; An update goes straight to installing, into the folder Sonare is already in.
+Function SkipWhenUpdating
+  ${If} $Updating == 1
+    Abort
+  ${EndIf}
+FunctionEnd
+
+Section
+  Call CloseSonare
+  SetOutPath "$INSTDIR"
+  File "/oname=${EXE}" "${APP_EXE}"
+  File "/oname=sonare.ico" "${ICON}"
+  WriteUninstaller "$INSTDIR\uninstall.exe"
+
+  CreateShortcut "$SMPROGRAMS\Sonare.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\sonare.ico"
+  ; The desktop shortcut comes with the first install; an update leaves a deleted one deleted.
+  ${If} $Updating == 0
+  ${OrIf} ${FileExists} "$DESKTOP\Sonare.lnk"
+    CreateShortcut "$DESKTOP\Sonare.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\sonare.ico"
+  ${EndIf}
+
+  ; Settings → Apps lists it, with its version and an Uninstall button.
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${NAME}"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "Sonare"
+  WriteRegStr HKCU "${UNINST_KEY}" "URLInfoAbout" "https://sonare.vip"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\sonare.ico"
+  WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+  WriteRegStr HKCU "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
+  WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
+  ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
+  WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" "$0"
+SectionEnd
+
+; Removes the app, its shortcuts and its Settings → Apps entry. The library, settings and
+; downloads stay in the user's data folder.
+Section "Uninstall"
+  Call un.CloseSonare
+  Delete "$INSTDIR\${EXE}"
+  Delete "$INSTDIR\sonare.ico"
+  Delete "$INSTDIR\uninstall.exe"
+  RMDir "$INSTDIR"
+  Delete "$SMPROGRAMS\Sonare.lnk"
+  Delete "$DESKTOP\Sonare.lnk"
+  DeleteRegKey HKCU "${UNINST_KEY}"
+SectionEnd

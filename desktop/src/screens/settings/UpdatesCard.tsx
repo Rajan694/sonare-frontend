@@ -17,6 +17,7 @@ const FORMAT_LABELS: Record<string, string> = {
   deb: '.deb',
   'tar.gz': '.tar.gz',
   exe: '.exe',
+  setup: 'setup.exe',
 };
 
 /**
@@ -129,15 +130,19 @@ export const UpdatesCard = () => {
       <Row
         icon="check"
         label={t('about.downloaded', { version: release.version })}
-        desc={t('about.downloadedDescription', { path })}
+        desc={
+          release.format === 'setup'
+            ? t('about.downloadedSetupDescription', { path })
+            : t('about.downloadedDescription', { path })
+        }
       >
         <span className="flex items-center gap-2 flex-none">
           {whatsNew(release)}
           <Button variant="out" size="sm" onClick={() => void showUpdateFolder(path)}>
             {t('about.showInFolder')}
           </Button>
-          <Button variant="acc" size="sm" onClick={() => void openUpdate(path)}>
-            {t('about.openUpdate')}
+          <Button variant="acc" size="sm" onClick={() => void openUpdate(path, release.format)}>
+            {release.format === 'setup' ? t('about.installUpdate') : t('about.openUpdate')}
           </Button>
         </span>
       </Row>

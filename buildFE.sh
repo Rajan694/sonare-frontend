@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Builds the installable apps: the Android APK, Linux packages, the Windows .exe and the web
+# Builds the installable apps: the Android APK, Linux packages, the Windows .exe and setup, and the web
 # bundle. The results go to dist/releases/. A `prod all` build also copies the files to
 # upload into dist/releases/github/ as sonare-v<version>.<ext> (the extension says the platform):
 # they become the assets of a GitHub release, which the site's download buttons and the apps' update check
@@ -26,7 +26,8 @@ usage() {
     echo "Platforms (one or more):"
     echo "  android   Release APKs: arm64 (phones - the one to upload) and x86_64 (the emulator)"
     echo "  linux     Linux x64 packages: .tar.gz, .deb, and .AppImage when appimagetool is installed"
-    echo "  windows   Windows x64 .exe (one file, the app's resources embedded)"
+    echo "  windows   Windows x64 .exe (one file, the app's resources embedded), and its setup"
+    echo "            (-setup.exe) when makensis (NSIS) is installed"
     echo "  web       The web app as a .tar.gz, for a web server"
     echo "  all       All of the above"
     echo ""
@@ -264,6 +265,22 @@ package_windows() {
     cp "$exe" "$OUT/$name"
     BUILT+=("$name")
     UPLOAD+=("$name:.exe")
+
+    # The setup: installs Sonare with Start menu and desktop shortcuts and an uninstaller, and
+    # updates an installed copy in place (desktop/installer/windows-setup.nsi).
+    if ! command -v makensis >/dev/null; then
+        echo "Note: makensis is not installed - skipping the Windows setup."
+        echo "      Install NSIS (sudo apt install nsis) to build it."
+        return
+    fi
+    local work setup="sonare-$version$(suffix)-windows-x64-setup.exe"
+    work="$(mktemp -d)"
+    node "$DESKTOP/installer/png-to-ico.mjs" "$DESKTOP/public/icons/appIcon.png" "$work/sonare.ico"
+    makensis -V2 -DVERSION="$version" -DAPP_EXE="$exe" -DICON="$work/sonare.ico" \
+        -DOUTFILE="$OUT/$setup" "$DESKTOP/installer/windows-setup.nsi"
+    rm -rf "$work"
+    BUILT+=("$setup")
+    UPLOAD+=("$setup:-setup.exe")
 }
 
 desktop_entry() {
@@ -471,7 +488,7 @@ if $RELEASE_SET; then
         cp "$OUT/${pair%%:*}" "$GITHUB_DIR/$release_prefix${pair#*:}"
     done
     missing=()
-    for asset in .apk .AppImage .deb .tar.gz .exe; do
+    for asset in .apk .AppImage .deb .tar.gz .exe -setup.exe; do
         [ -f "$GITHUB_DIR/$release_prefix$asset" ] || missing+=("$release_prefix$asset")
     done
 fi

@@ -15,7 +15,7 @@ export interface DownloadOption {
   platform: ReleasePlatform;
   /** The format GET /releases reports for this file. */
   format: string;
-  /** The release file's extension: sonare-v1.2.0.apk is `.apk`. */
+  /** The release file's extension: sonare-v1.2.0.apk is `.apk`, the Windows setup `-setup.exe`. */
   ext: string;
   label: string;
   hint: string;
@@ -50,12 +50,19 @@ export const DOWNLOADS = {
     label: '.tar.gz archive',
     hint: 'Portable: unpack anywhere and run ./sonare.',
   },
+  setup: {
+    platform: 'windows',
+    format: 'setup',
+    ext: '-setup.exe',
+    label: 'Download for Windows',
+    hint: 'Windows 10 and 11, 64-bit. Adds Sonare to the Start menu and updates it in place.',
+  },
   exe: {
     platform: 'windows',
     format: 'exe',
     ext: '.exe',
-    label: 'Download for Windows',
-    hint: 'Windows 10 and 11, 64-bit. One file, nothing to install.',
+    label: 'Portable .exe',
+    hint: 'One file, nothing to install: run it from anywhere.',
   },
 } as const satisfies Record<string, DownloadOption>;
 
@@ -83,7 +90,7 @@ export const detectOs = (nav: Pick<Navigator, 'userAgent'> & { userAgentData?: {
 export const featuredDownload = (os: VisitorOs): DownloadKey | null => {
   if (os === 'android') return 'apk';
   if (os === 'linux') return 'appimage';
-  if (os === 'windows') return 'exe';
+  if (os === 'windows') return 'setup';
   return null;
 };
 
@@ -113,8 +120,9 @@ const LEGACY_NAMES: Record<string, string> = {
   'sonare-windows-x64.exe': '.exe',
 };
 
+// sonare-v1.7.0.exe is `.exe`, sonare-v1.7.0-setup.exe is `-setup.exe`.
 const extensionOf = (name: string): string | undefined =>
-  /^sonare-v\d+\.\d+\.\d+(\..+)$/.exec(name)?.[1] ??
+  /^sonare-v\d+\.\d+\.\d+((?:-setup)?\..+)$/.exec(name)?.[1] ??
   (Object.hasOwn(LEGACY_NAMES, name) ? LEGACY_NAMES[name] : undefined);
 
 /**
@@ -173,6 +181,13 @@ export const findDownload = (releases: AppRelease[] | null, option: DownloadOpti
  */
 export const downloadUrl = (releases: AppRelease[] | null, option: DownloadOption): string =>
   findDownload(releases, option)?.url ?? `${RELEASES_PAGE}/latest`;
+
+/**
+ * `key`, or the portable .exe in place of the Windows setup when the latest release is older
+ * than the setup (releases up to v1.6.0 carry only the .exe).
+ */
+export const availableDownload = (releases: AppRelease[] | null, key: DownloadKey): DownloadKey =>
+  key === 'setup' && !findDownload(releases, DOWNLOADS.setup) && findDownload(releases, DOWNLOADS.exe) ? 'exe' : key;
 
 /** "v1.2.0 · 34 MB" for a download, from GET /releases; null when it isn't listed. */
 export const releaseLabel = (releases: AppRelease[] | null, option: DownloadOption): string | null => {

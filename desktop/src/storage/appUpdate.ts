@@ -1,4 +1,4 @@
-import { filesystem, os } from '@neutralinojs/lib';
+import { app, filesystem, os } from '@neutralinojs/lib';
 import { api } from '../api/api';
 import { curlDownload } from '../youtube/curlFetch';
 import { findLatest, findUpdate } from '../../../shared/releases';
@@ -6,9 +6,11 @@ import { APP_VERSION } from '../lib/buildInfo';
 import type { AppRelease, ReleasePlatform } from '../types';
 import { AppError } from '../../../shared/i18n/errorText';
 
-// Updates for the desktop window: the newest build uploaded on the admin page, downloaded with
+// Updates for the desktop window: the newest build of the latest GitHub release, downloaded with
 // curl into the Downloads folder (the webview can't save files itself) and checked against the
-// sha256 the backend recorded. Installing is left to the user: open the file or its folder.
+// sha256 the backend recorded. Installing is left to the user: open the file or its folder. The
+// Windows setup is the exception: opening it closes Sonare, and the setup installs over the old
+// copy and opens the new one (installer/windows-setup.nsi).
 
 export { APP_VERSION };
 
@@ -16,10 +18,17 @@ export const desktopPlatform = (): ReleasePlatform => (window.NL_OS === 'Windows
 
 /**
  * The kinds of file this copy can update from, most wanted first: the kind it was installed as
- * (an AppImage knows its path, the .deb installs to /opt/sonare), then the others.
+ * (an AppImage knows its path, the .deb installs to /opt/sonare, the Windows setup leaves
+ * uninstall.exe beside Sonare.exe), then the others.
  */
 export const installFormats = async (): Promise<string[]> => {
-  if (window.NL_OS === 'Windows') return ['exe', 'msi', 'zip'];
+  if (window.NL_OS === 'Windows') {
+    const fromSetup = await filesystem
+      .getStats(`${window.NL_PATH ?? '.'}/uninstall.exe`)
+      .then(() => true)
+      .catch(() => false);
+    return fromSetup ? ['setup', 'exe', 'msi', 'zip'] : ['exe', 'setup', 'msi', 'zip'];
+  }
   const appImage = await os.getEnv('APPIMAGE').catch(() => '');
   if (appImage) return ['appimage', 'tar.gz', 'deb', 'rpm'];
   if ((window.NL_PATH ?? '').startsWith('/opt/sonare')) return ['deb', 'rpm', 'appimage', 'tar.gz'];
@@ -85,8 +94,15 @@ export const downloadUpdate = async (release: AppRelease, onProgress: (fraction:
   return path;
 };
 
-/** Open the downloaded file with the system (the installer, or the package manager). */
-export const openUpdate = (path: string): Promise<void> => os.open(path);
+/**
+ * Open the downloaded file with the system (the installer, or the package manager). The Windows
+ * setup can't replace a running Sonare.exe, so Sonare quits once the setup has started; the
+ * setup opens the new version when it is done.
+ */
+export const openUpdate = async (path: string, format?: string): Promise<void> => {
+  await os.open(path);
+  if (format === 'setup') await app.exit();
+};
 
 /** Show the folder the update was saved to. */
 export const showUpdateFolder = (path: string): Promise<void> => os.open(path.replace(/[/\\][^/\\]*$/, ''));

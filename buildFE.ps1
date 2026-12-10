@@ -1,6 +1,6 @@
 # PowerShell version of buildFE.sh.
 #
-# Builds the installable apps: the Android APK, Linux packages, the Windows .exe and the web
+# Builds the installable apps: the Android APK, Linux packages, the Windows .exe and setup, and the web
 # bundle. The results go to dist/releases/.
 #
 # On Windows the Linux .deb and .AppImage are skipped (dpkg-deb and appimagetool are Linux
@@ -25,7 +25,8 @@ function Show-Usage {
     Write-Host "  android   Release APKs: arm64 (phones - the one to upload) and x86_64 (the emulator)"
     Write-Host "  linux     Linux x64 packages: .tar.gz, .deb, and .AppImage when appimagetool is installed"
     Write-Host "            (on Windows only the .tar.gz)"
-    Write-Host "  windows   Windows x64 .exe (one file, the app's resources embedded)"
+    Write-Host "  windows   Windows x64 .exe (one file, the app's resources embedded), and its setup"
+    Write-Host "            (-setup.exe) when makensis (NSIS) is installed"
     Write-Host "  web       The web app as a .tar.gz, for a web server"
     Write-Host "  all       All of the above"
     Write-Host ""
@@ -267,6 +268,23 @@ function Save-WindowsPackage($Ver) {
     $name = "sonare-$Ver$(Get-Suffix)-windows-x64.exe"
     Copy-Item $exe (Join-Path $Out $name) -Force
     $Built.Add($name)
+
+    # The setup: installs Sonare with Start menu and desktop shortcuts and an uninstaller, and
+    # updates an installed copy in place (desktop/installer/windows-setup.nsi).
+    if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+        Write-Host "Note: makensis is not installed - skipping the Windows setup."
+        Write-Host "      Install NSIS (winget install NSIS.NSIS) and put makensis on PATH to build it."
+        return
+    }
+    $setup = "sonare-$Ver$(Get-Suffix)-windows-x64-setup.exe"
+    $work = Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+    New-Item -ItemType Directory -Path $work | Out-Null
+    try {
+        $ico = Join-Path $work 'sonare.ico'
+        Invoke-Checked node (Join-Path $Desktop 'installer/png-to-ico.mjs') (Join-Path $Desktop 'public/icons/appIcon.png') $ico
+        Invoke-Checked makensis -V2 "-DVERSION=$Ver" "-DAPP_EXE=$exe" "-DICON=$ico" "-DOUTFILE=$(Join-Path $Out $setup)" (Join-Path $Desktop 'installer/windows-setup.nsi')
+    } finally { Remove-Item -Recurse -Force $work }
+    $Built.Add($setup)
 }
 
 function Get-DesktopEntry($Exec) {
