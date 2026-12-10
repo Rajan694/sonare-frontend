@@ -572,6 +572,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-SETTINGS-018` | scrolled to the very bottom, the last section is highlighted                                          |
 | `WEB-SETTINGS-019` | a tapped chip stays highlighted while the jump scrolls, until the user scrolls                        |
 | `WEB-SETTINGS-020` | language section exists and picking a language updates settings                                       |
+| `WEB-SETTINGS-021` | the web build has no Downloads chip or section                                                        |
 
 ## `test/screens/signin.test.tsx`
 

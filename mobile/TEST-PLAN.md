@@ -935,6 +935,7 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 | `MOB-I18N-NATIVE-002` | switching to Hindi sends the Hindi labels once; an unchanged set is not sent again    |
 | `MOB-I18N-NATIVE-003` | seek and queue-row texts keep {{seekStep}} / {{title}} for the native side to fill in |
 | `MOB-I18N-NATIVE-004` | the download notification title follows the count and the app language                |
+| `MOB-I18N-NATIVE-005` | a language change also resends the widget queue, so its time left is translated       |
 
 ## `__tests__/i18n-list.test.tsx`
 
