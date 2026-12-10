@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Pressable, ScrollView, LayoutChangeEvent, Alert } from 'react-native';
+import { View, Pressable, ScrollView, LayoutChangeEvent } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useNavigation } from '@react-navigation/native';
 import { Screen } from '../components/layout/Screen';
@@ -11,6 +11,7 @@ import { Waveform } from '../components/music/Waveform';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useModeStore } from '../store/mode';
 import { formatDuration } from '../lib/format';
+import { showSnackbar } from '../store/snackbar';
 import { Badge } from '../components/ui/Badge';
 import { StateView } from '../components/ui/StateView';
 import { usePlayerStore } from '../store/player';
@@ -78,7 +79,9 @@ export const LyricsScreen = () => {
     const pending = pendingOffset.current;
     if (!pending) return;
     pendingOffset.current = null;
-    api.updateLyricsOffset(pending.trackId, pending.value).catch(() => Alert.alert(t('lyrics.couldNotSaveTiming')));
+    api
+      .updateLyricsOffset(pending.trackId, pending.value)
+      .catch(() => showSnackbar({ title: t('lyrics.couldNotSaveTiming'), icon: 'warning' }));
   };
   // A save still waiting when the screen closes goes out now.
   useEffect(() => {
@@ -134,7 +137,7 @@ export const LyricsScreen = () => {
             />
           }
         />
-        <StateView empty={t('nowPlaying.nothingPlaying.title')} />
+        <StateView empty={t('nowPlaying.nothingPlaying.title')} emptyIcon="music-note" />
       </Screen>
     );
   }
@@ -229,9 +232,11 @@ export const LyricsScreen = () => {
         <View className="flex-1">
           <StateView
             loading={lyrics.loading}
+            variant="rows"
             error={lyrics.error?.message?.includes('not found') ? null : lyrics.error}
             onRetry={lyrics.refetch}
             empty={t('lyrics.noLyricsFound')}
+            emptyIcon="lyrics"
           />
         </View>
       ) : (
@@ -285,7 +290,7 @@ export const LyricsScreen = () => {
           ) : plain ? (
             <Text className="text-t1 text-tl leading-7">{plain}</Text>
           ) : (
-            <StateView empty={t('lyrics.noLyricsFound')} />
+            <StateView empty={t('lyrics.noLyricsFound')} emptyIcon="lyrics" />
           )}
         </ScrollView>
       )}

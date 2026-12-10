@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
-import { View, ScrollView, Alert, Pressable } from 'react-native';
+import { View, ScrollView, Alert } from 'react-native';
 import { Text } from '../components/ui/Text';
+import { Pressable } from '../components/ui/Pressable';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Screen } from '../components/layout/Screen';
@@ -32,7 +33,8 @@ import { SUPPORTED_LANGUAGES } from '../../../shared/i18n/languages';
 import { SonarePlayer } from '../native/SonarePlayer';
 import { formatBytes } from '../lib/format';
 import { musicFolders, useLocalMusicStore } from '../store/localMusic';
-import i18n, { errorText } from '../i18n';
+import i18n from '../i18n';
+import { showSnackbar, showErrorSnackbar } from '../store/snackbar';
 
 // Labels are getters, so they follow the app language.
 export const SETTINGS_SECTIONS = [
@@ -136,7 +138,7 @@ export const SettingsScreen = () => {
     try {
       await useDownloadsStore.getState().chooseLocation();
     } catch (e: any) {
-      Alert.alert(t('downloads.couldNotChangeFolder'), errorText(e));
+      showErrorSnackbar(e, changeLocation, t('downloads.couldNotChangeFolder'));
     }
   };
 
@@ -269,7 +271,11 @@ export const SettingsScreen = () => {
             <VerifyEmailCode
               email={user.email}
               onVerified={() =>
-                Alert.alert(t('auth:verifyEmailCode.verified'), t('account.emailVerifiedBody', { email: user.email }))
+                showSnackbar({
+                  title: t('auth:verifyEmailCode.verified'),
+                  subtitle: t('account.emailVerifiedBody', { email: user.email }),
+                  icon: 'check',
+                })
               }
             />
           </View>

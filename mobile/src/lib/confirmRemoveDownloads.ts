@@ -1,6 +1,7 @@
 import { Alert } from 'react-native';
 import i18n from '../i18n';
 import { useDownloadsStore, type DownloadItem } from '../store/downloads';
+import { showSnackbar } from '../store/snackbar';
 
 /**
  * Asks first, then deletes downloads: finished files from the folder they were saved to,
@@ -29,14 +30,18 @@ export const confirmRemoveDownloads = (items: DownloadItem[]) => {
           }
         }
         if (kept > 0) {
-          Alert.alert(
-            i18n.t('library:download.removed'),
-            items.length === 1
-              ? i18n.t('library:download.onlyRemovedReason', {
-                  reason: reason ?? i18n.t('library:download.fileCouldNotBeDeleted'),
-                })
-              : i18n.t('library:download.keptSentence', { count: kept }),
-          );
+          showSnackbar({
+            title: i18n.t('library:download.removed'),
+            subtitle:
+              items.length === 1
+                ? i18n.t('library:download.onlyRemovedReason', {
+                    reason: reason ?? i18n.t('library:download.fileCouldNotBeDeleted'),
+                  })
+                : i18n.t('library:download.keptSentence', { count: kept }),
+            icon: 'trash',
+          });
+        } else {
+          showSnackbar({ title: i18n.t('library:download.removed'), icon: 'trash' });
         }
       },
     },

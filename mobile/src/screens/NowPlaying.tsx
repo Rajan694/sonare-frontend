@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { View, ScrollView, Pressable, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { View, ScrollView, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { Text } from '../components/ui/Text';
+import { Pressable } from '../components/ui/Pressable';
 import { Screen } from '../components/layout/Screen';
 import { Header } from '../components/layout/Header';
 import { Artwork } from '../components/music/Artwork';
@@ -22,7 +23,13 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../lib/cn';
 import { Waveform } from '../components/music/Waveform';
 import { PanGestureHandler, PanGestureHandlerGestureEvent } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, runOnJS } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+  runOnJS,
+} from 'react-native-reanimated';
 import { springs } from '../lib/motion';
 import Icon from '../components/ui/Icon';
 import { TrackDownloadButton } from '../components/music/TrackDownloadButton';
@@ -31,6 +38,7 @@ import { useWaveform } from '../store/waveforms';
 import { openInCurrentTab } from '../navigation/openInCurrentTab';
 import { useTrackArtwork } from '../store/deviceArt';
 import { useArtColor } from '../hooks/useArtColor';
+import { tap as tapHaptic } from '../lib/haptics';
 import { seekTarget } from '../../../shared/player/seek';
 
 // How many queue entries after the current one appear below Now Playing.
@@ -41,6 +49,7 @@ const LANDSCAPE_ART_SIZES = [240, 200, 160, 132, 124] as const;
 
 export const NowPlayingScreen = () => {
   const { t } = useTranslation(['player', 'library', 'common']);
+  const reduceMotion = useReducedMotion();
   const mode = useModeStore((state) => state.mode);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
@@ -106,11 +115,13 @@ export const NowPlayingScreen = () => {
     const { translationX } = event.nativeEvent;
 
     if (translationX > SWIPE_THRESHOLD) {
+      tapHaptic();
       translateX.value = withSpring(400, springs.fling, () => {
         runOnJS(playPrevious)();
         translateX.value = 0;
       });
     } else if (translationX < -SWIPE_THRESHOLD) {
+      tapHaptic();
       translateX.value = withSpring(-400, springs.fling, () => {
         runOnJS(playNext)();
         translateX.value = 0;
@@ -170,7 +181,7 @@ export const NowPlayingScreen = () => {
             size={artSize}
             rings
             className="rounded-xl shadow-e4"
-            sharedTransitionTag={`artwork-${currentTrack.id}`}
+            sharedTransitionTag={reduceMotion ? undefined : `artwork-${currentTrack.id}`}
           />
         </View>
       </AnimatedViewComponent>
@@ -393,7 +404,7 @@ export const NowPlayingScreen = () => {
   );
 
   return (
-    <Screen scrollable={false} className="bg-bg">
+    <Screen scrollable={false} className="bg-bg" statusBar="transparent">
       <Ambient uri={artUri} color={artColor} />
       <Header
         left={
@@ -489,7 +500,7 @@ const UpNextRow = ({ track, onPress }: { track: Track; onPress: () => void }) =>
   return (
     <Pressable
       onPress={onPress}
-      className="flex-row items-center gap-3 py-1.5 rounded-md active:bg-s2"
+      className="flex-row items-center gap-3 py-1.5 rounded-md"
       accessibilityRole="button"
       accessibilityLabel={t('nowPlaying.playTrackBy', { title: track.title, artist: track.artist })}
     >

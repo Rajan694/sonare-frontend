@@ -1,4 +1,5 @@
 import React from 'react';
+import { FlatList } from 'react-native';
 import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react-native';
 import { SearchScreen } from '../src/screens/Search';
 import { AlbumScreen } from '../src/screens/Album';
@@ -220,11 +221,13 @@ describe('Album and playlist paging', () => {
     const albumTracks = stub('albumTracks', async (_id: string, cursor?: string) =>
       cursor ? page([three]) : { items: [one, two], meta: { nextCursor: 'c2' } },
     );
-    const { findByText, getByLabelText, queryByText } = render(<AlbumScreen />);
+    const { findByText, getByLabelText, queryByText, UNSAFE_getByType } = render(<AlbumScreen />);
 
     await findByText('One');
     expect(queryByText('Three')).toBeNull();
-    fireEvent.press(getByLabelText('Load more'));
+    // No Load-more button while more pages exist: scrolling to the end loads the next page.
+    expect(queryByText('Load more')).toBeNull();
+    fireEvent(UNSAFE_getByType(FlatList as never), 'onEndReached');
     expect(await findByText('Three')).toBeTruthy();
     expect(albumTracks).toHaveBeenLastCalledWith('yt:inr', 'c2');
 
@@ -240,11 +243,12 @@ describe('Album and playlist paging', () => {
     const playlistTracks = stub('playlistTracks', async (_id: string, cursor?: string) =>
       cursor ? page([two]) : { items: [one], meta: { nextCursor: 'c2' } },
     );
-    const { findByText, getByLabelText, queryByText } = render(<PlaylistDetailScreen />);
+    const { findByText, queryByText, UNSAFE_getByType } = render(<PlaylistDetailScreen />);
 
     await findByText('One');
     expect(queryByText('Two')).toBeNull();
-    fireEvent.press(getByLabelText('Load more'));
+    expect(queryByText('Load more')).toBeNull();
+    fireEvent(UNSAFE_getByType(FlatList as never), 'onEndReached');
     expect(await findByText('Two')).toBeTruthy();
     expect(playlistTracks).toHaveBeenCalledWith('yt:pl1', undefined);
     expect(playlistTracks).toHaveBeenLastCalledWith('yt:pl1', 'c2');

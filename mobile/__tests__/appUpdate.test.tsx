@@ -1,10 +1,10 @@
 import React from 'react';
-import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { api } from '../src/data/api';
 import { useModeStore } from '../src/store/mode';
 import { resetAppUpdateForTesting, useAppUpdateStore } from '../src/store/appUpdate';
+import { useSnackbarStore } from '../src/store/snackbar';
 import { SettingsScreen } from '../src/screens/Settings';
 import { UpdatePrompt } from '../src/components/UpdatePrompt';
 import type { AppRelease } from '../src/data/types';
@@ -97,7 +97,6 @@ describe('app updates on Android', () => {
 
   it("MOB-UPD-005 Settings → About shows the version, the update, what's new and, once allowed, installs it", async () => {
     uploaded([apk()]);
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     const { getByText, findByText } = render(<SettingsScreen />);
     expect(getByText('Version 1.0.1')).toBeTruthy();
     expect(await findByText('Sonare 1.0.2 is available')).toBeTruthy();
@@ -117,7 +116,7 @@ describe('app updates on Android', () => {
     // The first time, Android sends the user to allow installing from Sonare.
     native.install.mockResolvedValueOnce('permission');
     fireEvent.press(getByText('Install'));
-    await waitFor(() => expect(alert).toHaveBeenCalledWith('Allow Sonare to install the update', expect.any(String)));
+    await waitFor(() => expect(useSnackbarStore.getState().current?.title).toBe('Allow Sonare to install the update'));
   });
 
   it('MOB-UPD-006 Offline mode does not check', async () => {

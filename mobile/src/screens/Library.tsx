@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
-import { View, FlatList, RefreshControl, Pressable, ScrollView } from 'react-native';
+import { View, FlatList, RefreshControl, ScrollView } from 'react-native';
 import { useGrid } from '../hooks/useGrid';
 import { Text } from '../components/ui/Text';
+import { Pressable } from '../components/ui/Pressable';
 import { Screen } from '../components/layout/Screen';
 import { Header } from '../components/layout/Header';
 import { Button } from '../components/ui/Button';
@@ -24,6 +25,15 @@ import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useNavigation } from '@react-navigation/native';
 import { usePhoneTracks } from '../store/localMusic';
 import { TrackListView } from '../components/music/TrackListView';
+import Animated, {
+  FadeIn,
+  ReduceMotion,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { springs } from '../lib/motion';
 import { DownloadsView } from '../components/music/DownloadsView';
 import { useTrackList } from '../hooks/useTrackList';
 import type { Track } from '../data/types';
@@ -90,6 +100,25 @@ export const LibraryScreen = () => {
   const favouriteCount = useLibraryStore((state) => Object.keys(state.favouriteIds).length);
   const playlistCount = useLibraryStore((state) => state.playlists.length);
   const [activeTab, setActiveTab] = useState<Tab>('songs');
+  const reduceMotion = useReducedMotion();
+  const tabIndex = useSharedValue(0);
+  const [tabWidths, setTabWidths] = useState<number[]>([]);
+  const [tabOffsets, setTabOffsets] = useState<number[]>([]);
+  const activeIndex = TABS.findIndex((tab) => tab.id === activeTab);
+  useEffect(() => {
+    tabIndex.value = reduceMotion ? activeIndex : withSpring(activeIndex, springs.slide);
+  }, [activeIndex, reduceMotion, tabIndex]);
+  const indicatorStyle = useAnimatedStyle(() => {
+    const at = Math.max(0, Math.min(tabIndex.value, TABS.length - 1));
+    const lo = Math.floor(at);
+    const hi = Math.min(lo + 1, TABS.length - 1);
+    const frac = at - lo;
+    const x0 = tabOffsets[lo] ?? 0;
+    const x1 = tabOffsets[hi] ?? x0;
+    const w0 = tabWidths[lo] ?? 0;
+    const w1 = tabWidths[hi] ?? w0;
+    return { width: w0 + frac * (w1 - w0), transform: [{ translateX: x0 + frac * (x1 - x0) }] };
+  });
   const userId = useAuthStore((state) => state.user?.id);
   const online = mode === 'online';
 
@@ -190,41 +219,156 @@ export const LibraryScreen = () => {
             className="border-b border-ln flex-grow-0"
             contentContainerStyle={{ paddingHorizontal: 14 }}
           >
-            {TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <Pressable
-                  key={tab.id}
-                  onPress={() => setActiveTab(tab.id)}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                  className="h-[40px] px-3.5 justify-center relative"
-                >
-                  <Text className={cn('text-bm font-medium', isActive ? 'text-t1' : 'text-t3')}>{t(tab.label)}</Text>
-                  {isActive && <View className="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-acc rounded-t-xs" />}
-                </Pressable>
-              );
-            })}
+            <View className="relative flex-row">
+              {TABS.map((tab, i) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <Pressable
+                    key={tab.id}
+                    onLayout={(e) => {
+                      const { x, width } = e.nativeEvent.layout;
+                      setTabWidths((prev) => {
+                        const next = [...prev];
+                        next[i] = width;
+                        return next;
+                      });
+                      setTabOffsets((prev) => {
+                        const next = [...prev];
+                        next[i] = x;
+                        return next;
+                      });
+                    }}
+                    onPress={() => setActiveTab(tab.id)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isActive }}
+                    className="h-[40px] px-3.5 justify-center"
+                  >
+                    <Text className={cn('text-bm font-medium', isActive ? 'text-t1' : 'text-t3')}>{t(tab.label)}</Text>
+                  </Pressable>
+                );
+              })}
+              <Animated.View
+                pointerEvents="none"
+                style={[indicatorStyle, { position: 'absolute', bottom: 0, left: 0, height: 2 }]}
+                className="bg-acc rounded-t-xs"
+              />
+            </View>
           </ScrollView>
 
-          {activeTab === 'songs' ? (
-            <TrackListView state={songsState} />
-          ) : activeTab === 'downloads' ? (
-            <DownloadsView />
-          ) : !online ? (
-            activeTab === 'albums' ? (
-              offlineAlbums.length === 0 ? (
-                <StateView empty={t('trackList.emptyOfflineAll')} />
+          <Animated.View
+            key={activeTab}
+            entering={reduceMotion ? undefined : FadeIn.duration(180).reduceMotion(ReduceMotion.System)}
+            className="flex-1"
+          >
+            {activeTab === 'songs' ? (
+              <TrackListView state={songsState} />
+            ) : activeTab === 'downloads' ? (
+              <DownloadsView />
+            ) : !online ? (
+              activeTab === 'albums' ? (
+                offlineAlbums.length === 0 ? (
+                  <StateView empty={t('trackList.emptyOfflineAll')} emptyIcon="disc" />
+                ) : (
+                  <FlatList
+                    key={`offline-albums-${grid.columns}`}
+                    data={offlineAlbums}
+                    keyExtractor={(a) => a.id}
+                    numColumns={grid.columns}
+                    columnWrapperStyle={{ gap: 12 }}
+                    renderItem={({ item, index }) => (
+                      <Animated.View
+                        entering={
+                          !reduceMotion && index < 12
+                            ? FadeIn.delay(index * 30)
+                                .duration(220)
+                                .reduceMotion(ReduceMotion.System)
+                            : undefined
+                        }
+                        style={grid.cell}
+                      >
+                        <Pressable
+                          onPress={() => playTrack(item.tracks[0], item.tracks, { kind: 'Library', name: item.title })}
+                          className="p-1 mb-3"
+                          style={grid.cell}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('player:queuePanel.trackBy', {
+                            title: item.title,
+                            artist: item.artist,
+                          })}
+                        >
+                          <Artwork uri={artworkUrl(item, 300)} size={160} className="rounded-xl" />
+                          <Text className="text-tm font-medium mt-2 text-t1" numberOfLines={1}>
+                            {item.title}
+                          </Text>
+                          <Text className="text-bs text-t2" numberOfLines={1}>
+                            {songCount(item.tracks.length)}
+                          </Text>
+                        </Pressable>
+                      </Animated.View>
+                    )}
+                    contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
+                  />
+                )
+              ) : offlineArtists.length === 0 ? (
+                <StateView empty={t('trackList.emptyOfflineAll')} emptyIcon="user" />
               ) : (
                 <FlatList
-                  key={`offline-albums-${grid.columns}`}
-                  data={offlineAlbums}
+                  key={`offline-artists-${artistGrid.columns}`}
+                  data={offlineArtists}
                   keyExtractor={(a) => a.id}
-                  numColumns={grid.columns}
-                  columnWrapperStyle={{ gap: 12 }}
-                  renderItem={({ item }) => (
+                  numColumns={artistGrid.columns}
+                  columnWrapperStyle={{ gap: 8 }}
+                  renderItem={({ item, index }) => (
+                    <Animated.View
+                      entering={
+                        !reduceMotion && index < 12
+                          ? FadeIn.delay(index * 30)
+                              .duration(220)
+                              .reduceMotion(ReduceMotion.System)
+                          : undefined
+                      }
+                      style={artistGrid.cell}
+                    >
+                      <Pressable
+                        onPress={() => playTrack(item.tracks[0], item.tracks, { kind: 'Library', name: item.name })}
+                        className="items-center gap-1.5 mb-4"
+                        style={artistGrid.cell}
+                        accessibilityRole="button"
+                        accessibilityLabel={item.name}
+                      >
+                        <Artwork uri={artworkUrl(item, 140)} size={96} rings className="rounded-full" />
+                        <Text className="text-tm font-medium text-t1 text-center" numberOfLines={1}>
+                          {item.name}
+                        </Text>
+                        <Text className="text-bs text-t3 text-center" numberOfLines={1}>
+                          {songCount(item.tracks.length)}
+                        </Text>
+                      </Pressable>
+                    </Animated.View>
+                  )}
+                  contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
+                />
+              )
+            ) : activeTab === 'albums' ? (
+              <FlatList
+                key={`albums-${grid.columns}`}
+                data={albums.data?.items ?? []}
+                keyExtractor={(a) => a.id}
+                numColumns={grid.columns}
+                columnWrapperStyle={{ gap: 12 }}
+                renderItem={({ item, index }) => (
+                  <Animated.View
+                    entering={
+                      !reduceMotion && index < 12
+                        ? FadeIn.delay(index * 30)
+                            .duration(220)
+                            .reduceMotion(ReduceMotion.System)
+                        : undefined
+                    }
+                    style={grid.cell}
+                  >
                     <Pressable
-                      onPress={() => playTrack(item.tracks[0], item.tracks, { kind: 'Library', name: item.title })}
+                      onPress={() => navigation.navigate('Album', { id: item.id })}
                       className="p-1 mb-3"
                       style={grid.cell}
                       accessibilityRole="button"
@@ -235,131 +379,92 @@ export const LibraryScreen = () => {
                         {item.title}
                       </Text>
                       <Text className="text-bs text-t2" numberOfLines={1}>
-                        {songCount(item.tracks.length)}
+                        {item.artist}
                       </Text>
                     </Pressable>
-                  )}
-                  contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
-                />
-              )
-            ) : offlineArtists.length === 0 ? (
-              <StateView empty={t('trackList.emptyOfflineAll')} />
+                  </Animated.View>
+                )}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={albums.refetch}
+                    tintColor="#00E28A"
+                    colors={['#00E28A']}
+                  />
+                }
+                ListEmptyComponent={
+                  <StateView
+                    loading={albums.loading && !albums.data}
+                    variant="grid"
+                    error={albums.error}
+                    onRetry={albums.refetch}
+                    empty={t('empty.albumsMobile')}
+                    emptyIcon="disc"
+                  />
+                }
+                contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
+              />
             ) : (
               <FlatList
-                key={`offline-artists-${artistGrid.columns}`}
-                data={offlineArtists}
+                key={`artists-${artistGrid.columns}`}
+                data={artists.data?.items ?? []}
                 keyExtractor={(a) => a.id}
                 numColumns={artistGrid.columns}
                 columnWrapperStyle={{ gap: 8 }}
-                renderItem={({ item }) => (
-                  <Pressable
-                    onPress={() => playTrack(item.tracks[0], item.tracks, { kind: 'Library', name: item.name })}
-                    className="items-center gap-1.5 mb-4"
+                renderItem={({ item, index }) => (
+                  <Animated.View
+                    entering={
+                      !reduceMotion && index < 12
+                        ? FadeIn.delay(index * 30)
+                            .duration(220)
+                            .reduceMotion(ReduceMotion.System)
+                        : undefined
+                    }
                     style={artistGrid.cell}
-                    accessibilityRole="button"
-                    accessibilityLabel={item.name}
                   >
-                    <Artwork uri={artworkUrl(item, 140)} size={96} rings className="rounded-full" />
-                    <Text className="text-tm font-medium text-t1 text-center" numberOfLines={1}>
-                      {item.name}
-                    </Text>
-                    <Text className="text-bs text-t3 text-center" numberOfLines={1}>
-                      {songCount(item.tracks.length)}
-                    </Text>
-                  </Pressable>
+                    <Pressable
+                      onPress={() => navigation.navigate('Artist', { id: item.id })}
+                      className="items-center gap-1.5 mb-4"
+                      style={artistGrid.cell}
+                      accessibilityRole="button"
+                      accessibilityLabel={item.name}
+                    >
+                      <Artwork uri={artworkUrl(item, 140)} size={96} rings className="rounded-full" />
+                      <Text className="text-tm font-medium text-t1 text-center" numberOfLines={1}>
+                        {item.name}
+                      </Text>
+                      <Text className="text-bs text-t3 text-center" numberOfLines={1}>
+                        {item.following
+                          ? t('artist.following')
+                          : item.songCount
+                            ? songCount(item.songCount)
+                            : t('artist.fallback')}
+                      </Text>
+                    </Pressable>
+                  </Animated.View>
                 )}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={artists.refetch}
+                    tintColor="#00E28A"
+                    colors={['#00E28A']}
+                  />
+                }
+                ListEmptyComponent={
+                  <StateView
+                    loading={artists.loading && !artists.data}
+                    variant="grid"
+                    error={artists.error}
+                    onRetry={artists.refetch}
+                    empty={t('empty.artistsMobile')}
+                    emptyIcon="user"
+                  />
+                }
                 contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
               />
-            )
-          ) : activeTab === 'albums' ? (
-            <FlatList
-              key={`albums-${grid.columns}`}
-              data={albums.data?.items ?? []}
-              keyExtractor={(a) => a.id}
-              numColumns={grid.columns}
-              columnWrapperStyle={{ gap: 12 }}
-              renderItem={({ item }) => (
-                <Pressable
-                  onPress={() => navigation.navigate('Album', { id: item.id })}
-                  className="p-1 mb-3"
-                  style={grid.cell}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('player:queuePanel.trackBy', { title: item.title, artist: item.artist })}
-                >
-                  <Artwork uri={artworkUrl(item, 300)} size={160} className="rounded-xl" />
-                  <Text className="text-tm font-medium mt-2 text-t1" numberOfLines={1}>
-                    {item.title}
-                  </Text>
-                  <Text className="text-bs text-t2" numberOfLines={1}>
-                    {item.artist}
-                  </Text>
-                </Pressable>
-              )}
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={albums.refetch}
-                  tintColor="#00E28A"
-                  colors={['#00E28A']}
-                />
-              }
-              ListEmptyComponent={
-                <StateView
-                  loading={albums.loading && !albums.data}
-                  error={albums.error}
-                  onRetry={albums.refetch}
-                  empty={t('empty.albumsMobile')}
-                />
-              }
-              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
-            />
-          ) : (
-            <FlatList
-              key={`artists-${artistGrid.columns}`}
-              data={artists.data?.items ?? []}
-              keyExtractor={(a) => a.id}
-              numColumns={artistGrid.columns}
-              columnWrapperStyle={{ gap: 8 }}
-              renderItem={({ item }) => (
-                <Pressable
-                  onPress={() => navigation.navigate('Artist', { id: item.id })}
-                  className="items-center gap-1.5 mb-4"
-                  style={artistGrid.cell}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.name}
-                >
-                  <Artwork uri={artworkUrl(item, 140)} size={96} rings className="rounded-full" />
-                  <Text className="text-tm font-medium text-t1 text-center" numberOfLines={1}>
-                    {item.name}
-                  </Text>
-                  <Text className="text-bs text-t3 text-center" numberOfLines={1}>
-                    {item.following
-                      ? t('artist.following')
-                      : item.songCount
-                        ? songCount(item.songCount)
-                        : t('artist.fallback')}
-                  </Text>
-                </Pressable>
-              )}
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={artists.refetch}
-                  tintColor="#00E28A"
-                  colors={['#00E28A']}
-                />
-              }
-              ListEmptyComponent={
-                <StateView
-                  loading={artists.loading && !artists.data}
-                  error={artists.error}
-                  onRetry={artists.refetch}
-                  empty={t('empty.artistsMobile')}
-                />
-              }
-              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: bottom }}
-            />
-          )}
+            )}
+          </Animated.View>
         </View>
       )}
     </Screen>

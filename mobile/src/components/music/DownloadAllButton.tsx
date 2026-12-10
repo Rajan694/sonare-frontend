@@ -1,5 +1,4 @@
 import React from 'react';
-import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import { IconButton } from '../ui/IconButton';
@@ -7,6 +6,7 @@ import Icon from '../ui/Icon';
 import { useDownloadsStore, type DownloadItem } from '../../store/downloads';
 import { useModeStore } from '../../store/mode';
 import { confirmRemoveDownloads } from '../../lib/confirmRemoveDownloads';
+import { showSnackbar } from '../../store/snackbar';
 import type { Track } from '../../data/types';
 
 /**
@@ -33,11 +33,14 @@ export const DownloadAllButton = ({ tracks }: { tracks: Track[] }) => {
     if (all) return confirmRemoveDownloads(done);
     useDownloadsStore.getState().enqueue(server);
     const left = server.length - done.length;
-    Alert.alert(
-      t('download.added'),
-      t('trackList.willBeSaved', { count: left, location: useDownloadsStore.getState().location.label }),
-      [{ text: t('common:actions.ok') }],
-    );
+    showSnackbar({
+      title: t('download.added'),
+      subtitle: t('trackList.willBeSaved', {
+        count: left,
+        location: useDownloadsStore.getState().location.label,
+      }),
+      icon: 'download',
+    });
   };
 
   return (

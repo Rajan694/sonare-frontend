@@ -20,6 +20,7 @@ import { navigationRef } from '../src/data/accountGate';
 import { useModeStore } from '../src/store/mode';
 import { usePlayerStore } from '../src/store/player';
 import { useDownloadsStore } from '../src/store/downloads';
+import { useSnackbarStore } from '../src/store/snackbar';
 import { useLibraryStore } from '../src/store/library';
 import { useTrackMenuStore } from '../src/store/trackMenu';
 import { useLocalMusicStore } from '../src/store/localMusic';
@@ -449,11 +450,11 @@ describe('download buttons', () => {
     const { getByLabelText, rerender, toJSON } = render(<DownloadAllButton tracks={tracks} />);
     fireEvent.press(getByLabelText('Download all'));
     expect(dl.enqueue).toHaveBeenCalledWith([song, later]);
-    expect(alert).toHaveBeenCalledWith(
-      'Added to downloads',
-      '2 songs will be saved to Music/Sonare.',
-      expect.any(Array),
-    );
+    expect(useSnackbarStore.getState().current).toMatchObject({
+      title: 'Added to downloads',
+      subtitle: '2 songs will be saved to Music/Sonare.',
+    });
+    expect(alert).not.toHaveBeenCalled();
 
     downloadsWith({ [song.id]: makeDownload(song, { status: 'downloading' }) });
     rerender(<DownloadAllButton tracks={tracks} />);
@@ -505,16 +506,11 @@ describe('download buttons', () => {
     const allUtils = render(<DownloadAllButton tracks={tracks} />);
     fireEvent.press(allUtils.getByLabelText('Download all'));
     expect(dl3.enqueue).toHaveBeenCalledWith([song, later]);
-    // Added to downloads alert shown with OK, but no music-permission alert
-    expect(alert).toHaveBeenCalledTimes(1);
-    expect(alert).toHaveBeenCalledWith(
-      'Added to downloads',
-      '2 songs will be saved to Music/Sonare.',
-      expect.any(Array),
-    );
-    // Pressing OK also does not trigger any music-permission prompt
-    const okBtn = (Alert.alert as jest.Mock).mock.calls[0][2]?.[0];
-    okBtn?.onPress?.();
-    expect(alert).toHaveBeenCalledTimes(1);
+    // Added to downloads snackbar shown, but no music-permission alert
+    expect(useSnackbarStore.getState().current).toMatchObject({
+      title: 'Added to downloads',
+      subtitle: '2 songs will be saved to Music/Sonare.',
+    });
+    expect(alert).not.toHaveBeenCalled();
   });
 });

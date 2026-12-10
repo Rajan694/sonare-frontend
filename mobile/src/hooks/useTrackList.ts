@@ -10,7 +10,7 @@ import { useDownloadsStore } from '../store/downloads';
 import { tracksInFolder, useLocalMusicStore, usePhoneTracks } from '../store/localMusic';
 import { usePlayerStore } from '../store/player';
 import { playShuffled } from '../lib/playShuffled';
-import { showQueuedSnackbar } from '../store/snackbar';
+import { showQueuedSnackbar, showSnackbar, showErrorSnackbar } from '../store/snackbar';
 import { songCount } from '../lib/format';
 import type { Track } from '../data/types';
 import { useTranslation } from 'react-i18next';
@@ -243,18 +243,22 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
     });
 
     if (needed.length === 0) {
-      Alert.alert(t('trackList.alreadyDownloaded'), t('trackList.alreadyDownloadedDesc'));
+      showSnackbar({
+        title: t('trackList.alreadyDownloaded'),
+        subtitle: t('trackList.alreadyDownloadedDesc'),
+        icon: 'download',
+      });
       onCancelSelection();
       return;
     }
 
     useDownloadsStore.getState().enqueue(needed);
     const locationLabel = useDownloadsStore.getState().location.label || t('trackList.yourMusicFolder');
-    Alert.alert(
-      t('toast.addedToDownloads'),
-      t('trackList.willBeSaved', { count: needed.length, location: locationLabel }),
-      [{ text: t('common:actions.ok') }],
-    );
+    showSnackbar({
+      title: t('toast.addedToDownloads'),
+      subtitle: t('trackList.willBeSaved', { count: needed.length, location: locationLabel }),
+      icon: 'download',
+    });
     onCancelSelection();
   };
 
@@ -266,8 +270,12 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
       try {
         await useLibraryStore.getState().removeFavourites(likedSelected.map((t) => t.id));
         onCancelSelection();
-      } catch {
-        Alert.alert(t('trackList.couldNotRemoveFavourites'), t('trackList.checkConnection'));
+        showSnackbar({
+          title: t('toast.removedFromFavourites', { count: likedSelected.length }),
+          icon: 'heart',
+        });
+      } catch (e) {
+        showErrorSnackbar(e, () => void doRemove(), t('trackList.couldNotRemoveFavourites'));
       }
     };
 

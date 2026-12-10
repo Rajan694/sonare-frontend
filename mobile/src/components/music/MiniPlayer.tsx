@@ -1,7 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '../ui/Text';
+import { Pressable } from '../ui/Pressable';
 import { useNavigation } from '@react-navigation/native';
 import { cn } from '../../lib/cn';
 import { useModeStore } from '../../store/mode';
@@ -17,8 +18,9 @@ import { PanGestureHandler, PanGestureHandlerGestureEvent } from 'react-native-g
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDownloadsStore } from '../../store/downloads';
 import { requireAccount } from '../../data/accountGate';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, runOnJS } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { springs } from '../../lib/motion';
+import { tap as tapHaptic } from '../../lib/haptics';
 
 const THRESHOLD = -50;
 
@@ -39,18 +41,18 @@ export const MiniPlayer = () => {
   );
 
   const translateY = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const wide = useWideLayout();
 
   const handleGestureEnd = (event: PanGestureHandlerGestureEvent) => {
     const { translationY, velocityY } = event.nativeEvent;
 
-    // Swipe up
+    // Swipe up: open Now Playing at once; the shared-element morph carries the artwork there.
     if (translationY < THRESHOLD || velocityY < -500) {
-      translateY.value = withSpring(-800, springs.fling, () => {
-        runOnJS(navigation.navigate)('NowPlaying');
-        translateY.value = 0; // Reset
-      });
+      tapHaptic();
+      translateY.value = 0;
+      navigation.navigate('NowPlaying');
     } else {
       translateY.value = withSpring(0, springs.snapBack);
     }
@@ -105,7 +107,7 @@ export const MiniPlayer = () => {
             size={44}
             rings
             className="rounded-sm"
-            sharedTransitionTag={`artwork-${currentTrack.id}`}
+            sharedTransitionTag={reduceMotion ? undefined : `artwork-${currentTrack.id}`}
           />
           <View className="flex-1 gap-0.5 justify-center min-w-0">
             <View className="flex-row items-center gap-1.5 min-w-0">

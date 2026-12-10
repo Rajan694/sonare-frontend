@@ -173,7 +173,8 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           <Pressable
             onPress={() => sendCode(true)}
             disabled={busy !== null}
-            className="py-1"
+            className="min-h-[48px] justify-center px-2"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel={t('forgotPassword.sendNewCode')}
           >
@@ -186,8 +187,10 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
               setStep('email');
               setError(null);
             }}
-            className="py-1"
+            className="min-h-[48px] justify-center px-2"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
+            accessibilityLabel={t('forgotPassword.useAnotherEmail')}
           >
             <Text className="text-t2 text-bs">{t('forgotPassword.useAnotherEmail')}</Text>
           </Pressable>

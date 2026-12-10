@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, FlatList, Pressable, Alert, RefreshControl } from 'react-native';
+import { ActivityIndicator, View, FlatList, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Text } from '../components/ui/Text';
+import { Pressable } from '../components/ui/Pressable';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { Screen } from '../components/layout/Screen';
@@ -15,7 +16,7 @@ import { Sheet } from '../components/ui/Sheet';
 import { Field } from '../components/ui/Field';
 import { Artwork } from '../components/music/Artwork';
 import { Ambient } from '../components/music/Ambient';
-import { StateView } from '../components/ui/StateView';
+import { StateView, DetailHeaderSkeleton } from '../components/ui/StateView';
 import { LoadMore } from '../components/ui/LoadMore';
 import { usePlayerStore } from '../store/player';
 import { useLibraryStore } from '../store/library';
@@ -39,7 +40,7 @@ import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
 import { listMs } from '../../../shared/player/queueTime';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
-import { showErrorSnackbar } from '../store/snackbar';
+import { showErrorSnackbar, showSnackbar } from '../store/snackbar';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../i18n';
 
@@ -129,19 +130,59 @@ export const PlaylistDetailScreen = () => {
       .reloadPlaylists()
       .catch((e) => showErrorSnackbar(e, reloadLists, t('error.couldNotLoadPlaylists')));
 
-  /** Drops the row straight away; a failure puts it back and says why. */
+  /** Drops the row straight away; Undo re-adds it at its old index. A failure puts it back. */
   const removeAt = async (index: number) => {
     const track = entries[index];
     if (!track) return;
     const previous = entries;
-    setEntries(entries.filter((_, i) => i !== index));
+    const remaining = entries.filter((_, i) => i !== index);
+    setEntries(remaining);
     try {
       await api.removeFromPlaylist(id, { entryId: track.entryId, index });
       playlist.refetch();
       reloadLists();
+      showSnackbar({
+        title: t('toast.removedFromPlaylist'),
+        subtitle: track.title,
+        icon: 'trash',
+        action: {
+          label: t('common:actions.undo'),
+          onPress: () => void undoRemove(track, index, remaining),
+        },
+      });
     } catch (e: any) {
       setEntries(previous);
-      Alert.alert(t('playlist.couldNotRemoveSong'), errorText(e, t('trackList.checkConnection')));
+      showErrorSnackbar(e, () => void removeAt(index), t('playlist.couldNotRemoveSong'));
+    }
+  };
+
+  /** Re-adds a just-removed song at its old index. The server appends (addToPlaylist has no
+   * position) and hands the row a fresh entryId, so the new row — the last match for this song —
+   * is moved back to where it was. The list keeps showing the song in place throughout. */
+  const undoRemove = async (track: Track, index: number, without: Track[]) => {
+    const at = Math.min(index, without.length);
+    const next = [...without];
+    next.splice(at, 0, track);
+    setEntries(next);
+    try {
+      await api.addToPlaylist(id, [track]);
+      const { items } = await api.myPlaylistTracks(id);
+      let last = -1;
+      for (let i = items.length - 1; i >= 0; i--) {
+        if (items[i].id === track.id) {
+          last = i;
+          break;
+        }
+      }
+      const entryId = last >= 0 ? items[last].entryId : undefined;
+      if (entryId && last !== at) await api.reorderPlaylist(id, { entryId, to: at });
+      // The restored row needs its new entryId for a later remove or move.
+      if (entryId) setEntries(next.map((row, i) => (i === at ? { ...row, entryId } : row)));
+      tracksQuery.refetch();
+      reloadLists();
+    } catch (e: any) {
+      setEntries(without);
+      showErrorSnackbar(e, () => void undoRemove(track, index, without), t('playlist.couldNotAdd'));
     }
   };
 
@@ -157,7 +198,7 @@ export const PlaylistDetailScreen = () => {
     setEntries(next);
     api.reorderPlaylist(id, { entryId: track.entryId, to }).catch((e: any) => {
       setEntries(previous);
-      Alert.alert(t('playlist.couldNotMoveSong'), errorText(e, t('trackList.checkConnection')));
+      showErrorSnackbar(e, () => moveEntry(index, by), t('playlist.couldNotMoveSong'));
     });
   };
 
@@ -186,6 +227,7 @@ export const PlaylistDetailScreen = () => {
       setRenameOpen(false);
       playlist.refetch();
       reloadLists();
+      showSnackbar({ title: t('playlist.renamed'), subtitle: trimmedName, icon: 'check' });
     } catch (e: any) {
       setRenameError(errorText(e, t('playlist.couldNotRenameShort')));
     } finally {
@@ -256,134 +298,140 @@ export const PlaylistDetailScreen = () => {
         }
         keyExtractor={(item, index) => item.entryId ?? `${item.id}:${index}`}
         ListHeaderComponent={
-          <View>
-            <View className="flex-row items-start px-5 pt-2 pb-4 gap-4">
-              <Artwork
-                uri={
-                  artworkUrl(info, 300) ??
-                  (tracks.length ? artworkUrl({ thumbnail: `/api/v1/playlists/${id}/artwork` }, 300) : undefined)
-                }
-                size={132}
-                rings
-                className="rounded-lg shadow-e4 flex-none"
-              />
-              <View className="flex-1 justify-center gap-1.5 min-w-0">
-                <Text className="text-h1 font-semibold text-t1 truncate" numberOfLines={2}>
-                  {info?.name ?? ' '}
-                </Text>
-                <Text className="text-t2 text-bs">
-                  {/* Offline, the songs that play here, as the duration is theirs too. */}
-                  {songCount(offlineOwn ? tracks.length : (info?.trackCount ?? tracks.length))}
-                  {totalDurationMs > 0 ? ` · ${roughDuration(totalDurationMs)}` : ''}
-                </Text>
-                <Text className="text-t3 text-bs">{own ? t('playlist.madeByYou') : t('playlist.onlinePlaylist')}</Text>
-                <View className="flex-row items-center gap-1.5 flex-wrap mt-0.5">
-                  {info?.kind === 'synced' && (
-                    <Badge
-                      label={t('playlist.badgeSynced')}
-                      variant="download"
-                      icon={<Icon name="refresh" size={10} color="#4DA3FF" />}
-                    />
-                  )}
-                  {own && info?.downloadedCount ? (
-                    <Badge
-                      label={t('playlist.onThisDevice')}
-                      variant="local"
-                      icon={<Icon name="smartphone" size={10} color="#FFC24D" />}
-                    />
-                  ) : null}
-                  {!own && (
-                    <Badge
-                      label={t('common:mode.online')}
-                      variant="cloud"
-                      icon={<Icon name="cloud" size={10} color="#00E28A" />}
-                    />
-                  )}
+          !info && (playlist.loading || publicPlaylist.loading) ? (
+            <DetailHeaderSkeleton label={t('common:status.loading')} />
+          ) : (
+            <View>
+              <View className="flex-row items-start px-5 pt-2 pb-4 gap-4">
+                <Artwork
+                  uri={
+                    artworkUrl(info, 300) ??
+                    (tracks.length ? artworkUrl({ thumbnail: `/api/v1/playlists/${id}/artwork` }, 300) : undefined)
+                  }
+                  size={132}
+                  rings
+                  className="rounded-lg shadow-e4 flex-none"
+                />
+                <View className="flex-1 justify-center gap-1.5 min-w-0">
+                  <Text className="text-h1 font-semibold text-t1 truncate" numberOfLines={2}>
+                    {info?.name ?? ' '}
+                  </Text>
+                  <Text className="text-t2 text-bs">
+                    {/* Offline, the songs that play here, as the duration is theirs too. */}
+                    {songCount(offlineOwn ? tracks.length : (info?.trackCount ?? tracks.length))}
+                    {totalDurationMs > 0 ? ` · ${roughDuration(totalDurationMs)}` : ''}
+                  </Text>
+                  <Text className="text-t3 text-bs">
+                    {own ? t('playlist.madeByYou') : t('playlist.onlinePlaylist')}
+                  </Text>
+                  <View className="flex-row items-center gap-1.5 flex-wrap mt-0.5">
+                    {info?.kind === 'synced' && (
+                      <Badge
+                        label={t('playlist.badgeSynced')}
+                        variant="download"
+                        icon={<Icon name="refresh" size={10} color="#4DA3FF" />}
+                      />
+                    )}
+                    {own && info?.downloadedCount ? (
+                      <Badge
+                        label={t('playlist.onThisDevice')}
+                        variant="local"
+                        icon={<Icon name="smartphone" size={10} color="#FFC24D" />}
+                      />
+                    ) : null}
+                    {!own && (
+                      <Badge
+                        label={t('common:mode.online')}
+                        variant="cloud"
+                        icon={<Icon name="cloud" size={10} color="#00E28A" />}
+                      />
+                    )}
+                  </View>
                 </View>
               </View>
-            </View>
 
-            {/* Actions row */}
-            <View className="flex-row items-center justify-between px-5 pt-2 pb-3">
-              <View className="flex-row items-center gap-1">
-                {!own && (
+              {/* Actions row */}
+              <View className="flex-row items-center justify-between px-5 pt-2 pb-3">
+                <View className="flex-row items-center gap-1">
+                  {!own && (
+                    <IconButton
+                      icon={
+                        <Icon
+                          name={isSaved ? 'heart-filled' : 'heart'}
+                          size={20}
+                          color={isSaved ? '#00E28A' : '#9A9AA8'}
+                        />
+                      }
+                      size={44}
+                      onPress={toggleSaved}
+                      accessibilityLabel={t('playlist.favourite')}
+                    />
+                  )}
                   <IconButton
-                    icon={
-                      <Icon
-                        name={isSaved ? 'heart-filled' : 'heart'}
-                        size={20}
-                        color={isSaved ? '#00E28A' : '#9A9AA8'}
-                      />
-                    }
+                    icon={<Icon name="playlist" size={20} color="#9A9AA8" />}
                     size={44}
-                    onPress={toggleSaved}
-                    accessibilityLabel={t('playlist.favourite')}
+                    onPress={async () => {
+                      if (tracks.length > 0 && info) {
+                        await queueCollection({ kind: 'playlist', item: info }, tracks, !own && pagedTracks.hasMore);
+                      }
+                    }}
+                    accessibilityLabel={t('action.addToQueue')}
                   />
-                )}
-                <IconButton
-                  icon={<Icon name="playlist" size={20} color="#9A9AA8" />}
-                  size={44}
-                  onPress={async () => {
-                    if (tracks.length > 0 && info) {
-                      await queueCollection({ kind: 'playlist', item: info }, tracks, !own && pagedTracks.hasMore);
-                    }
-                  }}
-                  accessibilityLabel={t('action.addToQueue')}
-                />
-                <IconButton
-                  icon={<Icon name="plus" size={20} color="#9A9AA8" />}
-                  size={44}
-                  disabled={!tracks.length}
-                  onPress={() => {
-                    if (info && tracks.length > 0) {
-                      requireAccount(t('account.createPlaylists'), () => {
-                        const hasRemainingPages = !own && pagedTracks.hasMore;
-                        useCollectionMenuStore.getState().open(
-                          { kind: 'playlist', item: info },
-                          {
-                            view: 'playlists',
-                            tracks: hasRemainingPages ? undefined : tracks,
-                          },
-                        );
-                      });
-                    }
-                  }}
-                  accessibilityLabel={t('row.addToPlaylistTip')}
-                />
-                <DownloadAllButton tracks={tracks} />
+                  <IconButton
+                    icon={<Icon name="plus" size={20} color="#9A9AA8" />}
+                    size={44}
+                    disabled={!tracks.length}
+                    onPress={() => {
+                      if (info && tracks.length > 0) {
+                        requireAccount(t('account.createPlaylists'), () => {
+                          const hasRemainingPages = !own && pagedTracks.hasMore;
+                          useCollectionMenuStore.getState().open(
+                            { kind: 'playlist', item: info },
+                            {
+                              view: 'playlists',
+                              tracks: hasRemainingPages ? undefined : tracks,
+                            },
+                          );
+                        });
+                      }
+                    }}
+                    accessibilityLabel={t('row.addToPlaylistTip')}
+                  />
+                  <DownloadAllButton tracks={tracks} />
+                </View>
+                <View className="flex-row items-center gap-3">
+                  <IconButton
+                    icon={<Icon name="shuffle" size={20} color={shuffle ? '#00E28A' : '#FFFFFF'} />}
+                    size={44}
+                    variant="bordered"
+                    onPress={() => playShuffled(tracks, from)}
+                    disabled={!tracks.length}
+                    accessibilityLabel={t('action.shuffle')}
+                  />
+                  <Pressable
+                    onPress={() => {
+                      if (isCurrentPlaylistPlaying) {
+                        setIsPlaying(false);
+                      } else {
+                        playAll();
+                      }
+                    }}
+                    disabled={!tracks.length}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('playlist.play')}
+                    className="w-14 h-14 rounded-full items-center justify-center bg-acc shadow-glow-acc"
+                  >
+                    <Icon name={isCurrentPlaylistPlaying ? 'pause' : 'play'} size={24} color="#000000" />
+                  </Pressable>
+                </View>
               </View>
-              <View className="flex-row items-center gap-3">
-                <IconButton
-                  icon={<Icon name="shuffle" size={20} color={shuffle ? '#00E28A' : '#FFFFFF'} />}
-                  size={44}
-                  variant="bordered"
-                  onPress={() => playShuffled(tracks, from)}
-                  disabled={!tracks.length}
-                  accessibilityLabel={t('action.shuffle')}
-                />
-                <Pressable
-                  onPress={() => {
-                    if (isCurrentPlaylistPlaying) {
-                      setIsPlaying(false);
-                    } else {
-                      playAll();
-                    }
-                  }}
-                  disabled={!tracks.length}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('playlist.play')}
-                  className="w-14 h-14 rounded-full items-center justify-center bg-acc shadow-glow-acc"
-                >
-                  <Icon name={isCurrentPlaylistPlaying ? 'pause' : 'play'} size={24} color="#000000" />
-                </Pressable>
-              </View>
-            </View>
 
-            {/* With nothing playable, the empty state already says it. */}
-            {offlineOwn && offline.playable.length > 0 && offline.hidden > 0 && (
-              <Text className="text-t3 text-bs px-5 pb-3">{needsInternet}</Text>
-            )}
-          </View>
+              {/* With nothing playable, the empty state already says it. */}
+              {offlineOwn && offline.playable.length > 0 && offline.hidden > 0 && (
+                <Text className="text-t3 text-bs px-5 pb-3">{needsInternet}</Text>
+              )}
+            </View>
+          )
         }
         renderItem={({ item, index }) =>
           own && !offlineOwn ? (
@@ -410,18 +458,26 @@ export const PlaylistDetailScreen = () => {
           <StateView
             // Own playlists come whole from one call; a YouTube playlist arrives page by page.
             loading={own ? tracksQuery.loading && !tracksQuery.data : pagedTracks.loading}
+            variant="rows"
             error={own ? tracksQuery.error : pagedTracks.error}
             onRetry={own ? tracksQuery.refetch : pagedTracks.refetch}
             empty={own ? (offlineOwn ? t('playlist.onPhoneDesc') : t('playlist.emptyOwn')) : t('playlist.noPlayable')}
+            emptyIcon="playlist"
+            emptyAction={own && !offlineOwn ? { label: t('playlist.addSongs'), onPress: addSongs } : undefined}
           />
         }
+        onEndReached={() => {
+          if (!own && pagedTracks.hasMore && !pagedTracks.loadingMore && !pagedTracks.loadMoreError)
+            pagedTracks.loadMore();
+        }}
+        onEndReachedThreshold={0.3}
         ListFooterComponent={
-          !own && pagedTracks.hasMore ? (
-            <LoadMore
-              loading={pagedTracks.loadingMore}
-              failed={!!pagedTracks.loadMoreError}
-              onPress={pagedTracks.loadMore}
-            />
+          !own && pagedTracks.loadingMore ? (
+            <View className="py-4" accessibilityLabel={t('common:status.loading')}>
+              <ActivityIndicator color="#00E28A" size="small" />
+            </View>
+          ) : !own && pagedTracks.loadMoreError ? (
+            <LoadMore loading={false} failed onPress={pagedTracks.loadMore} />
           ) : undefined
         }
         contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: bottom }}

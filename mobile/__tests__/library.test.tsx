@@ -10,6 +10,7 @@ import { useModeStore } from '../src/store/mode';
 import { usePlayerStore } from '../src/store/player';
 import { useDownloadsStore } from '../src/store/downloads';
 import { useLibraryStore } from '../src/store/library';
+import { useSnackbarStore } from '../src/store/snackbar';
 import { alice, makeDownload, makeTrack, page, route } from '../test-utils';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
@@ -562,7 +563,7 @@ describe('Library screen — multi-select (M2)', () => {
     await waitFor(() => expect(queryByText('2 selected')).toBeNull());
   });
 
-  it('MOB-LIBR-028 Download enqueues without confirm, alerts with location, and stays on screen', async () => {
+  it('MOB-LIBR-028 Download enqueues without confirm, snackbars with location, and stays on screen', async () => {
     const enqueueSpy = jest.spyOn(useDownloadsStore.getState(), 'enqueue');
     const { nav } = require('../test-utils');
 
@@ -578,12 +579,11 @@ describe('Library screen — multi-select (M2)', () => {
     // Enqueued right away without confirm dialog
     expect(enqueueSpy).toHaveBeenCalledWith([t1, t2]);
 
-    // Alert shown with destination folder label
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Added to downloads',
-      '2 songs will be saved to Music/Sonare.',
-      expect.any(Array),
-    );
+    // Snackbar shown with destination folder label (no alert)
+    expect(useSnackbarStore.getState().current).toMatchObject({
+      title: 'Added to downloads',
+      subtitle: '2 songs will be saved to Music/Sonare.',
+    });
 
     // Did not navigate to Downloads (stays on Library)
     expect(nav.navigate).not.toHaveBeenCalledWith('Downloads');

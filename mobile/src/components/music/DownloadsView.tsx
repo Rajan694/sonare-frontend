@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, ScrollView, Pressable, RefreshControl } from 'react-native';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import { Text } from '../ui/Text';
+import { Pressable } from '../ui/Pressable';
 import { IconButton } from '../ui/IconButton';
 import { Button } from '../ui/Button';
 import { Artwork } from './Artwork';

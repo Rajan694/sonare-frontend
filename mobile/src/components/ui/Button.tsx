@@ -43,7 +43,7 @@ export const Button = ({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={disabled ? { disabled: true } : undefined}
-      hitSlop={size === 'sm' ? { top: 8, bottom: 8, left: 0, right: 0 } : undefined}
+      hitSlop={size === 'sm' ? { top: 8, bottom: 8, left: 8, right: 8 } : undefined}
       className={cn(
         // cn() only joins classes, so a caller's justify-* can't override a default one.
         'flex-row items-center rounded-full',

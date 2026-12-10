@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, FlatList, ScrollView, Pressable, RefreshControl } from 'react-native';
+import { View, FlatList, ScrollView, RefreshControl } from 'react-native';
 import { Text } from '../components/ui/Text';
+import { Pressable } from '../components/ui/Pressable';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Screen } from '../components/layout/Screen';
 import { Header } from '../components/layout/Header';
@@ -10,7 +11,7 @@ import { Button } from '../components/ui/Button';
 import { SongRow } from '../components/music/SongRow';
 import { Artwork } from '../components/music/Artwork';
 import { Ambient } from '../components/music/Ambient';
-import { StateView } from '../components/ui/StateView';
+import { StateView, DetailHeaderSkeleton } from '../components/ui/StateView';
 import { usePlayerStore } from '../store/player';
 import { api } from '../data/api';
 import { artworkUrl } from '../data/config';
@@ -20,7 +21,7 @@ import { useAuthStore } from '../data/auth';
 import { playShuffled } from '../lib/playShuffled';
 import Icon from '../components/ui/Icon';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
-import { showErrorSnackbar } from '../store/snackbar';
+import { showErrorSnackbar, showSnackbar } from '../store/snackbar';
 
 export const ArtistScreen = () => {
   const navigation = useNavigation<any>();
@@ -55,14 +56,23 @@ export const ArtistScreen = () => {
     requireAccount(t('account.followArtists'), async () => {
       const next = !following;
       setFollowing(next);
-      await api.setFollowing(id, next, info ?? undefined).catch((e) => {
-        setFollowing(!next);
-        showErrorSnackbar(
-          e,
-          () => void toggleFollow(),
-          t(next ? 'library:toast.couldNotFollowArtist' : 'library:toast.couldNotUnfollowArtist'),
-        );
-      });
+      await api
+        .setFollowing(id, next, info ?? undefined)
+        .then(() => {
+          showSnackbar({
+            title: t(next ? 'library:artist.follow' : 'library:artist.unfollow'),
+            subtitle: info?.name,
+            icon: next ? 'heart-filled' : 'heart',
+          });
+        })
+        .catch((e) => {
+          setFollowing(!next);
+          showErrorSnackbar(
+            e,
+            () => void toggleFollow(),
+            t(next ? 'library:toast.couldNotFollowArtist' : 'library:toast.couldNotUnfollowArtist'),
+          );
+        });
     });
 
   const shufflePlay = () => {
@@ -92,57 +102,61 @@ export const ArtistScreen = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
         }
         ListHeaderComponent={
-          <View>
-            <View className="px-5 pt-2 pb-4 items-center">
-              <Artwork uri={artworkUrl(info, 300)} size={132} rings className="rounded-full mb-3 shadow-e4" />
-              <View className="items-center gap-1 mb-3">
-                <Text className="text-h1 font-semibold text-t1 text-center">{info?.name ?? ' '}</Text>
-                {info?.albumCount ? (
-                  <Text className="text-t3 text-bs">{t('artist.albumsCount', { count: info.albumCount })}</Text>
-                ) : null}
+          !info && artist.loading ? (
+            <DetailHeaderSkeleton round label={t('common:status.loading')} />
+          ) : (
+            <View>
+              <View className="px-5 pt-2 pb-4 items-center">
+                <Artwork uri={artworkUrl(info, 300)} size={132} rings className="rounded-full mb-3 shadow-e4" />
+                <View className="items-center gap-1 mb-3">
+                  <Text className="text-h1 font-semibold text-t1 text-center">{info?.name ?? ' '}</Text>
+                  {info?.albumCount ? (
+                    <Text className="text-t3 text-bs">{t('artist.albumsCount', { count: info.albumCount })}</Text>
+                  ) : null}
+                </View>
+
+                <View className="flex-row items-center gap-3">
+                  <Button
+                    variant={following ? 'outline' : 'accent'}
+                    size="sm"
+                    onPress={toggleFollow}
+                    accessibilityLabel={following ? t('artist.unfollow') : t('artist.follow')}
+                    icon={following ? <Icon name="heart-filled" size={14} color="#00E28A" /> : undefined}
+                  >
+                    {following ? t('artist.following') : t('artist.follow')}
+                  </Button>
+                  <IconButton
+                    icon={<Icon name="shuffle" size={19} color={shuffle ? '#00E28A' : '#FFFFFF'} />}
+                    size={40}
+                    variant="bordered"
+                    onPress={shufflePlay}
+                    disabled={!tracks.length}
+                    accessibilityLabel={t('action.shuffle')}
+                  />
+                  <Pressable
+                    onPress={() => {
+                      if (isCurrentArtistPlaying) {
+                        setIsPlaying(false);
+                      } else if (tracks.length) {
+                        playTrack(tracks[0], tracks, from);
+                      }
+                    }}
+                    disabled={!tracks.length}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('artist.play')}
+                    className="w-12 h-12 rounded-full items-center justify-center bg-acc shadow-glow-acc"
+                  >
+                    <Icon name={isCurrentArtistPlaying ? 'pause' : 'play'} size={21} color="#000000" />
+                  </Pressable>
+                </View>
               </View>
 
-              <View className="flex-row items-center gap-3">
-                <Button
-                  variant={following ? 'outline' : 'accent'}
-                  size="sm"
-                  onPress={toggleFollow}
-                  accessibilityLabel={following ? t('artist.unfollow') : t('artist.follow')}
-                  icon={following ? <Icon name="heart-filled" size={14} color="#00E28A" /> : undefined}
-                >
-                  {following ? t('artist.following') : t('artist.follow')}
-                </Button>
-                <IconButton
-                  icon={<Icon name="shuffle" size={19} color={shuffle ? '#00E28A' : '#FFFFFF'} />}
-                  size={40}
-                  variant="bordered"
-                  onPress={shufflePlay}
-                  disabled={!tracks.length}
-                  accessibilityLabel={t('action.shuffle')}
-                />
-                <Pressable
-                  onPress={() => {
-                    if (isCurrentArtistPlaying) {
-                      setIsPlaying(false);
-                    } else if (tracks.length) {
-                      playTrack(tracks[0], tracks, from);
-                    }
-                  }}
-                  disabled={!tracks.length}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('artist.play')}
-                  className="w-12 h-12 rounded-full items-center justify-center bg-acc shadow-glow-acc"
-                >
-                  <Icon name={isCurrentArtistPlaying ? 'pause' : 'play'} size={21} color="#000000" />
-                </Pressable>
+              {/* The list is inset 12px; 8 more puts headings on the 20px page margin. */}
+              <View className="px-2 pt-3 pb-1">
+                <Text className="text-h2 font-semibold text-t1">{t('artist.popular')}</Text>
               </View>
             </View>
-
-            {/* The list is inset 12px; 8 more puts headings on the 20px page margin. */}
-            <View className="px-2 pt-3 pb-1">
-              <Text className="text-h2 font-semibold text-t1">{t('artist.popular')}</Text>
-            </View>
-          </View>
+          )
         }
         renderItem={({ item, index }) => (
           <SongRow
@@ -197,9 +211,11 @@ export const ArtistScreen = () => {
           // Any of the three failing shows here, so Retry refetches all of them.
           <StateView
             loading={top.loading || artist.loading}
+            variant="rows"
             error={top.error || artist.error}
             onRetry={onRefresh}
             empty={t('artist.noSongs')}
+            emptyIcon="user"
           />
         }
         contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: bottom }}

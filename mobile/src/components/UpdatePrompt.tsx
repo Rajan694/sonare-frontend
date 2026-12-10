@@ -1,10 +1,11 @@
 import React from 'react';
-import { Alert, AppState } from 'react-native';
+import { AppState } from 'react-native';
 import { useAppUpdateStore } from '../store/appUpdate';
 import { useModeStore } from '../store/mode';
 import { ReleaseNotesSheet } from './ReleaseNotesSheet';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
+import { showSnackbar } from '../store/snackbar';
 
 /** Back in the app after this long counts as opening it again. */
 const REOPEN_MS = 12 * 60 * 60 * 1000;
@@ -21,7 +22,11 @@ export const useUpdateWaiting = (): boolean =>
 /** Hands the downloaded APK to Android's installer, explaining the one-time permission. */
 export const installUpdate = async () => {
   if ((await useAppUpdateStore.getState().install()) === 'permission') {
-    Alert.alert(i18n.t('settings:about.installPermissionTitle'), i18n.t('settings:about.installPermissionBody'));
+    showSnackbar({
+      title: i18n.t('settings:about.installPermissionTitle'),
+      subtitle: i18n.t('settings:about.installPermissionBody'),
+      icon: 'warning',
+    });
   }
 };
 

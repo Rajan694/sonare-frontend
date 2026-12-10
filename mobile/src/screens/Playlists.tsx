@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
-import { View, FlatList, Pressable, RefreshControl, Alert } from 'react-native';
+import { View, FlatList, RefreshControl } from 'react-native';
 import { Text } from '../components/ui/Text';
+import { Pressable } from '../components/ui/Pressable';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { Screen } from '../components/layout/Screen';
@@ -31,7 +32,8 @@ import { useAiEnabled } from '../store/ai';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../i18n';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
-import { showErrorSnackbar } from '../store/snackbar';
+import { showErrorSnackbar, showSnackbar } from '../store/snackbar';
+import { longPress as longPressHaptic } from '../lib/haptics';
 
 export const PlaylistsScreen = () => {
   const { t } = useTranslation(['library', 'common', 'errors']);
@@ -211,7 +213,14 @@ export const PlaylistsScreen = () => {
           return (
             <Pressable
               onPress={() => navigation.navigate('Playlist', { id: item.id })}
-              onLongPress={online ? () => openOptions(item) : undefined}
+              onLongPress={
+                online
+                  ? () => {
+                      longPressHaptic();
+                      openOptions(item);
+                    }
+                  : undefined
+              }
               className={cn('flex-row items-center px-2.5 py-2.5 rounded-md gap-3', dim && 'opacity-60')}
               accessibilityRole="button"
               accessibilityLabel={item.name}
@@ -282,16 +291,17 @@ export const PlaylistsScreen = () => {
           online && !signedIn ? (
             <GuestPrompt icon="playlist" title={t('playlist.guestTitle')} body={t('playlist.guestBody')} />
           ) : online ? (
-            <View className="items-center py-8">
-              <StateView loading={!playlistsLoaded} error={error} onRetry={reload} empty={t('playlist.noneYet')} />
-              {!error && playlistsLoaded && (
-                <Button variant="outline" size="sm" onPress={startCreating} className="mt-4">
-                  {t('playlist.new')}
-                </Button>
-              )}
-            </View>
+            <StateView
+              loading={!playlistsLoaded}
+              variant="rows"
+              error={error}
+              onRetry={reload}
+              empty={t('playlist.noneYet')}
+              emptyIcon="playlist"
+              emptyAction={!error && playlistsLoaded ? { label: t('playlist.new'), onPress: startCreating } : undefined}
+            />
           ) : (
-            <StateView empty={t('playlist.noneOnPhone')} />
+            <StateView empty={t('playlist.noneOnPhone')} emptyIcon="playlist" />
           )
         }
         ListFooterComponent={
@@ -370,7 +380,8 @@ export const PlaylistsScreen = () => {
         onClose={() => setAiOpen(false)}
         onCreated={(id, songs) => {
           navigation.navigate('Playlist', { id });
-          if (songs === null) Alert.alert(t('ai.madeTitle'), t('ai.songsNotAddedBody'));
+          if (songs === null)
+            showSnackbar({ title: t('ai.madeTitle'), subtitle: t('ai.songsNotAddedBody'), icon: 'sparkles' });
         }}
       />
 

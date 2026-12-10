@@ -1,9 +1,10 @@
 import React from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, View, useWindowDimensions } from 'react-native';
 import { useGrid } from '../../hooks/useGrid';
 import { useBottomOverlayHeight } from '../../hooks/useBottomOverlayHeight';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
+import { Pressable } from '../ui/Pressable';
 import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
 import Icon from '../ui/Icon';
@@ -19,6 +20,8 @@ import { cn } from '../../lib/cn';
 import type { TrackListState } from '../../hooks/useTrackList';
 import type { LibrarySort } from '../../data/hooks';
 import { useTranslation } from 'react-i18next';
+import { toggle as toggleHaptic } from '../../lib/haptics';
+import Animated, { FadeIn, FadeInDown, FadeOutDown, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import i18n from '../../i18n';
 
 export const SORTS: { value: LibrarySort; readonly label: string }[] = [
@@ -76,6 +79,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
   const insets = useSafeAreaInsets();
   const playTrack = usePlayerStore((s) => s.playTrack);
   const currentTrack = usePlayerStore((s) => s.currentTrack);
+  const reduceMotion = useReducedMotion();
 
   // Sideways there is little height: the toolbar scrolls away with the songs instead of staying put.
   const toolbar = (
@@ -86,6 +90,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
           <Pressable
             onPress={() => state.setSortOpen(true)}
             className="flex-row items-center gap-1.5 h-[30px] px-3 rounded-full bg-s2 border border-ln2"
+            hitSlop={{ top: 9, bottom: 9, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel={t('sort.sortAria', { label: SORTS.find((o) => o.value === state.sort)?.label })}
           >
@@ -105,6 +110,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
               if (state.selectionMode) {
                 state.onCancelSelection();
               } else {
+                toggleHaptic();
                 state.setSelectionMode(true);
               }
             }}
@@ -177,24 +183,35 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
         columnWrapperStyle={!state.selectionMode && state.viewMode === 'grid' ? { gap: 12 } : undefined}
         renderItem={({ item, index }) =>
           !state.selectionMode && state.viewMode === 'grid' ? (
-            <Pressable
-              onPress={() => playTrack(item, state.displayTracks, state.from)}
-              className="p-1 mb-3"
+            <Animated.View
+              entering={
+                !reduceMotion && index < 12
+                  ? FadeIn.delay(index * 30)
+                      .duration(220)
+                      .reduceMotion(ReduceMotion.System)
+                  : undefined
+              }
               style={grid.cell}
-              accessibilityRole="button"
-              accessibilityLabel={t('player:nowPlaying.playTrackBy', { title: item.title, artist: item.artist })}
             >
-              <Artwork uri={artworkUrl(item, 300)} size={160} className="rounded-xl" />
-              <Text
-                className={cn('text-tm font-medium mt-2', currentTrack?.id === item.id ? 'text-acc' : 'text-t1')}
-                numberOfLines={1}
+              <Pressable
+                onPress={() => playTrack(item, state.displayTracks, state.from)}
+                className="p-1 mb-3"
+                style={grid.cell}
+                accessibilityRole="button"
+                accessibilityLabel={t('player:nowPlaying.playTrackBy', { title: item.title, artist: item.artist })}
               >
-                {item.title}
-              </Text>
-              <Text className="text-bs text-t2" numberOfLines={1}>
-                {item.artist}
-              </Text>
-            </Pressable>
+                <Artwork uri={artworkUrl(item, 300)} size={160} className="rounded-xl" />
+                <Text
+                  className={cn('text-tm font-medium mt-2', currentTrack?.id === item.id ? 'text-acc' : 'text-t1')}
+                  numberOfLines={1}
+                >
+                  {item.title}
+                </Text>
+                <Text className="text-bs text-t2" numberOfLines={1}>
+                  {item.artist}
+                </Text>
+              </Pressable>
+            </Animated.View>
           ) : (
             <SongRow
               track={item}
@@ -240,9 +257,11 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
         ListEmptyComponent={
           <StateView
             loading={state.trackLoading}
+            variant={state.viewMode === 'grid' && !state.selectionMode ? 'grid' : 'rows'}
             error={state.trackError}
             onRetry={state.trackRefetch}
             empty={state.emptyText}
+            emptyIcon="music-note"
           />
         }
         contentContainerStyle={{
@@ -276,7 +295,9 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
 
       {/* Selection Mode Bottom Action Bar */}
       {state.selectionMode && (
-        <View
+        <Animated.View
+          entering={reduceMotion ? undefined : FadeInDown.duration(180).reduceMotion(ReduceMotion.System)}
+          exiting={reduceMotion ? undefined : FadeOutDown.duration(180).reduceMotion(ReduceMotion.System)}
           className="absolute inset-x-0 bg-s1 border-t border-ln flex-row items-center justify-around px-3 py-2 z-50"
           style={{ bottom: (currentTrack ? MINI_PLAYER_HEIGHT : 0) + TAB_BAR_HEIGHT + insets.bottom }}
         >
@@ -335,7 +356,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
           >
             {t('trackList.unlike')}
           </Button>
-        </View>
+        </Animated.View>
       )}
     </View>
   );

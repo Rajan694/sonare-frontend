@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, ScrollView, Pressable, Keyboard, Alert } from 'react-native';
+import { View, ScrollView, Pressable, Keyboard } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useNetInfo } from '@react-native-community/netinfo';
@@ -40,7 +40,7 @@ import { AiSearchPicks } from '../components/ai/AiSearchPicks';
 import { parseYouTubeLink } from '../../../shared/catalog/ids';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useTranslation } from 'react-i18next';
-import i18n, { errorText } from '../i18n';
+import i18n from '../i18n';
 import { showErrorSnackbar } from '../store/snackbar';
 
 const ONLINE_FILTERS = ['all', 'songs', 'albums', 'artists', 'playlists', 'genres'] as const;
@@ -265,7 +265,7 @@ export const SearchScreen = () => {
         next.delete(track.id);
         return next;
       });
-      Alert.alert(t('couldNotAddSong'), errorText(e, t('library:trackList.checkConnection')));
+      showErrorSnackbar(e, () => void addTrack(track), t('couldNotAddSong'));
     }
   };
 
@@ -630,11 +630,16 @@ export const SearchScreen = () => {
                 ))}
               </View>
             ) : !q ? (
-              <StateView empty={t('emptyOnline')} />
+              <StateView empty={t('emptyOnline')} emptyIcon="search" />
             ) : results.loading && items.length === 0 ? (
-              <StateView loading empty={t('searching')} />
+              <StateView loading variant="rows" empty={t('searching')} emptyIcon="search" />
             ) : items.length === 0 ? (
-              <StateView error={results.error} onRetry={results.refetch} empty={t('noResultsFor', { query: q })} />
+              <StateView
+                error={results.error}
+                onRetry={results.refetch}
+                empty={t('noResultsFor', { query: q })}
+                emptyIcon="search"
+              />
             ) : (
               <>
                 {/* Top result card */}
@@ -727,7 +732,13 @@ export const SearchScreen = () => {
                   <View className="gap-2.5">
                     <View className="flex-row items-baseline justify-between">
                       <Text className="text-h2 font-semibold text-t1">{t('chips.songs')}</Text>
-                      <Pressable onPress={() => setFilter('songs')} className="flex-row items-center gap-0.5">
+                      <Pressable
+                        onPress={() => setFilter('songs')}
+                        className="flex-row items-center gap-0.5 min-h-[48px] justify-center px-2"
+                        hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('seeAll.songs')}
+                      >
                         <Text className="text-t2 text-ll">{t('chips.all')}</Text>
                         <Icon name="chevron-right" size={14} color="#9A9AA8" />
                       </Pressable>
@@ -897,11 +908,11 @@ export const SearchScreen = () => {
               recent.length > 0 ? (
                 <RecentSearches searches={recent} onPick={runSearch} onRemove={removeRecent} onClear={clearRecent} />
               ) : (
-                <StateView empty={t('emptyDevice')} />
+                <StateView empty={t('emptyDevice')} emptyIcon="search" />
               )
             ) : filter === 'playlists' ? (
               localPlaylists.length === 0 ? (
-                <StateView empty={t('nothingOnPhone', { query: q })} />
+                <StateView empty={t('nothingOnPhone', { query: q })} emptyIcon="search" />
               ) : (
                 <View className="-mx-2.5 gap-0.5">
                   {localPlaylists.map((pl) => (
@@ -918,7 +929,7 @@ export const SearchScreen = () => {
               )
             ) : filter === 'folders' ? (
               matchingFolders.length === 0 ? (
-                <StateView empty={t('nothingOnPhone', { query: q })} />
+                <StateView empty={t('nothingOnPhone', { query: q })} emptyIcon="search" />
               ) : (
                 <View className="-mx-2.5 gap-0.5">
                   {matchingFolders.map((folder) => {
@@ -942,7 +953,7 @@ export const SearchScreen = () => {
                 </View>
               )
             ) : localMatches.length === 0 ? (
-              <StateView empty={t('nothingOnPhone', { query: q })} />
+              <StateView empty={t('nothingOnPhone', { query: q })} emptyIcon="search" />
             ) : filter === 'albums' ? (
               <View className="-mx-2.5 gap-0.5">
                 {localAlbumGroups.map((group) => (

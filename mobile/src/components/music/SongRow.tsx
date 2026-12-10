@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../ui/Text';
+import { Pressable } from '../ui/Pressable';
 import { cn } from '../../lib/cn';
 import { Track } from '../../data/types';
 import { Artwork } from './Artwork';
@@ -13,6 +14,7 @@ import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import Icon from '../ui/Icon';
 import { useLibraryStore } from '../../store/library';
 import { useTrackMenuStore, type TrackMenuAction } from '../../store/trackMenu';
+import { longPress as longPressHaptic } from '../../lib/haptics';
 import { usePlayerStore } from '../../store/player';
 import { useDownloadsStore } from '../../store/downloads';
 import { useTrackArtwork } from '../../store/deviceArt';
@@ -85,7 +87,14 @@ export const SongRow = ({
     >
       <Pressable
         onPress={inSelectionMode ? onToggleSelect : onPress}
-        onLongPress={inSelectionMode ? onToggleSelect : () => useTrackMenuStore.getState().open(track, { extraAction })}
+        onLongPress={
+          inSelectionMode
+            ? onToggleSelect
+            : () => {
+                longPressHaptic();
+                useTrackMenuStore.getState().open(track, { extraAction });
+              }
+        }
         accessibilityRole={inSelectionMode ? 'checkbox' : 'button'}
         accessibilityState={inSelectionMode ? { checked: !!selected } : undefined}
         accessibilityLabel={t('player:queuePanel.trackBy', { title: track.title, artist: track.artist })}

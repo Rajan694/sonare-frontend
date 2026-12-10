@@ -18,6 +18,7 @@ import { useModeStore } from '../src/store/mode';
 import { usePlayerStore } from '../src/store/player';
 import { useDownloadsStore } from '../src/store/downloads';
 import { useLibraryStore } from '../src/store/library';
+import { useSnackbarStore } from '../src/store/snackbar';
 import { useRecentSearchesStore } from '../src/store/recentSearches';
 import { makeDownload, makeTrack, page } from '../test-utils';
 import { useFakeHindi } from '../test-utils/fakeHindi';
@@ -89,14 +90,16 @@ describe('Screens in a stand-in Hindi', () => {
     expect(getByLabelText('«Downloading 25% - pause»')).toBeTruthy();
   });
 
-  it('MOB-I18N-LIBRARY-002 downloading an album: the button and its alert read in the app language', () => {
+  it('MOB-I18N-LIBRARY-002 downloading an album: the button and its snackbar read in the app language', () => {
     const tracks = [makeTrack(), makeTrack()];
     const alert = jest.spyOn(Alert, 'alert');
     const { getByLabelText } = render(<DownloadAllButton tracks={tracks} />);
     fireEvent.press(getByLabelText('«Download all»'));
-    expect(alert).toHaveBeenCalledWith('«Added to downloads»', '«2 songs will be saved to Music/Sonare.»', [
-      expect.objectContaining({ text: '«OK»' }),
-    ]);
+    expect(useSnackbarStore.getState().current).toMatchObject({
+      title: '«Added to downloads»',
+      subtitle: '«2 songs will be saved to Music/Sonare.»',
+    });
+    expect(alert).not.toHaveBeenCalled();
   });
 
   it('MOB-I18N-PLAYER-001 the waveform and the on-this-phone mark are labelled in the app language', () => {
@@ -132,10 +135,10 @@ describe('English counts', () => {
     downloadsWith({});
     const alert = jest.spyOn(Alert, 'alert');
     fireEvent.press(render(<DownloadAllButton tracks={[makeTrack()]} />).getByLabelText('Download all'));
-    expect(alert).toHaveBeenCalledWith(
-      'Added to downloads',
-      '1 song will be saved to Music/Sonare.',
-      expect.any(Array),
-    );
+    expect(useSnackbarStore.getState().current).toMatchObject({
+      title: 'Added to downloads',
+      subtitle: '1 song will be saved to Music/Sonare.',
+    });
+    expect(alert).not.toHaveBeenCalled();
   });
 });

@@ -20,6 +20,7 @@ import {
 import { nextQueuePlaylistName } from '../../shared/player/playlistNames';
 import { durations, easings, springConfig, springs, AnimatedView, FadeView } from '../src/lib/motion';
 import { useLibraryStore } from '../src/store/library';
+import { useSnackbarStore } from '../src/store/snackbar';
 import { useDownloadsStore } from '../src/store/downloads';
 import { usePlayerStore } from '../src/store/player';
 import { makeTrack } from '../test-utils';
@@ -105,7 +106,7 @@ describe('Lib Layer', () => {
       expect(result).toBe(false);
     });
 
-    it('MOB-LIB-009 shows error alert and resolves false when delete fails', async () => {
+    it('MOB-LIB-009 shows error snackbar and resolves false when delete fails', async () => {
       jest.spyOn(useLibraryStore.getState(), 'deletePlaylist').mockRejectedValue(new Error('Server error'));
       let alertCalls = 0;
       jest.spyOn(Alert, 'alert').mockImplementation((title, message, buttons) => {
@@ -121,7 +122,8 @@ describe('Lib Layer', () => {
         name: 'Roadtrip',
       });
       expect(result).toBe(false);
-      expect(alertCalls).toBe(2);
+      expect(alertCalls).toBe(1);
+      expect(useSnackbarStore.getState().current?.title).toBe("Couldn't delete the playlist");
     });
   });
 

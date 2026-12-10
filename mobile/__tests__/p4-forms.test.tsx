@@ -87,7 +87,7 @@ describe('large fonts + forms (Phase 4c)', () => {
         Tiny
       </Button>,
     );
-    expect(pressable(small).props.hitSlop).toEqual({ top: 8, bottom: 8, left: 0, right: 0 });
+    expect(pressable(small).props.hitSlop).toEqual({ top: 8, bottom: 8, left: 8, right: 8 });
 
     const chip = render(<Chip label="Rock" size="sm" onPress={() => {}} />);
     const chipJson = chip.toJSON() as unknown as { props: { className: string } };

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { usePanGesture } from 'react-native-gesture-handler';
 import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { springs } from '../lib/motion';
+import { longPress as longPressHaptic, toggle as toggleHaptic } from '../lib/haptics';
 
 /**
  * Drag a list row up or down. Returns the pan gesture, the animated style to put on the row and
@@ -18,6 +19,7 @@ export const useRowDrag = (rowHeight: number, onMove: (by: number) => void) => {
     disableReanimated: true,
     minDistance: 0,
     onBegin: () => {
+      longPressHaptic();
       lastY.current = 0;
       setDragging(true);
     },
@@ -26,6 +28,7 @@ export const useRowDrag = (rowHeight: number, onMove: (by: number) => void) => {
       dragY.value = e.translationY;
     },
     onFinalize: () => {
+      toggleHaptic();
       setDragging(false);
       dragY.value = withSpring(0, springs.slide);
       onMove(Math.round(lastY.current / rowHeight));

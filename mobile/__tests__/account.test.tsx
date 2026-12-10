@@ -4,6 +4,7 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import { useAuthStore } from '../src/data/auth';
 import { api } from '../src/data/api';
 import { useAiStore } from '../src/store/ai';
+import { useSnackbarStore } from '../src/store/snackbar';
 import * as sync from '../src/data/sync';
 import { AccountScreen } from '../src/screens/Account';
 import { alice, nav } from '../test-utils';
@@ -200,7 +201,7 @@ describe('Account screen', () => {
     expect(dropSpy).toHaveBeenCalled();
     expect(useAiStore.getState().youMayLike).toBeNull();
     expect(await findByText('Play history cleared')).toBeTruthy();
-    expect(alert).toHaveBeenLastCalledWith('Play history cleared');
+    expect(useSnackbarStore.getState().current?.title).toBe('Play history cleared');
   });
 
   it('MOB-ACCT-007 clear play history failure shows error and keeps pending plays', async () => {

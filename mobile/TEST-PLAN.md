@@ -979,3 +979,56 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 | `MOB-P4-019` | Skeleton shimmers by default and is static under reduce-motion   |
 | `MOB-P4-020` | EmptyState shows icon, title, body and runs its action           |
 | `MOB-P4-021` | EmptyState without body or action shows only the icon and title  |
+
+## `__tests__/p4-screens.test.tsx`
+
+| ID           | Use case                                                                         |
+| :----------- | :------------------------------------------------------------------------------- |
+| `MOB-P4-022` | SongRow presses through the shared Pressable (ripple, a11y)                      |
+| `MOB-P4-023` | StateView rows variant shows skeleton rows, no spinner                           |
+| `MOB-P4-024` | StateView grid variant shows card blocks, no spinner                             |
+| `MOB-P4-025` | DetailHeaderSkeleton square variant shows a cover beside title lines, no spinner |
+| `MOB-P4-026` | StateView spinner variant still shows the indicator                              |
+| `MOB-P4-027` | StateView empty renders EmptyState with icon and action                          |
+| `MOB-P4-028` | DetailHeaderSkeleton round variant shows a circle and lines                      |
+| `MOB-P4-029` | EmptyState compact renders smaller (sheet-friendly)                              |
+
+## `__tests__/p4-snackbars.test.tsx`
+
+| ID           | Use case                                                                 |
+| :----------- | :----------------------------------------------------------------------- |
+| `MOB-P4-030` | Removing a song shows Undo that re-adds it at its old index              |
+| `MOB-P4-031` | Download all confirms with a snackbar, not an alert                      |
+| `MOB-P4-032` | Disabled Button reports accessibilityState.disabled                      |
+| `MOB-P4-033` | Small Button spreads hitSlop to a 48 dp target                           |
+| `MOB-P4-034` | Failed remove restores the row and shows an error snackbar with Retry    |
+
+## `__tests__/p4-motion.test.tsx`
+
+| ID           | Use case                                                              |
+| :----------- | :-------------------------------------------------------------------- |
+| `MOB-P4-035` | Album loads the next page on end reached, no Load-more button         |
+| `MOB-P4-036` | PlaylistDetail loads the next page on end reached                     |
+| `MOB-P4-037` | LoadMore appears only as the retry after a failed page load           |
+| `MOB-P4-038` | Selection bar renders with reduced motion (no entering/exiting)       |
+| `MOB-P4-039` | Library active-tab indicator exists and content swaps on tab press    |
+
+## `__tests__/p4-haptics-sites.test.tsx`
+
+| ID           | Use case                                                              |
+| :----------- | :-------------------------------------------------------------------- |
+| `MOB-P4-040` | Liking/unliking a song taps the haptic once per toggle                |
+| `MOB-P4-041` | Long-press opening the track menu calls the longPress haptic          |
+| `MOB-P4-042` | Entering selection mode calls the toggle haptic                       |
+| `MOB-P4-043` | NowPlaying swipe past threshold taps; below it does not               |
+| `MOB-P4-044` | NowPlaying renders Screen with a transparent status bar               |
+
+## `__tests__/p4-player-morph.test.tsx`
+
+| ID           | Use case                                                              |
+| :----------- | :-------------------------------------------------------------------- |
+| `MOB-P4-045` | Swipe-up on mini player navigates straight to NowPlaying            |
+| `MOB-P4-046` | Tap on mini player still opens NowPlaying                           |
+| `MOB-P4-047` | sharedTransitionTag pairs mini and full artwork by track id           |
+| `MOB-P4-048` | Reduced motion omits the sharedTransitionTag on both players          |
+| `MOB-P4-049` | shared element transitions static flag stays off (no morph, slide kept) |

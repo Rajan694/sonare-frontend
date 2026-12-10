@@ -5,7 +5,7 @@ import { NativeModules } from 'react-native';
  * a stronger confirm for long presses, a middle click for toggles. Uses
  * View.performHapticFeedback, so no permission is needed and the system's haptic setting is
  * respected — with haptics off, these do nothing. A missing module (rebuilt app needed) is
- * likewise a no-op. No call sites yet.
+ * likewise a no-op.
  */
 
 interface NativeSonareHaptics {

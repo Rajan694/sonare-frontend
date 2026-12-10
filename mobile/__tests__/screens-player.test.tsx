@@ -662,10 +662,10 @@ describe('Downloads', () => {
     expect(remove).not.toHaveBeenCalled();
     await pressAlertButton('Delete');
     expect(remove).toHaveBeenCalledWith(items.a.id);
-    expect(alert).toHaveBeenLastCalledWith(
-      'Removed from downloads',
-      'The file is no longer there, so it was only removed from the list.',
-    );
+    expect(useSnackbarStore.getState().current).toMatchObject({
+      title: 'Removed from downloads',
+      subtitle: 'The file is no longer there, so it was only removed from the list.',
+    });
   });
 
   it('MOB-DL-S-005 "Delete all" removes every finished download after asking', async () => {
@@ -766,11 +766,10 @@ describe('Settings', () => {
         throw new Error('No write access');
       }),
     } as never);
-    const alert = jest.spyOn(Alert, 'alert');
     const { getByLabelText } = render(<SettingsScreen />);
     fireEvent.press(getByLabelText('Download location'));
     await pressAlertButton('Choose folder');
-    expect(alert).toHaveBeenLastCalledWith('Could not change the folder', 'No write access');
+    expect(useSnackbarStore.getState().current?.title).toBe('Could not change the folder');
   });
 
   it('MOB-SET-S-006 an unverified account enters the emailed code or sends a new one; verified accounts see no prompt', async () => {
@@ -785,7 +784,6 @@ describe('Settings', () => {
       resendVerification,
       verifyEmailCode,
     } as never);
-    const alert = jest.spyOn(Alert, 'alert');
     const { getByText, getByLabelText, findByText, queryByText } = render(<SettingsScreen />);
     expect(getByText('Email not verified')).toBeTruthy();
     await act(async () => fireEvent.press(getByLabelText('Send a new code')));
@@ -798,7 +796,10 @@ describe('Settings', () => {
     fireEvent.changeText(getByLabelText('Verification code'), '123 456');
     await act(async () => fireEvent.press(getByText('Verify')));
     expect(verifyEmailCode).toHaveBeenLastCalledWith('123456');
-    expect(alert).toHaveBeenLastCalledWith('Email verified', 'alice@sonare.test is verified.');
+    expect(useSnackbarStore.getState().current).toMatchObject({
+      title: 'Email verified',
+      subtitle: 'alice@sonare.test is verified.',
+    });
     expect(queryByText('Email not verified')).toBeNull();
   });
 });

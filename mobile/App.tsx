@@ -6,6 +6,7 @@ import { AudioEngine } from './src/components/music/AudioEngine';
 import { UpdatePrompt } from './src/components/UpdatePrompt';
 import { hasInternet } from './src/lib/connectivity';
 import { useModeStore } from './src/store/mode';
+import i18n from './src/i18n';
 import { startBackgroundSync } from './src/data/sync';
 import { startAppConfigPolling } from './src/youtube/appConfig';
 import { startAutoplay } from './src/store/autoplay';
@@ -51,8 +52,8 @@ const App = () => {
       const { userChangedMode, setMode } = useModeStore.getState();
       if (!online && !userChangedMode) {
         setMode('offline', {
-          title: 'No internet connection',
-          description: 'Switched to Offline Mode - showing music on this device',
+          title: i18n.t('common:toast.noInternet'),
+          description: i18n.t('common:toast.noInternetDesc'),
         });
       }
     });

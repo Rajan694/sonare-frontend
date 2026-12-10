@@ -1,6 +1,7 @@
 import { Alert } from 'react-native';
 import i18n from '../i18n';
 import { useLibraryStore } from '../store/library';
+import { showSnackbar } from '../store/snackbar';
 
 /**
  * Asks first, then deletes one of the user's playlists. Resolves true once it is gone;
@@ -21,7 +22,11 @@ export const confirmDeletePlaylist = (playlist: { id: string; name?: string }): 
               await useLibraryStore.getState().deletePlaylist(playlist.id);
               resolve(true);
             } catch {
-              Alert.alert(i18n.t('library:playlist.couldNotDeleteTitle'), i18n.t('library:trackList.checkConnection'));
+              showSnackbar({
+                title: i18n.t('library:playlist.couldNotDeleteTitle'),
+                subtitle: i18n.t('library:trackList.checkConnection'),
+                icon: 'warning',
+              });
               resolve(false);
             }
           },

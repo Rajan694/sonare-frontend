@@ -10,6 +10,7 @@ import { usePlayerStore } from '../src/store/player';
 import { useDownloadsStore } from '../src/store/downloads';
 import { useLibraryStore } from '../src/store/library';
 import { useTrackMenuStore } from '../src/store/trackMenu';
+import { useSnackbarStore } from '../src/store/snackbar';
 import type { Track } from '../src/data/types';
 import * as NetInfo from '@react-native-community/netinfo';
 import { alice, makePlaylist, makeTrack, nav, page, route } from '../test-utils';
@@ -84,14 +85,13 @@ describe('Own playlists', () => {
     stub('removeFromPlaylist', async () => {
       throw new Error('Server is busy');
     });
-    const alert = jest.spyOn(Alert, 'alert');
     const screen = render(<PlaylistDetailScreen />);
 
     await waitFor(() => expect(screen.getByLabelText('Reorder One')).toBeTruthy());
     fireEvent(screen.getByLabelText(`One by ${own[0].artist}`), 'longPress');
     await act(async () => useTrackMenuStore.getState().extraAction?.onPress());
 
-    expect(alert).toHaveBeenCalledWith("Couldn't remove the song", 'Server is busy');
+    expect(useSnackbarStore.getState().current?.title).toBe("Couldn't remove the song");
     expect(screen.getByLabelText(`One by ${own[0].artist}`)).toBeTruthy();
   });
 
@@ -122,7 +122,8 @@ describe('Own playlists', () => {
       fireEvent(getByLabelText('Reorder One'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
     });
 
-    expect(alert).toHaveBeenCalledWith("Couldn't move the song", 'Server is busy');
+    expect(useSnackbarStore.getState().current?.title).toBe("Couldn't move the song");
+    expect(alert).not.toHaveBeenCalled();
     expect(reorderLabels(getAllByLabelText)).toEqual(['Reorder One', 'Reorder Two', 'Reorder Three']);
   });
 
@@ -176,14 +177,13 @@ describe('Own playlists', () => {
     stub('addToPlaylist', async () => {
       throw new Error('Server is busy');
     });
-    const alert = jest.spyOn(Alert, 'alert');
     const { getByLabelText, findAllByLabelText } = render(<SearchScreen />);
 
     fireEvent.changeText(getByLabelText('Search all music'), 'paranoid');
     const buttons = await findAllByLabelText(`Add ${song.title} to playlist`);
     fireEvent.press(buttons[0]);
 
-    await waitFor(() => expect(alert).toHaveBeenCalledWith("Couldn't add the song", 'Server is busy'));
+    await waitFor(() => expect(useSnackbarStore.getState().current?.title).toBe("Couldn't add the song"));
     expect(await findAllByLabelText(`Add ${song.title} to playlist`)).toHaveLength(buttons.length);
   });
 

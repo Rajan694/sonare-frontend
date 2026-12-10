@@ -222,8 +222,10 @@ export const SignInScreen = () => {
                 {mode === 'signin' && (
                   <Pressable
                     onPress={() => switchMode('forgot')}
-                    className="mt-3 self-end py-1"
+                    className="mt-3 self-end min-h-[48px] justify-center px-2"
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     accessibilityRole="button"
+                    accessibilityLabel={t('signIn.forgotPassword')}
                   >
                     <Text className="text-t2 text-bs">{t('signIn.forgotPassword')}</Text>
                   </Pressable>

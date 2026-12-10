@@ -1,10 +1,12 @@
 import React from 'react';
-import { View, Pressable, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Text } from '../ui/Text';
+import { Pressable } from '../ui/Pressable';
 import { Artwork } from './Artwork';
 import { Sheet } from '../ui/Sheet';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
+import { EmptyState } from '../ui/EmptyState';
 import Icon from '../ui/Icon';
 import { artworkUrl } from '../../data/config';
 import { StackActions } from '@react-navigation/native';
@@ -137,7 +139,7 @@ export const PlaylistPicker = ({ track, tracks, onClose }: PlaylistPickerProps) 
             </View>
           </Pressable>
         ))}
-        {playlists.length === 0 && <Text className="text-t3 text-bm py-2">{t('common:dialog.noPlaylistsYet')}</Text>}
+        {playlists.length === 0 && <EmptyState icon="playlist" title={t('common:dialog.noPlaylistsYet')} compact />}
       </ScrollView>
       {note && <Text className="text-red text-bs">{note}</Text>}
     </View>

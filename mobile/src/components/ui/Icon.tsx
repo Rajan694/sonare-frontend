@@ -309,6 +309,16 @@ const GLYPHS = {
       </>
     ),
   },
+  'music-note': {
+    solid: false,
+    body: (
+      <>
+        <Path d="M9 18V5.5l10-2v13" />
+        <Circle cx="7" cy="18" r="3" />
+        <Circle cx="17" cy="16.5" r="3" />
+      </>
+    ),
+  },
   music: {
     solid: false,
     body: (

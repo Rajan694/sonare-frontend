@@ -12,6 +12,7 @@ import { useAuthStore } from '../data/auth';
 import { api } from '../data/api';
 import { dropPendingPlays } from '../data/sync';
 import { useAiStore } from '../store/ai';
+import { showSnackbar } from '../store/snackbar';
 import { useTranslation } from 'react-i18next';
 import { i18n, errorText } from '../i18n';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
@@ -238,7 +239,7 @@ const HistorySection = () => {
       await dropPendingPlays();
       useAiStore.getState().setYouMayLike(null);
       setDone(t('account.history.cleared'));
-      Alert.alert(t('account.history.cleared'));
+      showSnackbar({ title: t('account.history.cleared'), icon: 'check' });
     } catch (e) {
       setError(messageOf(e, t('account.history.couldNotClear')));
     } finally {

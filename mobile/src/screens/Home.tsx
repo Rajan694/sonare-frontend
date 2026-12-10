@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
-import { View, ScrollView, Pressable, RefreshControl } from 'react-native';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import { Text } from '../components/ui/Text';
+import { Pressable } from '../components/ui/Pressable';
 import { useNavigation } from '@react-navigation/native';
 import { Screen } from '../components/layout/Screen';
 import { Header } from '../components/layout/Header';
@@ -9,6 +10,7 @@ import { SongRow } from '../components/music/SongRow';
 import { IconButton } from '../components/ui/IconButton';
 import { Artwork } from '../components/music/Artwork';
 import { StateView } from '../components/ui/StateView';
+import { SkeletonBlock } from '../components/ui/Skeleton';
 import { Button } from '../components/ui/Button';
 import { useModeStore } from '../store/mode';
 import { useNetworkStore } from '../store/network';
@@ -90,6 +92,9 @@ export const HomeScreen = () => {
   // History still on its way (a cold start on a slow connection): its sections keep their place,
   // so Trending doesn't jump down the screen when it lands.
   const recentPending = online && signedIn && recent.loading && !recent.data;
+  // The other shelves hold their place the same way, each until its own list lands.
+  const notPlayedPending = online && signedIn && notPlayed.loading && !notPlayed.data;
+  const favouritesPending = online && signedIn && favourites.loading && !favourites.data;
 
   const refreshing = recent.refetching || favourites.refetching || notPlayed.refetching || trending.refetching;
   const refresh = useCallback(() => {
@@ -214,10 +219,9 @@ export const HomeScreen = () => {
               </View>
 
               {!resume && recentPending && (
-                <View
-                  className="bg-s1 border border-ln rounded-lg h-[94px] opacity-60"
-                  accessibilityLabel={t('loading')}
-                />
+                <View accessibilityLabel={t('loading')}>
+                  <SkeletonBlock width="100%" height={94} className="rounded-lg" />
+                </View>
               )}
 
               {resume && (
@@ -276,7 +280,7 @@ export const HomeScreen = () => {
                   <Text className="text-h2 font-semibold text-t1">{t('tilesTitle.jumpBackIn')}</Text>
                   <View className="flex-row flex-wrap justify-between" style={{ rowGap: 10 }}>
                     {[0, 1, 2, 3].map((i) => (
-                      <View key={i} className="w-[48.5%] h-[58px] bg-s2 border border-ln rounded-sm opacity-60" />
+                      <SkeletonBlock key={i} width="100%" height={58} className="w-[48.5%] rounded-sm opacity-60" />
                     ))}
                   </View>
                 </View>
@@ -318,6 +322,20 @@ export const HomeScreen = () => {
               <YouMayLike exclude={[...recentTracks, ...favouriteTracks]} />
 
               {/* Haven't played in a while shelf */}
+              {notPlayedPending && (
+                <View className="gap-3" accessibilityLabel={t('loading')}>
+                  <SkeletonBlock width={180} height={20} />
+                  <View className="flex-row gap-3">
+                    {[0, 1].map((i) => (
+                      <View key={i} className="w-[132px]">
+                        <SkeletonBlock width={132} height={132} className="rounded-md mb-2.5" />
+                        <SkeletonBlock width="70%" height={12} className="mb-1" />
+                        <SkeletonBlock width="50%" height={11} />
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              )}
               {notPlayedTracks.length > 0 && (
                 <View className="gap-3">
                   <Text className="text-h2 font-semibold text-t1">{t('notPlayedInAWhile')}</Text>
@@ -337,7 +355,7 @@ export const HomeScreen = () => {
                             })
                           }
                           accessibilityRole="button"
-                          accessibilityLabel={`Play ${item.title}`}
+                          accessibilityLabel={t('resumeSection.playAria', { title: item.title })}
                         >
                           <Artwork uri={artworkUrl(item, 300)} size={132} rings className="rounded-md mb-2.5" />
                           <Text className="text-t1 text-tm font-medium truncate" numberOfLines={1}>
@@ -354,13 +372,28 @@ export const HomeScreen = () => {
               )}
 
               {/* Favourites shelf */}
+              {favouritesPending && (
+                <View className="gap-3" accessibilityLabel={t('loading')}>
+                  <SkeletonBlock width={150} height={20} />
+                  <View className="flex-row gap-3">
+                    {[0, 1].map((i) => (
+                      <View key={i} className="w-[132px]">
+                        <SkeletonBlock width={132} height={132} className="rounded-md mb-2.5" />
+                        <SkeletonBlock width="70%" height={12} className="mb-1" />
+                        <SkeletonBlock width="50%" height={11} />
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              )}
               {favouriteTracks.length > 0 && (
                 <View className="gap-3">
                   <View className="flex-row items-baseline justify-between">
                     <Text className="text-h2 font-semibold text-t1">{t('yourFavourites')}</Text>
                     <Pressable
                       onPress={() => navigation.navigate('TrackList', { kind: 'liked' })}
-                      className="flex-row items-center gap-0.5"
+                      className="flex-row items-center gap-0.5 min-h-[48px] justify-center"
+                      hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
                       accessibilityRole="button"
                       accessibilityLabel={t('seeAllFavourites')}
                     >
@@ -381,7 +414,7 @@ export const HomeScreen = () => {
                             playTrack(item, favouriteTracks, { kind: 'Library', name: t('yourFavourites') })
                           }
                           accessibilityRole="button"
-                          accessibilityLabel={`Play ${item.title}`}
+                          accessibilityLabel={t('resumeSection.playAria', { title: item.title })}
                         >
                           <Artwork uri={artworkUrl(item, 300)} size={132} rings className="rounded-md mb-2.5" />
                           <Text className="text-t1 text-tm font-medium truncate" numberOfLines={1}>
@@ -403,8 +436,10 @@ export const HomeScreen = () => {
                   <Text className="text-h2 font-semibold text-t1">{t('trendingNow')}</Text>
                   <Pressable
                     onPress={() => navigation.navigate('Search')}
-                    className="flex-row items-center gap-0.5"
+                    className="flex-row items-center gap-0.5 min-h-[48px] justify-center px-2"
+                    hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
                     accessibilityRole="button"
+                    accessibilityLabel={t('seeAllTrending')}
                   >
                     <Text className="text-t2 text-ll">{t('all')}</Text>
                     <Icon name="chevron-right" size={14} color="#9A9AA8" />
@@ -414,9 +449,11 @@ export const HomeScreen = () => {
                   {trendingTracks.length === 0 ? (
                     <StateView
                       loading={trending.loading}
+                      variant="rows"
                       error={trending.error}
                       onRetry={refresh}
                       empty={t('nothingTrending')}
+                      emptyIcon="trending"
                     />
                   ) : (
                     trendingTracks
@@ -495,7 +532,7 @@ export const HomeScreen = () => {
                   </View>
                 </View>
               ) : (
-                <StateView empty={t('offlineEmpty')} />
+                <StateView empty={t('offlineEmpty')} emptyIcon="music-note" />
               )}
             </>
           )}

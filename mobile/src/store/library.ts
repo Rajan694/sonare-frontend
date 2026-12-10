@@ -4,6 +4,7 @@ import type { Playlist, Track } from '../data/types';
 import { showErrorSnackbar } from './snackbar';
 import { isNetworkError } from '../../../shared/i18n/errorText';
 import i18n from '../i18n';
+import { tap as tapHaptic } from '../lib/haptics';
 
 /**
  * The signed-in user's favourites, playlists and followed artists, shared so a heart toggled on one screen
@@ -84,6 +85,7 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
 
   toggleFavourite: async (track) => {
     const next = !get().favouriteIds[track.id];
+    tapHaptic();
     const apply = (on: boolean) =>
       set((state) => {
         const ids = { ...state.favouriteIds };

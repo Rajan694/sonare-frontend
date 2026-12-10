@@ -46,6 +46,12 @@ export const Artwork = ({
   const opacity = useSharedValue(0);
   const reduceMotion = React.useRef(false);
   const requestedAt = React.useRef(0);
+  const requestedUri = React.useRef<string | undefined>(undefined);
+  const loadedUri = React.useRef<string | undefined>(undefined);
+  if (requestedUri.current !== uri) {
+    requestedUri.current = uri;
+    requestedAt.current = Date.now();
+  }
   React.useEffect(() => {
     let alive = true;
     AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
@@ -55,13 +61,14 @@ export const Artwork = ({
       alive = false;
     };
   }, []);
-  // A new (or fallback) cover starts invisible; onLoad decides the fade.
+  // A new (or fallback) cover starts invisible; onLoad decides the fade. A cover already in the
+  // memory cache can report onLoad before this effect runs, so don't hide one that has loaded.
   React.useEffect(() => {
-    opacity.value = 0;
-    requestedAt.current = Date.now();
+    if (loadedUri.current !== uri) opacity.value = 0;
   }, [uri, opacity]);
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
   const onLoad = () => {
+    loadedUri.current = uri;
     if (reduceMotion.current || Date.now() - requestedAt.current < INSTANT_LOAD_MS) {
       opacity.value = 1;
     } else {
