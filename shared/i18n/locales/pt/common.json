@@ -46,12 +46,14 @@
     "offlineMode": "MODO OFFLINE",
     "online": "ONLINE",
     "onlineGuest": "ONLINE · CONVIDADO",
+    "playsWaiting_zero": "{{count, number}} reproduções esperando para sincronizar",
     "playsWaiting_one": "{{count, number}} reprodução esperando para sincronizar",
     "playsWaiting_many": "{{count, number}} de reproduções esperando para sincronizar",
     "playsWaiting_other": "{{count, number}} reproduções esperando para sincronizar",
     "playlistsNo": "Nenhuma playlist criada",
     "playlistsNoDesc": "Playlists salvas e criadas aparecerão aqui.",
     "songsNeedInternet": "Músicas precisam de internet para tocar",
+    "songsOnDevice_zero": "{{count, number}} músicas neste dispositivo ainda podem tocar.",
     "songsOnDevice_one": "{{count, number}} música neste dispositivo ainda pode tocar.",
     "songsOnDevice_many": "{{count, number}} de músicas neste dispositivo ainda podem tocar.",
     "songsOnDevice_other": "{{count, number}} músicas neste dispositivo ainda podem tocar.",
@@ -69,12 +71,15 @@
     "songsCanPlayOffline": "Músicas neste dispositivo ainda podem tocar no Modo Offline."
   },
   "count": {
+    "albums_zero": "{{count, number}} álbuns",
     "albums_one": "{{count, number}} álbum",
     "albums_many": "{{count, number}} de álbuns",
     "albums_other": "{{count, number}} álbuns",
+    "plays_zero": "{{count, number}} reproduções",
     "plays_one": "{{count, number}} reprodução",
     "plays_many": "{{count, number}} de reproduções",
     "plays_other": "{{count, number}} reproduções",
+    "songs_zero": "{{count, number}} músicas",
     "songs_one": "{{count, number}} música",
     "songs_many": "{{count, number}} de músicas",
     "songs_other": "{{count, number}} músicas"
@@ -157,6 +162,7 @@
     "resumingFromDesc": "Onde você parou da última vez",
     "showingMusicOnDevice": "Mostrando música neste dispositivo",
     "switchedToOffline": "Mudou para o Modo Offline",
+    "songsRemoved_zero": "{{count, number}} músicas removidas",
     "songsRemoved_one": "{{count, number}} música removida",
     "songsRemoved_many": "{{count, number}} de músicas removidas",
     "songsRemoved_other": "{{count, number}} músicas removidas",
@@ -202,7 +208,9 @@
     "hours_one": "{{count, number}} h",
     "hours_many": "{{count, number}} h",
     "hours_other": "{{count, number}} h",
-    "hoursMinutes": "{{hours, number}} h {{minutes, number}} min"
+    "hoursMinutes_one": "{{hours, number}} h {{minutes, number}} min",
+    "hoursMinutes_many": "{{hours, number}} h {{minutes, number}} min",
+    "hoursMinutes_other": "{{hours, number}} h {{minutes, number}} min"
   },
   "errorBoundary": {
     "title": "Algo deu errado",

@@ -1,6 +1,7 @@
 {
   "pageTitle": "खोजें",
   "addingTo": "{{name}} में जोड़ रहे हैं",
+  "addedMore_zero": "{{count, number}} जोड़े गए — और खोजें",
   "addedMore_one": "{{count, number}} जोड़ा गया — और खोजें",
   "addedMore_other": "{{count, number}} जोड़े गए — और खोजें",
   "searchForMore": "गाने खोजें और जोड़ने के लिए + दबाएँ",
@@ -15,6 +16,7 @@
     "folders": "फ़ोल्डर"
   },
   "searching": "खोजा जा रहा है…",
+  "resultCount_zero": "{{count, number}} नतीजे",
   "resultCount_one": "{{count, number}} नतीजा",
   "resultCount_other": "{{count, number}} नतीजे",
   "offlineUnavailable": "ऑफ़लाइन मोड में ऑनलाइन खोज उपलब्ध नहीं है।",

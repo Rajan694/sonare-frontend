@@ -142,6 +142,17 @@ describe('the i18n key check (shared/i18n/check-keys.mjs)', () => {
     expect(heads).toContain('b ');
     expect(literals).not.toContain('/g, ');
   });
+
+  it('WEB-I18N-KEYS-008 any language may add a _zero form, checked like the others', () => {
+    // Hindi "one" covers 0, so without it a count of 0 reads "0 गाना" (one song).
+    const hi = clone(HI);
+    (hi.common.count as Record<string, string>).songs_zero = '{{count, number}} गाने';
+    expect(problemsOf(checkLanguage('hi', EN, hi, ['one', 'other']))).toEqual([]);
+    (hi.common.count as Record<string, string>).songs_zero = '{{n}} गाने';
+    expect(problemsOf(checkLanguage('hi', EN, hi, ['one', 'other']))).toEqual([
+      'common count.songs_zero: has placeholders [n] but English has []',
+    ]);
+  });
 });
 
 describe('the no-literal-string lint rule (desktop/eslint.config.js)', () => {

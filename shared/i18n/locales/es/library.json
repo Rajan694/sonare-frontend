@@ -246,7 +246,7 @@
     "removeNote": "Quitar una carpeta solo la olvida; los archivos del disco nunca se eliminan.",
     "rescan": "Reescanear {{name}}",
     "rescanLabel": "Reescanear",
-    "rescanResult": "{{added, number}} añadidos · {{removed, number}} quitados",
+    "rescanResult": "Añadidos: {{added, number}} · Quitados: {{removed, number}}",
     "rescanned": "Biblioteca reescaneada",
     "scan": "Escanear ahora",
     "scanProgress": "{{done}} / {{total}} archivos",

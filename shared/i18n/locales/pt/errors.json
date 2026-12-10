@@ -9,6 +9,7 @@
   "serverTimeout": "O servidor Sonare não respondeu a tempo. Tente de novo.",
   "tooManyTries": "Tentativas demais. Tente mais tarde.",
   "code": {
+    "RATE_LIMITED_zero": "Tentativas demais. Tente de novo em {{count}} minutos.",
     "RATE_LIMITED_one": "Tentativas demais. Tente de novo em {{count}} minuto.",
     "RATE_LIMITED_many": "Tentativas demais. Tente de novo em {{count}} de minutos.",
     "RATE_LIMITED_other": "Tentativas demais. Tente de novo em {{count}} minutos.",

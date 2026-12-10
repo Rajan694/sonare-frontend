@@ -39,7 +39,8 @@ export const SegmentedControl = ({
         },
       ],
     };
-  }, [containerWidth, options.length]);
+    // No dependency list: Reanimated reads the closure itself on native and warns about one.
+  });
 
   const Component = Animated.View as any;
 

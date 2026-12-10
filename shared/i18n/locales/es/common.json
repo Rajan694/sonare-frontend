@@ -202,7 +202,9 @@
     "hours_one": "{{count, number}} h",
     "hours_many": "{{count, number}} h",
     "hours_other": "{{count, number}} h",
-    "hoursMinutes": "{{hours, number}} h {{minutes, number}} min"
+    "hoursMinutes_one": "{{hours, number}} h {{minutes, number}} min",
+    "hoursMinutes_many": "{{hours, number}} h {{minutes, number}} min",
+    "hoursMinutes_other": "{{hours, number}} h {{minutes, number}} min"
   },
   "errorBoundary": {
     "title": "Algo salió mal",

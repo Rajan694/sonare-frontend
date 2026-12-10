@@ -59,7 +59,7 @@ export const roughDuration = (ms: number): string => {
   if (d.unit === 'underMinute') return i18n.t('common:duration.underMinute');
   if (d.unit === 'minutes') return i18n.t('common:duration.minutes', { count: d.minutes });
   return d.minutes
-    ? i18n.t('common:duration.hoursMinutes', { hours: d.hours, minutes: d.minutes })
+    ? i18n.t('common:duration.hoursMinutes', { count: d.hours, hours: d.hours, minutes: d.minutes })
     : i18n.t('common:duration.hours', { count: d.hours });
 };
 

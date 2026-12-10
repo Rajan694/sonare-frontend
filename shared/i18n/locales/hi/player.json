@@ -337,6 +337,7 @@
     "couldNotSavePlaylist": "प्लेलिस्ट सेव नहीं हो सकी",
     "couldNotSaveLyricOffset": "बोल का समय सेव नहीं हो सका"
   },
+  "songs_zero": "{{count, number}} गाने",
   "songs_one": "{{count, number}} गाना",
   "songs_other": "{{count, number}} गाने",
   "queue": {

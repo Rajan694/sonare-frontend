@@ -95,7 +95,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAYOUT-025` | the phone sheet has its own play button and a close button                                      |
 | `WEB-LAYOUT-026` | Space plays or pauses from anywhere, but not while typing                                       |
 | `WEB-LAYOUT-027` | a clicked button does not swallow Space; a Tab-focused one keeps it                             |
-| `WEB-LAYOUT-028` | arrows seek 5 seconds; a quick double press changes song                                        |
+| `WEB-LAYOUT-028` | arrows seek 10 seconds; a quick double press changes song                                       |
 | `WEB-LAYOUT-029` | up and down change the volume by 5%; modified keys are left alone                               |
 | `WEB-LAYOUT-030` | with nothing playing the arrows do not seek                                                     |
 | `WEB-LAYOUT-031` | a guest sees Sign in; a signed-in user sees their initial; both reach settings                  |
@@ -113,6 +113,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAYOUT-044` | the offline banner shows over every screen until the connection returns                         |
 | `WEB-LAYOUT-045` | the sidebar orders its sections Home, Search, Library, Playlists                                |
 | `WEB-LAYOUT-046` | in Hindi the saved queue is named "क़तार N"; English "Queue N" names are not counted            |
+| `WEB-LAYOUT-047` | an open menu keeps the arrows and Space even when it was opened with the mouse                  |
 
 ## `test/components/get-app-reminder.test.tsx`
 
@@ -189,6 +190,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | ID           | Use case                                                                             |
 | :----------- | :----------------------------------------------------------------------------------- |
 | `WEB-UI-001` | a button runs its handler, and not when disabled                                     |
+| `WEB-UI-020` | a disabled button looks it: dimmed, no glow, no hover or press                       |
 | `WEB-UI-002` | an icon button is named by its label, with a shorter tooltip and shortcut when given |
 | `WEB-UI-003` | exposes its range and value to assistive tech                                        |
 | `WEB-UI-004` | arrow, page, home and end keys move by step and commit each change                   |
@@ -332,6 +334,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-SEARCH-016` | while searching it says so instead of "0 results"                                            |
 | `WEB-SEARCH-017` | offline, search waits for the connection without stacking messages                           |
 | `WEB-SEARCH-018` | a failed search says the music service is down, without the internal host                    |
+| `WEB-SEARCH-019` | a top result without a thumbnail shows its own song cover, never an album url with no album  |
 
 ## `test/screens/home-offline.test.tsx`
 
@@ -931,13 +934,13 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/unit/sharedHelpers.test.ts`
 
-| ID            | Use case                                                                                                        |
-| :------------ | :---------------------------------------------------------------------------------------------------------------- |
-| `WEB-P5-001`  | DEFAULT_GENRES is the server list, genreQuery falls back to the name, genreName translates only known genres  |
-| `WEB-P5-002`  | hasInternet honours navigator.onLine only when asked, and probes both endpoints                                |
-| `WEB-P5-003`  | formatDuration treats bad input as 0:00, and formatBytes keeps both apps rounding styles                      |
-| `WEB-P5-004`  | createAccountGate runs signed-in actions at once and parks a guest action until taken                           |
-| `WEB-P5-005`  | appendPageItems dedupes by id, asError wraps, keepsCached keeps network failures, bounded cache evicts oldest |
+| ID           | Use case                                                                                                      |
+| :----------- | :------------------------------------------------------------------------------------------------------------ |
+| `WEB-P5-001` | DEFAULT_GENRES is the server list, genreQuery falls back to the name, genreName translates only known genres  |
+| `WEB-P5-002` | hasInternet honours navigator.onLine only when asked, and probes both endpoints                               |
+| `WEB-P5-003` | formatDuration treats bad input as 0:00, and formatBytes keeps both apps rounding styles                      |
+| `WEB-P5-004` | createAccountGate runs signed-in actions at once and parks a guest action until taken                         |
+| `WEB-P5-005` | appendPageItems dedupes by id, asError wraps, keepsCached keeps network failures, bounded cache evicts oldest |
 
 ## `test/unit/lib.test.ts`
 
@@ -1136,12 +1139,14 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-P2-032`     | the add-to-playlist picker shows skeleton rows while loading, then an empty state              |
 | `WEB-DIALOG-008` | a closed dialog gives focus back to the control that opened it                                 |
 | `WEB-P2-003`     | Tab stays inside the dialog: it wraps from the last control to the first and back              |
+| `WEB-DIALOG-009` | Shift+Tab as the Linux window reports it (key Unidentified, code Tab) also wraps               |
 | `WEB-SELECT-001` | shows the chosen option; the list marks it and picking another changes it                      |
 | `WEB-SELECT-002` | picking the current option changes nothing                                                     |
 | `WEB-SELECT-003` | works from the keyboard: arrows open and move, Enter picks, Escape closes back to the trigger  |
 | `WEB-SELECT-004` | Space in the list picks instead of reaching the player shortcuts; a click outside closes it    |
 | `WEB-SELECT-005` | a custom trigger and options with details and icons                                            |
 | `WEB-SELECT-006` | hovering an option or scrolling the list keeps it open; scrolling the page closes it           |
+| `WEB-SELECT-007` | Shift+Tab as the Linux window reports it (key Unidentified, code Tab) closes the list          |
 
 ## `test/components/queue-history.test.tsx`
 
@@ -1523,6 +1528,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-I18N-KEYS-005` | placeholders and `<tag>`s must match English; a plural form may leave out `{{count}}`                                          |
 | `WEB-I18N-KEYS-006` | an English key no source uses is reported; literals, template heads, plural bases and `$t()` count as use                      |
 | `WEB-I18N-KEYS-007` | the source scan reads strings inside template expressions and skips comments and regular expressions                           |
+| `WEB-I18N-KEYS-008` | any language may add a `_zero` form (Hindi "0 गाने", not "0 गाना"); its placeholders are checked like the other forms          |
 | `WEB-I18N-LINT-001` | the lint rule reports JSX text, text in JSX expressions and shown props, and passes handlers, classes, symbols and brand names |
 | `WEB-I18N-LINT-002` | the landing site and the admin panel, which stay English, are not linted for literal text                                      |
 

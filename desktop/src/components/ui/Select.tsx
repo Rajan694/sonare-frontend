@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '../../lib/cn';
 import { transition } from '../../lib/motion';
+import { isTabKey } from '../../lib/keys';
 import Icon, { type IconName } from './Icon';
 
 export interface SelectOption<T extends string | number> {
@@ -142,7 +143,7 @@ export const Select = <T extends string | number>({
     // Keeps Space / arrows from reaching the player shortcuts while the list is open.
     e.stopPropagation();
     scrollToActive.current = true;
-    if (e.key === 'Escape' || e.key === 'Tab') {
+    if (e.key === 'Escape' || isTabKey(e)) {
       e.preventDefault();
       close(e.key === 'Escape');
     } else if (e.key === 'ArrowDown') {

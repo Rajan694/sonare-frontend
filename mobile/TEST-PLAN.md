@@ -121,6 +121,7 @@ navigation mock live in `test-utils/`.
 | `MOB-DATA-064` | X-Sonare-Install is sent on backend requests and absent on external ones                |
 | `MOB-DATA-065` | nothing is written to storage before the read finishes                                  |
 | `MOB-DATA-066` | a guest is asked in place; "Not now" stays put and keeps nothing pending                |
+| `MOB-DATA-067` | a large YouTube video cover goes through the backend 640 route; small ones stay on CDN  |
 
 ## `__tests__/lib.test.tsx`
 
@@ -881,6 +882,7 @@ navigation mock live in `test-utils/`.
 | `MOB-I18N-007` | the Settings row opens the sheet and picking हिन्दी saves language: hi                                  |
 | `MOB-I18N-008` | register sends language only when set                                                                   |
 | `MOB-I18N-009` | dates and numbers use the phone variant of the app language (en-IN), else the language, with digits 0-9 |
+| `MOB-I18N-010` | Hindi counts: 0 takes the plural (0 गाने), and one hour in a length is घंटा (1 घंटा 3 मिनट)             |
 
 ## `__tests__/i18n-errors.test.tsx`
 
@@ -995,40 +997,40 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 
 ## `__tests__/p4-snackbars.test.tsx`
 
-| ID           | Use case                                                                 |
-| :----------- | :----------------------------------------------------------------------- |
-| `MOB-P4-030` | Removing a song shows Undo that re-adds it at its old index              |
-| `MOB-P4-031` | Download all confirms with a snackbar, not an alert                      |
-| `MOB-P4-032` | Disabled Button reports accessibilityState.disabled                      |
-| `MOB-P4-033` | Small Button spreads hitSlop to a 48 dp target                           |
-| `MOB-P4-034` | Failed remove restores the row and shows an error snackbar with Retry    |
+| ID           | Use case                                                              |
+| :----------- | :-------------------------------------------------------------------- |
+| `MOB-P4-030` | Removing a song shows Undo that re-adds it at its old index           |
+| `MOB-P4-031` | Download all confirms with a snackbar, not an alert                   |
+| `MOB-P4-032` | Disabled Button reports accessibilityState.disabled                   |
+| `MOB-P4-033` | Small Button spreads hitSlop to a 48 dp target                        |
+| `MOB-P4-034` | Failed remove restores the row and shows an error snackbar with Retry |
 
 ## `__tests__/p4-motion.test.tsx`
 
-| ID           | Use case                                                              |
-| :----------- | :-------------------------------------------------------------------- |
-| `MOB-P4-035` | Album loads the next page on end reached, no Load-more button         |
-| `MOB-P4-036` | PlaylistDetail loads the next page on end reached                     |
-| `MOB-P4-037` | LoadMore appears only as the retry after a failed page load           |
-| `MOB-P4-038` | Selection bar renders with reduced motion (no entering/exiting)       |
-| `MOB-P4-039` | Library active-tab indicator exists and content swaps on tab press    |
+| ID           | Use case                                                           |
+| :----------- | :----------------------------------------------------------------- |
+| `MOB-P4-035` | Album loads the next page on end reached, no Load-more button      |
+| `MOB-P4-036` | PlaylistDetail loads the next page on end reached                  |
+| `MOB-P4-037` | LoadMore appears only as the retry after a failed page load        |
+| `MOB-P4-038` | Selection bar renders with reduced motion (no entering/exiting)    |
+| `MOB-P4-039` | Library active-tab indicator exists and content swaps on tab press |
 
 ## `__tests__/p4-haptics-sites.test.tsx`
 
-| ID           | Use case                                                              |
-| :----------- | :-------------------------------------------------------------------- |
-| `MOB-P4-040` | Liking/unliking a song taps the haptic once per toggle                |
-| `MOB-P4-041` | Long-press opening the track menu calls the longPress haptic          |
-| `MOB-P4-042` | Entering selection mode calls the toggle haptic                       |
-| `MOB-P4-043` | NowPlaying swipe past threshold taps; below it does not               |
-| `MOB-P4-044` | NowPlaying renders Screen with a transparent status bar               |
+| ID           | Use case                                                     |
+| :----------- | :----------------------------------------------------------- |
+| `MOB-P4-040` | Liking/unliking a song taps the haptic once per toggle       |
+| `MOB-P4-041` | Long-press opening the track menu calls the longPress haptic |
+| `MOB-P4-042` | Entering selection mode calls the toggle haptic              |
+| `MOB-P4-043` | NowPlaying swipe past threshold taps; below it does not      |
+| `MOB-P4-044` | NowPlaying renders Screen with a transparent status bar      |
 
 ## `__tests__/p4-player-morph.test.tsx`
 
-| ID           | Use case                                                              |
-| :----------- | :-------------------------------------------------------------------- |
-| `MOB-P4-045` | Swipe-up on mini player navigates straight to NowPlaying            |
-| `MOB-P4-046` | Tap on mini player still opens NowPlaying                           |
-| `MOB-P4-047` | sharedTransitionTag pairs mini and full artwork by track id           |
-| `MOB-P4-048` | Reduced motion omits the sharedTransitionTag on both players          |
+| ID           | Use case                                                                |
+| :----------- | :---------------------------------------------------------------------- |
+| `MOB-P4-045` | Swipe-up on mini player navigates straight to NowPlaying                |
+| `MOB-P4-046` | Tap on mini player still opens NowPlaying                               |
+| `MOB-P4-047` | sharedTransitionTag pairs mini and full artwork by track id             |
+| `MOB-P4-048` | Reduced motion omits the sharedTransitionTag on both players            |
 | `MOB-P4-049` | shared element transitions static flag stays off (no morph, slide kept) |

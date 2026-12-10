@@ -51,8 +51,10 @@
     "title": "ਤੁਹਾਨੂੰ ਪਸੰਦ ਆ ਸਕਦਾ ਹੈ",
     "basedOn": "{{names}} ਦੇ ਆਧਾਰ 'ਤੇ"
   },
+  "songsOnThisDevice_zero": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ {{count, number}} ਗਾਣੇ",
   "songsOnThisDevice_one": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ {{count, number}} ਗਾਣਾ",
   "songsOnThisDevice_other": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ {{count, number}} ਗਾਣੇ",
+  "songsStoredOnDevice_zero": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਕੀਤੇ {{count, number}} ਗਾਣੇ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।",
   "songsStoredOnDevice_one": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਕੀਤਾ {{count, number}} ਗਾਣਾ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।",
   "songsStoredOnDevice_other": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਕੀਤੇ {{count, number}} ਗਾਣੇ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।",
   "greetingDay": {
@@ -62,6 +64,7 @@
     "night": "{{day}} ਰਾਤ"
   },
   "profileUpdate": "ਪ੍ਰੋਫ਼ਾਈਲ ਅਤੇ ਸੈਟਿੰਗਾਂ · ਅੱਪਡੇਟ ਉਪਲਬਧ ਹੈ",
+  "songsCanStillPlay_zero": "ਇਸ ਫ਼ੋਨ 'ਤੇ ਰੱਖੇ {{count, number}} ਗਾਣੇ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦੇ ਹਨ",
   "songsCanStillPlay_one": "ਇਸ ਫ਼ੋਨ 'ਤੇ ਰੱਖਿਆ {{count, number}} ਗਾਣਾ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦਾ ਹੈ",
   "songsCanStillPlay_other": "ਇਸ ਫ਼ੋਨ 'ਤੇ ਰੱਖੇ {{count, number}} ਗਾਣੇ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦੇ ਹਨ",
   "songsNeedInternet": "ਮੁੜ ਜੁੜਨ ਤੱਕ ਗਾਣਿਆਂ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ",
@@ -72,6 +75,7 @@
   "seeAllTrending": "ਸਾਰੇ ਟ੍ਰੈਂਡਿੰਗ ਵੇਖੋ",
   "all": "ਸਾਰੇ",
   "nothingTrending": "ਹੁਣ ਕੁਝ ਵੀ ਟ੍ਰੈਂਡਿੰਗ ਨਹੀਂ।",
+  "downloadedOnPhone_zero": "ਇਸ ਫ਼ੋਨ 'ਤੇ {{count, number}} ਡਾਊਨਲੋਡ ਕੀਤੇ ਗਾਣੇ",
   "downloadedOnPhone_one": "ਇਸ ਫ਼ੋਨ 'ਤੇ {{count, number}} ਡਾਊਨਲੋਡ ਕੀਤਾ ਗਾਣਾ",
   "downloadedOnPhone_other": "ਇਸ ਫ਼ੋਨ 'ਤੇ {{count, number}} ਡਾਊਨਲੋਡ ਕੀਤੇ ਗਾਣੇ",
   "onThisPhone": "ਇਸ ਫ਼ੋਨ 'ਤੇ",

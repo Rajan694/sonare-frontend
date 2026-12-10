@@ -46,11 +46,13 @@
     "offlineMode": "ਆਫ਼ਲਾਈਨ ਮੋਡ",
     "online": "ਆਨਲਾਈਨ",
     "onlineGuest": "ਆਨਲਾਈਨ · ਮਹਿਮਾਨ",
+    "playsWaiting_zero": "{{count, number}} ਪਲੇ ਸਿੰਕ ਹੋਣ ਦਾ ਇੰਤਜ਼ਾਰ ਕਰ ਰਹੇ ਹਨ",
     "playsWaiting_one": "{{count, number}} ਪਲੇ ਸਿੰਕ ਹੋਣ ਦਾ ਇੰਤਜ਼ਾਰ ਕਰ ਰਿਹਾ ਹੈ",
     "playsWaiting_other": "{{count, number}} ਪਲੇ ਸਿੰਕ ਹੋਣ ਦਾ ਇੰਤਜ਼ਾਰ ਕਰ ਰਹੇ ਹਨ",
     "playlistsNo": "ਕੋਈ ਪਲੇਲਿਸਟ ਨਹੀਂ ਬਣਾਈ ਗਈ",
     "playlistsNoDesc": "ਸੇਵ ਕੀਤੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਪਲੇਲਿਸਟਾਂ ਇੱਥੇ ਦਿਖਣਗੀਆਂ।",
     "songsNeedInternet": "ਗਾਣੇ ਚਲਾਉਣ ਲਈ ਇੰਟਰਨੈੱਟ ਲੋੜੀਂਦਾ ਹੈ",
+    "songsOnDevice_zero": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਰੱਖੇ {{count, number}} ਗਾਣੇ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦੇ ਹਨ।",
     "songsOnDevice_one": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਰੱਖਿਆ {{count, number}} ਗਾਣਾ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦਾ ਹੈ।",
     "songsOnDevice_other": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਰੱਖੇ {{count, number}} ਗਾਣੇ ਅਜੇ ਵੀ ਚੱਲ ਸਕਦੇ ਹਨ।",
     "noInternetTip": "ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਨਹੀਂ ਹੈ",
@@ -71,6 +73,7 @@
     "albums_other": "{{count, number}} ਐਲਬਮ",
     "plays_one": "{{count, number}} ਪਲੇ",
     "plays_other": "{{count, number}} ਪਲੇ",
+    "songs_zero": "{{count, number}} ਗਾਣੇ",
     "songs_one": "{{count, number}} ਗਾਣਾ",
     "songs_other": "{{count, number}} ਗਾਣੇ"
   },
@@ -100,6 +103,7 @@
     "search": "ਖੋਜ",
     "songs": "ਗਾਣੇ",
     "musicFolders": "ਸੰਗੀਤ ਫ਼ੋਲਡਰ",
+    "downloading_zero": "{{count, number}} ਡਾਊਨਲੋਡ ਹੋ ਰਹੇ ਹਨ",
     "downloading_one": "{{count, number}} ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ",
     "downloading_other": "{{count, number}} ਡਾਊਨਲੋਡ ਹੋ ਰਹੇ ਹਨ"
   },
@@ -151,6 +155,7 @@
     "resumingFromDesc": "ਜਿੱਥੇ ਤੁਸੀਂ ਪਿਛਲੀ ਵਾਰ ਛੱਡਿਆ ਸੀ",
     "showingMusicOnDevice": "ਇਸ ਡਿਵਾਈਸ ਦਾ ਸੰਗੀਤ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ",
     "switchedToOffline": "ਆਫ਼ਲਾਈਨ ਮੋਡ 'ਤੇ ਆ ਗਏ",
+    "songsRemoved_zero": "{{count, number}} ਗਾਣੇ ਹਟਾਏ ਗਏ",
     "songsRemoved_one": "{{count, number}} ਗਾਣਾ ਹਟਾਇਆ ਗਿਆ",
     "songsRemoved_other": "{{count, number}} ਗਾਣੇ ਹਟਾਏ ਗਏ",
     "playingFrom": "{{name}} ਚੱਲ ਰਿਹਾ ਹੈ",
@@ -191,9 +196,11 @@
     "underMinute": "ਇੱਕ ਮਿੰਟ ਤੋਂ ਘੱਟ",
     "minutes_one": "{{count, number}} ਮਿੰਟ",
     "minutes_other": "{{count, number}} ਮਿੰਟ",
+    "hours_zero": "{{count, number}} ਘੰਟੇ",
     "hours_one": "{{count, number}} ਘੰਟਾ",
     "hours_other": "{{count, number}} ਘੰਟੇ",
-    "hoursMinutes": "{{hours, number}} ਘੰਟੇ {{minutes, number}} ਮਿੰਟ"
+    "hoursMinutes_one": "{{hours, number}} ਘੰਟਾ {{minutes, number}} ਮਿੰਟ",
+    "hoursMinutes_other": "{{hours, number}} ਘੰਟੇ {{minutes, number}} ਮਿੰਟ"
   },
   "errorBoundary": {
     "title": "ਕੁਝ ਗ਼ਲਤ ਹੋ ਗਿਆ",

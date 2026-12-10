@@ -429,7 +429,7 @@ const NowPlaying = () => {
                   </span>
                   <Link
                     to="/queue"
-                    className="inline-flex items-center min-h-11 -my-3 px-2 -mr-2 text-label-s text-t2 hover:text-t1 transition-colors"
+                    className="inline-flex items-center min-h-11 -my-3 pl-2 text-label-s text-t2 hover:text-t1 transition-colors"
                   >
                     {t('player:nowPlaying.openQueue')}
                   </Link>

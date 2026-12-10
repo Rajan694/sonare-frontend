@@ -1,6 +1,7 @@
 {
   "pageTitle": "Buscar",
   "addingTo": "Adicionando a {{name}}",
+  "addedMore_zero": "{{count, number}} adicionadas — busque por mais",
   "addedMore_one": "{{count, number}} adicionada — busque por mais",
   "addedMore_many": "{{count, number}} de adicionadas — busque por mais",
   "addedMore_other": "{{count, number}} adicionadas — busque por mais",
@@ -16,6 +17,7 @@
     "folders": "Pastas"
   },
   "searching": "Buscando…",
+  "resultCount_zero": "{{count, number}} resultados",
   "resultCount_one": "{{count, number}} resultado",
   "resultCount_many": "{{count, number}} de resultados",
   "resultCount_other": "{{count, number}} resultados",
@@ -49,6 +51,7 @@
     "askingAria": "Perguntando à IA",
     "buttonAria": "Perguntar à IA sobre {{query}}"
   },
+  "deviceOnlyMatches_zero": "Só neste dispositivo · {{count, number}} resultados",
   "deviceOnlyMatches_one": "Só neste dispositivo · {{count, number}} resultado",
   "deviceOnlyMatches_many": "Só neste dispositivo · {{count, number}} de resultados",
   "deviceOnlyMatches_other": "Só neste dispositivo · {{count, number}} resultados",
@@ -105,6 +108,7 @@
   "noResultsFor": "Nenhum resultado para \"{{query}}\"",
   "nothingOnPhone": "Nada neste celular corresponde a \"{{query}}\"",
   "couldNotAddSong": "Não foi possível adicionar a música",
+  "trackCount_zero": "{{count, number}} faixas",
   "trackCount_one": "{{count, number}} faixa",
   "trackCount_many": "{{count, number}} de faixas",
   "trackCount_other": "{{count, number}} faixas",

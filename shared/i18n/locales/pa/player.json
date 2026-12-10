@@ -337,6 +337,7 @@
     "couldNotSavePlaylist": "ਪਲੇਲਿਸਟ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕੀ",
     "couldNotSaveLyricOffset": "ਬੋਲਾਂ ਦਾ ਆਫ਼ਸੈੱਟ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਿਆ"
   },
+  "songs_zero": "{{count, number}} ਗਾਣੇ",
   "songs_one": "{{count, number}} ਗਾਣਾ",
   "songs_other": "{{count, number}} ਗਾਣੇ",
   "queue": {

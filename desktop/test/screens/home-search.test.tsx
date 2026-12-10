@@ -290,6 +290,16 @@ describe('search', () => {
     expect(player.playTrack).toHaveBeenCalledWith(results[0], results, { kind: 'Search', name: '“android”' });
   });
 
+  it('WEB-SEARCH-019 a top result without a thumbnail shows its own song cover, never an album url with no album', async () => {
+    // results[0] has no thumbnail and no albumId, like an untagged local file or a bare server hit.
+    server.use(http.get(`${API}/search`, () => HttpResponse.json(page(results))));
+    search('android');
+    const card = (await screen.findByText('Top result')).parentElement!;
+    const cover = await within(card).findByRole('img', { name: 'Paranoid Android' });
+    expect(cover.getAttribute('src')).not.toMatch(/\/albums\//);
+    expect(cover.getAttribute('src')).toMatch(/\/tracks\/yt:s1\/artwork\?size=300$|ytimg\.com\/vi\/s1\//);
+  });
+
   it('WEB-P2-028 search filter chips expose aria-pressed for the active type', async () => {
     server.use(http.get(`${API}/search`, () => HttpResponse.json(page(results))));
     const { user } = search('radiohead');

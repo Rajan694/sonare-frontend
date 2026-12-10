@@ -245,7 +245,7 @@ const Lyrics = () => {
               rings
               className="shadow-e4 flex-none w-16 h-16 @sm:w-20 @sm:h-20 @3xl:w-[300px] @3xl:h-[300px] rounded-lg @3xl:rounded-xl"
             />
-            <div className="flex flex-col min-w-0 gap-1 grow">
+            <div className="flex flex-col min-w-0 gap-1 grow @3xl:self-stretch">
               <span className={cn('text-title-l @3xl:text-h2 font-semibold text-t1 truncate', selectable)}>
                 {currentTrack.title}
               </span>

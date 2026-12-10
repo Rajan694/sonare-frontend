@@ -193,7 +193,8 @@
     "minutes_other": "{{count, number}} মিনিট",
     "hours_one": "{{count, number}} ঘণ্টা",
     "hours_other": "{{count, number}} ঘণ্টা",
-    "hoursMinutes": "{{hours, number}} ঘণ্টা {{minutes, number}} মিনিট"
+    "hoursMinutes_one": "{{hours, number}} ঘণ্টা {{minutes, number}} মিনিট",
+    "hoursMinutes_other": "{{hours, number}} ঘণ্টা {{minutes, number}} মিনিট"
   },
   "errorBoundary": {
     "title": "কিছু একটা ভুল হয়েছে",

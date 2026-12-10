@@ -51,9 +51,11 @@
     "title": "Você pode gostar",
     "basedOn": "Baseado em {{names}}"
   },
+  "songsOnThisDevice_zero": "{{count, number}} músicas neste dispositivo",
   "songsOnThisDevice_one": "{{count, number}} música neste dispositivo",
   "songsOnThisDevice_many": "{{count, number}} de músicas neste dispositivo",
   "songsOnThisDevice_other": "{{count, number}} músicas neste dispositivo",
+  "songsStoredOnDevice_zero": "Mostrando as {{count, number}} músicas guardadas neste dispositivo.",
   "songsStoredOnDevice_one": "Mostrando a {{count, number}} música guardada neste dispositivo.",
   "songsStoredOnDevice_many": "Mostrando as {{count, number}} de músicas guardadas neste dispositivo.",
   "songsStoredOnDevice_other": "Mostrando as {{count, number}} músicas guardadas neste dispositivo.",
@@ -64,6 +66,7 @@
     "night": "{{day}} de madrugada"
   },
   "profileUpdate": "Perfil e configurações · Atualização disponível",
+  "songsCanStillPlay_zero": "{{count, number}} músicas neste celular ainda podem tocar",
   "songsCanStillPlay_one": "{{count, number}} música neste celular ainda pode tocar",
   "songsCanStillPlay_many": "{{count, number}} de músicas neste celular ainda podem tocar",
   "songsCanStillPlay_other": "{{count, number}} músicas neste celular ainda podem tocar",
@@ -75,6 +78,7 @@
   "seeAllTrending": "Ver todas as tendências",
   "all": "Tudo",
   "nothingTrending": "Nada em alta agora.",
+  "downloadedOnPhone_zero": "{{count, number}} músicas baixadas neste celular",
   "downloadedOnPhone_one": "{{count, number}} música baixada neste celular",
   "downloadedOnPhone_many": "{{count, number}} de músicas baixadas neste celular",
   "downloadedOnPhone_other": "{{count, number}} músicas baixadas neste celular",

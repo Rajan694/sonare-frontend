@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SongRow from '../../components/music/SongRow';
-import Artwork, { artVariantAt } from '../../components/music/Artwork';
+import Artwork, { artVariantAt, trackArtwork } from '../../components/music/Artwork';
 import { openTrackMenu } from '../../components/music/TrackMenu';
 import Icon from '../../components/ui/Icon';
 import { Badge } from '../../components/ui/ChipBadge';
@@ -59,7 +59,7 @@ export const AllResults = ({
               <span className="text-overline text-t3 uppercase font-semibold">{t('topResult')}</span>
               <div className="surf flex flex-col gap-4 p-5 rounded-xl" onContextMenu={(e) => openTrackMenu(topSong, e)}>
                 <Artwork
-                  src={topSong.thumbnail || `/api/v1/albums/${topSong.albumId}/artwork?size=240`}
+                  src={trackArtwork(topSong)}
                   alt={topSong.title}
                   variant="a2"
                   size={168}

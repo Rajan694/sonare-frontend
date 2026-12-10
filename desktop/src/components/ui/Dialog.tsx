@@ -15,6 +15,7 @@ import { formatBytes, formatDate } from '../../lib/format';
 import { parseReleaseNotes } from '../../../../shared/releaseNotes';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../../i18n';
+import { isTabKey } from '../../lib/keys';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -27,7 +28,7 @@ const useFocusTrap = (panelRef: React.RefObject<HTMLDivElement | null>) => {
     const panel = panelRef.current;
     if (!panel) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab') return;
+      if (!isTabKey(e)) return;
       const items = focusableIn(panel);
       if (!items.length) {
         e.preventDefault();

@@ -43,6 +43,11 @@ export const artworkUrl = (item?: { thumbnail?: string } | null, size: ArtSize =
   const url = absoluteUrl(item?.thumbnail);
   if (!url) return undefined;
   const direct = directImageUrl(url);
+  // A large cover of a YouTube video: the backend's 640 route picks the largest still the video
+  // has (maxresdefault where there is one); mqdefault alone is a 180 px square. Same as desktop.
+  const video =
+    size === 640 && direct && /^https:\/\/i\d?\.ytimg\.com\/vi\/([\w-]{6,})\/[a-z]*default\.jpg/.exec(direct);
+  if (video) return `${apiBase()}/tracks/yt:${video[1]}/artwork?size=640`;
   if (direct && /^https?:\/\//i.test(direct) && !direct.includes('/artwork')) {
     return sizedImageUrl(direct, size);
   }

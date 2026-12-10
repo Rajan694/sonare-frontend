@@ -338,6 +338,7 @@
     "couldNotSavePlaylist": "Não foi possível salvar a playlist",
     "couldNotSaveLyricOffset": "Não foi possível salvar o ajuste da letra"
   },
+  "songs_zero": "{{count, number}} músicas",
   "songs_one": "{{count, number}} música",
   "songs_many": "{{count, number}} de músicas",
   "songs_other": "{{count, number}} músicas",

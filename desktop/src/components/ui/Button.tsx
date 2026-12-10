@@ -36,7 +36,8 @@ const Button = ({ variant = 'solid', size = 'md', icon, children, className, to,
   const classes = cn(
     // A label never wraps inside its pill (at tablet width "Create account" broke onto two lines).
     // Press scale and keyboard focus ring match the legacy .btn (sonare.css, styles.css).
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap flex-none rounded-full font-sans font-semibold tracking-[-0.1px] border border-transparent cursor-pointer no-underline transition duration-150 ease-out active:scale-[0.97] focusring',
+    // Disabled dims and stops hover/press, so an empty form's Create no longer glows as if ready.
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap flex-none rounded-full font-sans font-semibold tracking-[-0.1px] border border-transparent cursor-pointer no-underline transition duration-150 ease-out active:scale-[0.97] focusring disabled:opacity-40 disabled:shadow-none disabled:pointer-events-none',
     sizeClasses[size],
     variantClasses[variant],
     className,

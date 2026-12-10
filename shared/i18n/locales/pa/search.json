@@ -1,6 +1,7 @@
 {
   "pageTitle": "ਖੋਜ",
   "addingTo": "{{name}} ਵਿੱਚ ਜੋੜਿਆ ਜਾ ਰਿਹਾ ਹੈ",
+  "addedMore_zero": "{{count, number}} ਜੋੜੇ ਗਏ — ਹੋਰ ਖੋਜੋ",
   "addedMore_one": "{{count, number}} ਜੋੜਿਆ ਗਿਆ — ਹੋਰ ਖੋਜੋ",
   "addedMore_other": "{{count, number}} ਜੋੜੇ ਗਏ — ਹੋਰ ਖੋਜੋ",
   "searchForMore": "ਗਾਣੇ ਖੋਜੋ ਅਤੇ ਜੋੜਨ ਲਈ + ਦਬਾਓ",
@@ -15,6 +16,7 @@
     "folders": "ਫ਼ੋਲਡਰ"
   },
   "searching": "ਖੋਜ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ…",
+  "resultCount_zero": "{{count, number}} ਨਤੀਜੇ",
   "resultCount_one": "{{count, number}} ਨਤੀਜਾ",
   "resultCount_other": "{{count, number}} ਨਤੀਜੇ",
   "offlineUnavailable": "ਆਫ਼ਲਾਈਨ ਮੋਡ ਵਿੱਚ ਆਨਲਾਈਨ ਖੋਜ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",

@@ -193,7 +193,8 @@
     "minutes_other": "{{count, number}} min",
     "hours_one": "{{count, number}} h",
     "hours_other": "{{count, number}} h",
-    "hoursMinutes": "{{hours, number}} h {{minutes, number}} min"
+    "hoursMinutes_one": "{{hours, number}} h {{minutes, number}} min",
+    "hoursMinutes_other": "{{hours, number}} h {{minutes, number}} min"
   },
   "errorBoundary": {
     "title": "Something went wrong",

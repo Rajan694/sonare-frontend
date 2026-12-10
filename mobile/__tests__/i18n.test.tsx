@@ -5,7 +5,7 @@ import { i18n, currentLanguage, formatLocale } from '../src/i18n';
 import { useSettingsStore } from '../src/data/settings';
 import { useAuthStore } from '../src/data/auth';
 import { api } from '../src/data/api';
-import { formatDate, formatNumber, formatRelativeTime } from '../src/lib/format';
+import { formatDate, formatNumber, formatRelativeTime, roughDuration, songCount } from '../src/lib/format';
 import { SettingsScreen } from '../src/screens/Settings';
 import { PlayerSheetsHost } from '../src/components/music/PlayerSheets';
 import { sanitizeSettings } from '../../shared/settings';
@@ -163,5 +163,13 @@ describe('Mobile i18n plumbing', () => {
     } finally {
       phone.mockRestore();
     }
+  });
+
+  it('MOB-I18N-010 Hindi counts: 0 takes the plural, and one hour in a length is घंटा', async () => {
+    await i18n.changeLanguage('hi');
+    // Hindi's "one" form covers 0 too, so 0 needs its own _zero text.
+    expect([0, 1, 2].map(songCount)).toEqual(['0 गाने', '1 गाना', '2 गाने']);
+    expect(roughDuration(63 * 60_000)).toBe('1 घंटा 3 मिनट');
+    expect(roughDuration(123 * 60_000)).toBe('2 घंटे 3 मिनट');
   });
 });

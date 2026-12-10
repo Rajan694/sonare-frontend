@@ -63,6 +63,19 @@ describe('Data Layer', () => {
         'https://cdn.example.com/art.png',
       );
     });
+
+    it('MOB-DATA-067 a large YouTube video cover goes through the backend 640 route, smaller ones stay on the CDN', () => {
+      const thumb = 'https://i.ytimg.com/vi/fsiPzT50ZiM/mqdefault.jpg';
+      expect(artworkUrl({ thumbnail: thumb }, 640)).toBe(
+        'http://localhost:3010/api/v1/tracks/yt:fsiPzT50ZiM/artwork?size=640',
+      );
+      expect(artworkUrl({ thumbnail: thumb }, 300)).toBe(thumb);
+      expect(artworkUrl({ thumbnail: thumb }, 140)).toBe(thumb);
+      // Album covers on Google's image CDN already take their size in the url.
+      expect(artworkUrl({ thumbnail: 'https://lh3.googleusercontent.com/abc=w120-h120-l90-rj' }, 640)).toBe(
+        'https://lh3.googleusercontent.com/abc=w640-h640-l90-rj',
+      );
+    });
   });
 
   describe('http.ts', () => {

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { usePlayerStore } from '../../store/playerContext';
 import * as player from '../../audio/player';
 import { getPlaybackPosition } from '../../store/playbackPosition';
+import { isTabKey } from '../../lib/keys';
 
 const SEEK_STEP_MS = 10_000;
 const VOLUME_STEP = 0.05;
@@ -12,6 +13,8 @@ const DOUBLE_PRESS_MS = 300;
 const SPACE_CONTROLS =
   'button, summary, [role="button"], [role="switch"], [role="checkbox"], [role="menuitem"], [role="tab"]';
 const ARROW_CONTROLS = '[role="slider"], [role="menu"], [role="tablist"], [role="listbox"], [role="radiogroup"]';
+/** Menus and lists move focus into themselves when they open, mouse or not, so they keep every key. */
+const POPUPS = '[role="menu"], [role="listbox"]';
 
 const isTextEntry = (el: HTMLElement) => {
   return el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
@@ -50,12 +53,13 @@ export const usePlayerShortcuts = () => {
     const focusKeeps = (target: EventTarget | null, key: string): boolean => {
       if (!(target instanceof HTMLElement)) return false;
       if (isTextEntry(target)) return true;
+      if (target.closest(POPUPS)) return true;
       if (!focusFromKeyboard) return false;
       return key === ' ' ? !!target.closest(SPACE_CONTROLS) : !!target.closest(ARROW_CONTROLS);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') lastInput = 'keyboard';
+      if (isTabKey(e)) lastInput = 'keyboard';
       if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       if (![' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
       if (focusKeeps(e.target, e.key)) return;

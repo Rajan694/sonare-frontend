@@ -243,6 +243,22 @@ describe('dialog focus', () => {
     await dialogGone();
   });
 
+  it('WEB-DIALOG-009 Shift+Tab as the Linux window reports it (key Unidentified, code Tab) also wraps', async () => {
+    const { user } = renderWithProviders(
+      <button onClick={() => void confirmDialog({ title: 'Remove it?', confirmLabel: 'Remove' })}>Remove</button>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Remove it?' });
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    const confirm = within(dialog).getByRole('button', { name: 'Remove' });
+    await user.tab();
+    expect(cancel).toHaveFocus();
+    fireEvent.keyDown(cancel, { key: 'Unidentified', code: 'Tab', shiftKey: true });
+    expect(confirm).toHaveFocus();
+    await user.click(cancel);
+    await dialogGone();
+  });
+
   it('WEB-DIALOG-008 a closed dialog gives focus back to the control that opened it', async () => {
     const { user } = renderWithProviders(
       <button onClick={() => void confirmDialog({ title: 'Create a free account', confirmLabel: 'Create account' })}>
@@ -358,6 +374,16 @@ describe('select', () => {
     await user.click(trigger);
     expect(trigger).toHaveTextContent('open');
     expect(screen.getByRole('option', { name: /System default\s*Follows your system/ })).toBeInTheDocument();
+  });
+
+  it('WEB-SELECT-007 Shift+Tab as the Linux window reports it (key Unidentified, code Tab) closes the list', async () => {
+    const onChange = vi.fn();
+    const { user } = renderWithProviders(<Controlled onChange={onChange} />);
+    await user.click(screen.getByRole('button', { name: 'Playback speed' }));
+    const list = await screen.findByRole('listbox');
+    fireEvent.keyDown(list, { key: 'Unidentified', code: 'Tab', shiftKey: true });
+    await listGone();
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('WEB-SELECT-006 hovering an option or scrolling the list keeps it open; scrolling the page closes it', async () => {

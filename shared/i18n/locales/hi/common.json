@@ -46,11 +46,13 @@
     "offlineMode": "ऑफ़लाइन मोड",
     "online": "ऑनलाइन",
     "onlineGuest": "ऑनलाइन · मेहमान",
+    "playsWaiting_zero": "{{count, number}} प्ले सिंक होने का इंतज़ार कर रहे हैं",
     "playsWaiting_one": "{{count, number}} प्ले सिंक होने का इंतज़ार कर रहा है",
     "playsWaiting_other": "{{count, number}} प्ले सिंक होने का इंतज़ार कर रहे हैं",
     "playlistsNo": "कोई प्लेलिस्ट नहीं बनाई गई",
     "playlistsNoDesc": "सेव की गई और बनाई गई प्लेलिस्ट यहाँ दिखेंगी।",
     "songsNeedInternet": "गाने चलाने के लिए इंटरनेट चाहिए",
+    "songsOnDevice_zero": "इस डिवाइस पर रखे {{count, number}} गाने अब भी चल सकते हैं।",
     "songsOnDevice_one": "इस डिवाइस पर रखा {{count, number}} गाना अब भी चल सकता है।",
     "songsOnDevice_other": "इस डिवाइस पर रखे {{count, number}} गाने अब भी चल सकते हैं।",
     "noInternetTip": "इंटरनेट कनेक्शन नहीं है",
@@ -71,6 +73,7 @@
     "albums_other": "{{count, number}} एल्बम",
     "plays_one": "{{count, number}} प्ले",
     "plays_other": "{{count, number}} प्ले",
+    "songs_zero": "{{count, number}} गाने",
     "songs_one": "{{count, number}} गाना",
     "songs_other": "{{count, number}} गाने"
   },
@@ -100,6 +103,7 @@
     "search": "खोजें",
     "songs": "गाने",
     "musicFolders": "म्यूज़िक फ़ोल्डर",
+    "downloading_zero": "{{count, number}} डाउनलोड हो रहे हैं",
     "downloading_one": "{{count, number}} डाउनलोड हो रहा है",
     "downloading_other": "{{count, number}} डाउनलोड हो रहे हैं"
   },
@@ -151,6 +155,7 @@
     "resumingFromDesc": "जहाँ आपने पिछली बार छोड़ा था",
     "showingMusicOnDevice": "इस डिवाइस का संगीत दिखाया जा रहा है",
     "switchedToOffline": "ऑफ़लाइन मोड पर आ गए",
+    "songsRemoved_zero": "{{count, number}} गाने हटाए गए",
     "songsRemoved_one": "{{count, number}} गाना हटाया गया",
     "songsRemoved_other": "{{count, number}} गाने हटाए गए",
     "playingFrom": "{{name}} चल रहा है",
@@ -191,9 +196,11 @@
     "underMinute": "एक मिनट से कम",
     "minutes_one": "{{count, number}} मिनट",
     "minutes_other": "{{count, number}} मिनट",
+    "hours_zero": "{{count, number}} घंटे",
     "hours_one": "{{count, number}} घंटा",
     "hours_other": "{{count, number}} घंटे",
-    "hoursMinutes": "{{hours, number}} घंटे {{minutes, number}} मिनट"
+    "hoursMinutes_one": "{{hours, number}} घंटा {{minutes, number}} मिनट",
+    "hoursMinutes_other": "{{hours, number}} घंटे {{minutes, number}} मिनट"
   },
   "errorBoundary": {
     "title": "कुछ गड़बड़ हो गई",

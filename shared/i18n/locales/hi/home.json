@@ -51,8 +51,10 @@
     "title": "आपको ये पसंद आ सकते हैं",
     "basedOn": "{{names}} के आधार पर"
   },
+  "songsOnThisDevice_zero": "इस डिवाइस पर {{count, number}} गाने",
   "songsOnThisDevice_one": "इस डिवाइस पर {{count, number}} गाना",
   "songsOnThisDevice_other": "इस डिवाइस पर {{count, number}} गाने",
+  "songsStoredOnDevice_zero": "इस डिवाइस पर सेव {{count, number}} गाने दिखाए जा रहे हैं।",
   "songsStoredOnDevice_one": "इस डिवाइस पर सेव {{count, number}} गाना दिखाया जा रहा है।",
   "songsStoredOnDevice_other": "इस डिवाइस पर सेव {{count, number}} गाने दिखाए जा रहे हैं।",
   "greetingDay": {
@@ -62,6 +64,7 @@
     "night": "{{day}} की रात"
   },
   "profileUpdate": "प्रोफ़ाइल और सेटिंग · अपडेट उपलब्ध है",
+  "songsCanStillPlay_zero": "इस फ़ोन पर रखे {{count, number}} गाने अब भी चल सकते हैं",
   "songsCanStillPlay_one": "इस फ़ोन पर रखा {{count, number}} गाना अब भी चल सकता है",
   "songsCanStillPlay_other": "इस फ़ोन पर रखे {{count, number}} गाने अब भी चल सकते हैं",
   "songsNeedInternet": "दोबारा कनेक्ट होने तक गानों के लिए इंटरनेट चाहिए",
@@ -72,6 +75,7 @@
   "seeAllTrending": "ट्रेंडिंग सभी देखें",
   "all": "सभी",
   "nothingTrending": "अभी कुछ भी ट्रेंडिंग नहीं है।",
+  "downloadedOnPhone_zero": "इस फ़ोन पर {{count, number}} डाउनलोड किए गए गाने",
   "downloadedOnPhone_one": "इस फ़ोन पर {{count, number}} डाउनलोड किया गया गाना",
   "downloadedOnPhone_other": "इस फ़ोन पर {{count, number}} डाउनलोड किए गए गाने",
   "onThisPhone": "इस फ़ोन पर",

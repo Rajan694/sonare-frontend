@@ -34,6 +34,20 @@ describe('buttons', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('WEB-UI-020 a disabled button looks it: dimmed, no glow, no hover or press', () => {
+    // An empty form's Create used to glow as if ready. jsdom draws no CSS, so this pins the classes.
+    render(
+      <Button variant="acc" disabled>
+        Create
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Create' });
+    expect(button).toBeDisabled();
+    for (const cls of ['disabled:opacity-40', 'disabled:shadow-none', 'disabled:pointer-events-none']) {
+      expect(button).toHaveClass(cls);
+    }
+  });
+
   it('WEB-UI-002 an icon button is named by its label, with a shorter tooltip and shortcut when given', () => {
     render(
       <>

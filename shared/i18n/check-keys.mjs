@@ -5,6 +5,7 @@
  *
  * - a language lacks a key English has, or has a key English doesn't. A plural key needs the
  *   forms the language's own plural rules use: Hindi `_one` and `_other`, Spanish also `_many`.
+ *   Any language may add `_zero`, which i18next uses for a count of 0.
  * - a value is empty. i18next shows the key itself for "", so the screen would read "nav.home".
  * - a translation's {{placeholders}} or <tags> differ from the English ones.
  * - an English key isn't used by either app.
@@ -94,6 +95,9 @@ export const checkLanguage = (lang, en, other, pluralCategories) => {
       }
       // i18next's own "0" form, used in every language when English has one.
       if (enKeys.has(`${base}_zero`)) expected.set(`${base}_zero`, { english: enFlat[`${base}_zero`], plural: true });
+      // Optional anywhere else: i18next tries `_zero` first for a count of 0, so a language whose
+      // "one" form covers 0 (Hindi, Punjabi, Portuguese) can say "0 गाने" rather than "0 गाना".
+      else if (`${base}_zero` in flat) expected.set(`${base}_zero`, { english: enFlat[`${base}_other`], plural: true });
     }
 
     for (const [key, { english, plural }] of expected) {
@@ -348,7 +352,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const only = process.argv.slice(2);
   const lines = only.length
     ? result.lines.filter((line) =>
-        only.some((o) => (o.includes('/') ? line.startsWith(`${o}.json `) : new RegExp(`^(locales/)?${o}[/:]`).test(line))),
+        only.some((o) =>
+          o.includes('/') ? line.startsWith(`${o}.json `) : new RegExp(`^(locales/)?${o}[/:]`).test(line),
+        ),
       )
     : result.lines;
   if (lines.length) {

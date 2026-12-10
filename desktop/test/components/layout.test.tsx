@@ -719,6 +719,9 @@ describe('player keyboard shortcuts', () => {
         <button>Some button</button>
         <input aria-label="Notes" />
         <span role="slider" tabIndex={0} aria-label="Fader" />
+        <div role="menu">
+          <button role="menuitem">Play next</button>
+        </div>
       </>
     );
   };
@@ -776,6 +779,18 @@ describe('player keyboard shortcuts', () => {
     fireEvent.keyDown(window, { key: 'ArrowUp', shiftKey: true });
     expect(p.togglePlay).not.toHaveBeenCalled();
     expect(player.setVolume).toHaveBeenCalledTimes(2);
+  });
+
+  it('WEB-LAYOUT-047 an open menu keeps the arrows and Space even when it was opened with the mouse', async () => {
+    const { user, p } = setup();
+    await user.click(screen.getByRole('button', { name: 'Some button' }));
+    // A menu focuses its first item itself when it opens; that is not a Tab.
+    act(() => screen.getByRole('menuitem', { name: 'Play next' }).focus());
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Play next' }), { key: 'ArrowDown' });
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Play next' }), { key: ' ' });
+    expect(player.setVolume).not.toHaveBeenCalled();
+    expect(p.togglePlay).not.toHaveBeenCalled();
+    expect(screen.getByRole('menuitem', { name: 'Play next' })).toHaveFocus();
   });
 
   it('WEB-LAYOUT-030 with nothing playing the arrows do not seek', () => {
