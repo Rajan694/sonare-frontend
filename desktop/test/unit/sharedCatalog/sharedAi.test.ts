@@ -99,9 +99,7 @@ describe('resolvePicks', () => {
     ];
     expect(bestMatch(pick, results)?.id).toBe('yt:z');
     expect(bestMatch(pick, [results[0]])).toBeNull();
-    expect(bestMatch({ title: 'तुम ही हो', artist: 'अरिजीत' }, [track('h', 'तुम ही हो', 'अरिजीत सिंह')])?.id).toBe(
-      'yt:h',
-    );
+    expect(bestMatch({ title: 'तुम ही हो', artist: 'अरिजीत' }, [track('h', 'तुम ही हो', 'अरिजीत सिंह')])?.id).toBe('yt:h');
   });
 
   it('WEB-AI-006 resolvePicks keeps found picks in order, once each, skipping failures and excluded ids', async () => {
