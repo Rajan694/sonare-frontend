@@ -15,6 +15,10 @@ import tailwindcss from '@tailwindcss/vite';
  *
  * `./runFE.sh linux` doesn't go through `neu run`: it picks the Neutralino port itself and
  * passes it as SONARE_NL_PORT, leaving .tmp/auth_info.json to a `web` run alongside it.
+ *
+ * A plain `npm run dev` has neither, so the page is a plain web app: drop the script. Left
+ * as it is, it would load from 47823, the installed release app's port, and while that app
+ * is open the page would take its globals (NL_MODE window) and fail with NE_CL_IVCTOKN.
  */
 const neutralinoGlobalsPort = (): Plugin => {
   const authInfo = fileURLToPath(new URL('./.tmp/auth_info.json', import.meta.url));
@@ -27,7 +31,7 @@ const neutralinoGlobalsPort = (): Plugin => {
         const nlPort = fixedPort ?? (JSON.parse(readFileSync(authInfo, 'utf8')) as { nlPort: number }).nlPort;
         return html.replace(/localhost:\d+\/__neutralino_globals\.js/, `localhost:${nlPort}/__neutralino_globals.js`);
       } catch {
-        return html;
+        return html.replace(/<script src="http:\/\/localhost:\d+\/__neutralino_globals\.js"><\/script>\s*/, '');
       }
     },
   };
