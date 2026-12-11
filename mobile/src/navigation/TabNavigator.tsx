@@ -1,7 +1,12 @@
 import React from 'react';
-import { createBottomTabNavigator, type BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
+import {
+  BottomTabBar,
+  createBottomTabNavigator,
+  type BottomTabBarButtonProps,
+  type BottomTabBarProps,
+} from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HomeScreen } from '../screens/Home';
@@ -11,6 +16,27 @@ import Icon from '../components/ui/Icon';
 import { CONTENT_MAX_WIDTH, RAIL_WIDTH, useWideLayout } from '../lib/wideLayout';
 import { useTheme, useThemeColors } from '../theme';
 import { cn } from '../lib/cn';
+import { GlassBlur, GLASS_BAR_TINT } from '../theme/GlassBlur';
+
+/** The library's tab bar, for every layout but Glass on a phone. */
+const renderPlainTabBar = (props: BottomTabBarProps) => <BottomTabBar {...props} />;
+
+/**
+ * Glass's phone tab bar: the native blur sits under the bar, not in it (tabBarBackground). Inside
+ * the library's animated bar the blur only tinted what was behind it; the list showed through sharp.
+ */
+const GlassTabBar = (props: BottomTabBarProps) => {
+  const insets = useSafeAreaInsets();
+  return (
+    <View pointerEvents="box-none" style={[styles.glassBar, { height: 64 + insets.bottom }]}>
+      <GlassBlur tint={GLASS_BAR_TINT} testID="tab-bar-glass" />
+      <BottomTabBar {...props} />
+    </View>
+  );
+};
+const styles = StyleSheet.create({ glassBar: { position: 'absolute', left: 0, right: 0, bottom: 0 } });
+// `tabBar` is called as a function, so the hook above needs a component of its own.
+const renderGlassTabBar = (props: BottomTabBarProps) => <GlassTabBar {...props} />;
 
 const Tab = createBottomTabNavigator<Record<string, undefined>, undefined>();
 const Stack = createNativeStackNavigator<Record<string, object | undefined>, undefined>();
@@ -81,17 +107,16 @@ export const TabNavigator = () => {
   const { t } = useTranslation('common');
   const theme = useTheme();
   const colors = useThemeColors();
-  // No blur on mobile, so the Glass tab bar is a near-opaque tint: any more see-through and the
-  // list scrolling under it shows through its labels.
+  // Glass's phone bar is clear over a native blur (GlassTabBar). Nothing scrolls under the tablet
+  // rail, so it only takes the tint.
   const glass = theme.id === 'glass';
-  const barBackground = glass ? 'rgba(22,24,40,0.97)' : colors.s0;
+  const wide = useWideLayout();
+  const barBackground = glass ? (wide ? GLASS_BAR_TINT : 'transparent') : colors.s0;
   const barLine = glass ? 'rgba(255,255,255,0.10)' : colors.ln;
   const toastVisible = useModeStore((state) => state.toastVisible);
   const hideToast = useModeStore((state) => state.hideToast);
   // Clear the Android gesture bar / iOS home indicator; a fixed height alone puts labels under it.
   const insets = useSafeAreaInsets();
-  // Tablets get a navigation rail on the left; phones keep the tab bar at the bottom.
-  const wide = useWideLayout();
 
   // The mode toast itself is ModeToast in RootNavigator (one toast per switch).
   React.useEffect(() => {
@@ -105,6 +130,7 @@ export const TabNavigator = () => {
     <View className="flex-1">
       <Tab.Navigator
         id={undefined}
+        tabBar={glass && !wide ? renderGlassTabBar : renderPlainTabBar}
         screenOptions={{
           headerShown: false,
           tabBarButton: TabButton,

@@ -325,6 +325,13 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
     SonarePlaybackService.setLiked(context, liked)
   }
 
+  /** The theme's accent for the notifications (#rrggbb); a showing media notification redraws. */
+  @ReactMethod
+  fun setNotificationAccent(hex: String) {
+    if (!NotificationTheme.setAccent(context, hex)) return
+    main.post { SonarePlaybackService.instance?.refreshNotification() }
+  }
+
   /** The queue the player widget lists (a window around the playing song) and its header and buttons. */
   @ReactMethod
   fun setWidgetQueue(options: ReadableMap) {

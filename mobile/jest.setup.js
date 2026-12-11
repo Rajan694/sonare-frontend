@@ -15,6 +15,7 @@ const mockSonarePlayerNative = {
   setFades: jest.fn(),
   setHeadsetActions: jest.fn(),
   setLiked: jest.fn(),
+  setNotificationAccent: jest.fn(),
   setWidgetQueue: jest.fn(),
   setLabels: jest.fn(),
   mediaVolume: jest.fn().mockResolvedValue(8),
@@ -453,6 +454,9 @@ jest.mock('react-native-svg', () => {
     Stop: 'Stop',
   };
 });
+
+// Mock the native blur: a plain host element that keeps its props (overlayColor, testID).
+jest.mock('@sbaiahmed1/react-native-blur', () => ({ BlurView: 'BlurView' }));
 
 // Mock react-native-safe-area-context
 const mockReact = require('react');

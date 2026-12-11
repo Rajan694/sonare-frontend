@@ -81,6 +81,8 @@ class SonarePlaybackService : MediaSessionService() {
   override fun onCreate() {
     super.onCreate()
     instance = this
+    // Media3's notification with the theme accent on it (NotificationTheme).
+    setMediaNotificationProvider(ThemedNotificationProvider(this))
     // Artwork urls on our API redirect from http to https (i.ytimg.com); allow that hop.
     val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
     // googlevideo sends a request without a Range header at ~35 KB/s; any Range gets full speed.
@@ -193,6 +195,14 @@ class SonarePlaybackService : MediaSessionService() {
     if (heartShown == isLiked && !force) return
     heartShown = isLiked
     session?.setMediaButtonPreferences(listOf(heartButton(this, isLiked)))
+  }
+
+  /** Redraws the media notification (a new theme accent); Media3 skips unchanged buttons, so ask it directly. */
+  fun refreshNotification() {
+    val session = session ?: return
+    val player = session.player
+    val playing = player.playWhenReady && player.playbackState != Player.STATE_IDLE && player.playbackState != Player.STATE_ENDED
+    onUpdateNotification(session, playing)
   }
 
   fun updateWidgets() {

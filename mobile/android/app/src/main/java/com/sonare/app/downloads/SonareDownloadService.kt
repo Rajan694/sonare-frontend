@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import com.sonare.app.player.NotificationTheme
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.sonare.app.i18n.NativeLabels
@@ -84,6 +85,7 @@ class SonareDownloadService : Service() {
       }
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(android.R.drawable.stat_sys_download)
+      .setColor(NotificationTheme.accent(this))
       .setContentTitle(title ?: if (count == 1) "Downloading 1 song" else "Downloading $count songs")
       .setProgress(0, 0, true)
       .setOngoing(true)

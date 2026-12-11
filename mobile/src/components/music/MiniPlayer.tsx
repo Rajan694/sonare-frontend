@@ -22,6 +22,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { springs } from '../../lib/motion';
 import { tap as tapHaptic } from '../../lib/haptics';
 import { useTheme, useThemeColors } from '../../theme';
+import { GlassBlur, GLASS_MINI_TINT } from '../../theme/GlassBlur';
 
 const THRESHOLD = -50;
 
@@ -97,12 +98,13 @@ export const MiniPlayer = () => {
               }
             : { bottom: 64 + insets.bottom, paddingLeft: 10 + insets.left, paddingRight: 10 + insets.right },
           glass && {
-            backgroundColor: 'rgba(30,32,52,0.97)',
+            backgroundColor: 'transparent',
             borderTopColor: 'rgba(255,255,255,0.12)',
           },
         ]}
         className="absolute inset-x-0 h-[64px] bg-s2 flex-row items-center px-2.5 border-t border-ln2 z-50"
       >
+        {glass && <GlassBlur tint={GLASS_MINI_TINT} testID="mini-player-glass" />}
         <MiniProgress gold={isGold} />
         {glass && (
           <View

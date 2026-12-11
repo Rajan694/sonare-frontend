@@ -3,28 +3,36 @@ import { render } from '@testing-library/react-native';
 import { GlassWallpaper } from '../src/theme/GlassWallpaper';
 import { MiniPlayer } from '../src/components/music/MiniPlayer';
 import { TabNavigator } from '../src/navigation/TabNavigator';
+import { ThemeProvider } from '../src/theme/ThemeProvider';
+import { GLASS_BAR_TINT, GLASS_MINI_TINT } from '../src/theme/GlassBlur';
 import { useAuthStore } from '../src/data/auth';
 import { useSettingsStore } from '../src/data/settings';
 import { useModeStore } from '../src/store/mode';
 import { usePlayerStore } from '../src/store/player';
 import { alice, makeTrack } from '../test-utils';
 
+const { mockSonarePlayerNative } = require('../jest.setup');
+
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
 
 // The real bottom-tab navigator takes a web-only code path under Jest; this one records the
-// screenOptions (where the bar's colours live) and renders the screens' elements only.
+// screenOptions (where the bar's colours live) and the tabBar renderer, and renders the
+// screens' elements only.
 const mockTabOptions: { current?: Record<string, any> } = { current: undefined };
+const mockTabBar: { current?: (props: any) => React.ReactNode } = { current: undefined };
 
 jest.mock('@react-navigation/bottom-tabs', () => {
   const R = require('react');
   return {
     createBottomTabNavigator: () => ({
-      Navigator: ({ screenOptions, children }: any) => {
+      Navigator: ({ screenOptions, tabBar, children }: any) => {
         mockTabOptions.current = screenOptions;
+        mockTabBar.current = tabBar;
         return R.createElement('View', null, children);
       },
       Screen: () => null,
     }),
+    BottomTabBar: () => R.createElement('View', { testID: 'bottom-tab-bar' }),
   };
 });
 
@@ -78,13 +86,19 @@ describe('glass theme materials (MOB-GLASS)', () => {
     expect(view.toJSON()).toBeNull();
   });
 
-  it('MOB-GLASS-003 tab bar uses the glass fill and line only under glass', () => {
+  it('MOB-GLASS-003 tab bar is clear over a native blur under it, only under glass', () => {
     asGlass();
     render(<TabNavigator />);
     expect(mockTabOptions.current?.tabBarStyle).toMatchObject({
-      backgroundColor: 'rgba(22,24,40,0.97)',
+      backgroundColor: 'transparent',
       borderTopColor: 'rgba(255,255,255,0.10)',
     });
+    // The blur sits beside the library's bar, not in it (tabBarBackground only tinted).
+    const glassBar = render(<>{mockTabBar.current?.({})}</>);
+    const blur = glassBar.getByTestId('tab-bar-glass');
+    expect(blur.props.overlayColor).toBe(GLASS_BAR_TINT);
+    expect(blur.props.pointerEvents).toBe('none');
+    expect(glassBar.getByTestId('bottom-tab-bar')).toBeTruthy();
 
     asDark();
     render(<TabNavigator />);
@@ -92,25 +106,37 @@ describe('glass theme materials (MOB-GLASS)', () => {
       backgroundColor: '#060607',
       borderTopColor: '#1a1a1f',
     });
+    const darkBar = render(<>{mockTabBar.current?.({})}</>);
+    expect(darkBar.queryByTestId('tab-bar-glass')).toBeNull();
+    expect(darkBar.getByTestId('bottom-tab-bar')).toBeTruthy();
   });
 
-  it('MOB-GLASS-004 mini player uses the glass fill and top highlight only under glass', () => {
+  it('MOB-GLASS-004 mini player is a native blur with a top highlight only under glass', () => {
     asGlass();
-    const glass = viewStyles(render(<MiniPlayer />));
-    expect(glass).toEqual(
+    const glassView = render(<MiniPlayer />);
+    expect(glassView.getByTestId('mini-player-glass').props.overlayColor).toBe(GLASS_MINI_TINT);
+    expect(viewStyles(glassView)).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ backgroundColor: 'rgba(30,32,52,0.97)', borderTopColor: 'rgba(255,255,255,0.12)' }),
+        expect.objectContaining({ backgroundColor: 'transparent', borderTopColor: 'rgba(255,255,255,0.12)' }),
         expect.objectContaining({ backgroundColor: 'rgba(255,255,255,0.24)' }),
       ]),
     );
 
     asDark();
-    const dark = viewStyles(render(<MiniPlayer />));
-    expect(dark).not.toEqual(
-      expect.arrayContaining([expect.objectContaining({ backgroundColor: 'rgba(30,32,52,0.97)' })]),
-    );
-    expect(dark).not.toEqual(
+    const darkView = render(<MiniPlayer />);
+    expect(darkView.queryByTestId('mini-player-glass')).toBeNull();
+    expect(viewStyles(darkView)).not.toEqual(
       expect.arrayContaining([expect.objectContaining({ backgroundColor: 'rgba(255,255,255,0.24)' })]),
     );
+  });
+
+  it('MOB-GLASS-005 the notifications get the active theme accent', () => {
+    mockSonarePlayerNative.setNotificationAccent.mockClear();
+    const view = render(<ThemeProvider>{null}</ThemeProvider>);
+    expect(mockSonarePlayerNative.setNotificationAccent).toHaveBeenLastCalledWith('#00e28a');
+
+    asGlass();
+    view.rerender(<ThemeProvider>{null}</ThemeProvider>);
+    expect(mockSonarePlayerNative.setNotificationAccent).toHaveBeenLastCalledWith('#5ef0b4');
   });
 });

@@ -1083,5 +1083,6 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 | :-------------- | :----------------------------------------------------------------- |
 | `MOB-GLASS-001` | GlassWallpaper draws the base and four colour glows for glass      |
 | `MOB-GLASS-002` | GlassWallpaper renders nothing for another theme                   |
-| `MOB-GLASS-003` | Tab bar uses the glass fill and line only under glass              |
-| `MOB-GLASS-004` | Mini player uses the glass fill and top highlight only under glass |
+| `MOB-GLASS-003` | Tab bar is clear over a native blur under it, only under glass     |
+| `MOB-GLASS-004` | Mini player is a native blur with a top highlight only under glass |
+| `MOB-GLASS-005` | The notifications get the active theme accent                      |

@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { vars } from 'nativewind';
 import { adaptiveColors, themeTokens, type ThemeTokens } from '../../../shared/theme/tokens';
 import { useActiveThemeId } from './store';
 import { useAdaptiveHueStore, useAdaptiveHueSync } from './adaptive';
+import { SonarePlayer } from '../native/SonarePlayer';
 
 export interface ThemeProviderProps {
   children: React.ReactNode;
@@ -34,6 +35,9 @@ const rootVars = (t: ThemeTokens) =>
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   useAdaptiveHueSync();
   const theme = useTheme();
+  // The notifications take the accent: their icon circle, header and download progress bar.
+  const accent = theme.colors.acc;
+  useEffect(() => SonarePlayer.setNotificationAccent(accent), [accent]);
   const style = useMemo(() => [{ flex: 1, backgroundColor: theme.colors.bg }, rootVars(theme)], [theme]);
   // No key on purpose: css-interop re-resolves var() in place, and a key would remount the
   // navigator (a switch from Settings would land on Home and refetch every screen).

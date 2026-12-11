@@ -133,6 +133,7 @@ interface NativeSonarePlayer {
   setFades(enabled: boolean): void;
   setHeadsetActions(actions: HeadsetActions): void;
   setLiked(liked: boolean): void;
+  setNotificationAccent(hex: string): void;
   setWidgetQueue(queue: WidgetQueue): void;
   setLabels(labels: Record<string, string>): void;
   mediaVolume(): Promise<number>;
@@ -183,6 +184,8 @@ export const SonarePlayer = {
   setHeadsetActions: (actions: HeadsetActions) => native?.setHeadsetActions?.(actions),
   /** Whether the current song is liked: the widget's and the notification's hearts show it. */
   setLiked: (liked: boolean) => native?.setLiked?.(liked),
+  /** The theme's accent (#rrggbb) for the notifications' icon circle, header and progress bar. */
+  setNotificationAccent: (hex: string) => native?.setNotificationAccent?.(hex),
   /** The queue the home-screen player widget lists, and its shuffle / repeat / seek buttons. */
   setWidgetQueue: (queue: WidgetQueue) => native?.setWidgetQueue?.(queue),
   /** The widget and notification texts in the app's language (nativeLabels.ts builds them). */
