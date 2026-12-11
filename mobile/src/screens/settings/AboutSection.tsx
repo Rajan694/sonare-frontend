@@ -4,6 +4,7 @@ import { Text } from '../../components/ui/Text';
 import { Pressable } from '../../components/ui/Pressable';
 import { Button } from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
+import { useThemeColors } from '../../theme';
 import { useAppUpdateStore } from '../../store/appUpdate';
 import { appVersion, isLocalBuild } from '../../native/SonareBuild';
 import { ReleaseNotesSheet, formatSize } from '../../components/ReleaseNotesSheet';
@@ -12,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 
 export const AboutSection = ({ online }: { online: boolean }) => {
   const { t } = useTranslation(['settings', 'common']);
+  const colors = useThemeColors();
   const { status, release, latest, progress, error, check, download } = useAppUpdateStore();
   const [notesOpen, setNotesOpen] = React.useState(false);
 
@@ -114,7 +116,7 @@ export const AboutSection = ({ online }: { online: boolean }) => {
       <View className="bg-s1 border border-ln rounded-lg overflow-hidden">
         <View className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln">
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-            <Icon name="info" size={18} color="#9A9AA8" />
+            <Icon name="info" size={18} color={colors.t2} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">Sonare</Text>
@@ -136,7 +138,7 @@ export const AboutSection = ({ online }: { online: boolean }) => {
               accessibilityLabel={hasNotes ? t('about.whatsNew') : undefined}
             >
               <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-                <Icon name={icon} size={18} color="#9A9AA8" />
+                <Icon name={icon} size={18} color={colors.t2} />
               </View>
               <View className="flex-1 gap-0.5 min-w-0">
                 <Text className="text-tm font-medium text-t1">{label}</Text>

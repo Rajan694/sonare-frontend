@@ -215,15 +215,21 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/theme.test.tsx`
 
-| ID              | Use case                                                    |
-| :-------------- | :---------------------------------------------------------- |
-| `MOB-THEME-001` | active theme is dark for a guest                            |
-| `MOB-THEME-002` | active theme follows settings.theme for a signed-in user    |
-| `MOB-THEME-003` | falls back to dark after sign-out                           |
-| `MOB-THEME-004` | useThemeColors returns vinyl bg for a signed-in vinyl user  |
-| `MOB-THEME-005` | Screen paints the themed status bar colour on dark          |
-| `MOB-THEME-006` | Screen paints the themed status bar colour on light         |
-| `MOB-THEME-007` | useThemeColors re-renders when the theme or sign-in changes |
+| ID              | Use case                                                           |
+| :-------------- | :----------------------------------------------------------------- |
+| `MOB-THEME-001` | active theme is dark for a guest                                   |
+| `MOB-THEME-002` | active theme follows settings.theme for a signed-in user           |
+| `MOB-THEME-003` | falls back to dark after sign-out                                  |
+| `MOB-THEME-004` | useThemeColors returns vinyl bg for a signed-in vinyl user         |
+| `MOB-THEME-005` | Screen paints the themed status bar colour on dark                 |
+| `MOB-THEME-006` | Screen paints the themed status bar colour on light                |
+| `MOB-THEME-007` | useThemeColors re-renders when the theme or sign-in changes        |
+| `MOB-THEME-010` | AppearanceSection renders both theme cards                         |
+| `MOB-THEME-011` | picking vinyl switches settings.theme                              |
+| `MOB-THEME-012` | guest hint shows and pressing does nothing                         |
+| `MOB-THEME-013` | settings.theme is ignored for guests: active theme stays dark      |
+| `MOB-THEME-030` | screens take their colours from the theme tokens                   |
+| `MOB-THEME-040` | components and navigation take their colours from the theme tokens |
 
 ## `__tests__/navigation.test.tsx`
 
@@ -539,12 +545,13 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/settings-sync.test.ts`
 
-| ID             | Use case                                                                       |
-| :------------- | :----------------------------------------------------------------------------- |
-| `MOB-SETS-001` | starts from the shared defaults                                                |
-| `MOB-SETS-002` | a change made offline reaches the account when the network is back             |
-| `MOB-SETS-003` | a guest's changes go to the account on sign-in and win over the account's copy |
-| `MOB-SETS-004` | changes waiting for one account are not sent to another                        |
+| ID             | Use case                                                                                |
+| :------------- | :-------------------------------------------------------------------------------------- |
+| `MOB-SETS-001` | starts from the shared defaults                                                         |
+| `MOB-SETS-002` | a change made offline reaches the account when the network is back                      |
+| `MOB-SETS-003` | a guest's changes go to the account on sign-in and win over the account's copy          |
+| `MOB-SETS-004` | changes waiting for one account are not sent to another                                 |
+| `MOB-SETS-005` | reload loop hydrates on start, every 60 s active, not while backgrounded; cleanup stops |
 
 ## `__tests__/stream-cache.test.tsx`
 
@@ -752,14 +759,14 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/settings-chips.test.tsx`
 
-| ID                 | Use case                                                                                  |
-| :----------------- | :---------------------------------------------------------------------------------------- |
-| `MOB-SET-CHIP-001` | guest sees Connection mode, Playback, Library, Language and About chips (no Account)      |
-| `MOB-SET-CHIP-002` | signed-in user sees Account chip in the expected order                                    |
-| `MOB-SET-CHIP-003` | a chip scrolls the list to its measured section and keeps that chip in view               |
-| `MOB-SET-CHIP-004` | scrolling main ScrollView updates the active highlighted chip                             |
-| `MOB-SET-CHIP-005` | at the end of the list the last section is highlighted even if its top never got up there |
-| `MOB-SET-CHIP-006` | after a jump the chosen chip stays until the user drags the list                          |
+| ID                 | Use case                                                                                         |
+| :----------------- | :----------------------------------------------------------------------------------------------- |
+| `MOB-SET-CHIP-001` | guest sees Connection mode, Playback, Library, Language, Appearance and About chips (no Account) |
+| `MOB-SET-CHIP-002` | signed-in user sees Account chip in the expected order                                           |
+| `MOB-SET-CHIP-003` | a chip scrolls the list to its measured section and keeps that chip in view                      |
+| `MOB-SET-CHIP-004` | scrolling main ScrollView updates the active highlighted chip                                    |
+| `MOB-SET-CHIP-005` | at the end of the list the last section is highlighted even if its top never got up there        |
+| `MOB-SET-CHIP-006` | after a jump the chosen chip stays until the user drags the list                                 |
 
 ## `__tests__/snackbar.test.tsx`
 

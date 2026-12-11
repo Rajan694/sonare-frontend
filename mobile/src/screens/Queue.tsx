@@ -34,6 +34,7 @@ import { nextQueuePlaylistName } from '../../../shared/player/playlistNames';
 import { upcomingMs } from '../../../shared/player/queueTime';
 import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
+import { useThemeColors } from '../theme';
 
 export const QueueScreen = () => {
   const navigation = useNavigation<any>();
@@ -65,6 +66,7 @@ export const QueueScreen = () => {
   };
   // A drag on a row turns the list's own scrolling off, so the drag can't scroll it.
   const [dragging, setDragging] = useState(false);
+  const colors = useThemeColors();
 
   const artUri = useTrackArtwork(currentTrack, 140);
   const artColor = useArtColor(artUri);
@@ -94,7 +96,7 @@ export const QueueScreen = () => {
           title={t('queuePanel.title')}
           left={
             <IconButton
-              icon={<Icon name="chevron-down" size={20} color="#FFFFFF" />}
+              icon={<Icon name="chevron-down" size={20} color={colors.t1} />}
               onPress={() => navigation.goBack()}
               accessibilityLabel={t('queuePanel.closeQueue')}
             />
@@ -115,7 +117,6 @@ export const QueueScreen = () => {
   // Only the exception is counted: songs that would still play with no internet.
   const onPhoneCount = queue.filter((track) => track.source !== 'server' || !!localUriFor(track.id)).length;
 
-  const accent = isGold ? '#FFC24D' : '#00E28A';
   const footerHeight = 72 + insets.bottom;
 
   /** Moves the upcoming track at `from` (an index into the whole queue) by `by` rows. */
@@ -135,14 +136,14 @@ export const QueueScreen = () => {
         title={<Text className="text-ll font-semibold text-t1">{t('queuePanel.title')}</Text>}
         left={
           <IconButton
-            icon={<Icon name="chevron-down" size={22} color="#FFFFFF" />}
+            icon={<Icon name="chevron-down" size={22} color={colors.t1} />}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('queuePanel.closeQueue')}
           />
         }
         right={
           <IconButton
-            icon={<Icon name="more" size={20} color="#FFFFFF" />}
+            icon={<Icon name="more" size={20} color={colors.t1} />}
             onPress={saveAsPlaylist}
             accessibilityLabel={t('queuePanel.saveQueueAria')}
           />
@@ -153,7 +154,7 @@ export const QueueScreen = () => {
         className="flex-1"
         data={upcomingQueue}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.acc} colors={[colors.acc]} />
         }
         keyExtractor={(item, i) => `${item.id}-${currentIndex + 1 + i}`}
         // Rows are a fixed height, so the list can size and scroll without measuring them.
@@ -170,7 +171,7 @@ export const QueueScreen = () => {
                   isGold ? 'bg-goldbg' : 'bg-accbg',
                 )}
               >
-                <Icon name={isGold ? 'smartphone' : 'cloud'} size={13} color={accent} />
+                <Icon name={isGold ? 'smartphone' : 'cloud'} size={13} color={isGold ? colors.gold : colors.acc} />
                 <Text className={cn('text-ls font-semibold uppercase', isGold ? 'text-gold' : 'text-acc')}>
                   {mode === 'offline'
                     ? t('queuePanel.offlineMode')
@@ -186,7 +187,9 @@ export const QueueScreen = () => {
               </Text>
               <View className="flex-row items-center gap-1">
                 <IconButton
-                  icon={<Icon name="shuffle" size={18} color={shuffle ? accent : '#9A9AA8'} />}
+                  icon={
+                    <Icon name="shuffle" size={18} color={shuffle ? (isGold ? colors.gold : colors.acc) : colors.t2} />
+                  }
                   size={32}
                   onPress={toggleShuffle}
                   accessibilityLabel={t('queuePanel.shuffleQueue')}
@@ -196,7 +199,7 @@ export const QueueScreen = () => {
                     <Icon
                       name={repeat === 'one' ? 'repeat-one' : 'repeat'}
                       size={18}
-                      color={repeat !== 'off' ? accent : '#9A9AA8'}
+                      color={repeat !== 'off' ? (isGold ? colors.gold : colors.acc) : colors.t2}
                     />
                   }
                   size={32}
@@ -236,7 +239,7 @@ export const QueueScreen = () => {
                 <NowPlayingProgress track={currentTrack} gold={isGold} />
               </View>
               <IconButton
-                icon={<Icon name={isPlaying ? 'pause' : 'play'} size={18} color="#FFFFFF" />}
+                icon={<Icon name={isPlaying ? 'pause' : 'play'} size={18} color={colors.t1} />}
                 size={40}
                 onPress={() => setIsPlaying(!isPlaying)}
                 accessibilityLabel={isPlaying ? t('queuePanel.pause') : t('queuePanel.play')}
@@ -287,6 +290,7 @@ export const QueueScreen = () => {
             <AnimatedView delay={Math.min(index, 12) * 30}>
               <QueueRow
                 track={item}
+                colors={colors}
                 onPress={() => playAt(at)}
                 onRemove={() =>
                   changeQueueWithUndo(
@@ -311,7 +315,7 @@ export const QueueScreen = () => {
         <Button
           variant="outline"
           className="flex-1"
-          icon={<Icon name="plus" size={16} color="#FFFFFF" />}
+          icon={<Icon name="plus" size={16} color={colors.t1} />}
           onPress={saveAsPlaylist}
         >
           {t('queuePanel.saveAsPlaylist')}
@@ -319,7 +323,7 @@ export const QueueScreen = () => {
         <Button
           variant="outline"
           className="flex-1"
-          icon={<Icon name="playlist-add" size={16} color="#FFFFFF" />}
+          icon={<Icon name="playlist-add" size={16} color={colors.t1} />}
           onPress={() => navigation.navigate('Tabs', { screen: 'Search' })}
         >
           {t('library:playlist.addSongs')}
@@ -388,6 +392,7 @@ const QueueRow = ({
   onRemove,
   onMove,
   onDraggingChange,
+  colors,
 }: {
   track: Track;
   onPress: () => void;
@@ -395,6 +400,7 @@ const QueueRow = ({
   onMove: (by: number) => void;
   /** Reports the drag to the list, which turns its own scrolling off while it lasts. */
   onDraggingChange: (dragging: boolean) => void;
+  colors: ReturnType<typeof useThemeColors>;
 }) => {
   const { t } = useTranslation(['player', 'library']);
   const { gesture, style, dragging } = useRowDrag(ROW_HEIGHT, onMove);
@@ -425,7 +431,7 @@ const QueueRow = ({
           </Text>
         </View>
         <IconButton
-          icon={<Icon name="close" size={16} color="#7E7E8C" />}
+          icon={<Icon name="close" size={16} color={colors.t3} />}
           size={32}
           onPress={onRemove}
           accessibilityLabel={t('queuePanel.removeTrack', { title: track.title })}

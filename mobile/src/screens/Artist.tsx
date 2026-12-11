@@ -22,6 +22,7 @@ import { playShuffled } from '../lib/playShuffled';
 import Icon from '../components/ui/Icon';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { showErrorSnackbar, showSnackbar } from '../store/snackbar';
+import { useThemeColors } from '../theme';
 
 export const ArtistScreen = () => {
   const navigation = useNavigation<any>();
@@ -42,6 +43,7 @@ export const ArtistScreen = () => {
   const tracks = top.data?.items ?? [];
   const info = artist.data;
   const bottom = useBottomOverlayHeight();
+  const colors = useThemeColors();
   const refreshing = artist.refetching || top.refetching || albums.refetching;
   const onRefresh = () => {
     artist.refetch();
@@ -88,7 +90,7 @@ export const ArtistScreen = () => {
         title={<Text className="text-ll font-medium text-t2">{t('artist.fallback')}</Text>}
         left={
           <IconButton
-            icon={<Icon name="back" size={20} color="#FFFFFF" />}
+            icon={<Icon name="back" size={20} color={colors.t1} />}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common:actions.goBack')}
           />
@@ -99,7 +101,7 @@ export const ArtistScreen = () => {
         data={tracks}
         keyExtractor={(item, index) => `${item.id}:${index}`}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.acc} colors={[colors.acc]} />
         }
         ListHeaderComponent={
           !info && artist.loading ? (
@@ -121,12 +123,12 @@ export const ArtistScreen = () => {
                     size="sm"
                     onPress={toggleFollow}
                     accessibilityLabel={following ? t('artist.unfollow') : t('artist.follow')}
-                    icon={following ? <Icon name="heart-filled" size={14} color="#00E28A" /> : undefined}
+                    icon={following ? <Icon name="heart-filled" size={14} color={colors.acc} /> : undefined}
                   >
                     {following ? t('artist.following') : t('artist.follow')}
                   </Button>
                   <IconButton
-                    icon={<Icon name="shuffle" size={19} color={shuffle ? '#00E28A' : '#FFFFFF'} />}
+                    icon={<Icon name="shuffle" size={19} color={shuffle ? colors.acc : colors.t1} />}
                     size={40}
                     variant="bordered"
                     onPress={shufflePlay}
@@ -146,7 +148,7 @@ export const ArtistScreen = () => {
                     accessibilityLabel={t('artist.play')}
                     className="w-12 h-12 rounded-full items-center justify-center bg-acc shadow-glow-acc"
                   >
-                    <Icon name={isCurrentArtistPlaying ? 'pause' : 'play'} size={21} color="#000000" />
+                    <Icon name={isCurrentArtistPlaying ? 'pause' : 'play'} size={21} color={colors.accink} />
                   </Pressable>
                 </View>
               </View>

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withRepeat, withDelay } from 'react-native-reanimated';
 import { cn } from '../../lib/cn';
+import { useThemeColors } from '../../theme';
 
 interface EqualizerBarsProps {
   isPlaying: boolean;
@@ -12,7 +13,9 @@ interface EqualizerBarsProps {
 const BASE_HEIGHT = 4;
 const MAX_HEIGHT = 16;
 
-const EqBar = ({ isPlaying, index, color = '#00E28A' }: { isPlaying: boolean; index: number; color?: string }) => {
+const EqBar = ({ isPlaying, index, color }: { isPlaying: boolean; index: number; color?: string }) => {
+  const colors = useThemeColors();
+  const tint = color ?? colors.acc;
   const height = useSharedValue(BASE_HEIGHT);
 
   useEffect(() => {
@@ -41,7 +44,7 @@ const EqBar = ({ isPlaying, index, color = '#00E28A' }: { isPlaying: boolean; in
 
   const Component = Animated.View as any;
 
-  return <Component style={[animatedStyle, { backgroundColor: color, width: 3, borderRadius: 999 }]} />;
+  return <Component style={[animatedStyle, { backgroundColor: tint, width: 3, borderRadius: 999 }]} />;
 };
 
 export const EqualizerBars = ({ isPlaying, color, className }: EqualizerBarsProps) => {

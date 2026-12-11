@@ -9,6 +9,7 @@ import { useModeStore } from '../../store/mode';
 import { useNetworkStore } from '../../store/network';
 import { cn } from '../../lib/cn';
 import Icon from '../../components/ui/Icon';
+import { useThemeColors } from '../../theme';
 import { VerifyEmailCode } from '../../components/account/VerifyEmailCode';
 import { SECTION_LABELS } from './sections';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +18,7 @@ import type { SettingsSectionId } from './sections';
 
 export const AccountProfileCard = () => {
   const { t } = useTranslation(['settings', 'common', 'auth']);
+  const colors = useThemeColors();
   const navigation = useNavigation<any>();
   const user = useAuthStore((s) => s.user);
   const mode = useModeStore((s) => s.mode);
@@ -30,7 +32,7 @@ export const AccountProfileCard = () => {
           {user?.displayName ? (
             <Text className="text-t1 text-h2 font-semibold">{user.displayName.charAt(0).toUpperCase()}</Text>
           ) : (
-            <Icon name="user" size={24} color="#9A9AA8" />
+            <Icon name="user" size={24} color={colors.t2} />
           )}
         </View>
         <View className="flex-1 gap-0.5 min-w-0">
@@ -108,6 +110,7 @@ export const AccountSection = ({
   layout: (id: SettingsSectionId) => (event: LayoutChangeEvent) => void;
 }) => {
   const { t } = useTranslation(['settings', 'common', 'auth']);
+  const colors = useThemeColors();
   const navigation = useNavigation<any>();
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
@@ -131,7 +134,7 @@ export const AccountSection = ({
           accessibilityLabel={t('account.details')}
         >
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-            <Icon name="user" size={18} color="#9A9AA8" />
+            <Icon name="user" size={18} color={colors.t2} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">{t('account.details')}</Text>
@@ -139,7 +142,7 @@ export const AccountSection = ({
               {t('account.detailsDescription')}
             </Text>
           </View>
-          <Icon name="chevron-right" size={16} color="#7E7E8C" />
+          <Icon name="chevron-right" size={16} color={colors.t3} />
         </Pressable>
         <Pressable
           onPress={confirmSignOut}
@@ -148,7 +151,7 @@ export const AccountSection = ({
           accessibilityLabel={t('signOut.confirm')}
         >
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-[rgba(255,77,94,0.12)]">
-            <Icon name="logout" size={18} color="#FF4D5E" />
+            <Icon name="logout" size={18} color={colors.red} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-red">{t('signOut.confirm')}</Text>

@@ -12,6 +12,7 @@ import { AI_PLAYLIST_SIZES, createAiPlaylist } from '../../../../shared/ai/aiPla
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../../i18n';
 import { showErrorSnackbar } from '../../store/snackbar';
+import { useThemeColors } from '../../theme';
 
 type Step = { at: 'form'; error?: string } | { at: 'asking' } | { at: 'finding'; searched: number; total: number };
 
@@ -51,6 +52,7 @@ export const AiPlaylistSheet = ({
   onCreated: (playlistId: string, songs: number | null) => void;
 }) => {
   const { t } = useTranslation(['library', 'common']);
+  const colors = useThemeColors();
   const [prompt, setPrompt] = useState('');
   const [size, setSize] = useState<number>(25);
   const [step, setStep] = useState<Step>({ at: 'form' });
@@ -117,7 +119,7 @@ export const AiPlaylistSheet = ({
       <View className="px-6 pb-6 gap-4">
         <View className="gap-1">
           <View className="flex-row items-center gap-2">
-            <Icon name="sparkles" size={18} color="#00E28A" />
+            <Icon name="sparkles" size={18} color={colors.acc} />
             <Text className="text-t1 text-h2 font-medium">{t('ai.title')}</Text>
           </View>
           <Text className="text-t2 text-bs">{t('ai.desc')}</Text>
@@ -149,7 +151,7 @@ export const AiPlaylistSheet = ({
         ) : null}
         {busy ? (
           <View className="flex-row items-center gap-2" accessibilityLiveRegion="polite">
-            <ActivityIndicator size="small" color="#00E28A" />
+            <ActivityIndicator size="small" color={colors.acc} />
             <Text className="text-t2 text-bs">
               {step.at === 'finding' ? t('ai.find', { searched: step.searched, total: step.total }) : t('ai.asking')}
             </Text>

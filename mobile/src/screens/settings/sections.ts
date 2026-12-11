@@ -33,6 +33,12 @@ export const SETTINGS_SECTIONS = [
     },
   },
   {
+    id: 'appearance',
+    get label() {
+      return i18n.t('settings:appearance.section');
+    },
+  },
+  {
     id: 'about',
     get label() {
       return i18n.t('settings:about.section');

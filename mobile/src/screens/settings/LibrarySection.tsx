@@ -9,6 +9,7 @@ import { useSettingsStore, type AudioQuality, type DownloadFormat } from '../../
 import { musicFolders, useLocalMusicStore } from '../../store/localMusic';
 import { StreamCacheRow } from './PlaybackSection';
 import Icon from '../../components/ui/Icon';
+import { useThemeColors } from '../../theme';
 import { SECTION_LABELS } from './sections';
 import { useTranslation } from 'react-i18next';
 import { showErrorSnackbar } from '../../store/snackbar';
@@ -20,6 +21,7 @@ export const LibrarySection = ({
   layout: (id: SettingsSectionId) => (event: LayoutChangeEvent) => void;
 }) => {
   const { t } = useTranslation(['settings', 'common', 'auth']);
+  const colors = useThemeColors();
   const navigation = useNavigation<any>();
   const musicPermission = useLocalMusicStore((state) => state.permission);
   const phoneSongs = useLocalMusicStore((state) => state.songs);
@@ -70,13 +72,13 @@ export const LibrarySection = ({
           className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln"
         >
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-            <Icon name="folder" size={18} color="#9A9AA8" />
+            <Icon name="folder" size={18} color={colors.t2} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">{t('common:nav.musicFolders')}</Text>
             <Text className="text-bs text-t3 truncate">{foldersSummary}</Text>
           </View>
-          <Icon name="chevron-right" size={16} color="#7E7E8C" />
+          <Icon name="chevron-right" size={16} color={colors.t3} />
         </Pressable>
 
         <View className="px-4 py-3.5 gap-2.5 border-b border-ln">
@@ -117,7 +119,7 @@ export const LibrarySection = ({
           accessibilityLabel={t('downloads.downloadLocation')}
         >
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-            <Icon name="folder" size={18} color="#9A9AA8" />
+            <Icon name="folder" size={18} color={colors.t2} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">{t('downloads.downloadLocation')}</Text>
@@ -134,7 +136,7 @@ export const LibrarySection = ({
           accessibilityLabel={t('downloads.manageDownloads')}
         >
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-            <Icon name="download" size={18} color="#9A9AA8" />
+            <Icon name="download" size={18} color={colors.t2} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">{t('downloads.manageDownloads')}</Text>
@@ -144,7 +146,7 @@ export const LibrarySection = ({
                 : t('downloads.downloadedOnly', { doneCount })}
             </Text>
           </View>
-          <Icon name="chevron-right" size={16} color="#7E7E8C" />
+          <Icon name="chevron-right" size={16} color={colors.t3} />
         </Pressable>
         <StreamCacheRow />
       </View>

@@ -6,6 +6,7 @@ import { Header } from '../components/layout/Header';
 import { IconButton } from '../components/ui/IconButton';
 import Icon from '../components/ui/Icon';
 import { DownloadsView } from '../components/music/DownloadsView';
+import { useThemeColors } from '../theme';
 
 /**
  * Downloads (M-downloads): what's in progress, with pause / resume / delete, and what is on
@@ -15,6 +16,7 @@ import { DownloadsView } from '../components/music/DownloadsView';
 export const DownloadsScreen = () => {
   const navigation = useNavigation<any>();
   const { t } = useTranslation(['library', 'common']);
+  const colors = useThemeColors();
 
   return (
     <Screen scrollable={false} className="bg-bg">
@@ -23,14 +25,14 @@ export const DownloadsScreen = () => {
         title={t('download.title')}
         left={
           <IconButton
-            icon={<Icon name="back" size={20} color="#FFFFFF" />}
+            icon={<Icon name="back" size={20} color={colors.t1} />}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common:actions.goBack')}
           />
         }
         right={
           <IconButton
-            icon={<Icon name="settings" size={20} color="#FFFFFF" />}
+            icon={<Icon name="settings" size={20} color={colors.t1} />}
             onPress={() => navigation.navigate('Settings')}
             accessibilityLabel={t('download.settingsAria')}
           />

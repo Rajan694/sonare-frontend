@@ -1,13 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { useTheme } from '../../theme';
 
 /**
  * The design's ambient light behind the player: the cover, shrunk and blurred into soft colour,
- * or an ambient colour glow, fading into the black ground before the controls.
+ * or an ambient colour glow, fading into the theme's ground before the controls. The theme's
+ * `ambient` scales how strong the light is (1 on dark; light themes keep it subtle).
  */
 export const Ambient = ({ uri, color }: { uri?: string; color?: string | null }) => {
   const { width } = useWindowDimensions();
+  const { colors, ambient } = useTheme();
   const colorAnim = useRef(new Animated.Value(color ? 1 : 0)).current;
   const prevColorRef = useRef<string | null | undefined>(color);
 
@@ -40,7 +43,7 @@ export const Ambient = ({ uri, color }: { uri?: string; color?: string | null })
             backgroundColor: color,
             opacity: colorAnim.interpolate({
               inputRange: [0, 1],
-              outputRange: [0.15, 0.45],
+              outputRange: [0.15 * ambient, 0.45 * ambient],
             }),
           }}
         />
@@ -50,15 +53,22 @@ export const Ambient = ({ uri, color }: { uri?: string; color?: string | null })
           source={{ uri }}
           blurRadius={18}
           resizeMode="cover"
-          style={{ position: 'absolute', top: -80, left: -60, width: width + 120, height: 640, opacity: 0.55 }}
+          style={{
+            position: 'absolute',
+            top: -80,
+            left: -60,
+            width: width + 120,
+            height: 640,
+            opacity: 0.55 * ambient,
+          }}
         />
       ) : null}
       <Svg style={StyleSheet.absoluteFill} width={width} height={560}>
         <Defs>
           <LinearGradient id="ambient-fade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#000000" stopOpacity={0.25} />
-            <Stop offset="0.55" stopColor="#000000" stopOpacity={0.5} />
-            <Stop offset="0.92" stopColor="#000000" stopOpacity={1} />
+            <Stop offset="0" stopColor={colors.bg} stopOpacity={0.25} />
+            <Stop offset="0.55" stopColor={colors.bg} stopOpacity={0.5} />
+            <Stop offset="0.92" stopColor={colors.bg} stopOpacity={1} />
           </LinearGradient>
         </Defs>
         <Rect width={width} height={560} fill="url(#ambient-fade)" />

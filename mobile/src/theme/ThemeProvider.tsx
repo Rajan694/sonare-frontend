@@ -18,16 +18,15 @@ const rootVars = (t: ThemeTokens) =>
   vars({
     ...Object.fromEntries(Object.entries(t.colors).map(([k, v]) => [`--color-${k}`, v])),
     ...Object.fromEntries(Object.entries(t.radius).map(([k, v]) => [`--radius-${k}`, `${v}px`])),
+    // One family name: React Native takes no fallback list. Geist = the body face.
+    '--font-display': t.fontDisplay ?? 'Geist',
   });
 
 /** Sets the theme's CSS variables on a root View, so every NativeWind colour class follows it. */
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const theme = useTheme();
   const style = useMemo(() => [{ flex: 1, backgroundColor: theme.colors.bg }, rootVars(theme)], [theme]);
-  // Keyed by theme so css-interop re-resolves every var() under it on a switch.
-  return (
-    <View key={theme.id} style={style}>
-      {children}
-    </View>
-  );
+  // No key on purpose: css-interop re-resolves var() in place, and a key would remount the
+  // navigator (a switch from Settings would land on Home and refetch every screen).
+  return <View style={style}>{children}</View>;
 };

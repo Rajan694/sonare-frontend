@@ -9,6 +9,7 @@ import { MiniPlayer } from '../components/music/MiniPlayer';
 import { useModeStore } from '../store/mode';
 import Icon from '../components/ui/Icon';
 import { CONTENT_MAX_WIDTH, RAIL_WIDTH, useWideLayout } from '../lib/wideLayout';
+import { useThemeColors } from '../theme';
 
 const Tab = createBottomTabNavigator<Record<string, undefined>, undefined>();
 const Stack = createNativeStackNavigator<Record<string, object | undefined>, undefined>();
@@ -54,7 +55,7 @@ const tabStack = (rootName: string, getRoot: () => React.ComponentType<any>) => 
  * The library's tab button draws a borderless ripple with no radius, which spreads across the
  * tab cell and past the bar. This one is the app's accent wash in a circle about the icon's size.
  */
-const TAB_RIPPLE = { color: 'rgba(0,226,138,0.12)', borderless: true, radius: 50 } as const;
+const TAB_RIPPLE = { borderless: true, radius: 50 } as const;
 
 const TabButton = ({
   href: _href,
@@ -63,7 +64,10 @@ const TabButton = ({
   hoverEffect: _hoverEffect,
   android_ripple: _ripple,
   ...props
-}: BottomTabBarButtonProps) => <Pressable {...props} android_ripple={TAB_RIPPLE} />;
+}: BottomTabBarButtonProps) => {
+  const colors = useThemeColors();
+  return <Pressable {...props} android_ripple={{ ...TAB_RIPPLE, color: colors.accbg }} />;
+};
 
 const HomeStack = tabStack('HomeRoot', () => HomeScreen);
 const LibraryStack = tabStack('LibraryRoot', () => require('../screens/Library').LibraryScreen);
@@ -72,6 +76,7 @@ const SearchStack = tabStack('SearchRoot', () => require('../screens/Search').Se
 
 export const TabNavigator = () => {
   const { t } = useTranslation('common');
+  const colors = useThemeColors();
   const toastVisible = useModeStore((state) => state.toastVisible);
   const hideToast = useModeStore((state) => state.hideToast);
   // Clear the Android gesture bar / iOS home indicator; a fixed height alone puts labels under it.
@@ -104,8 +109,8 @@ export const TabNavigator = () => {
                 paddingTop: insets.top + 16,
                 paddingBottom: insets.bottom,
                 paddingLeft: insets.left,
-                backgroundColor: '#060607',
-                borderRightColor: '#1A1A1F',
+                backgroundColor: colors.s0,
+                borderRightColor: colors.ln,
                 borderRightWidth: 1,
                 elevation: 0,
               }
@@ -114,8 +119,8 @@ export const TabNavigator = () => {
                 paddingBottom: insets.bottom,
                 paddingLeft: insets.left,
                 paddingRight: insets.right,
-                backgroundColor: '#060607',
-                borderTopColor: '#1A1A1F',
+                backgroundColor: colors.s0,
+                borderTopColor: colors.ln,
                 borderTopWidth: 1,
                 position: 'absolute',
                 bottom: 0,
@@ -133,8 +138,8 @@ export const TabNavigator = () => {
             marginTop: 4,
           },
           // Green in both modes (M01 / M02): the tab is navigation, not a source.
-          tabBarActiveTintColor: '#00E28A',
-          tabBarInactiveTintColor: '#7E7E8C',
+          tabBarActiveTintColor: colors.acc,
+          tabBarInactiveTintColor: colors.t3,
         }}
       >
         <Tab.Screen

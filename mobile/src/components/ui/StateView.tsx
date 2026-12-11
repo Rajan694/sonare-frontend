@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { errorText } from '../../i18n';
 import { isNetworkError } from '../../../../shared/i18n/errorText';
 import type { IconName } from './Icon';
+import { useThemeColors } from '../../theme';
 
 type LoadingVariant = 'spinner' | 'rows' | 'grid';
 
@@ -40,6 +41,7 @@ export const StateView = ({
   emptyAction,
 }: StateViewProps) => {
   const net = useNetInfo();
+  const colors = useThemeColors();
   const { t } = useTranslation(['common', 'errors']);
   // No network at all is the phone's doing, not the server's: say that, as the Home banner does.
   const noNetwork = net.isConnected === false || net.isInternetReachable === false;
@@ -66,7 +68,7 @@ export const StateView = ({
     }
     return (
       <View className="py-12 items-center">
-        <ActivityIndicator color="#00E28A" />
+        <ActivityIndicator color={colors.acc} />
       </View>
     );
   }

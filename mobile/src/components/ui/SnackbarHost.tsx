@@ -6,12 +6,14 @@ import { hideSnackbar, useSnackbarStore } from '../../store/snackbar';
 import { usePlayerStore } from '../../store/player';
 import { useModeStore } from '../../store/mode';
 import { navigationRef } from '../../data/accountGate';
+import { useThemeColors } from '../../theme';
 
 export const SnackbarHost = () => {
   const current = useSnackbarStore((s) => s.current);
   const visible = useSnackbarStore((s) => s.visible);
   const mode = useModeStore((s) => s.mode);
   const hasTrack = usePlayerStore((s) => !!s.currentTrack);
+  const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const [isFullScreen, setIsFullScreen] = useState(false);
 
@@ -46,7 +48,7 @@ export const SnackbarHost = () => {
       visible={visible}
       message={item.title}
       subtext={item.subtitle}
-      icon={item.icon && <Icon name={item.icon} size={18} color={mode === 'offline' ? '#FFC24D' : '#00E28A'} />}
+      icon={item.icon && <Icon name={item.icon} size={18} color={mode === 'offline' ? colors.gold : colors.acc} />}
       mode={mode}
       bottom={bottom}
       accessibilityLiveRegion="polite"

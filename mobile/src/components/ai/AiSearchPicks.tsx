@@ -9,6 +9,7 @@ import { useAiEnabled } from '../../store/ai';
 import { searchPlanSongs } from '../../../../shared/ai/resolvePicks';
 import type { Track } from '../../data/types';
 import { useTranslation } from 'react-i18next';
+import { useThemeColors } from '../../theme';
 
 type State =
   { step: 'idle' } | { step: 'asking' } | { step: 'done'; summary?: string; songs: Track[] } | { step: 'failed' };
@@ -20,6 +21,7 @@ type State =
  */
 export const AiSearchPicks = ({ query }: { query: string }) => {
   const { t } = useTranslation('search');
+  const colors = useThemeColors();
   const enabled = useAiEnabled();
   const playTrack = usePlayerStore((s) => s.playTrack);
   const currentTrack = usePlayerStore((s) => s.currentTrack);
@@ -58,9 +60,9 @@ export const AiSearchPicks = ({ query }: { query: string }) => {
         accessibilityLabel={asking ? t('aiPicks.askingAria') : t('aiPicks.buttonAria', { query: query.trim() })}
       >
         {asking ? (
-          <ActivityIndicator size="small" color="#00E28A" />
+          <ActivityIndicator size="small" color={colors.acc} />
         ) : (
-          <Icon name="sparkles" size={14} color="#00E28A" />
+          <Icon name="sparkles" size={14} color={colors.acc} />
         )}
         <Text className="text-t1 text-ll flex-shrink" numberOfLines={1}>
           {asking ? t('aiPicks.buttonAsking') : t('aiPicks.buttonIdle', { query: query.trim() })}
@@ -77,7 +79,7 @@ export const AiSearchPicks = ({ query }: { query: string }) => {
     <View className="bg-s1 border border-ln rounded-lg p-3.5 gap-2.5" accessibilityLabel={t('aiPicks.title')}>
       <View className="gap-0.5">
         <View className="flex-row items-center gap-1.5">
-          <Icon name="sparkles" size={12} color="#00E28A" />
+          <Icon name="sparkles" size={12} color={colors.acc} />
           <Text className="text-ov font-semibold text-t3 uppercase">{t('aiPicks.title')}</Text>
         </View>
         {state.summary ? <Text className="text-t2 text-bs">{state.summary}</Text> : null}

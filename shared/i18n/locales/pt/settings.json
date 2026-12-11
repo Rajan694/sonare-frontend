@@ -7,6 +7,20 @@
     "label": "Idioma do app",
     "hint": "Menus, botões e mensagens"
   },
+  "appearance": {
+    "section": "Aparência",
+    "sectionDescription": "Como o Sonare fica. Seu tema acompanha você pela sua conta em todos os dispositivos.",
+    "label": "Tema",
+    "guestHint": "Entre para escolher um tema",
+    "themes": {
+      "dark": "Sonare Escuro",
+      "vinyl": "Vinil Retrô"
+    },
+    "descriptions": {
+      "dark": "Preto, com detalhes em verde e dourado",
+      "vinyl": "Papel creme, tinta café e títulos com serifa"
+    }
+  },
   "account": {
     "section": "Conta",
     "description": "Gerencie seu perfil e seu status de login.",

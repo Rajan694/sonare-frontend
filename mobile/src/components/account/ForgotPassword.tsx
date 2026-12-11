@@ -8,6 +8,7 @@ import { AuthError, useAuthStore } from '../../data/auth';
 import { useTranslation } from 'react-i18next';
 import i18n, { errorText } from '../../i18n';
 import { isNetworkError } from '../../../../shared/i18n/errorText';
+import { useThemeColors } from '../../theme';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -22,6 +23,7 @@ const messageOf = (e: unknown, fallback: string): string =>
  */
 export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string; onDone: (email: string) => void }) => {
   const { t } = useTranslation(['auth', 'common', 'errors']);
+  const colors = useThemeColors();
   const requestPasswordReset = useAuthStore((s) => s.requestPasswordReset);
   const verifyResetCode = useAuthStore((s) => s.verifyResetCode);
   const resetPassword = useAuthStore((s) => s.resetPassword);
@@ -129,7 +131,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           className="mt-6"
           accessibilityLabel={t('forgotPassword.sendCode')}
         >
-          {busy === 'send' ? <ActivityIndicator color="#000000" /> : t('forgotPassword.sendCode')}
+          {busy === 'send' ? <ActivityIndicator color={colors.accink} /> : t('forgotPassword.sendCode')}
         </Button>
       </View>
     );
@@ -144,7 +146,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
             : t('forgotPassword.codeSent', { email: address })}
         </Text>
         <Field
-          icon={<Icon name="check" size={18} color="#7E7E8C" />}
+          icon={<Icon name="check" size={18} color={colors.t3} />}
           value={code}
           onChangeText={(v) => {
             setCode(v.replace(/[^\d\s]/g, '').slice(0, 7));
@@ -167,7 +169,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
           className="mt-6"
           accessibilityLabel={t('forgotPassword.checkCode')}
         >
-          {busy === 'verify' ? <ActivityIndicator color="#000000" /> : t('forgotPassword.checkCode')}
+          {busy === 'verify' ? <ActivityIndicator color={colors.accink} /> : t('forgotPassword.checkCode')}
         </Button>
         <View className="flex-row justify-between mt-4">
           <Pressable
@@ -238,7 +240,7 @@ export const ForgotPassword = ({ initialEmail, onDone }: { initialEmail: string;
         className="mt-6"
         accessibilityLabel={t('forgotPassword.setNewPassword')}
       >
-        {busy === 'save' ? <ActivityIndicator color="#000000" /> : t('forgotPassword.setNewPassword')}
+        {busy === 'save' ? <ActivityIndicator color={colors.accink} /> : t('forgotPassword.setNewPassword')}
       </Button>
     </View>
   );

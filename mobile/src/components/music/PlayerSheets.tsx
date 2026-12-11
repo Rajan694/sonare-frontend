@@ -12,6 +12,7 @@ import { HEADSET_ACTIONS, headsetActionLabel, LYRICS_SCRIPTS, useDevicePrefsStor
 import { useSettingsStore } from '../../data/settings';
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../../../shared/i18n/languages';
 import type { HeadsetActions } from '../../native/SonarePlayer';
+import { useThemeColors } from '../../theme';
 
 /**
  * Sheets opened from the player and Settings: lyrics language and headset button configuration.
@@ -70,6 +71,7 @@ const HEADSET_PRESSES: { slot: keyof HeadsetActions; readonly label: string }[] 
 /** The three press counts; picking one opens the actions for it, and picking an action comes back here. */
 const HeadsetSheet = ({ visible, onClose, gold }: { visible: boolean; onClose: () => void; gold: boolean }) => {
   const actions = useDevicePrefsStore((s) => s.headsetActions);
+  const colors = useThemeColors();
   const { t } = useTranslation('settings');
   const [slot, setSlot] = React.useState<keyof HeadsetActions | null>(null);
   const picking = HEADSET_PRESSES.find((p) => p.slot === slot);
@@ -98,7 +100,7 @@ const HeadsetSheet = ({ visible, onClose, gold }: { visible: boolean; onClose: (
                 <Text className="text-bm text-t1">{label}</Text>
                 <Text className="text-bs text-t3">{headsetActionLabel(actions[s])}</Text>
               </View>
-              <Icon name="chevron-right" size={18} color="#9A9AA8" />
+              <Icon name="chevron-right" size={18} color={colors.t2} />
             </Pressable>
           ))}
         </View>

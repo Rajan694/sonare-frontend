@@ -13,6 +13,7 @@ import { SEEK_STEPS, sanitizeSeekStep } from '../../../../shared/player/seek';
 import { SonarePlayer } from '../../native/SonarePlayer';
 import { formatBytes } from '../../lib/format';
 import Icon from '../../components/ui/Icon';
+import { useThemeColors } from '../../theme';
 import { SECTION_LABELS } from './sections';
 import { useTranslation } from 'react-i18next';
 import type { SettingsSectionId } from './sections';
@@ -23,6 +24,7 @@ export const PlaybackSection = ({
   layout: (id: SettingsSectionId) => (event: LayoutChangeEvent) => void;
 }) => {
   const { t } = useTranslation(['settings', 'common', 'auth']);
+  const colors = useThemeColors();
   const navigation = useNavigation<any>();
   const showSheet = usePlayerSheets((st) => st.show);
   const lyricsScript = useDevicePrefsStore((st) => st.lyricsScript);
@@ -89,13 +91,13 @@ export const PlaybackSection = ({
           className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln"
         >
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-            <Icon name="equalizer" size={18} color="#9A9AA8" />
+            <Icon name="equalizer" size={18} color={colors.t2} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">{t('playback.equalizerEffects')}</Text>
             <Text className="text-bs text-t3 truncate">{t('playback.equalizerEffectsDescription')}</Text>
           </View>
-          <Icon name="chevron-right" size={16} color="#7E7E8C" />
+          <Icon name="chevron-right" size={16} color={colors.t3} />
         </Pressable>
 
         <Pressable
@@ -105,7 +107,7 @@ export const PlaybackSection = ({
           accessibilityLabel={t('audio.lyricsLanguage')}
         >
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-            <Icon name="lyrics" size={18} color="#9A9AA8" />
+            <Icon name="lyrics" size={18} color={colors.t2} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">{t('audio.lyricsLanguage')}</Text>
@@ -113,7 +115,7 @@ export const PlaybackSection = ({
               {lyricsScriptLabel(lyricsScript)}
             </Text>
           </View>
-          <Icon name="chevron-right" size={16} color="#7E7E8C" />
+          <Icon name="chevron-right" size={16} color={colors.t3} />
         </Pressable>
 
         <Pressable
@@ -123,7 +125,7 @@ export const PlaybackSection = ({
           accessibilityLabel={t('headset.title')}
         >
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-            <Icon name="headphones" size={18} color="#9A9AA8" />
+            <Icon name="headphones" size={18} color={colors.t2} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">{t('headset.title')}</Text>
@@ -131,7 +133,7 @@ export const PlaybackSection = ({
               {headsetSummary}
             </Text>
           </View>
-          <Icon name="chevron-right" size={16} color="#7E7E8C" />
+          <Icon name="chevron-right" size={16} color={colors.t3} />
         </Pressable>
       </View>
     </View>
@@ -141,6 +143,7 @@ export const PlaybackSection = ({
 /** Songs played recently stay on the phone (300 MB, oldest first out), so a replay doesn't download. */
 export const StreamCacheRow = () => {
   const { t } = useTranslation('settings');
+  const colors = useThemeColors();
   const [bytes, setBytes] = useState<number | null>(null);
   const [clearing, setClearing] = useState(false);
   useFocusEffect(
@@ -160,7 +163,7 @@ export const StreamCacheRow = () => {
   return (
     <View className="flex-row items-center gap-3.5 px-4 py-3.5">
       <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-        <Icon name="history" size={18} color="#9A9AA8" />
+        <Icon name="history" size={18} color={colors.t2} />
       </View>
       <View className="flex-1 gap-0.5 min-w-0">
         <Text className="text-tm font-medium text-t1">{t('playback.streamCache')}</Text>

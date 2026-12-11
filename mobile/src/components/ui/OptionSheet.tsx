@@ -4,6 +4,7 @@ import { Text } from './Text';
 import { Sheet } from './Sheet';
 import Icon, { type IconName } from './Icon';
 import { cn } from '../../lib/cn';
+import { useThemeColors } from '../../theme';
 
 export interface SheetOption<T extends string | number> {
   value: T;
@@ -41,7 +42,8 @@ export const OptionSheet = <T extends string | number>({
   gold,
   footer,
 }: OptionSheetProps<T>) => {
-  const accent = gold ? '#FFC24D' : '#00E28A';
+  const colors = useThemeColors();
+  const accent = gold ? colors.gold : colors.acc;
   // Sideways a phone is short: the list scrolls within the sheet.
   const { height } = useWindowDimensions();
   return (
@@ -71,7 +73,7 @@ export const OptionSheet = <T extends string | number>({
               >
                 {o.icon && (
                   <View className="w-9 h-9 rounded-sm bg-s3 items-center justify-center">
-                    <Icon name={o.icon} size={18} color={selected ? accent : '#9A9AA8'} />
+                    <Icon name={o.icon} size={18} color={selected ? accent : colors.t2} />
                   </View>
                 )}
                 <View className="flex-1 gap-0.5 min-w-0">

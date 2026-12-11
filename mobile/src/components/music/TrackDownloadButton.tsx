@@ -8,8 +8,7 @@ import { downloadProgress, useDownloadsStore } from '../../store/downloads';
 import { useModeStore } from '../../store/mode';
 import { confirmRemoveDownloads } from '../../lib/confirmRemoveDownloads';
 import type { Track } from '../../data/types';
-
-const GOLD = '#FFC24D';
+import { useThemeColors } from '../../theme';
 
 /**
  * One song's download control for Now Playing: Download → progress ring (tap pauses) →
@@ -19,13 +18,14 @@ const GOLD = '#FFC24D';
 export const TrackDownloadButton = ({ track }: { track: Track }) => {
   const item = useDownloadsStore((s) => s.items[track.id]);
   const online = useModeStore((s) => s.mode) === 'online';
+  const colors = useThemeColors();
   const { t } = useTranslation('library');
   if (track.source !== 'server') return null;
 
   if (item?.status === 'done') {
     return (
       <IconButton
-        icon={<Icon name="check" size={22} color={GOLD} />}
+        icon={<Icon name="check" size={22} color={colors.gold} />}
         size={44}
         onPress={() => confirmRemoveDownloads([item])}
         accessibilityLabel={t('download.downloadedDelete')}
@@ -49,12 +49,12 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
                 transform: [{ rotate: '-90deg' }],
               }}
             >
-              <Circle cx={15} cy={15} r={r} stroke="#2A2A31" strokeWidth={2} fill="none" />
+              <Circle cx={15} cy={15} r={r} stroke={colors.ln2} strokeWidth={2} fill="none" />
               <Circle
                 cx={15}
                 cy={15}
                 r={r}
-                stroke={GOLD}
+                stroke={colors.gold}
                 strokeWidth={2}
                 fill="none"
                 strokeLinecap="round"
@@ -62,7 +62,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
                 strokeDashoffset={circ * (1 - ratio)}
               />
             </Svg>
-            <Icon name="pause" size={12} color={GOLD} />
+            <Icon name="pause" size={12} color={colors.gold} />
           </View>
         }
         size={44}
@@ -75,7 +75,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
   if (item) {
     return (
       <IconButton
-        icon={<Icon name="download" size={22} color={GOLD} />}
+        icon={<Icon name="download" size={22} color={colors.gold} />}
         size={44}
         onPress={() => useDownloadsStore.getState().resume(track.id)}
         accessibilityLabel={item.status === 'failed' ? t('download.retry') : t('download.resume')}
@@ -86,7 +86,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
   if (!online) return null;
   return (
     <IconButton
-      icon={<Icon name="download" size={22} color="#9A9AA8" />}
+      icon={<Icon name="download" size={22} color={colors.t2} />}
       size={44}
       onPress={() => {
         useDownloadsStore.getState().enqueue([track]);

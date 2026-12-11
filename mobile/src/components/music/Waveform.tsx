@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { cn } from '../../lib/cn';
 import { generatePeaks } from '../../lib/format';
+import { useThemeColors } from '../../theme';
 
 const BARS = 76;
 const MIN_H = 4;
@@ -22,10 +23,6 @@ interface WaveformProps {
   size?: keyof typeof HEIGHT;
   className?: string;
 }
-
-// Plain colours, not classNames: a className goes through NativeWind on every render, and the
-// rail re-renders twice a second while a song plays.
-const COLOR = { played: { online: '#00E28A', offline: '#FFC24D' }, playhead: '#FFFFFF', rest: '#33333B' } as const;
 
 type BarState = 'played' | 'playhead' | 'rest';
 
@@ -51,6 +48,10 @@ const Bar = React.memo(
 export const Waveform = ({ trackId, progress, mode, peaks, real, onSeek, size = 'md', className }: WaveformProps) => {
   const maxH = HEIGHT[size] - 4;
   const { t } = useTranslation('player');
+  // Plain colours, not classNames: a className goes through NativeWind on every render, and the
+  // rail re-renders twice a second while a song plays.
+  const colors = useThemeColors();
+  const COLOR = { played: { online: colors.acc, offline: colors.gold }, playhead: colors.t1, rest: colors.ln3 };
   const heights = React.useMemo(() => {
     // The stand-in shape is drawn for the 26px rail; scale it to this one.
     if (!peaks?.length) return generatePeaks(trackId, BARS).map((h) => (h * maxH) / 26);

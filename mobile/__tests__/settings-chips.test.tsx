@@ -19,6 +19,7 @@ describe('Settings quick-jump chips (M4)', () => {
     expect(getByLabelText(SECTION_LABELS.playback)).toBeTruthy();
     expect(getByLabelText(SECTION_LABELS.library)).toBeTruthy();
     expect(getByLabelText(SECTION_LABELS.language)).toBeTruthy();
+    expect(getByLabelText(SECTION_LABELS.appearance)).toBeTruthy();
     expect(getByLabelText(SECTION_LABELS.about)).toBeTruthy();
     expect(queryByLabelText(SECTION_LABELS.account)).toBeNull();
   });

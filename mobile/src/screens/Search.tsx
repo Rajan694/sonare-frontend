@@ -31,6 +31,7 @@ import {
 } from '../lib/localSearch';
 import { parseYouTubeLink } from '../../../shared/catalog/ids';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
+import { useThemeColors } from '../theme';
 import { useTranslation } from 'react-i18next';
 import { showErrorSnackbar } from '../store/snackbar';
 import {
@@ -82,6 +83,7 @@ export const SearchScreen = () => {
   // "Add to playlist" mode: only where the playlist can be written to.
   const addMode = !!addTo && online;
   const bottom = useBottomOverlayHeight();
+  const colors = useThemeColors();
 
   // The songs already added to the playlist from here; the + turns into a check.
   const [added, setAdded] = useState<Set<string>>(new Set());
@@ -128,7 +130,7 @@ export const SearchScreen = () => {
     const isAdded = added.has(track.id);
     return (
       <IconButton
-        icon={<Icon name={isAdded ? 'check' : 'plus'} size={18} color={isAdded ? '#00E28A' : '#9A9AA8'} />}
+        icon={<Icon name={isAdded ? 'check' : 'plus'} size={18} color={isAdded ? colors.acc : colors.t2} />}
         size={32}
         onPress={() => addTrack(track)}
         disabled={isAdded}
@@ -257,7 +259,7 @@ export const SearchScreen = () => {
         title={online ? t('pageTitle') : t('deviceTitle')}
         left={
           <IconButton
-            icon={<Icon name="back" size={20} color="#FFFFFF" />}
+            icon={<Icon name="back" size={20} color={colors.t1} />}
             size={40}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common:actions.back')}
@@ -289,7 +291,7 @@ export const SearchScreen = () => {
         {/* Search Field */}
         <View className="px-5">
           <Field
-            icon={<Icon name="search" size={18} color="#7E7E8C" />}
+            icon={<Icon name="search" size={18} color={colors.t3} />}
             placeholder={online ? t('placeholderOnline') : t('placeholderDevice')}
             value={query}
             maxLength={SEARCH_MAX_LENGTH}
@@ -346,7 +348,7 @@ export const SearchScreen = () => {
                 accessibilityRole="button"
                 accessibilityLabel={s}
               >
-                <Icon name="search" size={16} color="#7E7E8C" />
+                <Icon name="search" size={16} color={colors.t3} />
                 <Text className="flex-1 text-bm text-t2" numberOfLines={1}>
                   {s.toLowerCase().startsWith(typed.toLowerCase()) ? (
                     <>

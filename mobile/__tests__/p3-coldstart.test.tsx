@@ -53,12 +53,12 @@ describe('Step 3f — cold start (JS parts)', () => {
     const { UNSAFE_getByType } = render(<RootNavigator />);
     const container = UNSAFE_getByType(NavigationContainer as never) as unknown as { props: any };
     expect(container.props.theme.colors).toMatchObject({
-      background: '#07070A',
-      card: '#0B0B0D',
-      primary: '#FFFFFF',
-      text: '#FFFFFF',
-      border: '#1A1A1F',
-      notification: '#00E28A',
+      background: '#060607',
+      card: '#0b0b0d',
+      primary: '#ffffff',
+      text: '#ffffff',
+      border: '#1a1a1f',
+      notification: '#00e28a',
     });
   });
 });

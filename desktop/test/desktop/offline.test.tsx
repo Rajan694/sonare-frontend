@@ -388,6 +388,7 @@ describe('music folders', () => {
       'Downloads',
       'Audio & effects',
       'Language',
+      'Appearance',
       'About',
     ]);
     expect(phone.getByRole('tab', { name: 'Connection mode' })).toHaveAttribute('aria-selected', 'true');

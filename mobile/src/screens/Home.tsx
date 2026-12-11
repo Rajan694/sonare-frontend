@@ -28,6 +28,7 @@ import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import Icon from '../components/ui/Icon';
 import { YouMayLike } from '../components/ai/YouMayLike';
 import { useUpdateWaiting } from '../components/UpdatePrompt';
+import { useThemeColors } from '../theme';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 
@@ -86,6 +87,7 @@ export const HomeScreen = () => {
   const trendingTracks = trending.data?.items ?? [];
   const resume = currentTrack ?? (online ? recentTracks[0] : null);
   const bottom = useBottomOverlayHeight();
+  const colors = useThemeColors();
   // Continue listening already shows `resume`: Jump back in starts with the next song.
   const jumpBackIn = recentTracks.filter((track) => track.id !== resume?.id).slice(0, 4);
   // History still on its way (a cold start on a slow connection): its sections keep their place,
@@ -152,14 +154,14 @@ export const HomeScreen = () => {
         right={
           <View className="flex-row items-center gap-1">
             <IconButton
-              icon={<Icon name="search" size={20} color="#9A9AA8" />}
+              icon={<Icon name="search" size={20} color={colors.t2} />}
               size={40}
               onPress={() => navigation.navigate('Search')}
               accessibilityLabel={online ? t('common:actions.search') : t('common:actions.searchThisDevice')}
             />
             {!online && (
               <IconButton
-                icon={<Icon name="folder" size={20} color="#9A9AA8" />}
+                icon={<Icon name="folder" size={20} color={colors.t2} />}
                 size={40}
                 onPress={() => navigation.navigate('Folders')}
                 accessibilityLabel={t('musicFolders')}
@@ -179,7 +181,7 @@ export const HomeScreen = () => {
               {firstName ? (
                 <Text className="text-black text-bm font-semibold">{firstName.charAt(0).toUpperCase()}</Text>
               ) : (
-                <Icon name="user" size={16} color="#9A9AA8" />
+                <Icon name="user" size={16} color={colors.t2} />
               )}
               {updateWaiting && (
                 <View
@@ -196,7 +198,7 @@ export const HomeScreen = () => {
         className="flex-1"
         contentContainerStyle={{ paddingBottom: bottom }}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#00E28A" colors={['#00E28A']} />
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.acc} colors={[colors.acc]} />
         }
       >
         <View className="px-5 pt-1 pb-6 gap-[22px]">
@@ -205,10 +207,10 @@ export const HomeScreen = () => {
               {/* Online Mode with no connection: say so now, with what still plays. */}
               {!connected && (
                 <View
-                  className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-[rgba(255,194,77,0.22)] rounded-md"
+                  className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-goldbg2 rounded-md"
                   accessibilityRole="alert"
                 >
-                  <Icon name="wifi-off" size={18} color="#FFC24D" />
+                  <Icon name="wifi-off" size={18} color={colors.gold} />
                   <View className="flex-1 gap-0.5">
                     <Text className="text-ll font-semibold text-gold">{t('offline')}</Text>
                     <Text className="text-t2 text-bs">
@@ -259,7 +261,7 @@ export const HomeScreen = () => {
                     <Icon
                       name={currentTrack?.id === resume.id && isPlaying ? 'pause' : 'play'}
                       size={22}
-                      color="#000000"
+                      color={colors.accink}
                     />
                   </View>
                 </Pressable>
@@ -414,7 +416,7 @@ export const HomeScreen = () => {
                       accessibilityLabel={t('seeAllFavourites')}
                     >
                       <Text className="text-t2 text-ll">{t('all')}</Text>
-                      <Icon name="chevron-right" size={14} color="#9A9AA8" />
+                      <Icon name="chevron-right" size={14} color={colors.t2} />
                     </Pressable>
                   </View>
                   <ScrollView
@@ -462,7 +464,7 @@ export const HomeScreen = () => {
                     accessibilityLabel={t('seeAllTrending')}
                   >
                     <Text className="text-t2 text-ll">{t('all')}</Text>
-                    <Icon name="chevron-right" size={14} color="#9A9AA8" />
+                    <Icon name="chevron-right" size={14} color={colors.t2} />
                   </Pressable>
                 </View>
                 <View className="-mx-2.5 gap-0.5">
@@ -500,8 +502,8 @@ export const HomeScreen = () => {
             /* OFFLINE MODE (M02) */
             <>
               {/* You're offline banner */}
-              <View className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-[rgba(255,194,77,0.22)] rounded-md">
-                <Icon name="wifi-off" size={18} color="#FFC24D" />
+              <View className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-goldbg2 rounded-md">
+                <Icon name="wifi-off" size={18} color={colors.gold} />
                 <View className="flex-1 gap-0.5">
                   <Text className="text-ll font-semibold text-gold">{t('offline')}</Text>
                   <Text className="text-t2 text-bs">
@@ -533,7 +535,7 @@ export const HomeScreen = () => {
                     <ResumeProgress gold showTime />
                   </View>
                   <View className="w-[52px] h-[52px] rounded-full items-center justify-center bg-gold shadow-glow-gold flex-none">
-                    <Icon name={isPlaying ? 'pause' : 'play'} size={22} color="#000000" />
+                    <Icon name={isPlaying ? 'pause' : 'play'} size={22} color={colors.goldink} />
                   </View>
                 </Pressable>
               )}

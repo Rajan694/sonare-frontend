@@ -43,6 +43,7 @@ import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { showErrorSnackbar, showSnackbar } from '../store/snackbar';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../i18n';
+import { useThemeColors } from '../theme';
 
 export const PlaylistDetailScreen = () => {
   const { t } = useTranslation(['library', 'common']);
@@ -119,6 +120,8 @@ export const PlaylistDetailScreen = () => {
   const allTracks = own ? (offlineOwn ? offline.playable : entries) : pagedTracks.items;
   // Offline the phone's own copies play; a stream needs the server.
   const tracks = offlineOwn ? allTracks : allTracks.filter((track) => track.source === 'server');
+
+  const colors = useThemeColors();
 
   // The same "3 h 9 min" as the queue and the desktop app.
   const totalDurationMs = listMs(tracks);
@@ -259,7 +262,7 @@ export const PlaylistDetailScreen = () => {
         title={<Text className="text-ll font-medium text-t2">{t('playlist.fallback')}</Text>}
         left={
           <IconButton
-            icon={<Icon name="back" size={20} color="#FFFFFF" />}
+            icon={<Icon name="back" size={20} color={colors.t1} />}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common:actions.goBack')}
           />
@@ -270,7 +273,7 @@ export const PlaylistDetailScreen = () => {
               <Button
                 variant="outline"
                 size="sm"
-                icon={<Icon name="plus" size={16} color="#FFFFFF" />}
+                icon={<Icon name="plus" size={16} color={colors.t1} />}
                 onPress={addSongs}
                 accessibilityLabel={t('playlist.addSongs')}
               >
@@ -279,7 +282,7 @@ export const PlaylistDetailScreen = () => {
             )}
             {own && online && (
               <IconButton
-                icon={<Icon name="more" size={20} color="#FFFFFF" />}
+                icon={<Icon name="more" size={20} color={colors.t1} />}
                 onPress={() => setMenuOpen(true)}
                 accessibilityLabel={t('playlist.options')}
               />
@@ -293,7 +296,12 @@ export const PlaylistDetailScreen = () => {
         scrollEnabled={!dragging}
         refreshControl={
           online ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.acc}
+              colors={[colors.acc]}
+            />
           ) : undefined
         }
         keyExtractor={(item, index) => item.entryId ?? `${item.id}:${index}`}
@@ -329,21 +337,21 @@ export const PlaylistDetailScreen = () => {
                       <Badge
                         label={t('playlist.badgeSynced')}
                         variant="download"
-                        icon={<Icon name="refresh" size={10} color="#4DA3FF" />}
+                        icon={<Icon name="refresh" size={10} color={colors.blue} />}
                       />
                     )}
                     {own && info?.downloadedCount ? (
                       <Badge
                         label={t('playlist.onThisDevice')}
                         variant="local"
-                        icon={<Icon name="smartphone" size={10} color="#FFC24D" />}
+                        icon={<Icon name="smartphone" size={10} color={colors.gold} />}
                       />
                     ) : null}
                     {!own && (
                       <Badge
                         label={t('common:mode.online')}
                         variant="cloud"
-                        icon={<Icon name="cloud" size={10} color="#00E28A" />}
+                        icon={<Icon name="cloud" size={10} color={colors.acc} />}
                       />
                     )}
                   </View>
@@ -359,7 +367,7 @@ export const PlaylistDetailScreen = () => {
                         <Icon
                           name={isSaved ? 'heart-filled' : 'heart'}
                           size={20}
-                          color={isSaved ? '#00E28A' : '#9A9AA8'}
+                          color={isSaved ? colors.acc : colors.t2}
                         />
                       }
                       size={44}
@@ -368,7 +376,7 @@ export const PlaylistDetailScreen = () => {
                     />
                   )}
                   <IconButton
-                    icon={<Icon name="playlist" size={20} color="#9A9AA8" />}
+                    icon={<Icon name="playlist" size={20} color={colors.t2} />}
                     size={44}
                     onPress={async () => {
                       if (tracks.length > 0 && info) {
@@ -378,7 +386,7 @@ export const PlaylistDetailScreen = () => {
                     accessibilityLabel={t('action.addToQueue')}
                   />
                   <IconButton
-                    icon={<Icon name="plus" size={20} color="#9A9AA8" />}
+                    icon={<Icon name="plus" size={20} color={colors.t2} />}
                     size={44}
                     disabled={!tracks.length}
                     onPress={() => {
@@ -401,7 +409,7 @@ export const PlaylistDetailScreen = () => {
                 </View>
                 <View className="flex-row items-center gap-3">
                   <IconButton
-                    icon={<Icon name="shuffle" size={20} color={shuffle ? '#00E28A' : '#FFFFFF'} />}
+                    icon={<Icon name="shuffle" size={20} color={shuffle ? colors.acc : colors.t1} />}
                     size={44}
                     variant="bordered"
                     onPress={() => playShuffled(tracks, from)}
@@ -421,7 +429,7 @@ export const PlaylistDetailScreen = () => {
                     accessibilityLabel={t('playlist.play')}
                     className="w-14 h-14 rounded-full items-center justify-center bg-acc shadow-glow-acc"
                   >
-                    <Icon name={isCurrentPlaylistPlaying ? 'pause' : 'play'} size={24} color="#000000" />
+                    <Icon name={isCurrentPlaylistPlaying ? 'pause' : 'play'} size={24} color={colors.accink} />
                   </Pressable>
                 </View>
               </View>
@@ -474,7 +482,7 @@ export const PlaylistDetailScreen = () => {
         ListFooterComponent={
           !own && pagedTracks.loadingMore ? (
             <View className="py-4" accessibilityLabel={t('common:status.loading')}>
-              <ActivityIndicator color="#00E28A" size="small" />
+              <ActivityIndicator color={colors.acc} size="small" />
             </View>
           ) : !own && pagedTracks.loadMoreError ? (
             <LoadMore loading={false} failed onPress={pagedTracks.loadMore} />

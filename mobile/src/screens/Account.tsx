@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { i18n, errorText } from '../i18n';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { isNetworkError } from '../../../shared/i18n/errorText';
+import { useThemeColors } from '../theme';
 
 const messageOf = (e: unknown, fallback: string): string =>
   isNetworkError(e) ? i18n.t('errors:network') : errorText(e, fallback);
@@ -48,6 +49,7 @@ const NameSection = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const colors = useThemeColors();
   const trimmed = name.trim();
   const changed = trimmed !== (user?.displayName ?? '');
 
@@ -85,7 +87,7 @@ const NameSection = () => {
       />
       <Status error={error} done={done} />
       <Button variant="solid" size="sm" className="self-start" onPress={save} disabled={!trimmed || !changed || busy}>
-        {busy ? <ActivityIndicator color="#FFFFFF" /> : t('account.name.save')}
+        {busy ? <ActivityIndicator color={colors.t1} /> : t('account.name.save')}
       </Button>
     </Section>
   );
@@ -100,6 +102,7 @@ const PasswordSection = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const colors = useThemeColors();
 
   // The last field submits its own text: state can lag the last keystrokes.
   const save = async (typedConfirm: string = confirm) => {
@@ -161,7 +164,7 @@ const PasswordSection = () => {
       />
       <Status error={error} done={done} />
       <Button variant="solid" size="sm" className="self-start" onPress={() => save()} disabled={busy}>
-        {busy ? <ActivityIndicator color="#FFFFFF" /> : t('account.password.change')}
+        {busy ? <ActivityIndicator color={colors.t1} /> : t('account.password.change')}
       </Button>
     </Section>
   );
@@ -173,6 +176,7 @@ const DeleteSection = () => {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const colors = useThemeColors();
 
   const remove = async () => {
     setBusy(true);
@@ -217,7 +221,7 @@ const DeleteSection = () => {
         accessibilityRole="button"
         accessibilityLabel={t('account.delete.delete')}
       >
-        {busy ? <ActivityIndicator color="#FF4D5E" /> : <Icon name="trash" size={16} color="#FF4D5E" />}
+        {busy ? <ActivityIndicator color={colors.red} /> : <Icon name="trash" size={16} color={colors.red} />}
         <Text className="text-bm font-medium text-red">{t('account.delete.delete')}</Text>
       </Pressable>
     </Section>
@@ -229,6 +233,7 @@ const HistorySection = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const colors = useThemeColors();
 
   const clear = async () => {
     setBusy(true);
@@ -273,7 +278,7 @@ const HistorySection = () => {
         accessibilityRole="button"
         accessibilityLabel={t('account.history.clear')}
       >
-        {busy ? <ActivityIndicator color="#FFFFFF" /> : <Icon name="trash" size={16} color="#7E7E8C" />}
+        {busy ? <ActivityIndicator color={colors.t1} /> : <Icon name="trash" size={16} color={colors.t3} />}
         <Text className="text-bm font-medium text-t1">{t('account.history.clear')}</Text>
       </Pressable>
     </Section>
@@ -286,6 +291,7 @@ export const AccountScreen = () => {
   const navigation = useNavigation<any>();
   const user = useAuthStore((s) => s.user);
   const bottom = useBottomOverlayHeight();
+  const colors = useThemeColors();
 
   // Signed out (or the account deleted) while here: nothing left to show.
   useEffect(() => {
@@ -299,7 +305,7 @@ export const AccountScreen = () => {
         title={t('account.section')}
         left={
           <IconButton
-            icon={<Icon name="back" size={20} color="#FFFFFF" />}
+            icon={<Icon name="back" size={20} color={colors.t1} />}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common:actions.goBack')}
           />

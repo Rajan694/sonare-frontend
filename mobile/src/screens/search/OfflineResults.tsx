@@ -11,6 +11,7 @@ import { ResultRow, RecentSearches } from './ResultRow';
 import { playlistSubtitle } from './helpers';
 import type { Playlist, Track } from '../../data/types';
 import { useTranslation } from 'react-i18next';
+import { useThemeColors } from '../../theme';
 
 export interface OfflineResultsProps {
   bottom: number;
@@ -52,6 +53,7 @@ export const OfflineResults = ({
   playLocal,
 }: OfflineResultsProps) => {
   const { t } = useTranslation(['search', 'common', 'library']);
+  const colors = useThemeColors();
   return (
     <ScrollView
       className="flex-1"
@@ -63,8 +65,8 @@ export const OfflineResults = ({
       keyboardShouldPersistTaps="handled"
     >
       {/* Offline info strip */}
-      <View className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-[rgba(255,194,77,0.22)] rounded-md">
-        <Icon name="smartphone" size={16} color="#FFC24D" />
+      <View className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-goldbg2 rounded-md">
+        <Icon name="smartphone" size={16} color={colors.gold} />
         <Text className="text-t2 text-bs flex-1">{modeOnline ? t('offlineNoNetwork') : t('offlineLocalOnly')}</Text>
       </View>
 
@@ -165,7 +167,7 @@ export const OfflineResults = ({
           <Text className="text-ov font-semibold text-t3 uppercase">{t('notOnThisDevice')}</Text>
           <View className="bg-s1 border border-ln rounded-lg p-3.5 flex-row items-center gap-3 opacity-75">
             <View className="w-9 h-9 rounded-sm bg-s3 items-center justify-center flex-none">
-              <Icon name="cloud" size={18} color="#9A9AA8" />
+              <Icon name="cloud" size={18} color={colors.t2} />
             </View>
             <View className="flex-1 gap-0.5">
               <Text className="text-tm font-medium text-t2">{t('onlineSearch')}</Text>

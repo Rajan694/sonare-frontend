@@ -22,6 +22,7 @@ import { songCount } from '../lib/format';
 import { cn } from '../lib/cn';
 import { SegmentedControl } from '../components/ui/Segmented';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
+import { useThemeColors } from '../theme';
 import { useNavigation } from '@react-navigation/native';
 import { usePhoneTracks } from '../store/localMusic';
 import { TrackListView } from '../components/music/TrackListView';
@@ -148,6 +149,7 @@ export const LibraryScreen = () => {
 
   const phoneTracks = usePhoneTracks();
   const bottom = useBottomOverlayHeight();
+  const colors = useThemeColors();
   const offlineAlbums = useMemo(() => groupByAlbum(phoneTracks), [phoneTracks]);
   const offlineArtists = useMemo(() => groupByArtist(phoneTracks), [phoneTracks]);
 
@@ -388,8 +390,8 @@ export const LibraryScreen = () => {
                   <RefreshControl
                     refreshing={refreshing}
                     onRefresh={albums.refetch}
-                    tintColor="#00E28A"
-                    colors={['#00E28A']}
+                    tintColor={colors.acc}
+                    colors={[colors.acc]}
                   />
                 }
                 ListEmptyComponent={
@@ -447,8 +449,8 @@ export const LibraryScreen = () => {
                   <RefreshControl
                     refreshing={refreshing}
                     onRefresh={artists.refetch}
-                    tintColor="#00E28A"
-                    colors={['#00E28A']}
+                    tintColor={colors.acc}
+                    colors={[colors.acc]}
                   />
                 }
                 ListEmptyComponent={

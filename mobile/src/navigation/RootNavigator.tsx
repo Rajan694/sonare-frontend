@@ -26,30 +26,33 @@ import { ServerWakeNotice } from '../components/ui/ServerWakeNotice';
 import { useTranslation } from 'react-i18next';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { BrandMark } from '../components/ui/BrandMark';
+import { useTheme, useThemeColors } from '../theme';
 
 const Stack = createNativeStackNavigator<Record<string, object | undefined>, undefined>();
 
 /**
  * The navigator's own colours, in the app's: screens are drawn over this while they
  * mount and during transitions, so a new screen never flashes the default theme's
- * white (background #07070A to match the splash/window, card s1, border ln, text t1).
+ * white (background s0 to match the splash/window, card s1, border ln, text t1).
  */
-const navTheme = {
+const navTheme = (theme: ReturnType<typeof useTheme>) => ({
   ...DarkTheme,
+  dark: theme.scheme === 'dark',
   colors: {
     ...DarkTheme.colors,
-    background: '#07070A',
-    card: '#0B0B0D',
-    primary: '#FFFFFF',
-    text: '#FFFFFF',
-    border: '#1A1A1F',
-    notification: '#00E28A',
+    background: theme.colors.s0,
+    card: theme.colors.s1,
+    primary: theme.colors.t1,
+    text: theme.colors.t1,
+    border: theme.colors.ln,
+    notification: theme.colors.acc,
   },
-};
+});
 
 const ModeToast = () => {
   const insets = useSafeAreaInsets();
   const mode = useModeStore((state) => state.mode);
+  const colors = useThemeColors();
   const { t } = useTranslation('common');
   const prevMode = useRef(mode);
   const [toast, setToast] = useState<{
@@ -105,7 +108,7 @@ const ModeToast = () => {
         accessibilityLabel={t('actions.dismiss')}
         hitSlop={10}
       >
-        <Icon name="close" size={14} color="#7E7E8C" />
+        <Icon name="close" size={14} color={colors.t3} />
       </Pressable>
     </Animated.View>
   );
@@ -135,6 +138,8 @@ const useSessionEffects = (status: string) => {
 export const RootNavigator = () => {
   const status = useAuthStore((s) => s.status);
   const hydrate = useAuthStore((s) => s.hydrate);
+  const theme = useTheme();
+  const navigationTheme = React.useMemo(() => navTheme(theme), [theme]);
 
   useEffect(() => {
     useDevicePrefsStore.getState().hydrate();
@@ -155,9 +160,9 @@ export const RootNavigator = () => {
     // the splash hands over to this without a visible change. The spinner stays under
     // it for the long wait (a slow server waking up).
     return (
-      <View className="flex-1 bg-[#07070A] items-center justify-center gap-6">
+      <View className="flex-1 bg-s0 items-center justify-center gap-6">
         <BrandMark size={72} />
-        <ActivityIndicator color="#00E28A" />
+        <ActivityIndicator color={theme.colors.acc} />
         <ServerWakeNotice />
       </View>
     );
@@ -165,7 +170,7 @@ export const RootNavigator = () => {
 
   return (
     <ErrorBoundary>
-      <NavigationContainer ref={navigationRef} theme={navTheme}>
+      <NavigationContainer ref={navigationRef} theme={navigationTheme}>
         <ModeToast />
         <ServerWakeNotice />
         <Stack.Navigator

@@ -27,6 +27,7 @@ import { useDevicePrefsStore } from '../store/devicePrefs';
 import { useWaveform } from '../store/waveforms';
 import { requireAccount } from '../data/accountGate';
 import type { Track } from '../data/types';
+import { useThemeColors } from '../theme';
 import { useTranslation } from 'react-i18next';
 
 /** One tap of "earlier" / "later" (the desktop app's step too). */
@@ -55,6 +56,7 @@ export const LyricsScreen = () => {
   const setLyricsAutoScroll = useDevicePrefsStore((state) => state.setLyricsAutoScroll);
   const artUri = useTrackArtwork(currentTrack, 140);
   const artColor = useArtColor(artUri);
+  const colors = useThemeColors();
   const lyrics = useAsync(
     () => api.lyrics(currentTrack!.id, lyricsScript, currentTrack!),
     [currentTrack?.id, lyricsScript],
@@ -131,7 +133,7 @@ export const LyricsScreen = () => {
           title={t('lyrics.title')}
           left={
             <IconButton
-              icon={<Icon name="chevron-down" size={20} color="#FFFFFF" />}
+              icon={<Icon name="chevron-down" size={20} color={colors.t1} />}
               onPress={() => navigation.goBack()}
               accessibilityLabel={t('lyrics.close')}
             />
@@ -151,7 +153,7 @@ export const LyricsScreen = () => {
         title={<Text className="text-ll font-semibold text-t1">{t('lyrics.title')}</Text>}
         left={
           <IconButton
-            icon={<Icon name="chevron-down" size={22} color="#FFFFFF" />}
+            icon={<Icon name="chevron-down" size={22} color={colors.t1} />}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('lyrics.close')}
           />
@@ -170,7 +172,11 @@ export const LyricsScreen = () => {
             </Text>
           </View>
           {data?.synced ? (
-            <Badge label={t('lyrics.synced')} variant="local" icon={<Icon name="lyrics" size={10} color="#FFC24D" />} />
+            <Badge
+              label={t('lyrics.synced')}
+              variant="local"
+              icon={<Icon name="lyrics" size={10} color={colors.gold} />}
+            />
           ) : data?.provider ? (
             <Badge label={data.provider} variant="neutral" />
           ) : null}
@@ -183,7 +189,7 @@ export const LyricsScreen = () => {
                 size="sm"
                 label={t('lyrics.synced')}
                 active={view === 'synced'}
-                icon={<Icon name="refresh" size={13} color={view === 'synced' ? '#00E28A' : '#7E7E8C'} />}
+                icon={<Icon name="refresh" size={13} color={view === 'synced' ? colors.acc : colors.t3} />}
                 onPress={() => setView('synced')}
               />
             )}
@@ -200,13 +206,13 @@ export const LyricsScreen = () => {
             <Chip
               size="sm"
               label={t('lyrics.earlier')}
-              icon={<Icon name="minus" size={13} color="#7E7E8C" />}
+              icon={<Icon name="minus" size={13} color={colors.t3} />}
               onPress={() => changeOffset(-OFFSET_STEP_MS)}
             />
             <Chip
               size="sm"
               label={t('lyrics.later')}
-              icon={<Icon name="plus" size={13} color="#7E7E8C" />}
+              icon={<Icon name="plus" size={13} color={colors.t3} />}
               onPress={() => changeOffset(OFFSET_STEP_MS)}
             />
           </View>
@@ -275,7 +281,7 @@ export const LyricsScreen = () => {
                       style={
                         isActive
                           ? {
-                              textShadowColor: 'rgba(0,226,138,0.35)',
+                              textShadowColor: colors.accbg2,
                               textShadowRadius: 24,
                             }
                           : {}
@@ -309,6 +315,7 @@ const LyricsPlayerBar = ({ track, isGold }: { track: Track; isGold: boolean }) =
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('player');
   const wave = useWaveform(track, 76);
+  const colors = useThemeColors();
   const positionMs = usePlayerStore((state) => state.positionMs);
   const durationMs = usePlayerStore((state) => state.durationMs);
   const seekTo = usePlayerStore((state) => state.seekTo);
@@ -334,7 +341,7 @@ const LyricsPlayerBar = ({ track, isGold }: { track: Track; isGold: boolean }) =
         <Text className="text-mono-s font-mono text-t2 w-12">{formatDuration(positionMs)}</Text>
         <View className="flex-row items-center gap-4">
           <IconButton
-            icon={<Icon name="skip-back" size={18} color="#FFFFFF" />}
+            icon={<Icon name="skip-back" size={18} color={colors.t1} />}
             size={32}
             onPress={playPrevious}
             accessibilityLabel={t('nowPlaying.previousTrack')}
@@ -348,10 +355,10 @@ const LyricsPlayerBar = ({ track, isGold }: { track: Track; isGold: boolean }) =
               isGold ? 'bg-gold shadow-glow-gold' : 'bg-acc shadow-glow-acc',
             )}
           >
-            <Icon name={isPlaying ? 'pause' : 'play'} size={18} color="#000000" />
+            <Icon name={isPlaying ? 'pause' : 'play'} size={18} color={isGold ? colors.goldink : colors.accink} />
           </Pressable>
           <IconButton
-            icon={<Icon name="skip-forward" size={18} color="#FFFFFF" />}
+            icon={<Icon name="skip-forward" size={18} color={colors.t1} />}
             size={32}
             onPress={playNext}
             accessibilityLabel={t('nowPlaying.nextTrack')}

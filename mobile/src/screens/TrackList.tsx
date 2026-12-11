@@ -12,6 +12,7 @@ import { GuestPrompt } from '../components/ui/GuestPrompt';
 import { TrackListView } from '../components/music/TrackListView';
 import { useTrackList, type TrackListKind } from '../hooks/useTrackList';
 import { useAuthStore } from '../data/auth';
+import { useThemeColors } from '../theme';
 
 export const TrackListScreen = () => {
   const navigation = useNavigation<any>();
@@ -29,6 +30,7 @@ export const TrackListScreen = () => {
       : kind === 'folder' || folder
         ? (folderTitle ?? folder ?? t('folder.colFolder'))
         : t('common:nav.likedSongs');
+  const colors = useThemeColors();
 
   return (
     <Screen scrollable={false} className="bg-bg">
@@ -61,7 +63,7 @@ export const TrackListScreen = () => {
           title={title}
           left={
             <IconButton
-              icon={<Icon name="back" size={20} color="#FFFFFF" />}
+              icon={<Icon name="back" size={20} color={colors.t1} />}
               onPress={() => navigation.goBack()}
               accessibilityLabel={t('common:actions.goBack')}
             />

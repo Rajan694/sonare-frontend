@@ -29,6 +29,7 @@ import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useCollectionMenuStore, queueCollection } from '../store/collectionMenu';
 import Icon from '../components/ui/Icon';
 import { listMs } from '../../../shared/player/queueTime';
+import { useThemeColors } from '../theme';
 
 export const AlbumScreen = () => {
   const navigation = useNavigation<any>();
@@ -47,6 +48,7 @@ export const AlbumScreen = () => {
   const tracks = tracksQuery.items;
   const info = album.data;
   const bottom = useBottomOverlayHeight();
+  const colors = useThemeColors();
   const refreshing = album.refetching || tracksQuery.refetching;
   const onRefresh = () => {
     album.refetch();
@@ -85,7 +87,7 @@ export const AlbumScreen = () => {
         title={<Text className="text-ll font-medium text-t2">{t('album.fallback')}</Text>}
         left={
           <IconButton
-            icon={<Icon name="back" size={20} color="#FFFFFF" />}
+            icon={<Icon name="back" size={20} color={colors.t1} />}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common:actions.goBack')}
           />
@@ -96,7 +98,7 @@ export const AlbumScreen = () => {
         data={tracks}
         keyExtractor={(item, index) => `${item.id}:${index}`}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.acc} colors={[colors.acc]} />
         }
         ListHeaderComponent={
           !info && album.loading ? (
@@ -140,7 +142,7 @@ export const AlbumScreen = () => {
                       <Icon
                         name={info.source === 'local' ? 'smartphone' : 'cloud'}
                         size={10}
-                        color={info.source === 'local' ? '#FFC24D' : '#00E28A'}
+                        color={info.source === 'local' ? colors.gold : colors.acc}
                       />
                     }
                   />
@@ -158,7 +160,7 @@ export const AlbumScreen = () => {
                       <Icon
                         name={favourite ? 'heart-filled' : 'heart'}
                         size={20}
-                        color={favourite ? '#00E28A' : '#9A9AA8'}
+                        color={favourite ? colors.acc : colors.t2}
                       />
                     }
                     size={44}
@@ -166,7 +168,7 @@ export const AlbumScreen = () => {
                     accessibilityLabel={t('album.favourite')}
                   />
                   <IconButton
-                    icon={<Icon name="playlist" size={20} color="#9A9AA8" />}
+                    icon={<Icon name="playlist" size={20} color={colors.t2} />}
                     size={44}
                     onPress={async () => {
                       if (tracks.length > 0 && info) {
@@ -176,7 +178,7 @@ export const AlbumScreen = () => {
                     accessibilityLabel={t('menu.addToQueue')}
                   />
                   <IconButton
-                    icon={<Icon name="plus" size={20} color="#9A9AA8" />}
+                    icon={<Icon name="plus" size={20} color={colors.t2} />}
                     size={44}
                     disabled={!tracks.length}
                     onPress={() => {
@@ -199,7 +201,7 @@ export const AlbumScreen = () => {
 
                 <View className="flex-row items-center gap-3">
                   <IconButton
-                    icon={<Icon name="shuffle" size={20} color={shuffle ? '#00E28A' : '#FFFFFF'} />}
+                    icon={<Icon name="shuffle" size={20} color={shuffle ? colors.acc : colors.t1} />}
                     size={44}
                     variant="bordered"
                     onPress={() => playShuffled(tracks, from)}
@@ -219,7 +221,7 @@ export const AlbumScreen = () => {
                     accessibilityLabel={t('album.play')}
                     className="w-14 h-14 rounded-full items-center justify-center bg-acc shadow-glow-acc"
                   >
-                    <Icon name={isCurrentAlbumPlaying ? 'pause' : 'play'} size={24} color="#000000" />
+                    <Icon name={isCurrentAlbumPlaying ? 'pause' : 'play'} size={24} color={colors.accink} />
                   </Pressable>
                 </View>
               </View>
@@ -255,7 +257,7 @@ export const AlbumScreen = () => {
         ListFooterComponent={
           tracksQuery.loadingMore ? (
             <View className="py-4" accessibilityLabel={t('common:status.loading')}>
-              <ActivityIndicator color="#00E28A" size="small" />
+              <ActivityIndicator color={colors.acc} size="small" />
             </View>
           ) : tracksQuery.loadMoreError ? (
             <LoadMore loading={false} failed onPress={tracksQuery.loadMore} />

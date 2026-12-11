@@ -18,6 +18,7 @@ import { longPress as longPressHaptic } from '../../lib/haptics';
 import { usePlayerStore } from '../../store/player';
 import { useDownloadsStore } from '../../store/downloads';
 import { useTrackArtwork } from '../../store/deviceArt';
+import { useThemeColors } from '../../theme';
 
 /** How many rows of a list fade in when it first shows. */
 const ENTERING_ROWS = 12;
@@ -64,7 +65,8 @@ export const SongRow = ({
   // A finished download is on this phone too, and plays from it: gold, like a local file.
   const onPhone = useDownloadsStore((s) => s.items[track.id]?.status === 'done' && !s.items[track.id]?.missing);
   const local = track.source === 'local' || onPhone;
-  const accent = local ? '#FFC24D' : '#00E28A';
+  const colors = useThemeColors();
+  const accent = local ? colors.gold : colors.acc;
   const artUri = useTrackArtwork(track, 64);
 
   const inSelectionMode = onToggleSelect !== undefined;
@@ -113,7 +115,7 @@ export const SongRow = ({
                 selected ? 'bg-acc border-acc' : 'border-t3 bg-transparent',
               )}
             >
-              {selected && <Icon name="check" size={12} color="#000000" />}
+              {selected && <Icon name="check" size={12} color={colors.accink} />}
             </View>
           </View>
         )}
@@ -156,7 +158,7 @@ export const SongRow = ({
 
         {!inSelectionMode && (
           <IconButton
-            icon={<Icon name="more" size={16} color="#7E7E8C" />}
+            icon={<Icon name="more" size={16} color={colors.t3} />}
             size={32}
             onPress={() => useTrackMenuStore.getState().open(track, { extraAction })}
             accessibilityLabel={t('common:card.moreOptionsFor', { title: track.title })}

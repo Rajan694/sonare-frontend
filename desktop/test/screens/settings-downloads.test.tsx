@@ -163,9 +163,9 @@ describe('settings', () => {
     expect(phone.queryByText('Music folders')).not.toBeInTheDocument();
     expect(w.queryByRole('button', { name: 'Add folder' })).not.toBeInTheDocument();
     expect(phone.queryByRole('button', { name: 'Add folder' })).not.toBeInTheDocument();
-    // Sonare is dark only: there is nothing to choose.
-    expect(phone.queryByText('Appearance')).not.toBeInTheDocument();
-    expect(nav).not.toContain('Appearance');
+    // Themes are not desktop-only: Appearance is there on both layouts.
+    expect(nav).toContain('Appearance');
+    expect(phone.getByText('Appearance', { selector: '.text-overline' })).toBeInTheDocument();
   });
 
   it('WEB-SETTINGS-004 playback: streaming quality and the two switches change the settings', async () => {
@@ -269,7 +269,7 @@ describe('settings', () => {
   it('WEB-SETTINGS-013 phone layout renders quick-jump chips matching the active sections', () => {
     const { phone } = openSettings();
     const tabs = phone.getAllByRole('tab').map((t) => t.textContent);
-    expect(tabs).toEqual(['Account', 'Playback', 'Downloads', 'Audio & effects', 'Language', 'About']);
+    expect(tabs).toEqual(['Account', 'Playback', 'Downloads', 'Audio & effects', 'Language', 'Appearance', 'About']);
     expect(phone.getByRole('tab', { name: 'Account' })).toHaveAttribute('aria-selected', 'true');
     expect(phone.getByRole('tab', { name: 'Account' })).toHaveClass('chip-on');
   });
@@ -278,7 +278,7 @@ describe('settings', () => {
     caps.downloads = false;
     const { phone, phoneEl } = openSettings();
     const tabs = phone.getAllByRole('tab').map((t) => t.textContent);
-    expect(tabs).toEqual(['Account', 'Playback', 'Audio & effects', 'Language', 'About']);
+    expect(tabs).toEqual(['Account', 'Playback', 'Audio & effects', 'Language', 'Appearance', 'About']);
     expect(phoneEl.querySelector('[data-section="downloads"]')).toBeNull();
   });
 
@@ -317,6 +317,7 @@ describe('settings', () => {
     const downloadsSec = phoneEl.querySelector('[data-section="downloads"]') as HTMLElement;
     const audioSec = phoneEl.querySelector('[data-section="audio"]') as HTMLElement;
     const languageSec = phoneEl.querySelector('[data-section="language"]') as HTMLElement;
+    const appearanceSec = phoneEl.querySelector('[data-section="appearance"]') as HTMLElement;
     const aboutSec = phoneEl.querySelector('[data-section="about"]') as HTMLElement;
 
     chipRow.getBoundingClientRect = () =>
@@ -381,6 +382,18 @@ describe('settings', () => {
         y: 400,
         toJSON: () => {},
       }) as DOMRect;
+    appearanceSec.getBoundingClientRect = () =>
+      ({
+        top: 450,
+        bottom: 500,
+        left: 0,
+        right: 300,
+        width: 300,
+        height: 50,
+        x: 0,
+        y: 450,
+        toJSON: () => {},
+      }) as DOMRect;
     aboutSec.getBoundingClientRect = () =>
       ({
         top: 500,
@@ -420,6 +433,7 @@ describe('settings', () => {
       ['downloads', -100],
       ['audio', 300],
       ['language', 450],
+      ['appearance', 525],
       ['about', 600],
     ] as const) {
       (phoneEl.querySelector(`[data-section="${id}"]`) as HTMLElement).getBoundingClientRect = () => rect(top);

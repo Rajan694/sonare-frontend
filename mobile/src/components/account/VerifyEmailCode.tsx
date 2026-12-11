@@ -7,6 +7,7 @@ import Icon from '../ui/Icon';
 import { useAuthStore } from '../../data/auth';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../../i18n';
+import { useThemeColors } from '../../theme';
 
 /**
  * The 6-digit code from the verification email, typed in here, and a way to send a new one.
@@ -14,6 +15,7 @@ import { errorText } from '../../i18n';
  */
 export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerified?: () => void }) => {
   const { t } = useTranslation('auth');
+  const colors = useThemeColors();
   const verifyEmailCode = useAuthStore((s) => s.verifyEmailCode);
   const resendVerification = useAuthStore((s) => s.resendVerification);
   const [code, setCode] = useState('');
@@ -54,7 +56,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
     <View className="gap-2.5">
       <View className="flex-row items-center gap-2.5">
         <Field
-          icon={<Icon name="check" size={18} color="#7E7E8C" />}
+          icon={<Icon name="check" size={18} color={colors.t3} />}
           className="flex-1"
           value={code}
           onChangeText={(v) => {
@@ -70,7 +72,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
           accessibilityLabel={t('verifyEmailCode.codeAriaLabel')}
         />
         <Button variant="accent" size="md" onPress={verify} disabled={digits.length !== 6 || busy !== null}>
-          {busy === 'verify' ? <ActivityIndicator color="#000000" /> : t('verifyEmailCode.verify')}
+          {busy === 'verify' ? <ActivityIndicator color={colors.accink} /> : t('verifyEmailCode.verify')}
         </Button>
       </View>
       {error ? (

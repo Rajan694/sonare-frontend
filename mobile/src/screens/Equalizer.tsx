@@ -15,6 +15,7 @@ import { cn } from '../lib/cn';
 import Icon from '../components/ui/Icon';
 import { SpatialAudioSection } from '../components/spatial/SpatialAudioSection';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
+import { useThemeColors } from '../theme';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 
@@ -58,7 +59,7 @@ export const EqualizerScreen = () => {
   const { t } = useTranslation(['player', 'common']);
   const isGold = useModeStore((state) => state.mode) === 'offline';
   const variant = isGold ? 'gold' : 'default';
-  const accent = isGold ? '#FFC24D' : '#00E28A';
+  const colors = useThemeColors();
 
   const preset = useSettingsStore((state) => state.eqPreset);
   const bottom = useBottomOverlayHeight();
@@ -88,7 +89,7 @@ export const EqualizerScreen = () => {
         title={<Text className="text-tl font-semibold text-t1">{t('equalizer.audio')}</Text>}
         left={
           <IconButton
-            icon={<Icon name="back" size={20} color="#FFFFFF" />}
+            icon={<Icon name="back" size={20} color={colors.t1} />}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common:actions.goBack')}
           />
@@ -164,7 +165,7 @@ export const EqualizerScreen = () => {
                 <View
                   className={cn('w-9 h-9 items-center justify-center rounded-sm', isGold ? 'bg-goldbg' : 'bg-accbg')}
                 >
-                  <Icon name={effect.icon} size={18} color={accent} />
+                  <Icon name={effect.icon} size={18} color={isGold ? colors.gold : colors.acc} />
                 </View>
                 <View className="flex-1 gap-0.5">
                   <Text className="text-tm font-medium text-t1">{effect.label}</Text>
@@ -186,7 +187,7 @@ export const EqualizerScreen = () => {
 
             <View className="flex-row items-center gap-3.5 px-4 py-3.5">
               <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-                <Icon name="volume" size={18} color="#7E7E8C" />
+                <Icon name="volume" size={18} color={colors.t3} />
               </View>
               <View className="flex-1 gap-0.5">
                 <Text className="text-tm font-medium text-t1">{t('equalizer.volumeNormalization')}</Text>
@@ -208,7 +209,7 @@ export const EqualizerScreen = () => {
           {/* Playback speed */}
           <View className="flex-row items-center gap-3.5 px-4 py-3 border-b border-ln">
             <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-              <Icon name="speed" size={18} color="#7E7E8C" />
+              <Icon name="speed" size={18} color={colors.t3} />
             </View>
             <View className="flex-1 gap-0.5 min-w-0">
               <View className="flex-row items-center justify-between">
@@ -229,7 +230,7 @@ export const EqualizerScreen = () => {
             <IconButton
               size={32}
               variant="bordered"
-              icon={<Icon name="reset" size={14} color="#7E7E8C" />}
+              icon={<Icon name="reset" size={14} color={colors.t3} />}
               onPress={() => update({ speed: 1 })}
               accessibilityLabel={t('equalizer.resetSpeed')}
               disabled={speed === 1}
@@ -239,7 +240,7 @@ export const EqualizerScreen = () => {
           {/* Pitch */}
           <View className="flex-row items-center gap-3.5 px-4 py-3 border-b border-ln">
             <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-              <Icon name="tune" size={18} color="#7E7E8C" />
+              <Icon name="tune" size={18} color={colors.t3} />
             </View>
             <View className="flex-1 gap-0.5 min-w-0">
               <View className="flex-row items-center justify-between">
@@ -261,7 +262,7 @@ export const EqualizerScreen = () => {
             <IconButton
               size={32}
               variant="bordered"
-              icon={<Icon name="reset" size={14} color="#7E7E8C" />}
+              icon={<Icon name="reset" size={14} color={colors.t3} />}
               onPress={() => update({ pitch: 0 })}
               accessibilityLabel={t('equalizer.resetPitch')}
               disabled={pitch === 0}
@@ -271,7 +272,7 @@ export const EqualizerScreen = () => {
           {/* Crossfade switch */}
           <View className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln">
             <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-              <Icon name="refresh" size={18} color="#7E7E8C" />
+              <Icon name="refresh" size={18} color={colors.t3} />
             </View>
             <View className="flex-1 gap-0.5">
               <Text className="text-tm font-medium text-t1">{t('equalizer.crossfade')}</Text>
@@ -289,7 +290,7 @@ export const EqualizerScreen = () => {
           {crossfade && (
             <View className="flex-row items-center gap-3.5 px-4 py-3 border-b border-ln bg-s3">
               <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-                <Icon name="timer" size={18} color="#7E7E8C" />
+                <Icon name="timer" size={18} color={colors.t3} />
               </View>
               <View className="flex-1 gap-0.5 min-w-0">
                 <View className="flex-row items-center justify-between">
@@ -313,7 +314,7 @@ export const EqualizerScreen = () => {
           {/* Gapless playback switch */}
           <View className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln">
             <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-              <Icon name="music" size={18} color="#7E7E8C" />
+              <Icon name="music" size={18} color={colors.t3} />
             </View>
             <View className="flex-1 gap-0.5">
               <Text className="text-tm font-medium text-t1">{t('equalizer.gapless')}</Text>
@@ -332,7 +333,7 @@ export const EqualizerScreen = () => {
           {/* Fade on play & pause */}
           <View className="flex-row items-center gap-3.5 px-4 py-3.5">
             <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-              <Icon name="volume" size={18} color="#7E7E8C" />
+              <Icon name="volume" size={18} color={colors.t3} />
             </View>
             <View className="flex-1 gap-0.5">
               <Text className="text-tm font-medium text-t1">{t('equalizer.fadePlayPause')}</Text>

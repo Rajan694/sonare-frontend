@@ -10,6 +10,7 @@ import {
   DownloadsSection,
   AudioSection,
   LanguageSection,
+  AppearanceSection,
   ConnectionSection,
   AboutSection,
 } from './settings';
@@ -74,6 +75,14 @@ const Settings = () => {
       icon: 'globe',
       title: t('language.section'),
       description: t('language.sectionDescription'),
+      available: true,
+    },
+    {
+      id: 'appearance',
+      label: t('appearance.section'),
+      icon: 'palette',
+      title: t('appearance.section'),
+      description: t('appearance.sectionDescription'),
       available: true,
     },
     {
@@ -169,6 +178,8 @@ const Settings = () => {
         return <AudioSection />;
       case 'language':
         return <LanguageSection />;
+      case 'appearance':
+        return <AppearanceSection />;
       case 'connection':
         return <ConnectionSection />;
       case 'about':

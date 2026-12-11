@@ -9,6 +9,7 @@ import { hasInternet } from './src/lib/connectivity';
 import { useModeStore } from './src/store/mode';
 import i18n from './src/i18n';
 import { startBackgroundSync } from './src/data/sync';
+import { startSettingsSync } from './src/data/settings';
 import { startAppConfigPolling } from './src/youtube/appConfig';
 import { startAutoplay } from './src/store/autoplay';
 import { startNetworkWatch } from './src/store/network';
@@ -39,10 +40,12 @@ const App = () => {
         JSON.parse((await AsyncStorage.getItem(TITLE_FIXES_KEY)) ?? 'null') as Record<string, TitleFix> | null,
       save: (fixes) => AsyncStorage.setItem(TITLE_FIXES_KEY, JSON.stringify(fixes)),
     });
+    const stopSettingsSync = startSettingsSync();
     return () => {
       stopAutoplay();
       stopPolling();
       stopTitleSync();
+      stopSettingsSync();
     };
   }, []);
 

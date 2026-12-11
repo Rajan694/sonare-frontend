@@ -4,6 +4,7 @@ import { Text } from './Text';
 import Animated, { ReduceMotion, useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { cn } from '../../lib/cn';
 import Icon from './Icon';
+import { useThemeColors } from '../../theme';
 
 interface SegmentedControlProps {
   options: Array<{ value: string; label: string }>;
@@ -20,6 +21,7 @@ export const SegmentedControl = ({
   variant = 'default',
   className,
 }: SegmentedControlProps) => {
+  const colors = useThemeColors();
   const [containerWidth, setContainerWidth] = React.useState(160);
   const activeIndex = options.findIndex((opt) => opt.value === value);
   const slidePosition = useSharedValue(activeIndex);
@@ -59,12 +61,8 @@ export const SegmentedControl = ({
           className={cn(
             'rounded-full absolute top-0 bottom-0',
             variant === 'default' && 'bg-s3',
-            variant === 'cloud-device' &&
-              value === 'online' &&
-              'bg-[rgba(0,226,138,0.20)] border border-[rgba(0,226,138,0.35)]',
-            variant === 'cloud-device' &&
-              value === 'offline' &&
-              'bg-[rgba(255,194,77,0.22)] border border-[rgba(255,194,77,0.35)]',
+            variant === 'cloud-device' && value === 'online' && 'bg-accbg2 border border-[rgba(0,226,138,0.35)]',
+            variant === 'cloud-device' && value === 'offline' && 'bg-goldbg2 border border-[rgba(255,194,77,0.35)]',
           )}
         />
       </View>
@@ -81,9 +79,9 @@ export const SegmentedControl = ({
           >
             {variant === 'cloud-device' &&
               (option.value === 'online' ? (
-                <Icon name="cloud" size={14} color={isActive ? '#00E28A' : '#7E7E8C'} />
+                <Icon name="cloud" size={14} color={isActive ? colors.acc : colors.t3} />
               ) : (
-                <Icon name="smartphone" size={14} color={isActive ? '#FFC24D' : '#7E7E8C'} />
+                <Icon name="smartphone" size={14} color={isActive ? colors.gold : colors.t3} />
               ))}
             <Text
               numberOfLines={1}

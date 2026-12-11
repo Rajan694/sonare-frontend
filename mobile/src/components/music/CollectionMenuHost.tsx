@@ -14,6 +14,7 @@ import { usePlayerStore } from '../../store/player';
 import { useCollectionMenuStore, type CollectionTarget } from '../../store/collectionMenu';
 import { showErrorSnackbar, showQueuedSnackbar } from '../../store/snackbar';
 import { PlaylistPicker } from './TrackMenuHost';
+import { useThemeColors } from '../../theme';
 import type { Track } from '../../data/types';
 
 const MenuItem = ({
@@ -26,23 +27,27 @@ const MenuItem = ({
   label: string;
   onPress: () => void;
   disabled?: boolean;
-}) => (
-  <Button
-    variant="ghost"
-    className="justify-start px-2 py-3"
-    onPress={onPress}
-    disabled={disabled}
-    accessibilityLabel={label}
-  >
-    <View className="mr-3 w-[18px] items-center">
-      <Icon name={icon} size={18} color={disabled ? '#7E7E8C' : '#FFFFFF'} />
-    </View>
-    <Text className={`text-tm ${disabled ? 'text-t3' : 'text-t1'}`}>{label}</Text>
-  </Button>
-);
+}) => {
+  const colors = useThemeColors();
+  return (
+    <Button
+      variant="ghost"
+      className="justify-start px-2 py-3"
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityLabel={label}
+    >
+      <View className="mr-3 w-[18px] items-center">
+        <Icon name={icon} size={18} color={disabled ? colors.t3 : colors.t1} />
+      </View>
+      <Text className={`text-tm ${disabled ? 'text-t3' : 'text-t1'}`}>{label}</Text>
+    </Button>
+  );
+};
 
 const CollectionMenu = ({ target }: { target: CollectionTarget }) => {
   const { t } = useTranslation(['library', 'common']);
+  const colors = useThemeColors();
   const { close, tracks, loading, error, loadTracks } = useCollectionMenuStore();
 
   const isAlbum = target.kind === 'album';
@@ -109,7 +114,7 @@ const CollectionMenu = ({ target }: { target: CollectionTarget }) => {
     <View className="gap-2">
       {loading && (
         <View className="py-4 items-center justify-center flex-row gap-2">
-          <ActivityIndicator color="#00E28A" />
+          <ActivityIndicator color={colors.acc} />
           <Text className="text-t2 text-bs">{t('menu.loading')}</Text>
         </View>
       )}
@@ -151,6 +156,7 @@ const CollectionPlaylistPicker = ({
   close: () => void;
 }) => {
   const { t } = useTranslation(['library', 'common']);
+  const colors = useThemeColors();
   const loading = useCollectionMenuStore((s) => s.loading);
   const error = useCollectionMenuStore((s) => s.error);
   const loadTracks = useCollectionMenuStore((s) => s.loadTracks);
@@ -180,7 +186,7 @@ const CollectionPlaylistPicker = ({
   if (tracks === null || loading) {
     return (
       <View className="py-8 items-center justify-center flex-row gap-2">
-        <ActivityIndicator color="#00E28A" />
+        <ActivityIndicator color={colors.acc} />
         <Text className="text-t2 text-bs">{t('menu.loading')}</Text>
       </View>
     );

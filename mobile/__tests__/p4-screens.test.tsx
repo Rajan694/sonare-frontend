@@ -19,7 +19,7 @@ const track: Track = {
   addedAt: Date.now(),
 };
 
-const RIPPLE = { color: 'rgba(0,226,138,0.12)', borderless: false };
+const RIPPLE = { color: 'rgba(0, 226, 138, 0.12)', borderless: false };
 
 describe('press feedback, skeletons, empty states (Phase 4f)', () => {
   beforeEach(() => {

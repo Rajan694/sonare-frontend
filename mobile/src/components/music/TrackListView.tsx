@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { toggle as toggleHaptic } from '../../lib/haptics';
 import Animated, { FadeIn, FadeInDown, FadeOutDown, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import i18n from '../../i18n';
+import { useThemeColors } from '../../theme';
 
 export const SORTS: { value: LibrarySort; readonly label: string }[] = [
   {
@@ -73,6 +74,7 @@ interface TrackListViewProps {
 
 export const TrackListView = ({ state }: TrackListViewProps) => {
   const { t } = useTranslation(['library', 'player', 'common']);
+  const colors = useThemeColors();
   const grid = useGrid(150, 12);
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
@@ -94,16 +96,16 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             accessibilityRole="button"
             accessibilityLabel={t('sort.sortAria', { label: SORTS.find((o) => o.value === state.sort)?.label })}
           >
-            <Icon name="sort" size={13} color="#9A9AA8" />
+            <Icon name="sort" size={13} color={colors.t2} />
             <Text className="text-bs font-medium text-t1">{SORTS.find((o) => o.value === state.sort)?.label}</Text>
-            <Icon name="chevron-down" size={13} color="#9A9AA8" />
+            <Icon name="chevron-down" size={13} color={colors.t2} />
           </Pressable>
         ) : (
           <Text className="text-bs text-t3">{t('trackList.topTracksYear')}</Text>
         )}
         <View className="flex-row items-center gap-1">
           <IconButton
-            icon={<Icon name="check" size={16} color={state.selectionMode ? '#00E28A' : '#9A9AA8'} />}
+            icon={<Icon name="check" size={16} color={state.selectionMode ? colors.acc : colors.t2} />}
             size={32}
             variant={state.selectionMode ? 'active' : 'default'}
             onPress={() => {
@@ -118,7 +120,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
           />
           {state.online && (
             <IconButton
-              icon={<Icon name="filter" size={16} color={state.onPhoneOnly ? '#FFC24D' : '#9A9AA8'} />}
+              icon={<Icon name="filter" size={16} color={state.onPhoneOnly ? colors.gold : colors.t2} />}
               size={32}
               variant={state.onPhoneOnly ? 'active' : 'default'}
               onPress={() => state.setOnPhoneOnly((v) => !v)}
@@ -126,14 +128,14 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             />
           )}
           <IconButton
-            icon={<Icon name="list" size={16} color={state.viewMode === 'list' ? '#00E28A' : '#9A9AA8'} />}
+            icon={<Icon name="list" size={16} color={state.viewMode === 'list' ? colors.acc : colors.t2} />}
             size={32}
             variant={state.viewMode === 'list' ? 'active' : 'default'}
             onPress={() => state.setViewMode('list')}
             accessibilityLabel={t('view.list')}
           />
           <IconButton
-            icon={<Icon name="grid" size={16} color={state.viewMode === 'grid' ? '#00E28A' : '#9A9AA8'} />}
+            icon={<Icon name="grid" size={16} color={state.viewMode === 'grid' ? colors.acc : colors.t2} />}
             size={32}
             variant={state.viewMode === 'grid' ? 'active' : 'default'}
             onPress={() => state.setViewMode('grid')}
@@ -149,7 +151,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             variant="accent"
             size="sm"
             onPress={state.onPlayAll}
-            icon={<Icon name="play" size={15} color="#000000" />}
+            icon={<Icon name="play" size={15} color={colors.accink} />}
           >
             {t('action.playAll')}
           </Button>
@@ -157,7 +159,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             variant="outline"
             size="sm"
             onPress={state.onShuffle}
-            icon={<Icon name="shuffle" size={15} color="#FFFFFF" />}
+            icon={<Icon name="shuffle" size={15} color={colors.t1} />}
           >
             {t('action.shuffle')}
           </Button>
@@ -230,8 +232,8 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             <RefreshControl
               refreshing={state.refreshing}
               onRefresh={state.onRefresh}
-              tintColor="#00E28A"
-              colors={['#00E28A']}
+              tintColor={colors.acc}
+              colors={[colors.acc]}
             />
           ) : undefined
         }
@@ -243,7 +245,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
         onEndReachedThreshold={0.3}
         ListFooterComponent={
           state.pagedQuery?.loadingMore ? (
-            <ActivityIndicator color="#00E28A" size="small" style={{ marginVertical: 12 }} />
+            <ActivityIndicator color={colors.acc} size="small" style={{ marginVertical: 12 }} />
           ) : state.pagedQuery?.loadMoreError ? (
             <Pressable
               onPress={state.pagedQuery.loadMore}
@@ -306,7 +308,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             size="sm"
             onPress={state.onAddToQueue}
             disabled={state.selectedCount === 0}
-            icon={<Icon name="queue" size={15} color={state.selectedCount === 0 ? '#555560' : '#FFFFFF'} />}
+            icon={<Icon name="queue" size={15} color={state.selectedCount === 0 ? colors.t4 : colors.t1} />}
             accessibilityLabel={t('action.addToQueue')}
           >
             {t('trackList.queueShort')}
@@ -317,7 +319,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
             size="sm"
             onPress={state.onAddToPlaylist}
             disabled={state.selectedCount === 0}
-            icon={<Icon name="playlist-add" size={15} color={state.selectedCount === 0 ? '#555560' : '#FFFFFF'} />}
+            icon={<Icon name="playlist-add" size={15} color={state.selectedCount === 0 ? colors.t4 : colors.t1} />}
             accessibilityLabel={t('row.addToPlaylistTip')}
           >
             {t('trackList.playlistShort')}
@@ -329,7 +331,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
               size="sm"
               onPress={state.onDownloadSelected}
               disabled={state.selectedCount === 0}
-              icon={<Icon name="download" size={15} color={state.selectedCount === 0 ? '#555560' : '#FFFFFF'} />}
+              icon={<Icon name="download" size={15} color={state.selectedCount === 0 ? colors.t4 : colors.t1} />}
               accessibilityLabel={t('action.download')}
             >
               {t('action.download')}
@@ -347,8 +349,8 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
                 size={15}
                 color={
                   state.selectedList.filter((track) => !!state.favouriteIds[track.id]).length === 0
-                    ? '#555560'
-                    : '#FF4D6A'
+                    ? colors.t4
+                    : colors.red
                 }
               />
             }

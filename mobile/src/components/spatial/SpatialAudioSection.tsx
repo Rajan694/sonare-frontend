@@ -12,6 +12,7 @@ import { SpatialPresetCard } from './SpatialPresetCard';
 import { Soundstage } from './Soundstage';
 import { SpatialControls } from './SpatialControls';
 import { SPATIAL_PRESET_GROUPS, type SpatialMode } from '../../../../shared/spatial';
+import { useThemeColors } from '../../theme';
 
 interface SpatialAudioSectionProps {
   variant?: 'default' | 'gold';
@@ -20,6 +21,7 @@ interface SpatialAudioSectionProps {
 
 export const SpatialAudioSection = ({ variant = 'default', className }: SpatialAudioSectionProps) => {
   const { t } = useTranslation('player');
+  const colors = useThemeColors();
   const enabled = useSpatialStore((s) => s.enabled);
   const mode = useSpatialStore((s) => s.mode);
   const preset = useSpatialStore((s) => s.preset);
@@ -67,7 +69,7 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
 
             {/* Headphones badge */}
             <View className="flex-row items-center gap-1 px-2 py-0.5 rounded-full bg-s3 border border-ln">
-              <Icon name="headphones" size={11} color="#9A9AA8" />
+              <Icon name="headphones" size={11} color={colors.t2} />
               <Text className="text-mono-s text-t3">{t('equalizer.spatial.headphones')}</Text>
             </View>
           </View>

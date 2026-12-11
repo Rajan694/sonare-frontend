@@ -15,12 +15,12 @@ import { NavigationContainer } from '@react-navigation/native';
 const mockDefaultTheme = {
   dark: true,
   colors: {
-    primary: '#00E28A',
+    primary: '#00e28a',
     background: '#060607',
     card: '#060607',
     text: '#ffffff',
-    border: '#1A1A1F',
-    notification: '#00E28A',
+    border: '#1a1a1f',
+    notification: '#00e28a',
   },
   fonts: {
     regular: { fontFamily: '', fontWeight: 'normal' },
@@ -215,11 +215,11 @@ describe('Navigation Layer', () => {
     it('MOB-NAV-007 the active tab is green in both modes (M01 / M02: navigation is not a source)', () => {
       useModeStore.setState({ mode: 'online' });
       const online = renderTabs();
-      expect(online.getByRole('tab', { name: 'Home' }).props.tintColor).toBe('#00E28A');
-      expect(online.getByRole('tab', { name: 'Search' }).props.tintColor).toBe('#7E7E8C');
+      expect(online.getByRole('tab', { name: 'Home' }).props.tintColor).toBe('#00e28a');
+      expect(online.getByRole('tab', { name: 'Search' }).props.tintColor).toBe('#7e7e8c');
       online.unmount();
       useModeStore.setState({ mode: 'offline' });
-      expect(renderTabs().getByRole('tab', { name: 'Home' }).props.tintColor).toBe('#00E28A');
+      expect(renderTabs().getByRole('tab', { name: 'Home' }).props.tintColor).toBe('#00e28a');
     });
   });
 });

@@ -12,6 +12,7 @@ import { folderLabel, musicFolders, useLocalMusicStore } from '../store/localMus
 import { openAppSettings } from '../lib/musicPermission';
 import { formatBytes } from '../lib/format';
 import { useTranslation } from 'react-i18next';
+import { useThemeColors } from '../theme';
 
 /**
  * Music folders on the phone: every folder Android knows holds music, with a switch to show or
@@ -31,6 +32,7 @@ export const FoldersScreen = () => {
   const requestAccess = useLocalMusicStore((state) => state.requestAccess);
   const setHidden = useLocalMusicStore((state) => state.setHidden);
   const folders = useMemo(() => musicFolders({ songs, hidden }), [songs, hidden]);
+  const colors = useThemeColors();
 
   const header = (
     <Header
@@ -38,7 +40,7 @@ export const FoldersScreen = () => {
       title={t('folder.title')}
       left={
         <IconButton
-          icon={<Icon name="back" size={20} color="#FFFFFF" />}
+          icon={<Icon name="back" size={20} color={colors.t1} />}
           onPress={() => navigation.goBack()}
           accessibilityLabel={t('common:actions.goBack')}
         />
@@ -48,9 +50,9 @@ export const FoldersScreen = () => {
           <IconButton
             icon={
               scanning ? (
-                <ActivityIndicator size="small" color="#9A9AA8" />
+                <ActivityIndicator size="small" color={colors.t2} />
               ) : (
-                <Icon name="refresh" size={18} color="#9A9AA8" />
+                <Icon name="refresh" size={18} color={colors.t2} />
               )
             }
             onPress={() => void scan()}
@@ -69,7 +71,7 @@ export const FoldersScreen = () => {
         {header}
         <View className="flex-1 items-center justify-center px-8 pb-40 gap-3">
           <View className="w-14 h-14 rounded-full bg-goldbg items-center justify-center mb-1">
-            <Icon name="folder" size={22} color="#FFC24D" />
+            <Icon name="folder" size={22} color={colors.gold} />
           </View>
           <Text className="text-t1 text-tl font-medium text-center">{t('folder.seeMusicTitle')}</Text>
           <Text className="text-t3 text-bm text-center max-w-[300px]">
@@ -113,7 +115,7 @@ export const FoldersScreen = () => {
                 className={`flex-row items-center gap-3.5 px-4 py-3 ${i > 0 ? 'border-t border-ln' : ''}`}
               >
                 <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-                  <Icon name="folder" size={18} color={folder.hidden ? '#5A5A66' : '#FFC24D'} />
+                  <Icon name="folder" size={18} color={folder.hidden ? colors.t4 : colors.gold} />
                 </View>
                 <View className="flex-1 min-w-0 gap-0.5">
                   <Text numberOfLines={1} className="text-tm font-medium text-t1">

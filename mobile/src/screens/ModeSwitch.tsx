@@ -13,16 +13,27 @@ import { offerMusicAccess } from '../lib/musicAccess';
 import Animated, { ReduceMotion, SlideInDown } from 'react-native-reanimated';
 import Icon, { type IconName } from '../components/ui/Icon';
 import { useTranslation } from 'react-i18next';
+import { useThemeColors } from '../theme';
 
 /** A line of the "stays / hidden" list (design M14): tinted icon box, text, ✓ or ×. */
-const Item = ({ icon, label, kept }: { icon: IconName; label: string; kept: boolean }) => {
+const Item = ({
+  icon,
+  label,
+  kept,
+  colors,
+}: {
+  icon: IconName;
+  label: string;
+  kept: boolean;
+  colors: ReturnType<typeof useThemeColors>;
+}) => {
   return (
     <View className="flex-row items-center gap-3 py-1.5">
       <View className={`w-[26px] h-[26px] rounded-[6px] items-center justify-center ${kept ? 'bg-goldbg' : 'bg-s3'}`}>
-        <Icon name={icon} size={14} color={kept ? '#FFC24D' : '#7E7E8C'} />
+        <Icon name={icon} size={14} color={kept ? colors.gold : colors.t3} />
       </View>
       <Text className={`text-bs flex-1 ${kept ? 'text-t1' : 'text-t3'}`}>{label}</Text>
-      <Icon name={kept ? 'check' : 'close'} size={14} color={kept ? '#FFC24D' : '#5A5A66'} />
+      <Icon name={kept ? 'check' : 'close'} size={14} color={kept ? colors.gold : colors.t4} />
     </View>
   );
 };
@@ -41,6 +52,7 @@ export const ModeSwitchScreen = () => {
   // target mode is the mode being switched TO, not whatever is current.
   const [localMode, setLocalMode] = React.useState<'online' | 'offline'>(route.params?.targetMode ?? 'offline');
   const offline = localMode === 'offline';
+  const colors = useThemeColors();
 
   const confirm = () => {
     if (offline) useSettingsStore.getState().update({ stayOffline });
@@ -92,13 +104,18 @@ export const ModeSwitchScreen = () => {
           </Text>
           {offline ? (
             <>
-              <Item icon="smartphone" label={t('modeSwitch.downloadedOnPhone', { count: onPhone })} kept />
-              <Item icon="heart-filled" label={t('modeSwitch.favouritesPlayCounts')} kept />
+              <Item
+                icon="smartphone"
+                label={t('modeSwitch.downloadedOnPhone', { count: onPhone })}
+                kept
+                colors={colors}
+              />
+              <Item icon="heart-filled" label={t('modeSwitch.favouritesPlayCounts')} kept colors={colors} />
             </>
           ) : (
             <>
-              <Item icon="cloud" label={t('modeSwitch.fullLibrary')} kept />
-              <Item icon="search" label={t('modeSwitch.onlineSearchResults')} kept />
+              <Item icon="cloud" label={t('modeSwitch.fullLibrary')} kept colors={colors} />
+              <Item icon="search" label={t('modeSwitch.onlineSearchResults')} kept colors={colors} />
             </>
           )}
 
@@ -106,9 +123,9 @@ export const ModeSwitchScreen = () => {
             <View>
               <View className="h-px bg-ln my-2.5" />
               <Text className="text-t3 text-ov uppercase mb-1.5">{t('connection.hiddenWhileOffline')}</Text>
-              <Item icon="cloud" label={t('modeSwitch.serverLibraryTrending')} kept={false} />
-              <Item icon="search" label={t('modeSwitch.onlineSearchResults')} kept={false} />
-              <Item icon="refresh" label={t('modeSwitch.playlistSync')} kept={false} />
+              <Item icon="cloud" label={t('modeSwitch.serverLibraryTrending')} kept={false} colors={colors} />
+              <Item icon="search" label={t('modeSwitch.onlineSearchResults')} kept={false} colors={colors} />
+              <Item icon="refresh" label={t('modeSwitch.playlistSync')} kept={false} colors={colors} />
             </View>
           )}
         </View>
@@ -137,7 +154,13 @@ export const ModeSwitchScreen = () => {
             variant={offline ? 'gold' : 'accent'}
             size="lg"
             className="flex-1"
-            icon={<Icon name={offline ? 'smartphone' : 'cloud'} size={18} color="#000000" />}
+            icon={
+              <Icon
+                name={offline ? 'smartphone' : 'cloud'}
+                size={18}
+                color={offline ? colors.goldink : colors.accink}
+              />
+            }
           >
             {offline ? t('modeSwitch.goOffline') : t('modeSwitch.goOnline')}
           </Button>

@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
+import { useThemeColors } from '../../theme';
 
 interface SourceGlyphProps {
   source: 'local' | 'server';
@@ -15,15 +16,16 @@ interface SourceGlyphProps {
  */
 export const SourceGlyph = ({ source, size = 18 }: SourceGlyphProps) => {
   const { t } = useTranslation('common');
+  const colors = useThemeColors();
   if (source !== 'local') return null;
   return (
     <View
       className="items-center justify-center rounded-sm"
       accessible
       accessibilityLabel={t('source.onThisDevice')}
-      style={{ width: size, height: size, backgroundColor: 'rgba(255, 194, 77, 0.15)' }}
+      style={{ width: size, height: size, backgroundColor: colors.goldbg }}
     >
-      <Icon name="smartphone" size={size - 8} color="#FFC24D" />
+      <Icon name="smartphone" size={size - 8} color={colors.gold} />
     </View>
   );
 };

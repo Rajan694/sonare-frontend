@@ -18,6 +18,7 @@ import { Text } from '../ui/Text';
 import { cn } from '../../lib/cn';
 import { directionText, distanceText } from '../../lib/spatialText';
 import { toPolar, pointToPosition, stageGeometry, type SpatialCustom } from '../../../../shared/spatial';
+import { useThemeColors } from '../../theme';
 
 interface SoundstageProps {
   custom: SpatialCustom;
@@ -31,8 +32,9 @@ const VIEW_HALF = 120;
 
 export const Soundstage = ({ custom, disabled = false, variant = 'default', onChange }: SoundstageProps) => {
   const { t } = useTranslation('player');
+  const colors = useThemeColors();
   const [size, setSize] = useState(240);
-  const accent = variant === 'gold' ? '#FFC24D' : '#00E28A';
+  const accent = variant === 'gold' ? colors.gold : colors.acc;
 
   const polar = toPolar(custom.x, custom.y);
   // The virtual speakers where the audio puts them.
@@ -122,7 +124,7 @@ export const Soundstage = ({ custom, disabled = false, variant = 'default', onCh
             </Defs>
 
             {/* Outer disc boundary */}
-            <Circle cx={0} cy={0} r={DISC_RADIUS} fill="url(#stageBg)" stroke="#32323E" strokeWidth={1.5} />
+            <Circle cx={0} cy={0} r={DISC_RADIUS} fill="url(#stageBg)" stroke={colors.ln3} strokeWidth={1.5} />
 
             {/* Range rings (Near, Mid) */}
             <Circle
@@ -130,7 +132,7 @@ export const Soundstage = ({ custom, disabled = false, variant = 'default', onCh
               cy={0}
               r={DISC_RADIUS * 0.33}
               fill="none"
-              stroke="#32323E"
+              stroke={colors.ln3}
               strokeWidth={1}
               strokeDasharray="3 3"
             />
@@ -139,26 +141,26 @@ export const Soundstage = ({ custom, disabled = false, variant = 'default', onCh
               cy={0}
               r={DISC_RADIUS * 0.66}
               fill="none"
-              stroke="#32323E"
+              stroke={colors.ln3}
               strokeWidth={1}
               strokeDasharray="3 3"
             />
 
             {/* Crosshair axes */}
-            <Line x1={-DISC_RADIUS} y1={0} x2={DISC_RADIUS} y2={0} stroke="#282832" strokeWidth={1} />
-            <Line x1={0} y1={-DISC_RADIUS} x2={0} y2={DISC_RADIUS} stroke="#282832" strokeWidth={1} />
+            <Line x1={-DISC_RADIUS} y1={0} x2={DISC_RADIUS} y2={0} stroke={colors.ln2} strokeWidth={1} />
+            <Line x1={0} y1={-DISC_RADIUS} x2={0} y2={DISC_RADIUS} stroke={colors.ln2} strokeWidth={1} />
 
             {/* Cardinal direction labels */}
-            <SvgText x={0} y={-DISC_RADIUS - 6} textAnchor="middle" fill="#7E7E8C" fontSize={8} fontWeight="bold">
+            <SvgText x={0} y={-DISC_RADIUS - 6} textAnchor="middle" fill={colors.t3} fontSize={8} fontWeight="bold">
               {t('equalizer.spatial.discLabel.front')}
             </SvgText>
-            <SvgText x={0} y={DISC_RADIUS + 13} textAnchor="middle" fill="#7E7E8C" fontSize={8} fontWeight="bold">
+            <SvgText x={0} y={DISC_RADIUS + 13} textAnchor="middle" fill={colors.t3} fontSize={8} fontWeight="bold">
               {t('equalizer.spatial.discLabel.back')}
             </SvgText>
-            <SvgText x={-DISC_RADIUS - 6} y={3} textAnchor="end" fill="#7E7E8C" fontSize={8} fontWeight="bold">
+            <SvgText x={-DISC_RADIUS - 6} y={3} textAnchor="end" fill={colors.t3} fontSize={8} fontWeight="bold">
               {t('equalizer.spatial.discLabel.left')}
             </SvgText>
-            <SvgText x={DISC_RADIUS + 6} y={3} textAnchor="start" fill="#7E7E8C" fontSize={8} fontWeight="bold">
+            <SvgText x={DISC_RADIUS + 6} y={3} textAnchor="start" fill={colors.t3} fontSize={8} fontWeight="bold">
               {t('equalizer.spatial.discLabel.right')}
             </SvgText>
 
@@ -183,17 +185,17 @@ export const Soundstage = ({ custom, disabled = false, variant = 'default', onCh
 
             {/* Listener Head at Center */}
             <G>
-              <Circle cx={0} cy={0} r={11} fill="#18181F" stroke="#484856" strokeWidth={1.5} />
-              <Path d="M -3 -8 L 0 -14 L 3 -8 Z" fill="#9A9AA8" />
-              <Rect x={-13} y={-4} width={3} height={8} rx={1.5} fill="#7E7E8C" />
-              <Rect x={10} y={-4} width={3} height={8} rx={1.5} fill="#7E7E8C" />
+              <Circle cx={0} cy={0} r={11} fill={colors.s3} stroke={colors.ln3} strokeWidth={1.5} />
+              <Path d="M -3 -8 L 0 -14 L 3 -8 Z" fill={colors.t2} />
+              <Rect x={-13} y={-4} width={3} height={8} rx={1.5} fill={colors.t3} />
+              <Rect x={10} y={-4} width={3} height={8} rx={1.5} fill={colors.t3} />
             </G>
 
             {/* Sound Source Puck */}
             <G x={sourceSvgX} y={sourceSvgY}>
               <Circle cx={0} cy={0} r={24} fill="url(#sourceGlow)" />
               <Circle cx={0} cy={0} r={10} fill={accent} />
-              <Circle cx={0} cy={0} r={3.5} fill="#ffffff" />
+              <Circle cx={0} cy={0} r={3.5} fill={colors.t1} />
             </G>
           </Svg>
         </View>

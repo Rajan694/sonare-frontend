@@ -11,11 +11,13 @@ import { joinNames } from '../../../../shared/i18n/joinNames';
 import { formatLocale } from '../../i18n';
 import type { Track } from '../../data/types';
 import { useTranslation } from 'react-i18next';
+import { useThemeColors } from '../../theme';
 
 /** Home's "You may like" shelf: songs the AI picked from the listening history. Nothing until found. */
 export const YouMayLike = ({ exclude }: { exclude: readonly Track[] }) => {
   const found = useYouMayLike(exclude);
   const { t } = useTranslation(['home', 'common']);
+  const colors = useThemeColors();
   const playTrack = usePlayerStore((s) => s.playTrack);
   if (!found) return null;
   const queue = found.songs.map((s) => s.track);
@@ -24,7 +26,7 @@ export const YouMayLike = ({ exclude }: { exclude: readonly Track[] }) => {
     <View className="gap-3" accessibilityLabel={t('youMayLike.title')}>
       <View className="gap-0.5">
         <View className="flex-row items-center gap-2">
-          <Icon name="sparkles" size={18} color="#00E28A" />
+          <Icon name="sparkles" size={18} color={colors.acc} />
           <Text className="text-h2 font-semibold text-t1">{t('youMayLike.title')}</Text>
         </View>
         {found.basedOn.length > 0 && (

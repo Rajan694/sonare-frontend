@@ -59,6 +59,7 @@ let unsynced: { userId: string | null; changes: Partial<UserSettings> } = {
 
 const listeners = new Set<() => void>();
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let visibleTimer: ReturnType<typeof setInterval> | null = null;
 let sending = false;
 let loaded = false;
 
@@ -139,6 +140,23 @@ export const loadSettings = (): void => {
       loaded = false;
       loadSettings();
     });
+    // Another device may change them: refetch when the window comes back into view, and every
+    // 60 s while it stays visible. Hidden windows don't poll.
+    const reload = () => {
+      loaded = false;
+      loadSettings();
+    };
+    const watchVisible = () => {
+      if (visibleTimer !== null) clearInterval(visibleTimer);
+      visibleTimer = null;
+      if (document.visibilityState !== 'visible') return;
+      visibleTimer = setInterval(reload, 60_000);
+    };
+    document.addEventListener('visibilitychange', () => {
+      watchVisible();
+      if (document.visibilityState === 'visible') reload();
+    });
+    watchVisible();
   }
   if (loaded) return;
   loaded = true;

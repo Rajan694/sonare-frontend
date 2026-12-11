@@ -7,6 +7,20 @@
     "label": "App language",
     "hint": "Menus, buttons and messages"
   },
+  "appearance": {
+    "section": "Appearance",
+    "sectionDescription": "How Sonare looks. Your theme follows your account to every device.",
+    "label": "Theme",
+    "guestHint": "Sign in to choose a theme",
+    "themes": {
+      "dark": "Sonare Dark",
+      "vinyl": "Retro Vinyl"
+    },
+    "descriptions": {
+      "dark": "Black, with green and gold accents",
+      "vinyl": "Cream paper, espresso ink and serif headings"
+    }
+  },
   "account": {
     "section": "Account",
     "description": "Manage your profile and sign-in status.",

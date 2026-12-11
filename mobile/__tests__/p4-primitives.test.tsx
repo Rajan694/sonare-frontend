@@ -25,7 +25,7 @@ describe('new primitives (Phase 4e)', () => {
       </Pressable>,
     );
     const node = pressable(view);
-    expect(node.props.android_ripple).toEqual({ color: 'rgba(0,226,138,0.12)', borderless: false });
+    expect(node.props.android_ripple).toEqual({ color: 'rgba(0, 226, 138, 0.12)', borderless: false });
     fireEvent.press(view.getByLabelText('Row'));
     expect(onPress).toHaveBeenCalledTimes(1);
     act(() => (node.props.onPressIn as (e: unknown) => void)?.({ nativeEvent: {} }));

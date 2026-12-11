@@ -7,6 +7,20 @@
     "label": "Idioma de la aplicación",
     "hint": "Menús, botones y mensajes"
   },
+  "appearance": {
+    "section": "Apariencia",
+    "sectionDescription": "Cómo se ve Sonare. Tu tema te sigue con tu cuenta en todos tus dispositivos.",
+    "label": "Tema",
+    "guestHint": "Inicia sesión para elegir un tema",
+    "themes": {
+      "dark": "Sonare Oscuro",
+      "vinyl": "Vinilo Retro"
+    },
+    "descriptions": {
+      "dark": "Negro, con acentos verdes y dorados",
+      "vinyl": "Papel crema, tinta café y títulos con serifa"
+    }
+  },
   "account": {
     "section": "Cuenta",
     "description": "Gestiona tu perfil y tu estado de inicio de sesión.",

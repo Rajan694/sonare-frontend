@@ -115,7 +115,7 @@ describe('small pieces', () => {
 
   it('MOB-COMP-023 SourceGlyph marks songs on this device with a gold phone; songs that stream get no mark', () => {
     const local = render(<SourceGlyph source="local" size={20} />);
-    expect(JSON.stringify(local.toJSON())).toMatch(/icon-smartphone.*#FFC24D/);
+    expect(JSON.stringify(local.toJSON())).toMatch(/icon-smartphone.*#ffc24d/i);
     expect(JSON.stringify(local.toJSON())).toContain('"width":12');
     expect(local.getByLabelText('On this device')).toBeTruthy();
     const server = render(<SourceGlyph source="server" />);
@@ -401,7 +401,7 @@ describe('waveform', () => {
     fireEvent.press(wave, { nativeEvent: { locationX: 999 } });
     expect(onSeek.mock.calls.map((c) => c[0])).toEqual([0.75, 1]);
     const bars = UNSAFE_getAllByType('View' as never).filter((v) => v.props.style?.width);
-    expect(bars.map((b) => b.props.style.backgroundColor)).toEqual(['#FFC24D', '#FFC24D', '#FFFFFF', '#33333B']);
+    expect(bars.map((b) => b.props.style.backgroundColor)).toEqual(['#ffc24d', '#ffc24d', '#ffffff', '#33333b']);
   });
 
   it('MOB-COMP-043 without a seek handler the waveform cannot be tapped', () => {

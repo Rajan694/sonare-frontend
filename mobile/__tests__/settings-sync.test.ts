@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
-import { waitFor } from '@testing-library/react-native';
+import { act, waitFor } from '@testing-library/react-native';
+import { AppState } from 'react-native';
 
 /** settings.ts keeps what's waiting for the account in module state: every test loads its own copy. */
 const fresh = () => {
@@ -90,5 +91,43 @@ describe('settings on the phone and in the account', () => {
     await settings.useSettingsStore.getState().hydrate();
     expect(save).not.toHaveBeenCalled();
     expect(settings.useSettingsStore.getState().streamQuality).toBe('high');
+  });
+
+  describe('settings reload loop', () => {
+    it('MOB-SETS-005 hydrates on start, every 60 s while active, not while backgrounded; cleanup stops', () => {
+      jest.useFakeTimers();
+      const { settings, api, auth } = fresh();
+      signIn(auth);
+      const hydrate = jest.fn();
+      jest.spyOn(settings.useSettingsStore, 'getState').mockReturnValue({ hydrate } as never);
+      jest.spyOn(api.api, 'settings').mockResolvedValue({});
+
+      const stop = settings.startSettingsSync();
+
+      expect(hydrate).toHaveBeenCalledTimes(1);
+
+      act(() => jest.advanceTimersByTime(60_000));
+      expect(hydrate).toHaveBeenCalledTimes(2);
+
+      act(() => jest.advanceTimersByTime(60_000));
+      expect(hydrate).toHaveBeenCalledTimes(3);
+
+      const handler = (AppState.addEventListener as jest.Mock).mock.calls[0][1];
+      handler('background');
+      act(() => jest.advanceTimersByTime(60_000));
+      expect(hydrate).toHaveBeenCalledTimes(3);
+
+      handler('active');
+      expect(hydrate).toHaveBeenCalledTimes(4);
+
+      act(() => jest.advanceTimersByTime(60_000));
+      expect(hydrate).toHaveBeenCalledTimes(5);
+
+      stop();
+      act(() => jest.advanceTimersByTime(60_000));
+      expect(hydrate).toHaveBeenCalledTimes(5);
+
+      jest.useRealTimers();
+    });
   });
 });

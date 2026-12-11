@@ -21,12 +21,14 @@ import { requireAccount } from '../../data/accountGate';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { springs } from '../../lib/motion';
 import { tap as tapHaptic } from '../../lib/haptics';
+import { useThemeColors } from '../../theme';
 
 const THRESHOLD = -50;
 
 export const MiniPlayer = () => {
   const navigation = useNavigation<any>();
   const { t } = useTranslation(['player', 'common', 'library']);
+  const colors = useThemeColors();
   const mode = useModeStore((state) => state.mode);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
@@ -92,7 +94,7 @@ export const MiniPlayer = () => {
               }
             : { bottom: 64 + insets.bottom, paddingLeft: 10 + insets.left, paddingRight: 10 + insets.right },
         ]}
-        className="absolute inset-x-0 h-[64px] bg-[#111114] flex-row items-center px-2.5 border-t border-ln2 z-50"
+        className="absolute inset-x-0 h-[64px] bg-s2 flex-row items-center px-2.5 border-t border-ln2 z-50"
       >
         <MiniProgress gold={isGold} />
 
@@ -128,7 +130,7 @@ export const MiniPlayer = () => {
               <Icon
                 name={favourite ? 'heart-filled' : 'heart'}
                 size={18}
-                color={favourite ? (isGold ? '#FFC24D' : '#00E28A') : '#9A9AA8'}
+                color={favourite ? (isGold ? colors.gold : colors.acc) : colors.t2}
               />
             }
             size={32}
@@ -141,9 +143,9 @@ export const MiniPlayer = () => {
           <IconButton
             icon={
               error ? (
-                <Icon name="refresh" size={20} color="#FF4D5E" />
+                <Icon name="refresh" size={20} color={colors.red} />
               ) : (
-                <Icon name={isPlaying ? 'pause' : 'play'} size={20} color="#FFFFFF" />
+                <Icon name={isPlaying ? 'pause' : 'play'} size={20} color={colors.t1} />
               )
             }
             size={40}
@@ -153,7 +155,7 @@ export const MiniPlayer = () => {
             }
           />
           <IconButton
-            icon={<Icon name="skip-forward" size={18} color="#FFFFFF" />}
+            icon={<Icon name="skip-forward" size={18} color={colors.t1} />}
             size={32}
             onPress={() => playNext()}
             accessibilityLabel={t('bottomPlayer.nextTrack')}

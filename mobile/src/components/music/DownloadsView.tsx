@@ -22,6 +22,7 @@ import { cn } from '../../lib/cn';
 import { confirmRemoveDownloads } from '../../lib/confirmRemoveDownloads';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
+import { useThemeColors } from '../../theme';
 
 const statusLine = (d: DownloadItem): string => {
   const pct = downloadProgress(d);
@@ -107,6 +108,7 @@ export const DownloadsView = () => {
   const mode = useModeStore((s) => s.mode);
   const currentId = usePlayerStore((s) => s.currentTrack?.id);
   const { t } = useTranslation('library');
+  const colors = useThemeColors();
   const bottom = useBottomOverlayHeight();
 
   useEffect(() => {
@@ -144,7 +146,7 @@ export const DownloadsView = () => {
     <ScrollView
       className="flex-1"
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00E28A" colors={['#00E28A']} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.acc} colors={[colors.acc]} />
       }
       contentContainerStyle={{
         paddingHorizontal: 20,
@@ -170,7 +172,7 @@ export const DownloadsView = () => {
               size="sm"
               className="flex-1"
               onPress={() => pauseAll()}
-              icon={<Icon name="pause" size={15} color="#FFFFFF" />}
+              icon={<Icon name="pause" size={15} color={colors.t1} />}
             >
               {t('downloads.pauseAll')}
             </Button>
@@ -181,7 +183,7 @@ export const DownloadsView = () => {
               size="sm"
               className="flex-1"
               onPress={resumeAll}
-              icon={<Icon name="play" size={15} color="#000000" />}
+              icon={<Icon name="play" size={15} color={colors.goldink} />}
             >
               {t('downloads.resumeAll')}
             </Button>
@@ -191,7 +193,7 @@ export const DownloadsView = () => {
 
       {ready && list.length === 0 && (
         <View className="items-center justify-center py-16 gap-2">
-          <Icon name="download" size={32} color="#5A5A66" />
+          <Icon name="download" size={32} color={colors.t4} />
           <Text className="text-t1 text-tl">{t('downloads.empty')}</Text>
           <Text className="text-t3 text-bm text-center max-w-[300px]">{t('downloads.emptyDescMobile')}</Text>
         </View>
@@ -229,14 +231,14 @@ export const DownloadsView = () => {
                   >
                     {isRunning ? (
                       <IconButton
-                        icon={<Icon name="pause" size={18} color="#FFFFFF" />}
+                        icon={<Icon name="pause" size={18} color={colors.t1} />}
                         size={40}
                         onPress={() => pause(d.id)}
                         accessibilityLabel={t('downloads.pauseTitle', { title: d.title })}
                       />
                     ) : (
                       <IconButton
-                        icon={<Icon name={d.status === 'failed' ? 'refresh' : 'play'} size={18} color="#FFFFFF" />}
+                        icon={<Icon name={d.status === 'failed' ? 'refresh' : 'play'} size={18} color={colors.t1} />}
                         size={40}
                         onPress={() => resume(d.id)}
                         accessibilityLabel={
@@ -247,7 +249,7 @@ export const DownloadsView = () => {
                       />
                     )}
                     <IconButton
-                      icon={<Icon name="close" size={18} color="#9A9AA8" />}
+                      icon={<Icon name="close" size={18} color={colors.t2} />}
                       size={40}
                       onPress={() => confirmRemoveDownloads([d])}
                       accessibilityLabel={t('downloads.cancelTitle', { title: d.title })}
@@ -283,7 +285,7 @@ export const DownloadsView = () => {
                   sub={d.missing ? t('downloads.fileMissing') : fileLine(d)}
                 >
                   <IconButton
-                    icon={<Icon name="trash" size={18} color="#9A9AA8" />}
+                    icon={<Icon name="trash" size={18} color={colors.t2} />}
                     size={40}
                     onPress={() => confirmRemoveDownloads([d])}
                     accessibilityLabel={t('downloads.deleteTitle', { title: d.title })}

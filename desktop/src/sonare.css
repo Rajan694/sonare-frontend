@@ -105,18 +105,21 @@
 
 /* ---------- typography ---------- */
 .t-dis {
+  font-family: var(--font-display);
   font-size: 40px;
   line-height: 44px;
   font-weight: 700;
   letter-spacing: -0.6px;
 }
 .t-dis2 {
+  font-family: var(--font-display);
   font-size: 32px;
   line-height: 36px;
   font-weight: 700;
   letter-spacing: -0.4px;
 }
 .t-h1 {
+  font-family: var(--font-display);
   font-size: 24px;
   line-height: 30px;
   font-weight: 600;

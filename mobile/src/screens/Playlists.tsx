@@ -34,10 +34,12 @@ import { errorText } from '../i18n';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { showErrorSnackbar, showSnackbar } from '../store/snackbar';
 import { longPress as longPressHaptic } from '../lib/haptics';
+import { useThemeColors } from '../theme';
 
 export const PlaylistsScreen = () => {
   const { t } = useTranslation(['library', 'common', 'errors']);
   const bottom = useBottomOverlayHeight();
+  const colors = useThemeColors();
   const navigation = useNavigation<any>();
   const mode = useModeStore((state) => state.mode);
   const net = useNetInfo();
@@ -139,13 +141,13 @@ export const PlaylistsScreen = () => {
             <View className="flex-row items-center gap-1">
               {aiEnabled && (
                 <IconButton
-                  icon={<Icon name="sparkles" size={20} color="#00E28A" />}
+                  icon={<Icon name="sparkles" size={20} color={colors.acc} />}
                   onPress={() => setAiOpen(true)}
                   accessibilityLabel={t('ai.title')}
                 />
               )}
               <IconButton
-                icon={<Icon name="plus" size={20} color="#FFFFFF" />}
+                icon={<Icon name="plus" size={20} color={colors.t1} />}
                 onPress={startCreating}
                 accessibilityLabel={t('playlist.new')}
               />
@@ -168,7 +170,7 @@ export const PlaylistsScreen = () => {
                   accessibilityLabel={t('library.liked')}
                 >
                   <View className="w-[56px] h-[56px] rounded-md bg-accbg items-center justify-center">
-                    <Icon name="heart-filled" size={24} color="#00E28A" />
+                    <Icon name="heart-filled" size={24} color={colors.acc} />
                   </View>
                   <View className="flex-1 gap-1 min-w-0">
                     <Text className="text-tm font-medium text-t1 truncate" numberOfLines={1}>
@@ -192,7 +194,7 @@ export const PlaylistsScreen = () => {
                   accessibilityLabel={t('library.mostPlayed')}
                 >
                   <View className="w-[56px] h-[56px] rounded-md bg-goldbg items-center justify-center">
-                    <Icon name="visualizer" size={24} color="#FFC24D" />
+                    <Icon name="visualizer" size={24} color={colors.gold} />
                   </View>
                   <View className="flex-1 gap-1 min-w-0">
                     <Text className="text-tm font-medium text-t1 truncate" numberOfLines={1}>
@@ -254,28 +256,28 @@ export const PlaylistsScreen = () => {
                     <Badge
                       label={t('common:playlistKind.synced')}
                       variant="neutral"
-                      icon={<Icon name="refresh" size={10} color="#9A9AA8" />}
+                      icon={<Icon name="refresh" size={10} color={colors.t2} />}
                     />
                   )}
                   {online && item.kind === 'local' && (
                     <Badge
                       label={t('common:playlistKind.local')}
                       variant="local"
-                      icon={<Icon name="smartphone" size={10} color="#FFC24D" />}
+                      icon={<Icon name="smartphone" size={10} color={colors.gold} />}
                     />
                   )}
                   {online && item.kind === 'online' && (
                     <Badge
                       label={t('common:playlistKind.online')}
                       variant="cloud"
-                      icon={<Icon name="cloud" size={10} color="#00E28A" />}
+                      icon={<Icon name="cloud" size={10} color={colors.acc} />}
                     />
                   )}
                 </View>
               </View>
               {online && (
                 <IconButton
-                  icon={<Icon name="more" size={18} color="#7E7E8C" />}
+                  icon={<Icon name="more" size={18} color={colors.t3} />}
                   size={32}
                   onPress={() => openOptions(item)}
                   accessibilityLabel={t('playlist.optionsFor', { name: item.name })}
@@ -285,7 +287,7 @@ export const PlaylistsScreen = () => {
           );
         }}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={reload} tintColor="#00E28A" colors={['#00E28A']} />
+          <RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.acc} colors={[colors.acc]} />
         }
         ListEmptyComponent={
           online && !signedIn ? (
@@ -336,7 +338,7 @@ export const PlaylistsScreen = () => {
                       <Badge
                         label={t('common:playlistKind.online')}
                         variant="cloud"
-                        icon={<Icon name="cloud" size={10} color="#00E28A" />}
+                        icon={<Icon name="cloud" size={10} color={colors.acc} />}
                       />
                     </View>
                   </View>

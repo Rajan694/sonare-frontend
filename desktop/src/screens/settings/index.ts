@@ -3,6 +3,7 @@ export { PlaybackSection } from './PlaybackSection';
 export { DownloadsSection } from './DownloadsSection';
 export { AudioSection } from './AudioSection';
 export { LanguageSection } from './LanguageSection';
+export { AppearanceSection } from './AppearanceSection';
 export { ConnectionSection } from './ConnectionSection';
 export { AboutSection } from './AboutSection';
 export { UpdatesCard } from './UpdatesCard';

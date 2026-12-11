@@ -15,6 +15,12 @@ const fresh = async () => {
 
 afterEach(() => vi.useRealTimers());
 
+/** jsdom has no visibility of its own; this sets it and, unless told not to, tells the listeners. */
+const setVisibility = (state: 'visible' | 'hidden', dispatch = true) => {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+  if (dispatch) document.dispatchEvent(new Event('visibilitychange'));
+};
+
 describe('user settings', () => {
   it('WEB-SET-001 starts from the documented defaults', async () => {
     const { getSettings } = await fresh();
@@ -196,6 +202,37 @@ describe('user settings', () => {
     await new Promise((r) => setTimeout(r, 50));
     rec.stop();
     expect(rec.paths()).toEqual(['GET /me/settings']);
+  });
+
+  it("WEB-SET-013 another device's change arrives every 60 s while visible, and on coming back into view", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    setVisibility('visible', false);
+    try {
+      const { loadSettings, getSettings, setSession } = await fresh();
+      let account = { gapless: false };
+      server.use(http.get(`${API}/me/settings`, () => HttpResponse.json(account)));
+      setSession('a', 'r', testUser);
+      loadSettings();
+      await vi.waitFor(() => expect(getSettings().gapless).toBe(false));
+
+      // Visible: the poll picks the change up.
+      account = { gapless: true };
+      await vi.advanceTimersByTimeAsync(60_000);
+      await vi.waitFor(() => expect(getSettings().gapless).toBe(true));
+
+      // Hidden: no polling, however long.
+      setVisibility('hidden');
+      account = { gapless: false };
+      await vi.advanceTimersByTimeAsync(180_000);
+      await new Promise((r) => setTimeout(r, 50));
+      expect(getSettings().gapless).toBe(true);
+
+      // Back into view: reloaded straight away.
+      setVisibility('visible');
+      await vi.waitFor(() => expect(getSettings().gapless).toBe(false));
+    } finally {
+      delete (document as { visibilityState?: unknown }).visibilityState;
+    }
   });
 
   it('WEB-SET-008 useSettings re-renders with every change', async () => {

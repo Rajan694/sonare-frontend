@@ -6,6 +6,7 @@ import { usePlayerSheets } from '../../components/music/PlayerSheets';
 import { useSettingsStore } from '../../data/settings';
 import { SUPPORTED_LANGUAGES } from '../../../../shared/i18n/languages';
 import Icon from '../../components/ui/Icon';
+import { useThemeColors } from '../../theme';
 import { useTranslation } from 'react-i18next';
 import type { SettingsSectionId } from './sections';
 
@@ -15,6 +16,7 @@ export const LanguageSection = ({
   layout: (id: SettingsSectionId) => (event: LayoutChangeEvent) => void;
 }) => {
   const { t } = useTranslation(['settings', 'common', 'auth']);
+  const colors = useThemeColors();
   const showSheet = usePlayerSheets((st) => st.show);
   const language = useSettingsStore((s) => s.language);
   const languageName = SUPPORTED_LANGUAGES.find((l) => l.code === (language ?? 'en'))?.name ?? 'English';
@@ -30,7 +32,7 @@ export const LanguageSection = ({
           accessibilityLabel={t('language.label')}
         >
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
-            <Icon name="globe" size={18} color="#9A9AA8" />
+            <Icon name="globe" size={18} color={colors.t2} />
           </View>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-tm font-medium text-t1">{t('language.label')}</Text>
@@ -38,7 +40,7 @@ export const LanguageSection = ({
               {languageName}
             </Text>
           </View>
-          <Icon name="chevron-right" size={16} color="#7E7E8C" />
+          <Icon name="chevron-right" size={16} color={colors.t3} />
         </Pressable>
       </View>
     </View>

@@ -41,6 +41,7 @@ import { useTrackArtwork } from '../store/deviceArt';
 import { useArtColor } from '../hooks/useArtColor';
 import { tap as tapHaptic } from '../lib/haptics';
 import { seekTarget } from '../../../shared/player/seek';
+import { useThemeColors } from '../theme';
 
 // How many queue entries after the current one appear below Now Playing.
 const UP_NEXT_COUNT = 10;
@@ -146,6 +147,7 @@ export const NowPlayingScreen = () => {
 
   const artUri = useTrackArtwork(currentTrack, 640);
   const artColor = useArtColor(artUri);
+  const colors = useThemeColors();
 
   if (!currentTrack) {
     return (
@@ -154,7 +156,7 @@ export const NowPlayingScreen = () => {
           title={t('nowPlaying.title')}
           left={
             <IconButton
-              icon={<Icon name="chevron-down" size={20} color="#FFFFFF" />}
+              icon={<Icon name="chevron-down" size={20} color={colors.t1} />}
               onPress={() => navigation.goBack()}
               accessibilityLabel={t('nowPlaying.closeNowPlaying')}
             />
@@ -218,7 +220,7 @@ export const NowPlayingScreen = () => {
               <Icon
                 name={favourite ? 'heart-filled' : 'heart'}
                 size={23}
-                color={favourite ? (isGold ? '#FFC24D' : '#00E28A') : '#9A9AA8'}
+                color={favourite ? (isGold ? colors.gold : colors.acc) : colors.t2}
               />
             }
             size={44}
@@ -226,7 +228,7 @@ export const NowPlayingScreen = () => {
             accessibilityLabel={favourite ? t('nowPlaying.removeFromFavourites') : t('nowPlaying.addToFavourites')}
           />
           <IconButton
-            icon={<Icon name="plus" size={23} color="#9A9AA8" />}
+            icon={<Icon name="plus" size={23} color={colors.t2} />}
             size={44}
             onPress={() =>
               requireAccount(t('library:account.createPlaylists'), () =>
@@ -246,7 +248,7 @@ export const NowPlayingScreen = () => {
               onDevice ? 'bg-goldbg' : 'bg-accbg',
             )}
           >
-            <Icon name={onDevice ? 'smartphone' : 'cloud'} size={13} color={onDevice ? '#FFC24D' : '#00E28A'} />
+            <Icon name={onDevice ? 'smartphone' : 'cloud'} size={13} color={onDevice ? colors.gold : colors.acc} />
             <Text className={cn('text-ls', onDevice ? 'text-gold' : 'text-acc')}>
               {onDevice ? t('nowPlaying.onThisDevice') : t('nowPlaying.needsInternet')}
             </Text>
@@ -283,14 +285,14 @@ export const NowPlayingScreen = () => {
         {/* Transport Controls */}
         <View className="flex-row items-center justify-between mt-1 px-1">
           <IconButton
-            icon={<Icon name="shuffle" size={21} color={shuffle ? (isGold ? '#FFC24D' : '#00E28A') : '#9A9AA8'} />}
+            icon={<Icon name="shuffle" size={21} color={shuffle ? (isGold ? colors.gold : colors.acc) : colors.t2} />}
             size={sideSize}
             onPress={toggleShuffle}
             accessibilityLabel={t('nowPlaying.toggleShuffle')}
           />
 
           <IconButton
-            icon={<Icon name="skip-back" size={26} color="#FFFFFF" />}
+            icon={<Icon name="skip-back" size={26} color={colors.t1} />}
             size={sideSize}
             onPress={playPrevious}
             accessibilityLabel={t('nowPlaying.previousTrack')}
@@ -298,7 +300,7 @@ export const NowPlayingScreen = () => {
 
           {seekStep > 0 && (
             <IconButton
-              icon={<Icon name="rewind" size={24} color="#FFFFFF" />}
+              icon={<Icon name="rewind" size={24} color={colors.t1} />}
               size={40}
               onPress={() => seekBy(-seekStep)}
               accessibilityLabel={t('seekButton.back', { seekStep })}
@@ -315,15 +317,15 @@ export const NowPlayingScreen = () => {
             )}
           >
             {buffering && isPlaying ? (
-              <ActivityIndicator color="#000000" />
+              <ActivityIndicator color={colors.accink} />
             ) : (
-              <Icon name={isPlaying ? 'pause' : 'play'} size={27} color="#000000" />
+              <Icon name={isPlaying ? 'pause' : 'play'} size={27} color={colors.accink} />
             )}
           </Pressable>
 
           {seekStep > 0 && (
             <IconButton
-              icon={<Icon name="fast-forward" size={24} color="#FFFFFF" />}
+              icon={<Icon name="fast-forward" size={24} color={colors.t1} />}
               size={40}
               onPress={() => seekBy(seekStep)}
               accessibilityLabel={t('seekButton.forward', { seekStep })}
@@ -331,7 +333,7 @@ export const NowPlayingScreen = () => {
           )}
 
           <IconButton
-            icon={<Icon name="skip-forward" size={26} color="#FFFFFF" />}
+            icon={<Icon name="skip-forward" size={26} color={colors.t1} />}
             size={sideSize}
             onPress={playNext}
             accessibilityLabel={t('nowPlaying.nextTrack')}
@@ -342,7 +344,7 @@ export const NowPlayingScreen = () => {
               <Icon
                 name={repeat === 'one' ? 'repeat-one' : 'repeat'}
                 size={21}
-                color={repeat !== 'off' ? (isGold ? '#FFC24D' : '#00E28A') : '#9A9AA8'}
+                color={repeat !== 'off' ? (isGold ? colors.gold : colors.acc) : colors.t2}
               />
             }
             size={sideSize}
@@ -360,20 +362,20 @@ export const NowPlayingScreen = () => {
         {/* Bottom Utility Row */}
         <View className="flex-row items-center justify-between mt-2">
           <IconButton
-            icon={<Icon name="lyrics" size={21} color={lyricsUnavailable ? '#5A5A66' : '#9A9AA8'} />}
+            icon={<Icon name="lyrics" size={21} color={lyricsUnavailable ? colors.t4 : colors.t2} />}
             size={44}
             onPress={() => navigation.navigate('Lyrics')}
             accessibilityLabel={lyricsUnavailable ? t('nowPlaying.lyricsUnavailable') : t('lyrics.title')}
             disabled={lyricsUnavailable}
           />
           <IconButton
-            icon={<Icon name="equalizer" size={21} color="#9A9AA8" />}
+            icon={<Icon name="equalizer" size={21} color={colors.t2} />}
             size={44}
             onPress={() => navigation.navigate('Equalizer')}
             accessibilityLabel={t('nowPlaying.equalizer')}
           />
           <IconButton
-            icon={<Icon name="queue" size={21} color="#9A9AA8" />}
+            icon={<Icon name="queue" size={21} color={colors.t2} />}
             size={44}
             onPress={() => navigation.navigate('Queue')}
             accessibilityLabel={t('queuePanel.title')}
@@ -410,7 +412,7 @@ export const NowPlayingScreen = () => {
       <Header
         left={
           <IconButton
-            icon={<Icon name="chevron-down" size={22} color="#FFFFFF" />}
+            icon={<Icon name="chevron-down" size={22} color={colors.t1} />}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('nowPlaying.closeNowPlaying')}
           />
@@ -429,7 +431,7 @@ export const NowPlayingScreen = () => {
         }
         right={
           <IconButton
-            icon={<Icon name="more" size={20} color="#FFFFFF" />}
+            icon={<Icon name="more" size={20} color={colors.t1} />}
             onPress={() => useTrackMenuStore.getState().open(currentTrack)}
             accessibilityLabel={t('common:card.moreOptions')}
           />

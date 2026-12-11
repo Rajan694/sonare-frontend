@@ -16,6 +16,7 @@ import { KEYBOARD_GAP } from '../components/layout/Screen';
 import { Trans, useTranslation } from 'react-i18next';
 import { errorText } from '../i18n';
 import { isNetworkError } from '../../../shared/i18n/errorText';
+import { useThemeColors } from '../theme';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
@@ -33,6 +34,7 @@ export const SignInScreen = () => {
   const params = useRoute<any>().params as { reason?: string; mode?: 'signin' | 'signup' } | undefined;
   const reason = params?.reason;
   const succeeded = useRef(false);
+  const colors = useThemeColors();
 
   // Leaving without signing in (close, back gesture) abandons the guest's pending action.
   useEffect(
@@ -124,7 +126,7 @@ export const SignInScreen = () => {
         <View className="px-3 h-[48px] flex-row items-center">
           {navigation.canGoBack() && (
             <IconButton
-              icon={<Icon name="chevron-down" size={22} color="#FFFFFF" />}
+              icon={<Icon name="chevron-down" size={22} color={colors.t1} />}
               onPress={() => navigation.goBack()}
               accessibilityLabel={t('signIn.keepListeningAria')}
             />
@@ -250,7 +252,7 @@ export const SignInScreen = () => {
                   className="mt-6"
                   accessibilityLabel={submitLabel}
                 >
-                  {busy ? <ActivityIndicator color="#000000" /> : submitLabel}
+                  {busy ? <ActivityIndicator color={colors.accink} /> : submitLabel}
                 </Button>
 
                 <Pressable

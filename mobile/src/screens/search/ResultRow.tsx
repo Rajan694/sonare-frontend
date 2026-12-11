@@ -5,6 +5,7 @@ import { IconButton } from '../../components/ui/IconButton';
 import { Artwork } from '../../components/music/Artwork';
 import Icon from '../../components/ui/Icon';
 import { useTranslation } from 'react-i18next';
+import { useThemeColors } from '../../theme';
 
 /** One album or playlist result row: artwork, title, and how to read it. */
 export const ResultRow = ({
@@ -55,6 +56,7 @@ export const RecentSearches = ({
   onClear: () => void;
 }) => {
   const { t } = useTranslation(['search', 'common']);
+  const colors = useThemeColors();
   return (
     <View className="gap-0.5">
       <View className="flex-row items-baseline justify-between mb-1">
@@ -71,13 +73,13 @@ export const RecentSearches = ({
             accessibilityRole="button"
             accessibilityLabel={t('searchForEntry', { entry })}
           >
-            <Icon name="history" size={16} color="#7E7E8C" />
+            <Icon name="history" size={16} color={colors.t3} />
             <Text className="flex-1 text-bm text-t2" numberOfLines={1}>
               {entry}
             </Text>
           </Pressable>
           <IconButton
-            icon={<Icon name="close" size={14} color="#9A9AA8" />}
+            icon={<Icon name="close" size={14} color={colors.t2} />}
             size={32}
             onPress={() => onRemove(entry)}
             accessibilityLabel={t('removeEntry', { entry })}

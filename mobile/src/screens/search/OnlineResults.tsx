@@ -14,6 +14,7 @@ import { AiSearchPicks } from '../../components/ai/AiSearchPicks';
 import { DEFAULT_GENRES, GenreCard, type Genre } from '../../components/music/GenreCard';
 import Icon from '../../components/ui/Icon';
 import { ResultRow, RecentSearches } from './ResultRow';
+import { useThemeColors } from '../../theme';
 import {
   asPlaylistHit,
   chunk,
@@ -94,6 +95,7 @@ export const OnlineResults = ({
   setFilter,
 }: OnlineResultsProps) => {
   const { t } = useTranslation(['search', 'common', 'library']);
+  const colors = useThemeColors();
   // The key goes along so Now Playing's "Playing from" follows a language switch.
   const searchFrom = {
     kind: 'Search',
@@ -133,7 +135,7 @@ export const OnlineResults = ({
 
       {q.length > 0 && !showGenres && !parsedLink && (
         <View className="flex-row items-center gap-2">
-          <Icon name="cloud" size={14} color="#7E7E8C" />
+          <Icon name="cloud" size={14} color={colors.t3} />
           <Text className="text-t3 text-bs">
             {results.loading && items.length === 0 ? t('searching') : t('resultCount', { count: items.length })}
           </Text>
@@ -192,7 +194,7 @@ export const OnlineResults = ({
                   }}
                   trailing={
                     <IconButton
-                      icon={<Icon name="more" size={16} color="#7E7E8C" />}
+                      icon={<Icon name="more" size={16} color={colors.t3} />}
                       size={32}
                       onPress={() => useCollectionMenuStore.getState().open({ kind: 'playlist', item: pl })}
                       accessibilityLabel={t('moreOptions', { title })}
@@ -277,7 +279,7 @@ export const OnlineResults = ({
                         <Icon
                           name={'source' in topResult && topResult.source === 'local' ? 'smartphone' : 'cloud'}
                           size={10}
-                          color={'source' in topResult && topResult.source === 'local' ? '#FFC24D' : '#00E28A'}
+                          color={'source' in topResult && topResult.source === 'local' ? colors.gold : colors.acc}
                         />
                       }
                     />
@@ -287,12 +289,12 @@ export const OnlineResults = ({
                   </View>
                 </View>
                 <View className="w-[52px] h-[52px] rounded-full items-center justify-center bg-acc shadow-glow-acc flex-none">
-                  <Icon name="play" size={22} color="#000000" />
+                  <Icon name="play" size={22} color={colors.accink} />
                 </View>
                 {addMode && topResult.kind === 'track' && addButton(topResult)}
                 {(topResult.kind === 'album' || topResult.kind === 'playlist') && (
                   <IconButton
-                    icon={<Icon name="more" size={16} color="#7E7E8C" />}
+                    icon={<Icon name="more" size={16} color={colors.t3} />}
                     size={32}
                     onPress={() =>
                       useCollectionMenuStore
@@ -323,7 +325,7 @@ export const OnlineResults = ({
                   accessibilityLabel={t('seeAll.songs')}
                 >
                   <Text className="text-t2 text-ll">{t('chips.all')}</Text>
-                  <Icon name="chevron-right" size={14} color="#9A9AA8" />
+                  <Icon name="chevron-right" size={14} color={colors.t2} />
                 </Pressable>
               </View>
               <View className="-mx-2.5 gap-0.5">
@@ -396,7 +398,7 @@ export const OnlineResults = ({
                     }}
                     trailing={
                       <IconButton
-                        icon={<Icon name="more" size={16} color="#7E7E8C" />}
+                        icon={<Icon name="more" size={16} color={colors.t3} />}
                         size={32}
                         onPress={() => useCollectionMenuStore.getState().open({ kind: 'album', item })}
                         accessibilityLabel={t('moreOptions', { title: item.title })}
@@ -429,7 +431,7 @@ export const OnlineResults = ({
                       }}
                       trailing={
                         <IconButton
-                          icon={<Icon name="more" size={16} color="#7E7E8C" />}
+                          icon={<Icon name="more" size={16} color={colors.t3} />}
                           size={32}
                           // The row opens the Playlist page, so its menu is the playlist's too,
                           // also for a hit that came back album-shaped.

@@ -10,6 +10,7 @@ import LogOut from 'lucide-react-native/icons/log-out';
 import Speaker from 'lucide-react-native/icons/speaker';
 import Usb from 'lucide-react-native/icons/usb';
 import Server from 'lucide-react-native/icons/server';
+import { useThemeColors } from '../../theme';
 import Settings from 'lucide-react-native/icons/settings';
 import Compass from 'lucide-react-native/icons/compass';
 import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
@@ -713,7 +714,9 @@ interface IconProps {
   style?: any;
 }
 
-const Icon = ({ name, size = 16, color = '#9A9AA8', strokeWidth = 1.6, style }: IconProps) => {
+const Icon = ({ name, size = 16, color, strokeWidth = 1.6, style }: IconProps) => {
+  const colors = useThemeColors();
+  const tint = color ?? colors.t2;
   if (name in GLYPHS) {
     const glyph = GLYPHS[name as keyof typeof GLYPHS];
     return (
@@ -722,8 +725,8 @@ const Icon = ({ name, size = 16, color = '#9A9AA8', strokeWidth = 1.6, style }: 
         width={size}
         height={size}
         viewBox="0 0 24 24"
-        fill={glyph.solid ? color : 'none'}
-        stroke={glyph.solid ? 'none' : color}
+        fill={glyph.solid ? tint : 'none'}
+        stroke={glyph.solid ? 'none' : tint}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -735,6 +738,6 @@ const Icon = ({ name, size = 16, color = '#9A9AA8', strokeWidth = 1.6, style }: 
   }
   const Component = LUCIDE[name as keyof typeof LUCIDE];
   if (!Component) return null;
-  return <Component testID={`icon-${name}`} size={size} color={color} strokeWidth={strokeWidth} style={style} />;
+  return <Component testID={`icon-${name}`} size={size} color={tint} strokeWidth={strokeWidth} style={style} />;
 };
 export default Icon;

@@ -46,6 +46,8 @@ module.exports = {
       fontFamily: {
         sans: ['Geist', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
+        // The theme's heading face (ThemeProvider sets it: Geist, or Fraunces for Retro Vinyl).
+        display: 'var(--font-display)',
       },
       fontSize: {
         dis: ['40px', { lineHeight: '44px', letterSpacing: '-0.6px', fontWeight: '700' }],
@@ -81,13 +83,14 @@ module.exports = {
         '9xl': '120px',
       },
       borderRadius: {
-        xs: '4px',
-        sm: '8px',
-        md: '12px',
-        lg: '16px',
-        xl: '20px',
-        '2xl': '28px',
-        '3xl': '40px',
+        // Theme radii (ThemeProvider sets them); dark keeps 4/8/12/16/20/28/40.
+        xs: 'var(--radius-xs)',
+        sm: 'var(--radius-sm)',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-xl)',
+        '2xl': 'var(--radius-2xl)',
+        '3xl': 'var(--radius-3xl)',
         full: '999px',
       },
       boxShadow: {
@@ -104,6 +107,10 @@ module.exports = {
   plugins: [
     plugin(function ({ addUtilities }) {
       addUtilities({
+        // Headings use the theme's display face, like desktop's text-display / text-h1 / text-h2.
+        '.text-dis, .text-dis2, .text-h1, .text-h2': {
+          fontFamily: 'var(--font-display)',
+        },
         '.srow': {
           flexDirection: 'row',
           alignItems: 'center',

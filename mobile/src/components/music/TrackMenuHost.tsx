@@ -23,6 +23,7 @@ import { confirmRemoveDownloads } from '../../lib/confirmRemoveDownloads';
 import type { Track } from '../../data/types';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../../i18n';
+import { useThemeColors } from '../../theme';
 
 const MenuItem = ({
   icon,
@@ -33,10 +34,11 @@ const MenuItem = ({
   label: string;
   onPress: () => void;
 }) => {
+  const colors = useThemeColors();
   return (
     <Button variant="ghost" className="justify-start px-2 py-3" onPress={onPress} accessibilityLabel={label}>
       <View className="mr-3 w-[18px] items-center">
-        <Icon name={icon} size={18} color="#FFFFFF" />
+        <Icon name={icon} size={18} color={colors.t1} />
       </View>
       <Text className="text-t1 text-tm">{label}</Text>
     </Button>

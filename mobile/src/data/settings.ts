@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
+import { AppState, type AppStateStatus } from 'react-native';
 import { create } from 'zustand';
 import { api } from './api';
 import { useAuthStore } from './auth';
@@ -96,6 +97,7 @@ const stored = (s: SettingsStore) => {
 type Synced = ReturnType<typeof pick>;
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let reloadTimer: ReturnType<typeof setInterval> | undefined;
 let unsynced: { userId: string | null; changes: Synced } = { userId: null, changes: {} };
 let unsyncedLoaded: Promise<void> | null = null;
 let sending = false;
@@ -209,3 +211,32 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
 useSettingsStore.subscribe((state, prev) => {
   if (state.language !== prev.language) applyLanguage(state.language);
 });
+
+/** Signed in and in the foreground: keep the account's settings fresh. */
+export const startSettingsSync = (): (() => void) => {
+  const reload = () => {
+    const { status } = useAuthStore.getState();
+    if (status === 'signedIn') void useSettingsStore.getState().hydrate();
+  };
+  reload();
+  reloadTimer = setInterval(reload, 60_000);
+  const sub = AppState.addEventListener('change', (next: AppStateStatus) => {
+    if (next === 'active') {
+      reload();
+      // Always restart the interval on return to foreground.
+      if (reloadTimer) clearInterval(reloadTimer);
+      reloadTimer = setInterval(reload, 60_000);
+    } else if (next === 'background' && reloadTimer) {
+      clearInterval(reloadTimer);
+      reloadTimer = undefined;
+    }
+  });
+
+  return () => {
+    if (reloadTimer) {
+      clearInterval(reloadTimer);
+      reloadTimer = undefined;
+    }
+    sub.remove();
+  };
+};

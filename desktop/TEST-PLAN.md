@@ -1073,20 +1073,21 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/unit/settings.test.ts`
 
-| ID            | Use case                                                                      |
-| :------------ | :---------------------------------------------------------------------------- |
-| `WEB-SET-001` | starts from the documented defaults                                           |
-| `WEB-SET-002` | a guest change applies locally and sends nothing while signed out             |
-| `WEB-SET-003` | quick successive changes are sent once, with only the changed fields          |
-| `WEB-SET-004` | a failed save keeps the local value                                           |
-| `WEB-SET-005` | loading merges the account settings and drops values this build does not know |
-| `WEB-SET-006` | a guest does not ask for account settings, but signing in loads them          |
-| `WEB-SET-007` | a failed load is tried again on the next sign-in                              |
-| `WEB-SET-008` | useSettings re-renders with every change                                      |
-| `WEB-SET-009` | settings are kept on the device across restarts, for guests too               |
-| `WEB-SET-010` | a change made offline reaches the account when the network is back            |
-| `WEB-SET-011` | a guest's changes go to the account on sign-in and win over its copy          |
-| `WEB-SET-012` | changes waiting for one account are not sent to another                       |
+| ID            | Use case                                                                               |
+| :------------ | :------------------------------------------------------------------------------------- |
+| `WEB-SET-001` | starts from the documented defaults                                                    |
+| `WEB-SET-002` | a guest change applies locally and sends nothing while signed out                      |
+| `WEB-SET-003` | quick successive changes are sent once, with only the changed fields                   |
+| `WEB-SET-004` | a failed save keeps the local value                                                    |
+| `WEB-SET-005` | loading merges the account settings and drops values this build does not know          |
+| `WEB-SET-006` | a guest does not ask for account settings, but signing in loads them                   |
+| `WEB-SET-007` | a failed load is tried again on the next sign-in                                       |
+| `WEB-SET-008` | useSettings re-renders with every change                                               |
+| `WEB-SET-009` | settings are kept on the device across restarts, for guests too                        |
+| `WEB-SET-010` | a change made offline reaches the account when the network is back                     |
+| `WEB-SET-011` | a guest's changes go to the account on sign-in and win over its copy                   |
+| `WEB-SET-012` | changes waiting for one account are not sent to another                                |
+| `WEB-SET-013` | another device's change arrives every 60 s while visible, and on coming back into view |
 
 ## `test/unit/store.test.ts`
 
@@ -1625,6 +1626,13 @@ request a test did not mock (`test/helpers/server.ts`).
 | ID           | Use case                                                               |
 | :----------- | :--------------------------------------------------------------------- |
 | `WEB-P2-002` | a toast is a polite status message that waits while hovered or focused |
+
+## `test/screens/settings-appearance.test.tsx`
+
+| ID               | Use case                                                                       |
+| :--------------- | :----------------------------------------------------------------------------- |
+| `WEB-APPEAR-001` | a guest sees the default theme chosen and cannot pick another                  |
+| `WEB-APPEAR-002` | a signed-in user picks a theme by click and moves between them with the arrows |
 
 ## `test/unit/theme.test.ts`
 

@@ -39,8 +39,8 @@ export const Chip = ({
         !active
           ? 'bg-s2 border-ln2'
           : variant === 'gold'
-            ? 'bg-[rgba(255,194,77,0.22)] border-[rgba(255,194,77,0.45)]'
-            : 'bg-[rgba(0,226,138,0.20)] border-[rgba(0,226,138,0.45)]',
+            ? 'bg-goldbg2 border-[rgba(255,194,77,0.45)]'
+            : 'bg-accbg2 border-[rgba(0,226,138,0.45)]',
         className,
       )}
     >

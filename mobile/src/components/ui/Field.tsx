@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TextInput, TextInputProps, Pressable } from 'react-native';
 import { cn } from '../../lib/cn';
 import Icon from './Icon';
+import { useThemeColors } from '../../theme';
 import { useTranslation } from 'react-i18next';
 
 interface FieldProps extends Omit<TextInputProps, 'style'> {
@@ -18,6 +19,7 @@ export const Field = React.forwardRef<React.ComponentRef<typeof TextInput>, Fiel
   ref,
 ) {
   const { t } = useTranslation('search');
+  const colors = useThemeColors();
   const [focused, setFocused] = React.useState(false);
   const [hidden, setHidden] = React.useState(true);
   return (
@@ -45,7 +47,7 @@ export const Field = React.forwardRef<React.ComponentRef<typeof TextInput>, Fiel
         }}
         className="flex-1 self-stretch text-t1 text-bm font-sans p-0"
         textAlignVertical="center"
-        placeholderTextColor="#7E7E8C"
+        placeholderTextColor={colors.t3}
       />
       {clearButton && onClear ? (
         <Pressable
@@ -55,7 +57,7 @@ export const Field = React.forwardRef<React.ComponentRef<typeof TextInput>, Fiel
           hitSlop={10}
           className="w-7 h-7 rounded-full items-center justify-center"
         >
-          <Icon name="close" size={14} color="#9A9AA8" />
+          <Icon name="close" size={14} color={colors.t2} />
         </Pressable>
       ) : null}
       {secureTextEntry ? (
@@ -67,7 +69,7 @@ export const Field = React.forwardRef<React.ComponentRef<typeof TextInput>, Fiel
           hitSlop={10}
           className="w-7 h-7 rounded-full items-center justify-center"
         >
-          <Icon name={hidden ? 'eye' : 'eye-off'} size={16} color="#9A9AA8" />
+          <Icon name={hidden ? 'eye' : 'eye-off'} size={16} color={colors.t2} />
         </Pressable>
       ) : null}
     </View>

@@ -6,6 +6,7 @@ import { Text } from '../ui/Text';
 import Icon from '../ui/Icon';
 import { cn } from '../../lib/cn';
 import { DEFAULT_SPATIAL, toPolar, withDistance, type SpatialCustom } from '../../../../shared/spatial';
+import { useThemeColors } from '../../theme';
 
 interface SpatialControlsProps {
   custom: SpatialCustom;
@@ -16,6 +17,7 @@ interface SpatialControlsProps {
 
 export const SpatialControls = ({ custom, disabled = false, variant = 'default', onChange }: SpatialControlsProps) => {
   const { t } = useTranslation('player');
+  const colors = useThemeColors();
   const polar = toPolar(custom.x, custom.y);
   const distancePct = Math.round(polar.distance * 100);
 
@@ -47,7 +49,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'default',
             onPress={handleReset}
             className="flex-row items-center gap-1 opacity-80"
           >
-            <Icon name="reset" size={12} color="#9A9AA8" />
+            <Icon name="reset" size={12} color={colors.t2} />
             <Text className="text-bs font-medium text-t3">{t('equalizer.spatial.resetPosition')}</Text>
           </Pressable>
         </View>
