@@ -15,7 +15,7 @@ import { cn } from '../lib/cn';
 import Icon from '../components/ui/Icon';
 import { SpatialAudioSection } from '../components/spatial/SpatialAudioSection';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 
@@ -55,6 +55,7 @@ const presetLabel = (name: string): string => {
  * time-stretched with the pitch kept, and crossfade / gapless decide how tracks follow.
  */
 export const EqualizerScreen = () => {
+  const hard = useHardShadows();
   const navigation = useNavigation<any>();
   const { t } = useTranslation(['player', 'common']);
   const isGold = useModeStore((state) => state.mode) === 'offline';
@@ -125,7 +126,7 @@ export const EqualizerScreen = () => {
           </ScrollView>
 
           {/* 8-band equalizer */}
-          <View className="bg-s1 border border-ln rounded-lg px-[18px] pt-4 pb-3.5 gap-3.5">
+          <View className="bg-s1 border border-ln rounded-lg px-[18px] pt-4 pb-3.5 gap-3.5" style={hard.card}>
             <View className="flex-row justify-between items-center px-1">
               <Text className="text-ll font-semibold text-t2">{t('equalizer.bandShort')}</Text>
               <Text className="text-mono-s font-mono text-t3">{t('equalizer.dbRange')}</Text>
@@ -154,7 +155,7 @@ export const EqualizerScreen = () => {
           </View>
 
           {/* Effects */}
-          <View className="bg-s1 border border-ln rounded-lg py-1.5 overflow-hidden">
+          <View className="bg-s1 border border-ln rounded-lg py-1.5 overflow-hidden" style={hard.card}>
             {(
               [
                 { label: t('equalizer.bassBoost'), icon: 'disc', value: bassBoost, key: 'bassBoost' },
@@ -205,7 +206,7 @@ export const EqualizerScreen = () => {
         </View>
 
         {/* Playback: these work with the equalizer switched off too. */}
-        <View className="bg-s1 border border-ln rounded-lg py-1.5 overflow-hidden">
+        <View className="bg-s1 border border-ln rounded-lg py-1.5 overflow-hidden" style={hard.card}>
           {/* Playback speed */}
           <View className="flex-row items-center gap-3.5 px-4 py-3 border-b border-ln">
             <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">

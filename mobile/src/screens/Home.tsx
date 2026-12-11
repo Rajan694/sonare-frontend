@@ -28,7 +28,7 @@ import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import Icon from '../components/ui/Icon';
 import { YouMayLike } from '../components/ai/YouMayLike';
 import { useUpdateWaiting } from '../components/UpdatePrompt';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 
@@ -88,6 +88,7 @@ export const HomeScreen = () => {
   const resume = currentTrack ?? (online ? recentTracks[0] : null);
   const bottom = useBottomOverlayHeight();
   const colors = useThemeColors();
+  const hard = useHardShadows();
   // Continue listening already shows `resume`: Jump back in starts with the next song.
   const jumpBackIn = recentTracks.filter((track) => track.id !== resume?.id).slice(0, 4);
   // History still on its way (a cold start on a slow connection): its sections keep their place,
@@ -244,6 +245,7 @@ export const HomeScreen = () => {
                 <Pressable
                   onPress={onResume}
                   className="bg-s1 border border-ln rounded-lg p-3 flex-row items-center gap-3.5"
+                  style={hard.card}
                   accessibilityRole="button"
                   accessibilityLabel={t('continueListeningTo', { title: resume.title })}
                 >
@@ -257,7 +259,10 @@ export const HomeScreen = () => {
                     </Text>
                     <ResumeProgress showTime={currentTrack?.id === resume.id} fallback={resume.artist} />
                   </View>
-                  <View className="w-[52px] h-[52px] rounded-full items-center justify-center bg-acc shadow-glow-acc flex-none">
+                  <View
+                    className="w-[52px] h-[52px] rounded-full items-center justify-center bg-acc border-btn border-ln shadow-glow-acc flex-none"
+                    style={hard.play}
+                  >
                     <Icon
                       name={currentTrack?.id === resume.id && isPlaying ? 'pause' : 'play'}
                       size={22}
@@ -268,7 +273,7 @@ export const HomeScreen = () => {
               )}
 
               {!signedIn && (
-                <View className="bg-s1 rounded-lg p-4 border border-ln">
+                <View className="bg-s1 rounded-lg p-4 border border-ln" style={hard.card}>
                   <Text className="text-t1 text-tm font-semibold mb-1">{t('guestBanner.title')}</Text>
                   <Text className="text-t2 text-bs mb-3">{t('guestBanner.descMobile')}</Text>
                   <View className="flex-row gap-2">
@@ -519,6 +524,7 @@ export const HomeScreen = () => {
                 <Pressable
                   onPress={() => setIsPlaying(!isPlaying)}
                   className="bg-s1 border border-ln rounded-lg p-3 flex-row items-center gap-3.5"
+                  style={hard.card}
                   accessibilityRole="button"
                   accessibilityLabel={
                     isPlaying
@@ -534,7 +540,10 @@ export const HomeScreen = () => {
                     </Text>
                     <ResumeProgress gold showTime />
                   </View>
-                  <View className="w-[52px] h-[52px] rounded-full items-center justify-center bg-gold shadow-glow-gold flex-none">
+                  <View
+                    className="w-[52px] h-[52px] rounded-full items-center justify-center bg-gold border-btn border-ln shadow-glow-gold flex-none"
+                    style={hard.play}
+                  >
                     <Icon name={isPlaying ? 'pause' : 'play'} size={22} color={colors.goldink} />
                   </View>
                 </Pressable>

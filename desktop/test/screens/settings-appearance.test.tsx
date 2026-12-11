@@ -46,4 +46,28 @@ describe('Settings > Appearance', () => {
     fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowUp' });
     expect(getSettings().theme).toBe('brutal');
   });
+
+  it('WEB-APPEAR-004 lists all five themes in order with description as title', () => {
+    setSession('a', 'r', testUser);
+    renderWithProviders(<AppearanceSection />);
+    const radios = screen.getAllByRole('radio');
+    expect(radios).toHaveLength(5);
+    expect(radios.map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Sonare Dark',
+      'Glass',
+      'Adaptive',
+      'Retro Vinyl',
+      'Neo-brutalist',
+    ]);
+    expect(radios.map((r) => r.getAttribute('data-testid'))).toEqual([
+      'theme-option-dark',
+      'theme-option-glass',
+      'theme-option-adaptive',
+      'theme-option-vinyl',
+      'theme-option-brutal',
+    ]);
+    expect(radios[0]).toHaveAttribute('title', 'Black, with green and gold accents');
+    expect(radios[0]).toHaveAttribute('aria-description', 'Black, with green and gold accents');
+    expect(radios[4]).toHaveAttribute('title', 'Square corners, thick black lines and bold colour');
+  });
 });

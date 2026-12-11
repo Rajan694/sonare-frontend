@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from './Text';
 import { cn } from '../../lib/cn';
+import { useTheme } from '../../theme';
 
 interface ChipProps {
   label: string;
@@ -23,6 +24,8 @@ export const Chip = ({
   className,
 }: ChipProps) => {
   const Component = onPress ? Pressable : View;
+  // Neo-brutalist: the chosen chip keeps the black line on a pale fill (no dark-theme green ring).
+  const brutal = useTheme().id === 'brutal';
 
   return (
     <Component
@@ -38,9 +41,13 @@ export const Chip = ({
         // One background and border at a time: cn() only joins, so two bg-* classes fight.
         !active
           ? 'bg-s2 border-ln2'
-          : variant === 'gold'
-            ? 'bg-goldbg2 border-[rgba(255,194,77,0.45)]'
-            : 'bg-accbg2 border-[rgba(0,226,138,0.45)]',
+          : brutal
+            ? variant === 'gold'
+              ? 'bg-goldbg border-ln'
+              : 'bg-accbg border-ln'
+            : variant === 'gold'
+              ? 'bg-goldbg2 border-[rgba(255,194,77,0.45)]'
+              : 'bg-accbg2 border-[rgba(0,226,138,0.45)]',
         className,
       )}
     >

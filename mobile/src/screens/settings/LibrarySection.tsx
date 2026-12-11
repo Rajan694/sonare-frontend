@@ -9,7 +9,7 @@ import { useSettingsStore, type AudioQuality, type DownloadFormat } from '../../
 import { musicFolders, useLocalMusicStore } from '../../store/localMusic';
 import { StreamCacheRow } from './PlaybackSection';
 import Icon from '../../components/ui/Icon';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 import { SECTION_LABELS } from './sections';
 import { useTranslation } from 'react-i18next';
 import { showErrorSnackbar } from '../../store/snackbar';
@@ -20,6 +20,7 @@ export const LibrarySection = ({
 }: {
   layout: (id: SettingsSectionId) => (event: LayoutChangeEvent) => void;
 }) => {
+  const hard = useHardShadows();
   const { t } = useTranslation(['settings', 'common', 'auth']);
   const colors = useThemeColors();
   const navigation = useNavigation<any>();
@@ -66,7 +67,7 @@ export const LibrarySection = ({
   return (
     <View testID="settings-section-library" className="gap-2" onLayout={layout('library')}>
       <Text className="text-ov font-semibold text-t3 uppercase pl-1">{SECTION_LABELS.library}</Text>
-      <View className="bg-s1 border border-ln rounded-lg overflow-hidden">
+      <View className="bg-s1 border border-ln rounded-lg overflow-hidden" style={hard.card}>
         <Pressable
           onPress={() => navigation.navigate('Folders')}
           className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln"

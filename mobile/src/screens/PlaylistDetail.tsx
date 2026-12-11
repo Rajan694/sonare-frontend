@@ -43,7 +43,7 @@ import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { showErrorSnackbar, showSnackbar } from '../store/snackbar';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../i18n';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 
 export const PlaylistDetailScreen = () => {
   const { t } = useTranslation(['library', 'common']);
@@ -122,6 +122,7 @@ export const PlaylistDetailScreen = () => {
   const tracks = offlineOwn ? allTracks : allTracks.filter((track) => track.source === 'server');
 
   const colors = useThemeColors();
+  const hard = useHardShadows();
 
   // The same "3 h 9 min" as the queue and the desktop app.
   const totalDurationMs = listMs(tracks);
@@ -427,7 +428,8 @@ export const PlaylistDetailScreen = () => {
                     disabled={!tracks.length}
                     accessibilityRole="button"
                     accessibilityLabel={t('playlist.play')}
-                    className="w-14 h-14 rounded-full items-center justify-center bg-acc shadow-glow-acc"
+                    className="w-14 h-14 rounded-full items-center justify-center bg-acc border-btn border-ln shadow-glow-acc"
+                    style={hard.play}
                   >
                     <Icon name={isCurrentPlaylistPlaying ? 'pause' : 'play'} size={24} color={colors.accink} />
                   </Pressable>

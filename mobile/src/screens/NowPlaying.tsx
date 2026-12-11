@@ -41,7 +41,7 @@ import { useTrackArtwork } from '../store/deviceArt';
 import { useArtColor } from '../hooks/useArtColor';
 import { tap as tapHaptic } from '../lib/haptics';
 import { seekTarget } from '../../../shared/player/seek';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 
 // How many queue entries after the current one appear below Now Playing.
 const UP_NEXT_COUNT = 10;
@@ -148,6 +148,7 @@ export const NowPlayingScreen = () => {
   const artUri = useTrackArtwork(currentTrack, 640);
   const artColor = useArtColor(artUri);
   const colors = useThemeColors();
+  const hard = useHardShadows();
 
   if (!currentTrack) {
     return (
@@ -177,7 +178,7 @@ export const NowPlayingScreen = () => {
   const artwork = (
     <PanGestureHandler onGestureEvent={handleGestureEvent as any} onEnded={handleGestureEnd as any}>
       <AnimatedViewComponent style={artworkStyle} className={landscape ? undefined : 'self-center mt-3 mb-[26px]'}>
-        <View className="relative">
+        <View className="relative" style={hard.cover}>
           <Artwork
             uri={artUri}
             fallbackUri={currentTrack.source === 'local' ? undefined : artworkUrl(currentTrack, 300)}
@@ -313,8 +314,10 @@ export const NowPlayingScreen = () => {
             accessibilityLabel={isPlaying ? t('nowPlaying.pause') : t('nowPlaying.play')}
             className={cn(
               'w-16 h-16 rounded-full items-center justify-center',
+              'border-btn border-ln',
               isGold ? 'bg-gold shadow-glow-gold' : 'bg-acc shadow-glow-acc',
             )}
+            style={hard.play}
           >
             {buffering && isPlaying ? (
               <ActivityIndicator color={colors.accink} />

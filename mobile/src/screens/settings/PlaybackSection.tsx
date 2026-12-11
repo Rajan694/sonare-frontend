@@ -13,7 +13,7 @@ import { SEEK_STEPS, sanitizeSeekStep } from '../../../../shared/player/seek';
 import { SonarePlayer } from '../../native/SonarePlayer';
 import { formatBytes } from '../../lib/format';
 import Icon from '../../components/ui/Icon';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 import { SECTION_LABELS } from './sections';
 import { useTranslation } from 'react-i18next';
 import type { SettingsSectionId } from './sections';
@@ -23,6 +23,7 @@ export const PlaybackSection = ({
 }: {
   layout: (id: SettingsSectionId) => (event: LayoutChangeEvent) => void;
 }) => {
+  const hard = useHardShadows();
   const { t } = useTranslation(['settings', 'common', 'auth']);
   const colors = useThemeColors();
   const navigation = useNavigation<any>();
@@ -45,7 +46,7 @@ export const PlaybackSection = ({
   return (
     <View testID="settings-section-playback" className="gap-2" onLayout={layout('playback')}>
       <Text className="text-ov font-semibold text-t3 uppercase pl-1">{SECTION_LABELS.playback}</Text>
-      <View className="bg-s1 border border-ln rounded-lg py-1 overflow-hidden">
+      <View className="bg-s1 border border-ln rounded-lg py-1 overflow-hidden" style={hard.card}>
         <View className="px-4 py-3.5 gap-2.5 border-b border-ln">
           <View className="gap-0.5">
             <Text className="text-tm font-medium text-t1">{t('playback.streamingQuality')}</Text>

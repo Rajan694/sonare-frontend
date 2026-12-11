@@ -11,7 +11,7 @@ import { ResultRow, RecentSearches } from './ResultRow';
 import { playlistSubtitle } from './helpers';
 import type { Playlist, Track } from '../../data/types';
 import { useTranslation } from 'react-i18next';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 
 export interface OfflineResultsProps {
   bottom: number;
@@ -52,6 +52,7 @@ export const OfflineResults = ({
   currentTrack,
   playLocal,
 }: OfflineResultsProps) => {
+  const hard = useHardShadows();
   const { t } = useTranslation(['search', 'common', 'library']);
   const colors = useThemeColors();
   return (
@@ -165,7 +166,10 @@ export const OfflineResults = ({
       {!modeOnline && (
         <View className="gap-2.5 pt-2">
           <Text className="text-ov font-semibold text-t3 uppercase">{t('notOnThisDevice')}</Text>
-          <View className="bg-s1 border border-ln rounded-lg p-3.5 flex-row items-center gap-3 opacity-75">
+          <View
+            className="bg-s1 border border-ln rounded-lg p-3.5 flex-row items-center gap-3 opacity-75"
+            style={hard.card}
+          >
             <View className="w-9 h-9 rounded-sm bg-s3 items-center justify-center flex-none">
               <Icon name="cloud" size={18} color={colors.t2} />
             </View>

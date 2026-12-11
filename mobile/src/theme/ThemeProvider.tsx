@@ -27,6 +27,11 @@ const rootVars = (t: ThemeTokens) =>
   vars({
     ...Object.fromEntries(Object.entries(t.colors).map(([k, v]) => [`--color-${k}`, v])),
     ...Object.fromEntries(Object.entries(t.radius).map(([k, v]) => [`--radius-${k}`, `${v}px`])),
+    // Neo-brutalist changes shape, not just colour: every rounded-full squares up, lines go 2px and
+    // accent play buttons get a black frame (`border-btn`). Its hard shadows are in ./brutal.ts.
+    '--radius-full': t.id === 'brutal' ? '0px' : '9999px',
+    '--bw': t.id === 'brutal' ? '2px' : '1px',
+    '--bw-btn': t.id === 'brutal' ? '2px' : '0px',
     // One family name: React Native takes no fallback list. Geist = the body face.
     '--font-display': t.fontDisplay ?? 'Geist',
   });

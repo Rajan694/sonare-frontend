@@ -231,6 +231,18 @@ navigation mock live in `test-utils/`.
 | `MOB-THEME-030` | screens take their colours from the theme tokens                   |
 | `MOB-THEME-040` | components and navigation take their colours from the theme tokens |
 
+## `__tests__/brutal-theme.test.tsx`
+
+| ID               | Use case                                                          |
+| :--------------- | :---------------------------------------------------------------- |
+| `MOB-BRUTAL-001` | theme tokens: bg #f2eee4, lines #111, all radii 0, Space Grotesk  |
+| `MOB-BRUTAL-002` | headings go bold and uppercase only under brutal; body text never |
+| `MOB-BRUTAL-003` | tab bar gets a hard 2px #111 top border under brutal              |
+| `MOB-BRUTAL-004` | mini player white bg + hard 2px #111 top border under brutal      |
+| `MOB-BRUTAL-005` | AppearanceSection shows Neo-brutalist tile under brutal           |
+| `MOB-BRUTAL-006` | picker shows the five themes in order, the chosen one ringed      |
+| `MOB-BRUTAL-007` | filled buttons take a hard 3px #111 shadow only under brutal      |
+
 ## `__tests__/adaptive-theme.test.tsx`
 
 | ID              | Use case                                                    |

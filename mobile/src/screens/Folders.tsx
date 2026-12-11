@@ -12,7 +12,7 @@ import { folderLabel, musicFolders, useLocalMusicStore } from '../store/localMus
 import { openAppSettings } from '../lib/musicPermission';
 import { formatBytes } from '../lib/format';
 import { useTranslation } from 'react-i18next';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 
 /**
  * Music folders on the phone: every folder Android knows holds music, with a switch to show or
@@ -21,6 +21,7 @@ import { useThemeColors } from '../theme';
  * Android won't ask again.
  */
 export const FoldersScreen = () => {
+  const hard = useHardShadows();
   const { t } = useTranslation(['library', 'common', 'settings']);
   const navigation = useNavigation<any>();
   const permission = useLocalMusicStore((state) => state.permission);
@@ -95,7 +96,7 @@ export const FoldersScreen = () => {
       <ScrollView contentContainerClassName="px-[22px] pb-40 gap-3">
         <Text className="text-t3 text-bs">{t('folder.phoneIntro')}</Text>
         {error && (
-          <View className="flex-row items-center gap-3 p-3 rounded-md bg-s1 border border-ln">
+          <View className="flex-row items-center gap-3 p-3 rounded-md bg-s1 border border-ln" style={hard.card}>
             <Text className="flex-1 text-t2 text-bs">{error}</Text>
             <Button variant="outline" size="sm" onPress={() => void scan()}>
               {t('common:actions.tryAgain')}
@@ -108,7 +109,7 @@ export const FoldersScreen = () => {
             <Text className="text-t3 text-bs text-center max-w-[280px]">{t('folder.phoneEmptyBody')}</Text>
           </View>
         ) : (
-          <View className="bg-s1 border border-ln rounded-lg overflow-hidden">
+          <View className="bg-s1 border border-ln rounded-lg overflow-hidden" style={hard.card}>
             {folders.map((folder, i) => (
               <View
                 key={folder.path}

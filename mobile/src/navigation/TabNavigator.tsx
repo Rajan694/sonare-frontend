@@ -113,6 +113,8 @@ export const TabNavigator = () => {
   const wide = useWideLayout();
   const barBackground = glass ? (wide ? GLASS_BAR_TINT : 'transparent') : colors.s0;
   const barLine = glass ? 'rgba(255,255,255,0.10)' : colors.ln;
+  // Brutal: a hard 2px black line on top of the tab bar (and mini player).
+  const brutalLine = theme.id === 'brutal' ? { borderTopWidth: 2, borderTopColor: '#111111' } : {};
   const toastVisible = useModeStore((state) => state.toastVisible);
   const hideToast = useModeStore((state) => state.hideToast);
   // Clear the Android gesture bar / iOS home indicator; a fixed height alone puts labels under it.
@@ -162,6 +164,7 @@ export const TabNavigator = () => {
                 left: 0,
                 right: 0,
                 elevation: 0,
+                ...brutalLine,
               },
           // On the rail each item spans it, so "Playlists" fits under its icon.
           tabBarItemStyle: wide ? { height: 72, width: RAIL_WIDTH - 8, alignSelf: 'center' } : { paddingTop: 8 },

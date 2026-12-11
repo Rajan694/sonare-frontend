@@ -33,6 +33,7 @@ export const MiniPlayer = () => {
   const colors = useThemeColors();
   // No blur on mobile: Glass uses a dark translucent fill and a top highlight instead.
   const glass = theme.id === 'glass';
+  const brutal = theme.id === 'brutal';
   const mode = useModeStore((state) => state.mode);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
@@ -101,8 +102,16 @@ export const MiniPlayer = () => {
             backgroundColor: 'transparent',
             borderTopColor: 'rgba(255,255,255,0.12)',
           },
+          brutal && {
+            backgroundColor: '#ffffff',
+            borderTopWidth: 2,
+            borderTopColor: '#111111',
+          },
         ]}
-        className="absolute inset-x-0 h-[64px] bg-s2 flex-row items-center px-2.5 border-t border-ln2 z-50"
+        className={cn(
+          'absolute inset-x-0 h-[64px] flex-row items-center px-2.5 z-50',
+          brutal ? 'bg-[#ffffff] border-t-2 border-[#111111]' : 'bg-s2 border-t border-ln2',
+        )}
       >
         {glass && <GlassBlur tint={GLASS_MINI_TINT} testID="mini-player-glass" />}
         <MiniProgress gold={isGold} />

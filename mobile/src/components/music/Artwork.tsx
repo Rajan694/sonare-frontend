@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle } from 'react-native-svg';
 import { artGradients } from '../../data/gradients';
 import { durations } from '../../lib/motion';
+import { useTheme } from '../../theme';
 
 // An image already in cache is shown at once; only a load that actually took
 // a while gets the fade, so scrolling a list of covers doesn't shimmer.
@@ -43,6 +44,10 @@ export const Artwork = ({
   const gradKey = uri && artGradients[uri] ? uri : null;
   const hasRings = rings || className?.includes('art-rings');
 
+  const theme = useTheme();
+  const brutal = theme.id === 'brutal';
+  const brutalArtStyle = brutal ? { borderWidth: 2, borderColor: '#111111' } : {};
+
   const opacity = useSharedValue(0);
   const reduceMotion = React.useRef(false);
   const requestedAt = React.useRef(0);
@@ -76,14 +81,16 @@ export const Artwork = ({
     }
   };
 
+  const imageBaseStyle = cn(radius(className), 'overflow-hidden bg-s3', className);
+
   if (isHttp && uri) {
     return (
       <AnimatedImageComponent
         source={{ uri }}
         onError={() => setFailed((f) => ({ ...f, [uri]: true }))}
         onLoad={onLoad}
-        className={cn(radius(className), 'overflow-hidden bg-s3', className)}
-        style={[{ width: size, height: size }, fadeStyle]}
+        className={imageBaseStyle}
+        style={[{ width: size, height: size }, fadeStyle, brutalArtStyle]}
         sharedTransitionTag={sharedTransitionTag}
         accessibilityIgnoresInvertColors
       />
@@ -100,7 +107,7 @@ export const Artwork = ({
     return (
       <AnimatedViewComponent
         className={cn(radius(className), 'overflow-hidden', className)}
-        style={{ width: size, height: size }}
+        style={{ width: size, height: size, ...brutalArtStyle }}
         sharedTransitionTag={sharedTransitionTag}
       >
         <Svg width={size} height={size}>
@@ -149,7 +156,7 @@ export const Artwork = ({
   return (
     <AnimatedViewComponent
       className={cn(radius(className), 'bg-s3', className)}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, ...brutalArtStyle }}
       sharedTransitionTag={sharedTransitionTag}
     />
   );

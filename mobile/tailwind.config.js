@@ -85,6 +85,7 @@ module.exports = {
       },
       borderRadius: {
         // Theme radii (ThemeProvider sets them); dark keeps 4/8/12/16/20/28/40.
+        // `full` is `--radius-full`: 9999px, 0 under Neo-brutalist.
         xs: 'var(--radius-xs)',
         sm: 'var(--radius-sm)',
         md: 'var(--radius-md)',
@@ -92,7 +93,7 @@ module.exports = {
         xl: 'var(--radius-xl)',
         '2xl': 'var(--radius-2xl)',
         '3xl': 'var(--radius-3xl)',
-        full: '999px',
+        full: 'var(--radius-full)',
       },
       boxShadow: {
         e1: '0 1px 2px rgba(0,0,0,.40), 0 0 1px rgba(0,0,0,.24)',
@@ -102,6 +103,11 @@ module.exports = {
         player: '0 -8px 32px -8px rgba(0,0,0,.75)',
         'glow-acc': '0 6px 28px -2px rgba(0,226,138,.55)',
         'glow-gold': '0 4px 20px -4px rgba(255,194,77,.32)',
+      },
+      // A plain `border` is 1px (2px under Neo-brutalist); `border-btn` frames accent play buttons there only.
+      borderWidth: {
+        DEFAULT: 'var(--bw)',
+        btn: 'var(--bw-btn)',
       },
     },
   },

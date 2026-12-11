@@ -34,9 +34,10 @@ import { nextQueuePlaylistName } from '../../../shared/player/playlistNames';
 import { upcomingMs } from '../../../shared/player/queueTime';
 import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 
 export const QueueScreen = () => {
+  const hard = useHardShadows();
   const navigation = useNavigation<any>();
   const mode = useModeStore((state) => state.mode);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
@@ -252,7 +253,10 @@ export const QueueScreen = () => {
 
             {/* Songs Autoplay added are labelled in the list; this says why, and turns it off. */}
             {upcomingQueue.some(isAutoplayAdded) && (
-              <View className="flex-row items-center gap-3 mb-3 p-3 rounded-md bg-s1 border border-ln">
+              <View
+                className="flex-row items-center gap-3 mb-3 p-3 rounded-md bg-s1 border border-ln"
+                style={hard.card}
+              >
                 <View className="flex-1 gap-0.5">
                   <Text className="text-ll font-semibold text-t1">{t('settings:playback.autoplay')}</Text>
                   <Text className="text-bs text-t3">{t('queuePanel.autoplayHint')}</Text>

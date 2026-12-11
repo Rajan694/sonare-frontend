@@ -29,7 +29,7 @@ import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useCollectionMenuStore, queueCollection } from '../store/collectionMenu';
 import Icon from '../components/ui/Icon';
 import { listMs } from '../../../shared/player/queueTime';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 
 export const AlbumScreen = () => {
   const navigation = useNavigation<any>();
@@ -49,6 +49,7 @@ export const AlbumScreen = () => {
   const info = album.data;
   const bottom = useBottomOverlayHeight();
   const colors = useThemeColors();
+  const hard = useHardShadows();
   const refreshing = album.refetching || tracksQuery.refetching;
   const onRefresh = () => {
     album.refetch();
@@ -219,7 +220,8 @@ export const AlbumScreen = () => {
                     disabled={!tracks.length}
                     accessibilityRole="button"
                     accessibilityLabel={t('album.play')}
-                    className="w-14 h-14 rounded-full items-center justify-center bg-acc shadow-glow-acc"
+                    className="w-14 h-14 rounded-full items-center justify-center bg-acc border-btn border-ln shadow-glow-acc"
+                    style={hard.play}
                   >
                     <Icon name={isCurrentAlbumPlaying ? 'pause' : 'play'} size={24} color={colors.accink} />
                   </Pressable>

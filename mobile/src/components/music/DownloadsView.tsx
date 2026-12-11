@@ -22,7 +22,7 @@ import { cn } from '../../lib/cn';
 import { confirmRemoveDownloads } from '../../lib/confirmRemoveDownloads';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 
 const statusLine = (d: DownloadItem): string => {
   const pct = downloadProgress(d);
@@ -101,6 +101,7 @@ const Row = ({
 };
 
 export const DownloadsView = () => {
+  const hard = useHardShadows();
   const items = useDownloadsStore((s) => s.items);
   const location = useDownloadsStore((s) => s.location);
   const ready = useDownloadsStore((s) => s.ready);
@@ -202,7 +203,7 @@ export const DownloadsView = () => {
       {active.length > 0 && (
         <View className="gap-2">
           <Text className="text-t3 text-ov uppercase ml-1">{t('downloads.inProgress')}</Text>
-          <View className="bg-s1 border border-ln rounded-lg overflow-hidden">
+          <View className="bg-s1 border border-ln rounded-lg overflow-hidden" style={hard.card}>
             {active.map((d, i) => {
               const pct = downloadProgress(d) ?? 0;
               const isRunning = d.status === 'queued' || d.status === 'downloading';
@@ -275,7 +276,7 @@ export const DownloadsView = () => {
               <Text className="text-t2 text-bs">{t('downloads.deleteAll')}</Text>
             </Pressable>
           </View>
-          <View className="bg-s1 border border-ln rounded-lg overflow-hidden">
+          <View className="bg-s1 border border-ln rounded-lg overflow-hidden" style={hard.card}>
             {done.map((d, i) => (
               <View key={d.id} className={cn(i > 0 && 'border-t border-ln')}>
                 <Row

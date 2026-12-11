@@ -6,7 +6,7 @@ import { usePlayerSheets } from '../../components/music/PlayerSheets';
 import { useSettingsStore } from '../../data/settings';
 import { SUPPORTED_LANGUAGES } from '../../../../shared/i18n/languages';
 import Icon from '../../components/ui/Icon';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 import { useTranslation } from 'react-i18next';
 import type { SettingsSectionId } from './sections';
 
@@ -15,6 +15,7 @@ export const LanguageSection = ({
 }: {
   layout: (id: SettingsSectionId) => (event: LayoutChangeEvent) => void;
 }) => {
+  const hard = useHardShadows();
   const { t } = useTranslation(['settings', 'common', 'auth']);
   const colors = useThemeColors();
   const showSheet = usePlayerSheets((st) => st.show);
@@ -24,7 +25,7 @@ export const LanguageSection = ({
   return (
     <View testID="settings-section-language" onLayout={layout('language')} className="gap-2">
       <Text className="text-ov font-semibold text-t3 uppercase pl-1">{t('language.section')}</Text>
-      <View className="bg-s1 border border-ln rounded-lg py-1 overflow-hidden">
+      <View className="bg-s1 border border-ln rounded-lg py-1 overflow-hidden" style={hard.card}>
         <Pressable
           onPress={() => showSheet('language')}
           className="flex-row items-center gap-3.5 px-4 py-3.5"

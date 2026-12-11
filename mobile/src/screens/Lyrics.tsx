@@ -27,7 +27,7 @@ import { useDevicePrefsStore } from '../store/devicePrefs';
 import { useWaveform } from '../store/waveforms';
 import { requireAccount } from '../data/accountGate';
 import type { Track } from '../data/types';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 import { useTranslation } from 'react-i18next';
 
 /** One tap of "earlier" / "later" (the desktop app's step too). */
@@ -316,6 +316,7 @@ const LyricsPlayerBar = ({ track, isGold }: { track: Track; isGold: boolean }) =
   const { t } = useTranslation('player');
   const wave = useWaveform(track, 76);
   const colors = useThemeColors();
+  const hard = useHardShadows();
   const positionMs = usePlayerStore((state) => state.positionMs);
   const durationMs = usePlayerStore((state) => state.durationMs);
   const seekTo = usePlayerStore((state) => state.seekTo);
@@ -352,8 +353,10 @@ const LyricsPlayerBar = ({ track, isGold }: { track: Track; isGold: boolean }) =
             accessibilityLabel={isPlaying ? t('nowPlaying.pause') : t('nowPlaying.play')}
             className={cn(
               'w-10 h-10 rounded-full items-center justify-center',
+              'border-btn border-ln',
               isGold ? 'bg-gold shadow-glow-gold' : 'bg-acc shadow-glow-acc',
             )}
+            style={hard.play}
           >
             <Icon name={isPlaying ? 'pause' : 'play'} size={18} color={isGold ? colors.goldink : colors.accink} />
           </Pressable>

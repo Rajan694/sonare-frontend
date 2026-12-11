@@ -12,7 +12,7 @@ import { SpatialPresetCard } from './SpatialPresetCard';
 import { Soundstage } from './Soundstage';
 import { SpatialControls } from './SpatialControls';
 import { SPATIAL_PRESET_GROUPS, type SpatialMode } from '../../../../shared/spatial';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 
 interface SpatialAudioSectionProps {
   variant?: 'default' | 'gold';
@@ -20,6 +20,7 @@ interface SpatialAudioSectionProps {
 }
 
 export const SpatialAudioSection = ({ variant = 'default', className }: SpatialAudioSectionProps) => {
+  const hard = useHardShadows();
   const { t } = useTranslation('player');
   const colors = useThemeColors();
   const enabled = useSpatialStore((s) => s.enabled);
@@ -34,7 +35,7 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
   useEffect(() => () => useSpatialStore.getState().setBypass(false), []);
 
   return (
-    <View className={cn('bg-s1 border border-ln rounded-xl p-4 gap-4', className)}>
+    <View className={cn('bg-s1 border border-ln rounded-xl p-4 gap-4', className)} style={hard.card}>
       {/* Header */}
       <View className="flex-row items-start justify-between gap-2">
         <View className="flex-1 gap-1">

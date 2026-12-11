@@ -14,7 +14,7 @@ import { AiSearchPicks } from '../../components/ai/AiSearchPicks';
 import { DEFAULT_GENRES, GenreCard, type Genre } from '../../components/music/GenreCard';
 import Icon from '../../components/ui/Icon';
 import { ResultRow, RecentSearches } from './ResultRow';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 import {
   asPlaylistHit,
   chunk,
@@ -96,6 +96,7 @@ export const OnlineResults = ({
 }: OnlineResultsProps) => {
   const { t } = useTranslation(['search', 'common', 'library']);
   const colors = useThemeColors();
+  const hard = useHardShadows();
   // The key goes along so Now Playing's "Playing from" follows a language switch.
   const searchFrom = {
     kind: 'Search',
@@ -114,7 +115,7 @@ export const OnlineResults = ({
       keyboardShouldPersistTaps="handled"
     >
       {addMode && (
-        <View className="bg-s1 border border-ln rounded-md p-3.5 flex-row items-center gap-3">
+        <View className="bg-s1 border border-ln rounded-md p-3.5 flex-row items-center gap-3" style={hard.card}>
           <View className="flex-1 gap-0.5 min-w-0">
             <Text className="text-acc text-ll" numberOfLines={1}>
               {addToName ? t('addingTo', { name: addToName }) : t('addingToPlaylist')}
@@ -243,6 +244,7 @@ export const OnlineResults = ({
                   else if (topResult.kind === 'playlist') navigation.navigate('Playlist', { id: topResult.id });
                 }}
                 className="bg-s1 border border-ln rounded-lg p-3 flex-row items-center gap-3.5"
+                style={hard.card}
                 accessibilityRole="button"
               >
                 <Artwork
@@ -288,7 +290,10 @@ export const OnlineResults = ({
                     ) : null}
                   </View>
                 </View>
-                <View className="w-[52px] h-[52px] rounded-full items-center justify-center bg-acc shadow-glow-acc flex-none">
+                <View
+                  className="w-[52px] h-[52px] rounded-full items-center justify-center bg-acc border-btn border-ln shadow-glow-acc flex-none"
+                  style={hard.play}
+                >
                   <Icon name="play" size={22} color={colors.accink} />
                 </View>
                 {addMode && topResult.kind === 'track' && addButton(topResult)}

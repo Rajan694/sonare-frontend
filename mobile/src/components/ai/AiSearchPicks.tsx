@@ -9,7 +9,7 @@ import { useAiEnabled } from '../../store/ai';
 import { searchPlanSongs } from '../../../../shared/ai/resolvePicks';
 import type { Track } from '../../data/types';
 import { useTranslation } from 'react-i18next';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 
 type State =
   { step: 'idle' } | { step: 'asking' } | { step: 'done'; summary?: string; songs: Track[] } | { step: 'failed' };
@@ -22,6 +22,7 @@ type State =
 export const AiSearchPicks = ({ query }: { query: string }) => {
   const { t } = useTranslation('search');
   const colors = useThemeColors();
+  const hard = useHardShadows();
   const enabled = useAiEnabled();
   const playTrack = usePlayerStore((s) => s.playTrack);
   const currentTrack = usePlayerStore((s) => s.currentTrack);
@@ -76,7 +77,11 @@ export const AiSearchPicks = ({ query }: { query: string }) => {
   }
 
   return (
-    <View className="bg-s1 border border-ln rounded-lg p-3.5 gap-2.5" accessibilityLabel={t('aiPicks.title')}>
+    <View
+      className="bg-s1 border border-ln rounded-lg p-3.5 gap-2.5"
+      style={hard.card}
+      accessibilityLabel={t('aiPicks.title')}
+    >
       <View className="gap-0.5">
         <View className="flex-row items-center gap-1.5">
           <Icon name="sparkles" size={12} color={colors.acc} />

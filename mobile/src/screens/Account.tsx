@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { i18n, errorText } from '../i18n';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { isNetworkError } from '../../../shared/i18n/errorText';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 
 const messageOf = (e: unknown, fallback: string): string =>
   isNetworkError(e) ? i18n.t('errors:network') : errorText(e, fallback);
@@ -34,12 +34,17 @@ const Status = ({ error, done }: { error: string | null; done: string | null }) 
     </Text>
   ) : null;
 
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <View className="gap-2">
-    <Text className="text-ov font-semibold text-t3 uppercase pl-1">{title}</Text>
-    <View className="bg-s1 border border-ln rounded-lg p-3.5 gap-3">{children}</View>
-  </View>
-);
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => {
+  const hard = useHardShadows();
+  return (
+    <View className="gap-2">
+      <Text className="text-ov font-semibold text-t3 uppercase pl-1">{title}</Text>
+      <View className="bg-s1 border border-ln rounded-lg p-3.5 gap-3" style={hard.card}>
+        {children}
+      </View>
+    </View>
+  );
+};
 
 const NameSection = () => {
   const { t } = useTranslation('settings');

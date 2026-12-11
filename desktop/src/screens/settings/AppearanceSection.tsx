@@ -6,19 +6,74 @@ import { THEMES } from '../../../../shared/theme/tokens';
 import { useSettings, updateSettings } from '../../storage/settings';
 import { useAuth } from '../../api/hooks';
 
-/** A tiny picture of a theme, drawn in that theme's own colours (not the active one's). */
-const ThemeSwatch = ({ id }: { id: ThemeId }) => {
-  const c = THEMES[id].colors;
+/** What sits behind each theme's preview (its wallpaper in the app), as in the design canvas. */
+const WALLPAPER: Partial<Record<ThemeId, string>> = {
+  glass:
+    'radial-gradient(60% 50% at 15% 10%, rgba(90,110,255,.45), transparent 70%),' +
+    'radial-gradient(50% 45% at 85% 20%, rgba(200,80,220,.35), transparent 70%),' +
+    'radial-gradient(55% 50% at 70% 90%, rgba(40,200,170,.30), transparent 70%),' +
+    'radial-gradient(45% 40% at 10% 85%, rgba(255,170,80,.22), transparent 70%)',
+  adaptive: 'radial-gradient(70% 55% at 25% -5%, rgba(168,107,37,.5), transparent 70%)',
+  vinyl: 'radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(120,80,40,.14) 100%)',
+};
+
+/** The cover in each preview: the canvas's sample artwork for that theme. */
+const COVER: Record<ThemeId, string> = {
+  dark: 'linear-gradient(135deg, #3b5bd9, #1c2a6b)',
+  glass: 'linear-gradient(135deg, #3b5bd9, #1c2a6b)',
+  adaptive: 'linear-gradient(135deg, #a86b25, #5c3812)',
+  vinyl: 'linear-gradient(135deg, #a8472a, #5c2115)',
+  brutal: 'linear-gradient(135deg, #a8365a, #5a1a30)',
+};
+
+/**
+ * A small home screen drawn in a theme's own tokens (never the active theme's): a cover, two
+ * lines of text and a mini player. `.theme-preview` keeps Neo-brutalist's square-everything rule
+ * off it, so each tile shows its own corners.
+ */
+const ThemePreview = ({ id }: { id: ThemeId }) => {
+  const { colors: c, radius: r } = THEMES[id];
+  const brutal = id === 'brutal';
+  const glass = id === 'glass';
   return (
     <span
       aria-hidden
-      className="flex-none w-11 h-11 rounded-sm overflow-hidden border p-1.5 flex flex-col justify-end gap-1"
-      style={{ backgroundColor: c.bg, borderColor: c.ln2 }}
+      className="theme-preview relative block w-full h-[92px] overflow-hidden rounded-[14px]"
+      style={{ background: c.bg, boxShadow: 'inset 0 0 0 1px rgba(128,128,128,.35)' }}
     >
-      <span className="h-1.5 w-6 rounded-full" style={{ backgroundColor: c.t1 }} />
-      <span className="flex items-center gap-1 rounded-[3px] p-1" style={{ backgroundColor: c.s2 }}>
-        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.acc }} />
-        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.gold }} />
+      {WALLPAPER[id] && <span className="absolute inset-0" style={{ background: WALLPAPER[id] }} />}
+      <span
+        className="absolute left-[10px] top-[10px] w-[28px] h-[28px] box-border"
+        style={{ background: COVER[id], borderRadius: r.art, border: brutal ? '2px solid #111' : undefined }}
+      />
+      <span className="absolute left-[46px] top-[13px] w-[46px] h-[6px] rounded-[3px]" style={{ background: c.t1 }} />
+      <span className="absolute left-[46px] top-[25px] w-[30px] h-[5px] rounded-[3px]" style={{ background: c.t3 }} />
+      <span
+        className="absolute left-[6px] right-[6px] bottom-[6px] h-[32px] box-border"
+        style={{
+          borderRadius: r.md,
+          background: brutal ? '#ffffff' : glass ? 'rgba(30,32,52,.52)' : c.s3,
+          border: glass ? undefined : `${brutal ? 2 : 1}px solid ${c.ln}`,
+        }}
+      >
+        <span className="absolute left-[8px] top-[9px] w-[16px] h-[6px] rounded-[3px]" style={{ background: c.acc }} />
+        <span
+          className="absolute left-[8px] top-[18px] w-[16px] h-[6px] rounded-[3px]"
+          style={{ background: c.gold }}
+        />
+        <span
+          className="absolute right-[5px] top-[4px] w-[22px] h-[22px] box-border flex items-center justify-center"
+          style={{
+            background: c.acc,
+            borderRadius: brutal ? 0 : '50%',
+            border: brutal ? '2px solid #111' : undefined,
+            boxShadow: brutal ? '3px 3px 0 #111' : undefined,
+          }}
+        >
+          <svg width={12} height={12} viewBox="0 0 24 24" fill={c.accink}>
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+          </svg>
+        </span>
       </span>
     </span>
   );
@@ -56,11 +111,13 @@ export const AppearanceSection = () => {
       <div
         role="radiogroup"
         aria-label={t('appearance.label')}
-        className="flex flex-col divide-y divide-ln"
+        className="grid p-4 gap-x-[8px] gap-y-[14px] grid-cols-[repeat(auto-fill,minmax(116px,1fr))] max-w-[452px]"
         onKeyDown={onKeyDown}
       >
         {THEME_IDS.map((id, i) => {
           const checked = current === id;
+          const name = t(`appearance.themes.${id}`);
+          const description = t(`appearance.descriptions.${id}`);
           return (
             <button
               key={id}
@@ -70,28 +127,27 @@ export const AppearanceSection = () => {
               type="button"
               role="radio"
               aria-checked={checked}
+              aria-label={name}
+              aria-description={description}
+              title={description}
               disabled={!signedIn}
               tabIndex={checked ? 0 : -1}
               data-testid={`theme-option-${id}`}
               onClick={() => select(id)}
               className={cn(
-                'flex items-center gap-4 px-4 py-3 text-left hover:bg-s3 focus-visible:bg-s3 outline-none',
-                !signedIn && 'opacity-50 cursor-not-allowed hover:bg-transparent',
+                'theme-tile flex flex-col items-stretch gap-[6px] min-w-0 outline-none',
+                checked && 'on',
+                !signedIn && 'opacity-50 cursor-not-allowed',
               )}
             >
-              <ThemeSwatch id={id} />
-              <span className="flex flex-col grow min-w-0 gap-0.5">
-                <span className="text-body-m text-t1 font-medium">{t(`appearance.themes.${id}`)}</span>
-                <span className="text-body-s text-t3">{t(`appearance.descriptions.${id}`)}</span>
-              </span>
+              <ThemePreview id={id} />
               <span
-                aria-hidden
                 className={cn(
-                  'flex-none w-5 h-5 rounded-full border-2 flex items-center justify-center',
-                  checked ? 'border-acc' : 'border-ln3',
+                  'block text-center whitespace-nowrap text-[12px] leading-[16px] tracking-[-0.01em]',
+                  checked ? 'text-t1 font-bold' : 'text-t2 font-medium',
                 )}
               >
-                {checked && <span className="w-2.5 h-2.5 rounded-full bg-acc" />}
+                {name}
               </span>
             </button>
           );

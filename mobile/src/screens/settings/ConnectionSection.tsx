@@ -8,12 +8,16 @@ import { SECTION_LABELS } from './sections';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { SettingsSectionId } from './sections';
+import { useHardShadows, useTheme } from '../../theme';
+import { cn } from '../../lib/cn';
 
 export const ConnectionSection = ({
   layout,
 }: {
   layout: (id: SettingsSectionId) => (event: LayoutChangeEvent) => void;
 }) => {
+  const hard = useHardShadows();
+  const brutal = useTheme().id === 'brutal';
   const { t } = useTranslation(['settings', 'common']);
   const mode = useModeStore((s) => s.mode);
   const setMode = useModeStore((s) => s.setMode);
@@ -25,6 +29,7 @@ export const ConnectionSection = ({
     <View
       testID="settings-section-connection"
       className="bg-s1 border border-ln rounded-lg p-3.5 gap-3"
+      style={hard.card}
       onLayout={layout('connection')}
     >
       <View className="gap-0.5">
@@ -47,14 +52,24 @@ export const ConnectionSection = ({
         variant="cloud-device"
       />
       {isGold ? (
-        <View className="flex-row items-center gap-2 p-2.5 px-3 bg-goldbg border border-[rgba(255,194,77,0.22)] rounded-md">
+        <View
+          className={cn(
+            'flex-row items-center gap-2 p-2.5 px-3 bg-goldbg border rounded-md',
+            brutal ? 'border-goldbg2' : 'border-[rgba(255,194,77,0.22)]',
+          )}
+        >
           <View className="w-1.5 h-1.5 rounded-full bg-gold" />
           <Text className="text-bs text-t2 flex-1">
             {sync.pending ? t('connection.offlinePending', { count: sync.pending }) : t('connection.offlinePhone')}
           </Text>
         </View>
       ) : (
-        <View className="flex-row items-center gap-2 p-2.5 px-3 bg-accbg border border-[rgba(0,226,138,0.22)] rounded-md">
+        <View
+          className={cn(
+            'flex-row items-center gap-2 p-2.5 px-3 bg-accbg border rounded-md',
+            brutal ? 'border-accbg2' : 'border-[rgba(0,226,138,0.22)]',
+          )}
+        >
           <View className="w-1.5 h-1.5 rounded-full bg-acc" />
           <Text className="text-bs text-t2 flex-1">
             {sync.syncing

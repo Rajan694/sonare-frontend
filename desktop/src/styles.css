@@ -171,6 +171,7 @@
   --accbg: var(--color-accbg);
   --accbg2: var(--color-accbg2);
   --gold: var(--color-gold);
+  --goldtx: var(--color-goldtx);
   --goldbg: var(--color-goldbg);
   --goldbg2: var(--color-goldbg2);
   --red: var(--color-red);
@@ -730,6 +731,33 @@ a:focus-visible,
 /* ===== THEME EXTRAS =====
    What a theme changes beyond tokens. Keyed on <html data-theme> (lib/theme.ts). */
 
+/* Tailwind bakes the default (dark) shadow values into the shadow-* classes, so they never
+   followed the theme; these point them at the theme's --shadow-* tokens (set by applyTheme). */
+.shadow-e1 {
+  --tw-shadow: var(--shadow-e1);
+}
+.shadow-e2 {
+  --tw-shadow: var(--shadow-e2);
+}
+.shadow-e3 {
+  --tw-shadow: var(--shadow-e3);
+}
+.shadow-e4 {
+  --tw-shadow: var(--shadow-e4);
+}
+.shadow-eplayer {
+  --tw-shadow: var(--shadow-eplayer);
+}
+.shadow-glow {
+  --tw-shadow: var(--shadow-glow);
+}
+.shadow-glow-s {
+  --tw-shadow: var(--shadow-glow-s);
+}
+.shadow-glow-g {
+  --tw-shadow: var(--shadow-glow-g);
+}
+
 /* Glass: frosted translucent materials over a soft colour wallpaper.
    Bars blur what is behind them (blur <= 24px: the Linux WebKitGTK window is slow with more);
    reduced transparency and browsers without backdrop-filter get solid surfaces instead. The
@@ -836,4 +864,114 @@ a:focus-visible,
   [data-theme='glass'] .app-shell .glass-sheet {
     background: #1b1e33;
   }
+}
+
+/* Neo-brutalist: square corners, 2px black lines, hard offset shadows, uppercase Space Grotesk
+   headings, no glows or blur (the tokens already make every radius 0 and every shadow a hard
+   offset; these rules reach what tokens can't). */
+
+/* 1. Headings. */
+[data-theme='brutal'] :is(.text-display, .text-display-m, .text-h1, .text-h2) {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+/* 2. Square everything — pills, avatars, Tailwind's rounded-* — but not spinners, and not the
+   theme picker's previews (each is drawn in its own theme). */
+[data-theme='brutal'] {
+  --radius-full: 0px;
+}
+[data-theme='brutal'] :not(.animate-spin, .theme-preview, .theme-preview *) {
+  border-radius: 0 !important;
+}
+
+/* 3. Every line is 2px. */
+[data-theme='brutal'] :is(.border, .surf, .surf2, .inset, .field) {
+  border-width: 2px;
+}
+[data-theme='brutal'] .border-t {
+  border-top-width: 2px;
+}
+[data-theme='brutal'] .border-b {
+  border-bottom-width: 2px;
+}
+[data-theme='brutal'] .border-l {
+  border-left-width: 2px;
+}
+[data-theme='brutal'] .border-r {
+  border-right-width: 2px;
+}
+[data-theme='brutal'] :is(.divide-y > :not(:last-child)) {
+  border-bottom-width: 2px;
+}
+
+/* 4. Cards get the hard shadow; menus, sheets and dialogs a black frame (their e4 shadow is
+   already the 10px offset). */
+[data-theme='brutal'] :is(.surf, .surf2) {
+  box-shadow: 4px 4px 0 #111111;
+}
+[data-theme='brutal'] :is(.menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
+  border: 2px solid #111111;
+}
+
+/* 5. Fields and segmented controls: white with a black frame. */
+[data-theme='brutal'] :is(.field, .seg) {
+  background: #ffffff;
+  border: 2px solid #111111;
+}
+[data-theme='brutal'] :is(.seg-on-cloud, .seg-on-dev) {
+  box-shadow: inset 0 0 0 2px #111111;
+}
+
+/* 6. Play buttons: black frame and a hard shadow (the shadow is the glow-s token). */
+[data-theme='brutal'] .playbtn {
+  border: 2px solid #111111;
+}
+
+/* 7. Artwork: a 2px black frame drawn inside the cover. */
+[data-theme='brutal'] .art {
+  outline: 2px solid #111111;
+  outline-offset: -2px;
+}
+
+/* 8. The sidebar's current page: yellow with a black frame. */
+[data-theme='brutal'] .sitem.on {
+  background: #ffd60a;
+  color: #111111;
+  box-shadow: inset 0 0 0 2px #111111;
+}
+[data-theme='brutal'] .sitem.on svg {
+  color: #111111;
+}
+
+/* 9. Bars: white players, black dividers. */
+[data-theme='brutal'] :is(.dplayer, .mini) {
+  background: #ffffff;
+}
+
+/* 10. The playing row: white with a black frame. */
+[data-theme='brutal'] .srow-on {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #111111;
+}
+
+/* 11. Source badges: pale fills with a ring, as in the design. */
+[data-theme='brutal'] .bg-cloud {
+  background: var(--color-accbg);
+  box-shadow: inset 0 0 0 1px var(--color-accbg2);
+}
+[data-theme='brutal'] .bg-local {
+  background: var(--color-goldbg);
+  box-shadow: inset 0 0 0 1px var(--color-goldbg2);
+}
+
+/* Theme picker: the chosen tile's preview is ringed in the active theme's accent. */
+.theme-tile.on .theme-preview {
+  outline: 2px solid var(--color-acc);
+  outline-offset: 2px;
+}
+.theme-tile:focus-visible .theme-preview {
+  outline: 2px solid var(--color-acc);
+  outline-offset: 2px;
 }

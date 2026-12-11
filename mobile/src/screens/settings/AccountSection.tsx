@@ -9,7 +9,7 @@ import { useModeStore } from '../../store/mode';
 import { useNetworkStore } from '../../store/network';
 import { cn } from '../../lib/cn';
 import Icon from '../../components/ui/Icon';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 import { VerifyEmailCode } from '../../components/account/VerifyEmailCode';
 import { SECTION_LABELS } from './sections';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,7 @@ import { showSnackbar } from '../../store/snackbar';
 import type { SettingsSectionId } from './sections';
 
 export const AccountProfileCard = () => {
+  const hard = useHardShadows();
   const { t } = useTranslation(['settings', 'common', 'auth']);
   const colors = useThemeColors();
   const navigation = useNavigation<any>();
@@ -27,7 +28,7 @@ export const AccountProfileCard = () => {
 
   return (
     <>
-      <View className="bg-s1 border border-ln rounded-lg p-3.5 flex-row items-center gap-3.5">
+      <View className="bg-s1 border border-ln rounded-lg p-3.5 flex-row items-center gap-3.5" style={hard.card}>
         <View className="w-[52px] h-[52px] rounded-full bg-s3 items-center justify-center overflow-hidden">
           {user?.displayName ? (
             <Text className="text-t1 text-h2 font-semibold">{user.displayName.charAt(0).toUpperCase()}</Text>
@@ -83,7 +84,7 @@ export const AccountProfileCard = () => {
       ) : null}
 
       {user?.emailVerified === false && (
-        <View className="bg-s1 border border-ln rounded-lg p-3.5 gap-3">
+        <View className="bg-s1 border border-ln rounded-lg p-3.5 gap-3" style={hard.card}>
           <View className="gap-0.5">
             <Text className="text-tm font-semibold text-t1">{t('account.emailNotVerified')}</Text>
             <Text className="text-bs text-t3">{t('account.emailNotVerifiedCode', { email: user.email })}</Text>
@@ -109,6 +110,7 @@ export const AccountSection = ({
 }: {
   layout: (id: SettingsSectionId) => (event: LayoutChangeEvent) => void;
 }) => {
+  const hard = useHardShadows();
   const { t } = useTranslation(['settings', 'common', 'auth']);
   const colors = useThemeColors();
   const navigation = useNavigation<any>();
@@ -126,7 +128,7 @@ export const AccountSection = ({
   return (
     <View testID="settings-section-account" className="gap-2" onLayout={layout('account')}>
       <Text className="text-ov font-semibold text-t3 uppercase pl-1">{SECTION_LABELS.account}</Text>
-      <View className="bg-s1 border border-ln rounded-lg py-1 overflow-hidden">
+      <View className="bg-s1 border border-ln rounded-lg py-1 overflow-hidden" style={hard.card}>
         <Pressable
           onPress={() => navigation.navigate('Account')}
           className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln"

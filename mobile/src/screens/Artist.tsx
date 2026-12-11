@@ -22,7 +22,7 @@ import { playShuffled } from '../lib/playShuffled';
 import Icon from '../components/ui/Icon';
 import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { showErrorSnackbar, showSnackbar } from '../store/snackbar';
-import { useThemeColors } from '../theme';
+import { useThemeColors, useHardShadows } from '../theme';
 
 export const ArtistScreen = () => {
   const navigation = useNavigation<any>();
@@ -44,6 +44,7 @@ export const ArtistScreen = () => {
   const info = artist.data;
   const bottom = useBottomOverlayHeight();
   const colors = useThemeColors();
+  const hard = useHardShadows();
   const refreshing = artist.refetching || top.refetching || albums.refetching;
   const onRefresh = () => {
     artist.refetch();
@@ -146,7 +147,8 @@ export const ArtistScreen = () => {
                     disabled={!tracks.length}
                     accessibilityRole="button"
                     accessibilityLabel={t('artist.play')}
-                    className="w-12 h-12 rounded-full items-center justify-center bg-acc shadow-glow-acc"
+                    className="w-12 h-12 rounded-full items-center justify-center bg-acc border-btn border-ln shadow-glow-acc"
+                    style={hard.play}
                   >
                     <Icon name={isCurrentArtistPlaying ? 'pause' : 'play'} size={21} color={colors.accink} />
                   </Pressable>

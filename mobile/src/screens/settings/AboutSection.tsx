@@ -4,7 +4,7 @@ import { Text } from '../../components/ui/Text';
 import { Pressable } from '../../components/ui/Pressable';
 import { Button } from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
-import { useThemeColors } from '../../theme';
+import { useThemeColors, useHardShadows } from '../../theme';
 import { useAppUpdateStore } from '../../store/appUpdate';
 import { appVersion, isLocalBuild } from '../../native/SonareBuild';
 import { ReleaseNotesSheet, formatSize } from '../../components/ReleaseNotesSheet';
@@ -12,6 +12,7 @@ import { installUpdate } from '../../components/UpdatePrompt';
 import { useTranslation } from 'react-i18next';
 
 export const AboutSection = ({ online }: { online: boolean }) => {
+  const hard = useHardShadows();
   const { t } = useTranslation(['settings', 'common']);
   const colors = useThemeColors();
   const { status, release, latest, progress, error, check, download } = useAppUpdateStore();
@@ -113,7 +114,7 @@ export const AboutSection = ({ online }: { online: boolean }) => {
         />
       )}
       <Text className="text-ov font-semibold text-t3 uppercase pl-1">{t('about.section')}</Text>
-      <View className="bg-s1 border border-ln rounded-lg overflow-hidden">
+      <View className="bg-s1 border border-ln rounded-lg overflow-hidden" style={hard.card}>
         <View className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln">
           <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
             <Icon name="info" size={18} color={colors.t2} />
