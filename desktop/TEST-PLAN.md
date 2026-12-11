@@ -1654,3 +1654,14 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-THEME-013` | effectiveTheme with an unknown theme id returns dark                                               |
 | `WEB-THEME-014` | effectiveTheme signed in with a known id keeps that id                                             |
 | `WEB-THEME-015` | styles.css @theme declares every theme token, so each has a utility and a dark default             |
+
+## `test/unit/adaptiveTheme.test.tsx`
+
+| ID              | Use case                                                                            |
+| :-------------- | :---------------------------------------------------------------------------------- |
+| `WEB-ADAPT-001` | adaptive + coloured cover tints `--color-*` vars and theme-color from the cover hue |
+| `WEB-ADAPT-002` | non-adaptive theme gets no adaptive tint and never reads the cover                  |
+| `WEB-ADAPT-003` | adaptive with no track keeps the resting adaptive tokens                            |
+| `WEB-ADAPT-004` | switching away from adaptive leaves no adaptive colours behind, and back re-tints   |
+| `WEB-ADAPT-005` | adaptive + colourless cover keeps resting colours                                   |
+| `WEB-ADAPT-006` | applyTheme keeps the non-colour tokens (radius, display font) for every theme       |

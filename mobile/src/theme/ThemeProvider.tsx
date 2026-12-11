@@ -1,15 +1,23 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { vars } from 'nativewind';
-import { themeTokens, type ThemeTokens } from '../../../shared/theme/tokens';
+import { adaptiveColors, themeTokens, type ThemeTokens } from '../../../shared/theme/tokens';
 import { useActiveThemeId } from './store';
+import { useAdaptiveHueStore, useAdaptiveHueSync } from './adaptive';
 
 export interface ThemeProviderProps {
   children: React.ReactNode;
 }
 
-/** The active theme's tokens; re-renders when the theme changes. */
-export const useTheme = (): ThemeTokens => themeTokens(useActiveThemeId());
+/** The active theme's tokens; re-renders when the theme id or (adaptive) hue changes. */
+export const useTheme = (): ThemeTokens => {
+  const theme = themeTokens(useActiveThemeId());
+  const hue = useAdaptiveHueStore((s) => s.hue);
+  return useMemo(
+    () => (theme.id === 'adaptive' && hue != null ? { ...theme, colors: adaptiveColors(hue) } : theme),
+    [theme, hue],
+  );
+};
 
 /** The active theme's colour map, for Icon/SVG/StatusBar props that can't take a class. */
 export const useThemeColors = () => useTheme().colors;
@@ -24,6 +32,7 @@ const rootVars = (t: ThemeTokens) =>
 
 /** Sets the theme's CSS variables on a root View, so every NativeWind colour class follows it. */
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
+  useAdaptiveHueSync();
   const theme = useTheme();
   const style = useMemo(() => [{ flex: 1, backgroundColor: theme.colors.bg }, rootVars(theme)], [theme]);
   // No key on purpose: css-interop re-resolves var() in place, and a key would remount the

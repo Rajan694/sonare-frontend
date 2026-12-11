@@ -49,7 +49,9 @@ export const Screen = ({
   // Sideways, the camera cutout is on the left or the right: keep content clear of it.
   const { left, right } = useSafeAreaInsets();
   const sides = { paddingLeft: left, paddingRight: right };
-  const { scheme, colors } = useTheme();
+  const { scheme, colors, id } = useTheme();
+  // Glass screens are see-through, so the wallpaper behind the navigator shows.
+  const bg = id === 'glass' ? undefined : 'bg-bg';
   const transparent = statusBar === 'transparent';
   const statusBarProps: ScreenStatusBarProps = {
     barStyle: scheme === 'dark' ? 'light-content' : 'dark-content',
@@ -58,7 +60,7 @@ export const Screen = ({
   };
   if (scrollable) {
     return (
-      <View className="flex-1 bg-bg" style={sides}>
+      <View className={cn('flex-1', bg)} style={sides}>
         <StatusBar {...statusBarProps} />
         <KeyboardSafe>
           <ScrollView
@@ -74,7 +76,7 @@ export const Screen = ({
   }
 
   return (
-    <View className="flex-1 bg-bg" style={sides}>
+    <View className={cn('flex-1', bg)} style={sides}>
       <StatusBar {...statusBarProps} />
       <KeyboardSafe>
         <View className={cn('flex-1', className)}>{children}</View>

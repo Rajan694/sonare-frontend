@@ -9,7 +9,8 @@ import { MiniPlayer } from '../components/music/MiniPlayer';
 import { useModeStore } from '../store/mode';
 import Icon from '../components/ui/Icon';
 import { CONTENT_MAX_WIDTH, RAIL_WIDTH, useWideLayout } from '../lib/wideLayout';
-import { useThemeColors } from '../theme';
+import { useTheme, useThemeColors } from '../theme';
+import { cn } from '../lib/cn';
 
 const Tab = createBottomTabNavigator<Record<string, undefined>, undefined>();
 const Stack = createNativeStackNavigator<Record<string, object | undefined>, undefined>();
@@ -26,9 +27,11 @@ const Stack = createNativeStackNavigator<Record<string, object | undefined>, und
  */
 const tabStack = (rootName: string, getRoot: () => React.ComponentType<any>) => {
   return function TabStack() {
+    // Glass leaves the ground clear so its wallpaper (GlassWallpaper, under the navigators) shows.
+    const glass = useTheme().id === 'glass';
     return (
       // On a tablet the screen keeps a readable width in the middle (no effect on phones).
-      <View className="flex-1 bg-bg items-center">
+      <View className={cn('flex-1 items-center', !glass && 'bg-bg')}>
         <View className="flex-1 w-full" style={{ maxWidth: CONTENT_MAX_WIDTH }}>
           <Stack.Navigator id={undefined} screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
             <Stack.Screen name={rootName} getComponent={getRoot} />
@@ -76,7 +79,13 @@ const SearchStack = tabStack('SearchRoot', () => require('../screens/Search').Se
 
 export const TabNavigator = () => {
   const { t } = useTranslation('common');
+  const theme = useTheme();
   const colors = useThemeColors();
+  // No blur on mobile, so the Glass tab bar is a near-opaque tint: any more see-through and the
+  // list scrolling under it shows through its labels.
+  const glass = theme.id === 'glass';
+  const barBackground = glass ? 'rgba(22,24,40,0.97)' : colors.s0;
+  const barLine = glass ? 'rgba(255,255,255,0.10)' : colors.ln;
   const toastVisible = useModeStore((state) => state.toastVisible);
   const hideToast = useModeStore((state) => state.hideToast);
   // Clear the Android gesture bar / iOS home indicator; a fixed height alone puts labels under it.
@@ -109,8 +118,8 @@ export const TabNavigator = () => {
                 paddingTop: insets.top + 16,
                 paddingBottom: insets.bottom,
                 paddingLeft: insets.left,
-                backgroundColor: colors.s0,
-                borderRightColor: colors.ln,
+                backgroundColor: barBackground,
+                borderRightColor: barLine,
                 borderRightWidth: 1,
                 elevation: 0,
               }
@@ -119,8 +128,8 @@ export const TabNavigator = () => {
                 paddingBottom: insets.bottom,
                 paddingLeft: insets.left,
                 paddingRight: insets.right,
-                backgroundColor: colors.s0,
-                borderTopColor: colors.ln,
+                backgroundColor: barBackground,
+                borderTopColor: barLine,
                 borderTopWidth: 1,
                 position: 'absolute',
                 bottom: 0,

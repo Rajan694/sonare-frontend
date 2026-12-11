@@ -3,6 +3,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ThemeProvider } from './src/theme';
+import { GlassWallpaper } from './src/theme/GlassWallpaper';
 import { AudioEngine } from './src/components/music/AudioEngine';
 import { UpdatePrompt } from './src/components/UpdatePrompt';
 import { hasInternet } from './src/lib/connectivity';
@@ -70,6 +71,8 @@ const App = () => {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
+          {/* Behind everything: the Glass theme's translucent screens and bars sit on it. */}
+          <GlassWallpaper />
           <RootNavigator />
           <AudioEngine />
           <UpdatePrompt />

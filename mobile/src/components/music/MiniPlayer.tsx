@@ -21,14 +21,17 @@ import { requireAccount } from '../../data/accountGate';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { springs } from '../../lib/motion';
 import { tap as tapHaptic } from '../../lib/haptics';
-import { useThemeColors } from '../../theme';
+import { useTheme, useThemeColors } from '../../theme';
 
 const THRESHOLD = -50;
 
 export const MiniPlayer = () => {
   const navigation = useNavigation<any>();
   const { t } = useTranslation(['player', 'common', 'library']);
+  const theme = useTheme();
   const colors = useThemeColors();
+  // No blur on mobile: Glass uses a dark translucent fill and a top highlight instead.
+  const glass = theme.id === 'glass';
   const mode = useModeStore((state) => state.mode);
   const currentTrack = usePlayerStore((state) => state.currentTrack);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
@@ -93,10 +96,21 @@ export const MiniPlayer = () => {
                 paddingRight: 10 + insets.right,
               }
             : { bottom: 64 + insets.bottom, paddingLeft: 10 + insets.left, paddingRight: 10 + insets.right },
+          glass && {
+            backgroundColor: 'rgba(30,32,52,0.97)',
+            borderTopColor: 'rgba(255,255,255,0.12)',
+          },
         ]}
         className="absolute inset-x-0 h-[64px] bg-s2 flex-row items-center px-2.5 border-t border-ln2 z-50"
       >
         <MiniProgress gold={isGold} />
+        {glass && (
+          <View
+            pointerEvents="none"
+            className="absolute top-0 left-0 right-0 h-px"
+            style={{ backgroundColor: 'rgba(255,255,255,0.24)' }}
+          />
+        )}
 
         <Pressable
           onPress={() => navigation.navigate('NowPlaying')}

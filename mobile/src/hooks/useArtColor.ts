@@ -5,8 +5,27 @@ import { base64ToBytes, pickArtColor } from '../../../shared/color/artColor';
 /** Picked colours by cover url; null for a cover with no colour to glow (or that can't be read). */
 export const artColorCache = new Map<string, string | null>();
 
+/** Covers being read right now, so two mounted hooks ask the native module only once. */
+const pending = new Map<string, Promise<string | null>>();
+
 export const clearArtColorCache = () => {
   artColorCache.clear();
+};
+
+/** The cover's colour, read once per cover and shared by every hook asking for it. */
+const readArtColor = (uri: string): Promise<string | null> => {
+  const running = pending.get(uri);
+  if (running) return running;
+  const read = SonareLibrary.artworkPixels(uri, 16)
+    .then((pixels) => (pixels ? pickArtColor(base64ToBytes(pixels)) : null))
+    .catch(() => null)
+    .then((color) => {
+      artColorCache.set(uri, color);
+      pending.delete(uri);
+      return color;
+    });
+  pending.set(uri, read);
+  return read;
 };
 
 /**
@@ -20,13 +39,9 @@ export const useArtColor = (uri?: string | null): string | null => {
   useEffect(() => {
     if (!uri || artColorCache.has(uri)) return;
     let active = true;
-    const done = (color: string | null) => {
-      artColorCache.set(uri, color);
+    readArtColor(uri).then((color) => {
       if (active) setPicked({ uri, color });
-    };
-    SonareLibrary.artworkPixels(uri, 16)
-      .then((pixels) => done(pixels ? pickArtColor(base64ToBytes(pixels)) : null))
-      .catch(() => done(null));
+    });
     return () => {
       active = false;
     };

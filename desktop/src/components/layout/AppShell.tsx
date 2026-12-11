@@ -151,7 +151,7 @@ const AppShell = () => {
   // separate large-screen web design, so the web build reuses D01-D16).
   if (layout === 'desktop' || layout === 'web') {
     return (
-      <div className="flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-screen min-w-[1100px] min-h-[640px] overflow-hidden">
+      <div className="app-shell flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-screen min-w-[1100px] min-h-[640px] overflow-hidden">
         <div className="flex grow overflow-hidden">
           {!immersive && <Sidebar />}
           <div className="flex flex-col grow overflow-hidden min-w-0">
@@ -194,7 +194,7 @@ const AppShell = () => {
   // 2. Tablet Shell (768px - 1099px)
   if (layout === 'tablet') {
     return (
-      <div className="flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-dvh overflow-hidden min-w-0">
+      <div className="app-shell flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-dvh overflow-hidden min-w-0">
         {!immersive && <TabletTopbar />}
         <div className="flex grow overflow-hidden min-w-0">
           {!immersive && <IconRail />}
@@ -236,7 +236,7 @@ const AppShell = () => {
   return (
     <div
       data-shell="phone"
-      className="flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-dvh overflow-hidden min-w-0 relative"
+      className="app-shell flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-dvh overflow-hidden min-w-0 relative"
     >
       {!immersive && <PhoneTopbar />}
       <main className="flex flex-col grow overflow-hidden min-w-0 relative">
@@ -276,7 +276,7 @@ const AppShell = () => {
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed inset-0 z-50 bg-bg flex flex-col"
+            className="glass-sheet fixed inset-0 z-50 bg-bg flex flex-col"
           >
             <QueuePanel onClose={() => dispatch(closeQueue())} isMobileSheet />
           </motion.div>

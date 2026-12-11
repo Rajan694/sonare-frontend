@@ -1267,3 +1267,8 @@ svg.ic {
 [data-shell='phone'] .phone-shell-hide {
   display: none;
 }
+
+/* Smooth the tint between songs when the cover colour shifts the adaptive theme's bg. */
+html[data-theme='adaptive'] body {
+  transition: background-color 0.6s ease;
+}

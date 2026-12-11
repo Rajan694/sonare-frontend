@@ -5,7 +5,8 @@
 
 /* The design's faces, bundled so the app looks the same offline (both SIL OFL 1.1):
    Geist from the `geist` package (one variable file, 100-900), JetBrains Mono's Latin subset,
-   and Fraunces (Retro Vinyl's headings, via --font-display). */
+   Fraunces (Retro Vinyl's headings, via --font-display) and Chakra Petch's Latin subset
+   (Synthwave Neon's headings). */
 @font-face {
   font-family: 'Geist';
   src: url('./assets/fonts/Geist-Variable.woff2') format('woff2');
@@ -31,6 +32,20 @@
   font-family: 'Fraunces';
   src: url('./assets/fonts/Fraunces-Variable.woff2') format('woff2');
   font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('./assets/fonts/ChakraPetch-SemiBold.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('./assets/fonts/ChakraPetch-Bold.woff2') format('woff2');
+  font-weight: 700 900;
   font-style: normal;
   font-display: swap;
 }
@@ -727,4 +742,112 @@ a:focus-visible,
   text-shadow:
     0 0 18px rgba(255, 60, 172, 0.75),
     0 0 2px rgba(255, 140, 210, 0.9);
+}
+
+/* Glass: frosted translucent materials over a soft colour wallpaper.
+   Bars blur what is behind them (blur <= 24px: the Linux WebKitGTK window is slow with more);
+   reduced transparency and browsers without backdrop-filter get solid surfaces instead. The
+   `.app-shell`, `.glass-bar` and `.glass-sheet` hooks live on the layout components. */
+
+/* 1. Wallpaper, painted behind the transparent app shell. */
+[data-theme='glass'] body {
+  background-color: #0a0c18;
+  background-image:
+    radial-gradient(60% 50% at 15% 10%, rgba(90, 110, 255, 0.45), transparent 70%),
+    radial-gradient(50% 45% at 85% 20%, rgba(200, 80, 220, 0.35), transparent 70%),
+    radial-gradient(55% 50% at 70% 90%, rgba(40, 200, 170, 0.3), transparent 70%),
+    radial-gradient(45% 40% at 10% 85%, rgba(255, 170, 80, 0.22), transparent 70%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* The shell and the full-screen bg-bg layers inside it (screens, the phone queue sheet)
+   must not paint over the wallpaper: the bars and cards below frost it instead. */
+[data-theme='glass'] .app-shell,
+[data-theme='glass'] .app-shell .bg-bg {
+  background-color: transparent;
+}
+
+/* 2. Bars: frosted glass strips (topbar, tablet topbar, sidebar, icon rail, players,
+   phone tab bar, queue panel). */
+[data-theme='glass'] :is(.topbar, .side, .dplayer, .mini, .qpanel, .glass-bar) {
+  background: rgba(22, 24, 40, 0.42);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* The phone's mini player sits just above the tab bar: a touch more opaque to stay legible. */
+[data-theme='glass'] .mini {
+  background: rgba(30, 32, 52, 0.52);
+}
+
+/* 3. Cards, sheets, menus and dialogs: lighter frosted panes. Menus, sheets and dialogs keep
+   their --e4 shadow (which already carries the highlight for this theme). */
+[data-theme='glass'] :is(.surf, .surf2) {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+[data-theme='glass'] :is(.menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* The phone's full-screen queue sheet (its inner .bg-bg panel is cleared above). */
+[data-theme='glass'] .app-shell .glass-sheet {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* 4. Fallback: solid surfaces, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme='glass'] :is(.topbar, .side, .dplayer, .mini, .qpanel, .glass-bar) {
+    background: #151829;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  [data-theme='glass'] .mini {
+    background: #151829;
+  }
+
+  [data-theme='glass']
+    :is(.surf, .surf2, .menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
+    background: #1b1e33;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  [data-theme='glass'] .app-shell .glass-sheet {
+    background: #1b1e33;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme='glass'] :is(.topbar, .side, .dplayer, .mini, .qpanel, .glass-bar) {
+    background: #151829;
+  }
+
+  [data-theme='glass'] .mini {
+    background: #151829;
+  }
+
+  [data-theme='glass']
+    :is(.surf, .surf2, .menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
+    background: #1b1e33;
+  }
+
+  [data-theme='glass'] .app-shell .glass-sheet {
+    background: #1b1e33;
+  }
 }

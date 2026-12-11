@@ -231,6 +231,19 @@ navigation mock live in `test-utils/`.
 | `MOB-THEME-030` | screens take their colours from the theme tokens                   |
 | `MOB-THEME-040` | components and navigation take their colours from the theme tokens |
 
+## `__tests__/adaptive-theme.test.tsx`
+
+| ID              | Use case                                                    |
+| :-------------- | :---------------------------------------------------------- |
+| `MOB-ADAPT-001` | adaptive theme + a coloured cover tints surfaces (bg/s2/t2) |
+| `MOB-ADAPT-002` | adaptive theme without a hue keeps the resting dark colours |
+| `MOB-ADAPT-003` | a non-adaptive theme is untouched even when a hue is stored |
+| `MOB-ADAPT-004` | useThemeColors follows the adaptive tint                    |
+| `MOB-ADAPT-005` | a guest on adaptive keeps the resting dark colours          |
+| `MOB-ADAPT-006` | ThemeProvider tints from the current cover art (no key)     |
+| `MOB-ADAPT-007` | the status bar follows the tinted theme                     |
+| `MOB-ADAPT-008` | a non-adaptive theme reads no cover art                     |
+
 ## `__tests__/navigation.test.tsx`
 
 | ID            | Use case                                                                                                     |
@@ -1063,3 +1076,12 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 | `MOB-P4-047` | sharedTransitionTag pairs mini and full artwork by track id             |
 | `MOB-P4-048` | Reduced motion omits the sharedTransitionTag on both players            |
 | `MOB-P4-049` | shared element transitions static flag stays off (no morph, slide kept) |
+
+## `__tests__/glass-theme.test.tsx`
+
+| ID              | Use case                                                           |
+| :-------------- | :----------------------------------------------------------------- |
+| `MOB-GLASS-001` | GlassWallpaper draws the base and four colour glows for glass      |
+| `MOB-GLASS-002` | GlassWallpaper renders nothing for another theme                   |
+| `MOB-GLASS-003` | Tab bar uses the glass fill and line only under glass              |
+| `MOB-GLASS-004` | Mini player uses the glass fill and top highlight only under glass |

@@ -8,9 +8,18 @@ import { useTheme } from '../../theme';
  * or an ambient colour glow, fading into the theme's ground before the controls. The theme's
  * `ambient` scales how strong the light is (1 on dark; light themes keep it subtle).
  */
+/** How far down the cover light reaches; the blurred cover ends here, under the solid ground. */
+const LIGHT_HEIGHT = 560;
+const GLASS_TAIL = 320;
+
 export const Ambient = ({ uri, color }: { uri?: string; color?: string | null }) => {
   const { width } = useWindowDimensions();
-  const { colors, ambient } = useTheme();
+  const { colors, ambient, id } = useTheme();
+  // Glass has a wallpaper instead of a solid ground: past the light, the fade lets go of the
+  // ground colour again over GLASS_TAIL px, or the solid band would end in a hard edge.
+  const tail = id === 'glass' ? GLASS_TAIL : 0;
+  const height = LIGHT_HEIGHT + tail;
+  const at = (offset: number) => (offset * LIGHT_HEIGHT) / height;
   const colorAnim = useRef(new Animated.Value(color ? 1 : 0)).current;
   const prevColorRef = useRef<string | null | undefined>(color);
 
@@ -31,7 +40,7 @@ export const Ambient = ({ uri, color }: { uri?: string; color?: string | null })
   if (!uri?.startsWith('http') && !uri?.startsWith('file://') && !color) return null;
 
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { height: 560 }]}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { height }]}>
       {color ? (
         <Animated.View
           style={{
@@ -63,15 +72,25 @@ export const Ambient = ({ uri, color }: { uri?: string; color?: string | null })
           }}
         />
       ) : null}
-      <Svg style={StyleSheet.absoluteFill} width={width} height={560}>
+      <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
         <Defs>
           <LinearGradient id="ambient-fade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.bg} stopOpacity={0.25} />
-            <Stop offset="0.55" stopColor={colors.bg} stopOpacity={0.5} />
-            <Stop offset="0.92" stopColor={colors.bg} stopOpacity={1} />
+            {/* One flat array: the gradient clones every child (so no null), and its children type
+                won't take single Stops mixed with an array. */}
+            {[
+              <Stop key="top" offset="0" stopColor={colors.bg} stopOpacity={0.25} />,
+              <Stop key="mid" offset={at(0.55)} stopColor={colors.bg} stopOpacity={0.5} />,
+              <Stop key="end" offset={at(0.92)} stopColor={colors.bg} stopOpacity={1} />,
+              ...(tail
+                ? [
+                    <Stop key="solid" offset={at(1)} stopColor={colors.bg} stopOpacity={1} />,
+                    <Stop key="clear" offset="1" stopColor={colors.bg} stopOpacity={0} />,
+                  ]
+                : []),
+            ]}
           </LinearGradient>
         </Defs>
-        <Rect width={width} height={560} fill="url(#ambient-fade)" />
+        <Rect width={width} height={height} fill="url(#ambient-fade)" />
       </Svg>
     </View>
   );

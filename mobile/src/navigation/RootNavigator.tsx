@@ -40,7 +40,8 @@ const navTheme = (theme: ReturnType<typeof useTheme>) => ({
   dark: theme.scheme === 'dark',
   colors: {
     ...DarkTheme.colors,
-    background: theme.colors.s0,
+    // Glass: see-through scenes over the wallpaper (App.tsx), not one more white wash per stack.
+    background: theme.id === 'glass' ? 'transparent' : theme.colors.s0,
     card: theme.colors.s1,
     primary: theme.colors.t1,
     text: theme.colors.t1,

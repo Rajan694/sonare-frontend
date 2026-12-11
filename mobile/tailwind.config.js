@@ -46,7 +46,7 @@ module.exports = {
       fontFamily: {
         sans: ['Geist', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
-        // The theme's heading face (ThemeProvider sets it: Geist, or Fraunces for Retro Vinyl).
+        // The theme's heading face (ThemeProvider sets it: Geist, Fraunces for Retro Vinyl, Chakra Petch for Synthwave).
         display: 'var(--font-display)',
       },
       fontSize: {

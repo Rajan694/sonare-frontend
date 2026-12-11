@@ -20,6 +20,7 @@ import { usePlaybackMirror } from './app/usePlaybackMirror';
 import { useNextTrack } from './app/useNextTrack';
 import { useAutoplay } from './app/useAutoplay';
 import { usePlayerActions } from './app/usePlayerActions';
+import { AdaptiveTint } from './hooks/useAdaptiveTint';
 
 export { inPlayerState };
 
@@ -157,6 +158,7 @@ const App = () => {
     <MotionConfig reducedMotion="user">
       <ModeContext.Provider value={{ mode: effectiveMode, setMode }}>
         <PlayerContext.Provider value={playerValue}>
+          <AdaptiveTint />
           <BrowserRouter>
             <DocumentTitle />
             <ServerWakeNotice />

@@ -27,7 +27,7 @@ const MobileTabBar = () => {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="flex items-stretch h-16 bg-s0/95 border-t border-ln flex-none pb-[env(safe-area-inset-bottom)] z-20"
+      className="glass-bar flex items-stretch h-16 bg-s0/95 border-t border-ln flex-none pb-[env(safe-area-inset-bottom)] z-20"
     >
       {MOBILE_TABS.map((tab) => {
         const active = isActive(tab.to);
