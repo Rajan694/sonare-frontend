@@ -26,6 +26,12 @@ let cacheDirPromise: Promise<string> | null = null;
 let indexLoaded = false;
 const streamIndex = new Map<string, CachedStreamEntry>();
 const inFlight = new Map<string, Promise<string>>();
+const listeners = new Set<() => void>();
+
+/** Tell whoever lists saved streams (Offline Mode) that the index changed. */
+const changed = (): void => {
+  for (const listener of listeners) listener();
+};
 
 /** In-app stream urls point at googlevideo; the backend's relay doesn't. */
 export const isGooglevideo = (url: string): boolean => {
@@ -69,6 +75,7 @@ const loadIndex = async (): Promise<void> => {
   } catch {
     // Nothing stored yet.
   }
+  changed();
 };
 
 const saveIndex = async (): Promise<void> => {
@@ -87,6 +94,7 @@ const evictOldest = async (): Promise<void> => {
     streamIndex.delete(key);
   }
   await saveIndex();
+  changed();
 };
 
 export const streamCache = {
@@ -109,7 +117,29 @@ export const streamCache = {
     }
     streamIndex.delete(key);
     void saveIndex();
+    changed();
     return null;
+  },
+
+  /** Read the index, so `savedFor` knows what is on disk. */
+  load: loadIndex,
+
+  /**
+   * The newest whole file of this video at any quality, from the index (no disk check: the load
+   * that plays it checks). Offline Mode plays these: no stream lookup is possible then.
+   */
+  savedFor: (videoId: string): CachedStreamEntry | null => {
+    let best: CachedStreamEntry | null = null;
+    for (const entry of streamIndex.values()) {
+      if (entry.videoId === videoId && (!best || entry.lastAccessed > best.lastAccessed)) best = entry;
+    }
+    return best;
+  },
+
+  /** Called whenever a stream is added to or dropped from the cache. */
+  subscribe: (listener: () => void): (() => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
   },
 
   /** Where a download in progress is written (`<file>.part`), so it can be read while it arrives. */
@@ -145,6 +175,7 @@ export const streamCache = {
       streamIndex.set(key, { videoId, itag, path: finalPath, size, ext, mimeType, lastAccessed: Date.now() });
       await evictOldest();
       await saveIndex();
+      changed();
       return finalPath;
     })().finally(() => inFlight.delete(key));
 
@@ -170,6 +201,7 @@ export const streamCache = {
     streamIndex.delete(key);
     await filesystem.remove(entry.path).catch(() => {});
     await saveIndex();
+    changed();
   },
 
   /** What the cache holds, in bytes. */
@@ -183,6 +215,7 @@ export const streamCache = {
     for (const entry of streamIndex.values()) await filesystem.remove(entry.path).catch(() => {});
     streamIndex.clear();
     await saveIndex();
+    changed();
   },
 
   /** Testing: forget the index, folders and downloads in flight. */

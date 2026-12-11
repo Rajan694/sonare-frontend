@@ -50,7 +50,7 @@ export const GenreCard = ({ genre, index, onPress }: { genre: Genre; index: numb
     <Pressable
       onPress={onPress}
       onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
-      className="flex-1 h-[92px] rounded-md overflow-hidden justify-end p-3.5 bg-s2 active:opacity-80"
+      className="flex-1 h-[92px] rounded-md overflow-hidden justify-end p-3.5 bg-s2 border-btn border-ln active:opacity-80"
       accessibilityRole="button"
       accessibilityLabel={t('browseGenreAria', { name })}
     >
@@ -84,7 +84,8 @@ export const GenreCard = ({ genre, index, onPress }: { genre: Genre; index: numb
           </Svg>
         </>
       )}
-      <Text className="text-tl font-semibold text-t1" numberOfLines={1}>
+      {/* On the photo's dark shade (or the dark artwork gradient) in every theme, so always white. */}
+      <Text className="text-tl font-semibold text-[#ffffff]" numberOfLines={1}>
         {name}
       </Text>
     </Pressable>

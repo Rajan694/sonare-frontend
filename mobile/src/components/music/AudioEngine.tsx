@@ -18,6 +18,7 @@ import { useDevicePrefsStore } from '../../store/devicePrefs';
 import { showSnackbar } from '../../store/snackbar';
 import { localUriFor } from '../../store/downloads';
 import { deviceUriFor } from '../../store/localMusic';
+import { cachedStreamKey, cachedStreamUrl, keyOfCachedStreamUrl, useStreamCacheStore } from '../../store/streamCache';
 import { refreshInAppSession } from '../../youtube/inApp';
 import { noteLevel, saveWaveforms, watchWaveform } from '../../store/waveforms';
 import { watchPlayerPersistence } from '../../store/playerPersist';
@@ -113,13 +114,25 @@ const fetchStream = (track: Track): Promise<StreamInfo> => {
 /** Songs on the phone (downloads, music folders) play from it, online or not; everything else streams. */
 const onPhone = (trackId: string): string | null => localUriFor(trackId) ?? deviceUriFor(trackId);
 
-// Offline (by choice or for want of a connection), Next and the end of a song skip what isn't on the phone.
-setPlayableCheck(
-  (track) => (useModeStore.getState().mode === 'online' && useNetworkStore.getState().connected) || !!onPhone(track.id),
-);
+/** Offline, by choice or for want of a connection. */
+const offline = () => useModeStore.getState().mode !== 'online' || !useNetworkStore.getState().connected;
+
+/**
+ * Offline, a streamed song the stream cache holds whole plays from it (store/streamCache), with
+ * no stream lookup. Online it streams as usual; the player still reads what the cache has.
+ */
+const fromCache = (trackId: string): string | null => {
+  if (!offline()) return null;
+  const key = cachedStreamKey(trackId);
+  return key ? cachedStreamUrl(key) : null;
+};
+
+// Offline (by choice or for want of a connection), Next and the end of a song skip what isn't on
+// the phone or whole in the stream cache.
+setPlayableCheck((track) => !offline() || !!onPhone(track.id) || !!cachedStreamKey(track.id));
 
 const streamUrl = async (track: Track): Promise<string> => {
-  const local = onPhone(track.id);
+  const local = onPhone(track.id) ?? fromCache(track.id);
   if (local) return local;
   return absoluteUrl((knownStream(track.id) ?? (await fetchStream(track))).url)!;
 };
@@ -127,7 +140,7 @@ const streamUrl = async (track: Track): Promise<string> => {
 /** Look up the next track's stream now, so it starts at once when its turn comes. */
 const prefetchNext = () => {
   const next = usePlayerStore.getState().upcomingTrack();
-  if (!next || next.source !== 'server' || localUriFor(next.id) || knownStream(next.id)) return;
+  if (!next || next.source !== 'server' || localUriFor(next.id) || fromCache(next.id) || knownStream(next.id)) return;
   fetchStream(next).catch(() => {
     // Asked again when the track loads.
   });
@@ -171,8 +184,11 @@ const loadOptions = (track: Track, url: string): LoadOptions => {
   return {
     id: track.id,
     url,
-    // Streams are cached per track and format; files on the phone aren't cached.
-    ...(/^https?:/.test(url) && { cacheKey: `${track.id}:${info?.itag ?? useSettingsStore.getState().streamQuality}` }),
+    // Streams are cached per track and format; files on the phone aren't cached. A song played
+    // from the cache names the key it was saved under.
+    ...(/^https?:/.test(url) && {
+      cacheKey: keyOfCachedStreamUrl(url) ?? `${track.id}:${info?.itag ?? useSettingsStore.getState().streamQuality}`,
+    }),
     title: track.title,
     artist: track.artist,
     album: track.album ?? undefined,
@@ -434,6 +450,8 @@ const loadCurrent = async () => {
     loadedId = track.id;
     listen = { trackId: track.id, startedAt: Date.now(), counted: false };
     watchWaveform(track);
+    // A stream (not a file on the phone): its details are kept for when it plays from the cache.
+    if (/^https?:/.test(url)) useStreamCacheStore.getState().remember(track);
     // load() clears whatever next track the player held.
     nextSent = undefined;
     nextDueFor = null;
@@ -506,6 +524,12 @@ const startAudio = () => {
 
   SonarePlayer.onError((e) => {
     const track = current();
+    // Offline, a song from the stream cache that the cache no longer holds whole (it made room).
+    if (track && e.mediaId === track.id && offline() && cachedStreamKey(track.id) && !onPhone(track.id)) {
+      useStreamCacheStore.getState().refresh();
+      usePlayerStore.getState().setError(offlineLoadError());
+      return;
+    }
     // A YouTube url that stopped working mid-song (403) and couldn't be swapped in time: get a
     // fresh one and carry on from there.
     if (reloads?.trackId !== track?.id) reloads = track ? { trackId: track.id, count: 0 } : null;
@@ -618,6 +642,13 @@ const startAudio = () => {
   watchPlayerPersistence();
   loadResumePoints();
 
+  // Which streamed songs the cache holds whole: read at start, again on going offline (by
+  // choice or not) and whenever a song is left (it may have finished saving meanwhile).
+  useStreamCacheStore.getState().hydrate();
+  useNetworkStore.subscribe((state, prev) => {
+    if (prev.connected && !state.connected) useStreamCacheStore.getState().refresh();
+  });
+
   // Audio settings -> native, now and whenever they change (including when the phone's saved
   // ones finish loading).
   pushAudioSettings();
@@ -654,6 +685,7 @@ const startAudio = () => {
   pushWidgetQueue();
   useModeStore.subscribe((state, prev) => {
     if (state.mode !== prev.mode) pushWidgetQueue();
+    if (state.mode === 'offline' && prev.mode !== 'offline') useStreamCacheStore.getState().refresh();
   });
   pushLikedState();
   useLibraryStore.subscribe((state, prev) => {
@@ -678,6 +710,7 @@ const startAudio = () => {
     // Another queue entry is current (the same song again counts: it can be in the queue twice).
     if (state.playId !== prev.playId) {
       reloads = null;
+      useStreamCacheStore.getState().refresh();
       // Where the song being left was: a long one carries on from there next time.
       if (prev.currentTrack && loadedId === prev.currentTrack.id) {
         noteResume(prev.currentTrack.id, prev.positionMs, prev.durationMs || prev.currentTrack.durationMs || 0);

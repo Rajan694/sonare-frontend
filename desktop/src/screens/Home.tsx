@@ -8,6 +8,7 @@ import { loadErrorMessage } from '../api/api';
 import { useTranslation } from 'react-i18next';
 import { useLocalLibrary, resolveLocalRefs } from '../storage/local';
 import { useRecentPlays } from '../storage/recentPlays';
+import { useSavedStreams } from '../storage/savedStreams';
 import Icon from '../components/ui/Icon';
 import SongRow, { SongTableHeader } from '../components/music/SongRow';
 import { trackArtwork, artVariantAt } from '../components/music/Artwork';
@@ -42,6 +43,7 @@ const Home = () => {
   } = useTrending('IN', 20);
   const [allTrending, setAllTrending] = useState(false);
   const [allRecent, setAllRecent] = useState(false);
+  const [allSaved, setAllSaved] = useState(false);
   const { data: recentData, error: recentError, refetch: refetchRecent } = useRecentlyPlayed(allRecent ? 50 : 10);
   const { data: notPlayedData, error: notPlayedError } = useNotPlayedLately(20, isOnline);
   const { data: mostPlayedData } = useMostPlayed({ limit: 10 });
@@ -49,6 +51,9 @@ const Home = () => {
   const local = useLocalLibrary();
   const recentPlays = useRecentPlays();
   const trendingTracks = isOnline ? trendingData?.items || [] : local.tracks;
+  // Offline, songs streamed here before still play from the stream cache (not ones since downloaded).
+  const streamed = useSavedStreams();
+  const savedTracks = isOnline ? [] : streamed.filter((t) => !local.downloads.has(t.id));
 
   const notPlayedTracks =
     isOnline && user && !notPlayedError && notPlayedData?.items ? resolveLocalRefs(notPlayedData.items, local) : [];
@@ -63,7 +68,7 @@ const Home = () => {
   const deviceRecent = recentPlays
     .map((play) => {
       const localId = play.id.startsWith('local:') ? play.id : local.downloads.get(play.id);
-      return localId ? local.tracks.find((t) => t.id === localId) : undefined;
+      return localId ? local.tracks.find((t) => t.id === localId) : savedTracks.find((t) => t.id === play.id);
     })
     .filter((t): t is Track => !!t);
 
@@ -118,6 +123,8 @@ const Home = () => {
   const handlePlay = (track: Track, queue: Track[]) => {
     playTrack(track, queue);
   };
+  // Offline with no songs on the device, Play all plays the saved streams.
+  const playAllTracks = trendingTracks.length > 0 ? trendingTracks : savedTracks;
 
   // Greeting based on real user or generic
   const userName = user?.displayName || user?.email?.split('@')[0] || '';
@@ -140,6 +147,7 @@ const Home = () => {
         recent={recentTracks}
         notPlayed={notPlayedTracks}
         localCount={local.tracks.length}
+        saved={savedTracks}
         onPlay={handlePlay}
         retry={retryButton}
         trendingError={trendingError}
@@ -183,11 +191,11 @@ const Home = () => {
               {isPlaying ? t('pause') : t('resume')}
             </Button>
           ) : (
-            trendingTracks.length > 0 && (
+            playAllTracks.length > 0 && (
               <Button
                 variant={isOnline ? 'acc' : 'gold'}
                 icon="play"
-                onClick={() => handlePlay(trendingTracks[0], trendingTracks)}
+                onClick={() => handlePlay(playAllTracks[0], playAllTracks)}
               >
                 {isOnline ? t('playTrending') : t('playAll')}
               </Button>
@@ -390,43 +398,76 @@ const Home = () => {
           </motion.div>
         )
       ) : (
-        <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
-          <div className="shead">
-            <h2 className="text-h2 text-t1 font-semibold">{t('songsOnDevice')}</h2>
-          </div>
-          {trendingTracks.length === 0 ? (
-            <EmptyState
-              icon="folder"
-              title={t('noMusicTitle')}
-              description={t('noMusicDesc')}
-              action={
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {CAPS.localLibrary && (
-                    <Button variant="gold" to="/settings?section=connection" icon="folder">
-                      {t('addMusicFolder')}
-                    </Button>
-                  )}
-                  <Button variant="out" icon="cloud" onClick={() => setMode('online')}>
-                    {t('offlineBanner.goOnline')}
-                  </Button>
-                </div>
-              }
-            />
-          ) : (
-            <div className="flex flex-col gap-0.5">
-              <SongTableHeader />
-              {trendingTracks.slice(0, 10).map((track, i) => (
-                <SongRow
-                  key={track.id}
-                  track={track}
-                  index={i + 1}
-                  isActive={currentTrack?.id === track.id}
-                  onClick={() => handlePlay(track, trendingTracks)}
+        <>
+          {(trendingTracks.length > 0 || savedTracks.length === 0) && (
+            <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
+              <div className="shead">
+                <h2 className="text-h2 text-t1 font-semibold">{t('songsOnDevice')}</h2>
+              </div>
+              {trendingTracks.length === 0 ? (
+                <EmptyState
+                  icon="folder"
+                  title={t('noMusicTitle')}
+                  description={t('noMusicDesc')}
+                  action={
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      {CAPS.localLibrary && (
+                        <Button variant="gold" to="/settings?section=connection" icon="folder">
+                          {t('addMusicFolder')}
+                        </Button>
+                      )}
+                      <Button variant="out" icon="cloud" onClick={() => setMode('online')}>
+                        {t('offlineBanner.goOnline')}
+                      </Button>
+                    </div>
+                  }
                 />
-              ))}
-            </div>
+              ) : (
+                <div className="flex flex-col gap-0.5">
+                  <SongTableHeader />
+                  {trendingTracks.slice(0, 10).map((track, i) => (
+                    <SongRow
+                      key={track.id}
+                      track={track}
+                      index={i + 1}
+                      isActive={currentTrack?.id === track.id}
+                      onClick={() => handlePlay(track, trendingTracks)}
+                    />
+                  ))}
+                </div>
+              )}
+            </motion.div>
           )}
-        </motion.div>
+          {savedTracks.length > 0 && (
+            <motion.div className="flex flex-col gap-3.5" variants={staggerItem} transition={transition.normal}>
+              <div className="flex flex-col gap-1">
+                <h2 className="text-h2 text-t1 font-semibold">{t('savedWhileStreaming')}</h2>
+                <span className="text-body-s text-t3">{t('savedWhileStreamingDesc')}</span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <SongTableHeader />
+                {savedTracks.slice(0, allSaved ? undefined : 10).map((track, i) => (
+                  <SongRow
+                    key={track.id}
+                    track={track}
+                    index={i + 1}
+                    isActive={currentTrack?.id === track.id}
+                    onClick={() => handlePlay(track, savedTracks)}
+                  />
+                ))}
+              </div>
+              {savedTracks.length > 10 && (
+                <button
+                  className="self-start text-label-l text-t3 bg-transparent border-0 cursor-pointer hover:text-t1 inline-flex items-center gap-1"
+                  onClick={() => setAllSaved((v) => !v)}
+                >
+                  <span>{allSaved ? t('showLess') : t('common:actions.seeAll')}</span>
+                  <Icon name="chevron-right" size={14} />
+                </button>
+              )}
+            </motion.div>
+          )}
+        </>
       )}
     </motion.div>
   );
@@ -461,6 +502,7 @@ const PhoneHome = ({
   recent,
   notPlayed,
   localCount,
+  saved,
   onPlay,
   retry,
 }: {
@@ -473,6 +515,8 @@ const PhoneHome = ({
   recent: Track[];
   notPlayed: Track[];
   localCount: number;
+  /** Offline: songs streamed here before that the stream cache still holds. */
+  saved: Track[];
   onPlay: (track: Track, queue: Track[]) => void;
   retry: React.ReactNode;
 }) => {
@@ -508,7 +552,11 @@ const PhoneHome = ({
           <span className="flex flex-col gap-px">
             <span className="text-label-l text-goldtx">{t('offline')}</span>
             <span className="text-body-s text-t2">
-              {localCount ? t('songsStoredOnDevice', { count: localCount }) : t('noMusicStored')}
+              {localCount
+                ? t('songsStoredOnDevice', { count: localCount })
+                : saved.length > 0
+                  ? t('recentStreamsCanPlay')
+                  : t('noMusicStored')}
             </span>
           </span>
         </motion.div>
@@ -612,46 +660,68 @@ const PhoneHome = ({
         </motion.div>
       )}
 
-      <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
-        <div className="shead">
-          <h2 className="text-h2 text-t1 font-semibold">
-            {isOnline ? t('trendingNow') : t('tilesTitle.onThisDevice')}
-          </h2>
-        </div>
-        {trendingFailed ? (
-          <EmptyState
-            icon="wifi-off"
-            title={t('couldNotLoadTrending')}
-            description={loadErrorMessage(trendingError)}
-            action={retry}
-          />
-        ) : trendingLoading && trending.length === 0 ? (
-          <SkeletonRows count={5} rowClassName="rounded-md" />
-        ) : !isOnline && localCount === 0 && trending.length === 0 ? (
-          <EmptyState
-            icon="download"
-            title={t('noMusicTitle')}
-            description={t('offlineEmpty')}
-            action={
-              <Button variant="acc" size="sm" to="/downloads" icon="download">
-                {t('common:nav.downloads')}
-              </Button>
-            }
-          />
-        ) : (
+      {(isOnline || localCount > 0 || trending.length > 0 || saved.length === 0) && (
+        <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
+          <div className="shead">
+            <h2 className="text-h2 text-t1 font-semibold">
+              {isOnline ? t('trendingNow') : t('tilesTitle.onThisDevice')}
+            </h2>
+          </div>
+          {trendingFailed ? (
+            <EmptyState
+              icon="wifi-off"
+              title={t('couldNotLoadTrending')}
+              description={loadErrorMessage(trendingError)}
+              action={retry}
+            />
+          ) : trendingLoading && trending.length === 0 ? (
+            <SkeletonRows count={5} rowClassName="rounded-md" />
+          ) : !isOnline && localCount === 0 && trending.length === 0 ? (
+            <EmptyState
+              icon="download"
+              title={t('noMusicTitle')}
+              description={t('offlineEmpty')}
+              action={
+                <Button variant="acc" size="sm" to="/downloads" icon="download">
+                  {t('common:nav.downloads')}
+                </Button>
+              }
+            />
+          ) : (
+            <div className="flex flex-col gap-0.5 -mx-2.5">
+              {trending.slice(0, isOnline ? 10 : 50).map((track, i) => (
+                <SongRow
+                  key={track.id}
+                  track={track}
+                  index={i + 1}
+                  isActive={currentTrack?.id === track.id}
+                  onClick={() => onPlay(track, trending)}
+                />
+              ))}
+            </div>
+          )}
+        </motion.div>
+      )}
+
+      {!isOnline && saved.length > 0 && (
+        <motion.div className="flex flex-col gap-3" variants={staggerItem} transition={transition.normal}>
+          <div className="flex flex-col gap-0.5">
+            <h2 className="text-h2 text-t1 font-semibold">{t('savedWhileStreaming')}</h2>
+            <span className="text-body-s text-t3">{t('savedWhileStreamingDesc')}</span>
+          </div>
           <div className="flex flex-col gap-0.5 -mx-2.5">
-            {trending.slice(0, isOnline ? 10 : 50).map((track, i) => (
+            {saved.slice(0, 50).map((track, i) => (
               <SongRow
                 key={track.id}
                 track={track}
                 index={i + 1}
                 isActive={currentTrack?.id === track.id}
-                onClick={() => onPlay(track, trending)}
+                onClick={() => onPlay(track, saved)}
               />
             ))}
           </div>
-        )}
-      </motion.div>
+        </motion.div>
+      )}
     </motion.div>
   );
 };

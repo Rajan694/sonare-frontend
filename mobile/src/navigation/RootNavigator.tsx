@@ -26,7 +26,8 @@ import { ServerWakeNotice } from '../components/ui/ServerWakeNotice';
 import { useTranslation } from 'react-i18next';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { BrandMark } from '../components/ui/BrandMark';
-import { useTheme, useThemeColors } from '../theme';
+import { useTheme, useThemeColors, useTokenRings } from '../theme';
+import { GlassBlur, GLASS_SHEET_TINT } from '../theme/GlassBlur';
 
 const Stack = createNativeStackNavigator<Record<string, object | undefined>, undefined>();
 
@@ -50,10 +51,16 @@ const navTheme = (theme: ReturnType<typeof useTheme>) => ({
   },
 });
 
+// Rounds the Glass frost to the notice's rounded-[14px].
+const NOTICE_BLUR_STYLE = { borderRadius: 14 };
+
 const ModeToast = () => {
   const insets = useSafeAreaInsets();
   const mode = useModeStore((state) => state.mode);
   const colors = useThemeColors();
+  const tokenRings = useTokenRings();
+  // Glass frosts the toast: its s1 alone let the screen underneath read through it.
+  const glass = useTheme().id === 'glass';
   const { t } = useTranslation('common');
   const prevMode = useRef(mode);
   const [toast, setToast] = useState<{
@@ -93,11 +100,19 @@ const ModeToast = () => {
       entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}
       exiting={FadeOut.duration(150).reduceMotion(ReduceMotion.System)}
       className={cn(
-        'absolute left-5 right-5 z-50 flex-row items-start gap-3 px-3.5 py-3 rounded-[14px] bg-s1 border shadow-e3',
-        gold ? 'border-[rgba(255,194,77,0.32)]' : 'border-[rgba(0,226,138,0.32)]',
+        'absolute left-5 right-5 z-50 flex-row items-start gap-3 px-3.5 py-3 rounded-[14px] border shadow-e3',
+        glass ? 'overflow-hidden' : 'bg-s1',
+        tokenRings
+          ? gold
+            ? 'border-goldbg2'
+            : 'border-accbg2'
+          : gold
+            ? 'border-[rgba(255,194,77,0.32)]'
+            : 'border-[rgba(0,226,138,0.32)]',
       )}
       style={{ top: insets.top + 8 }}
     >
+      {glass && <GlassBlur tint={GLASS_SHEET_TINT} style={NOTICE_BLUR_STYLE} />}
       <View className={cn('w-1.5 h-1.5 rounded-full mt-1.5', gold ? 'bg-gold' : 'bg-acc')} />
       <View className="flex-1 gap-0.5">
         <Text className={cn('text-ll', gold ? 'text-goldtx' : 'text-acc')}>{toast.title ?? defaultTitle}</Text>
@@ -183,7 +198,13 @@ export const RootNavigator = () => {
         >
           <Stack.Screen name="Tabs" component={TabNavigator} />
           {/* These load the first time they open, not at launch. */}
-          <Stack.Screen name="NowPlaying" getComponent={() => require('../screens/NowPlaying').NowPlayingScreen} />
+          {/* Over the screen it opened from, which shows above it while it's dragged; it animates
+              itself (components/music/NowPlayingSheet). */}
+          <Stack.Screen
+            name="NowPlaying"
+            getComponent={() => require('../screens/NowPlaying').NowPlayingScreen}
+            options={{ presentation: 'transparentModal', animation: 'none' }}
+          />
           <Stack.Screen name="Lyrics" getComponent={() => require('../screens/Lyrics').LyricsScreen} />
           <Stack.Screen name="Queue" getComponent={() => require('../screens/Queue').QueueScreen} />
           {/* Opened from Now Playing, over it; from Settings it opens inside the tab. */}

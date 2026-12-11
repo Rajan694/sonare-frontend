@@ -61,8 +61,12 @@ export const playFailure = (e: unknown): string =>
     e instanceof Error && e.name === 'NotAllowedError' ? 'player:engine.pressPlay' : 'player:engine.playbackFailed',
   );
 
+/** The error name for a song Offline Mode meant to play from the stream cache, cleared since. */
+export const SAVED_STREAM_GONE = 'SavedStreamGone';
+
 /** Why a song couldn't load, in the listener's words rather than the browser's ("Failed to fetch"). */
 export const loadFailure = (e: unknown): string => {
+  if (e instanceof Error && e.name === SAVED_STREAM_GONE) return i18n.t('player:engine.offlineNotDownloaded');
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return i18n.t(CAPS.offlineDownloads ? 'player:engine.offlineNotDownloaded' : 'player:engine.offlineNeedsInternet');
   }

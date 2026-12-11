@@ -12,7 +12,7 @@ import { SpatialPresetCard } from './SpatialPresetCard';
 import { Soundstage } from './Soundstage';
 import { SpatialControls } from './SpatialControls';
 import { SPATIAL_PRESET_GROUPS, type SpatialMode } from '../../../../shared/spatial';
-import { useThemeColors, useHardShadows } from '../../theme';
+import { useThemeColors, useHardShadows, useTokenRings } from '../../theme';
 
 interface SpatialAudioSectionProps {
   variant?: 'default' | 'gold';
@@ -23,6 +23,7 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
   const hard = useHardShadows();
   const { t } = useTranslation('player');
   const colors = useThemeColors();
+  const tokenRings = useTokenRings();
   const enabled = useSpatialStore((s) => s.enabled);
   const mode = useSpatialStore((s) => s.mode);
   const preset = useSpatialStore((s) => s.preset);
@@ -47,8 +48,12 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
                 'flex-row items-center gap-1 px-2 py-0.5 rounded-full border',
                 enabled
                   ? variant === 'gold'
-                    ? 'bg-goldbg border-[rgba(255,194,77,0.3)]'
-                    : 'bg-accbg border-[rgba(0,226,138,0.3)]'
+                    ? tokenRings
+                      ? 'bg-goldbg border-goldbg2'
+                      : 'bg-goldbg border-[rgba(255,194,77,0.3)]'
+                    : tokenRings
+                      ? 'bg-accbg border-accbg2'
+                      : 'bg-accbg border-[rgba(0,226,138,0.3)]'
                   : 'bg-s3 border-ln',
               )}
             >
@@ -83,12 +88,9 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
               accessibilityRole="button"
               accessibilityLabel={t('equalizer.spatial.compareAria')}
               onPress={() => setBypass(!bypass)}
-              className={cn(
-                'px-2.5 py-1 rounded-full border',
-                bypass ? 'bg-[rgba(245,158,11,0.2)] border-amber-500' : 'bg-s3 border-ln',
-              )}
+              className={cn('px-2.5 py-1 rounded-full border', bypass ? 'bg-goldbg border-gold' : 'bg-s3 border-ln')}
             >
-              <Text className={cn('text-mono-s font-medium', bypass ? 'text-amber-400' : 'text-t2')}>
+              <Text className={cn('text-mono-s font-medium', bypass ? 'text-goldtx' : 'text-t2')}>
                 {bypass ? t('equalizer.spatial.bypassed') : t('equalizer.spatial.compare')}
               </Text>
             </Pressable>

@@ -84,5 +84,8 @@
   "downloadedOnPhone_other": "{{count, number}} músicas baixadas neste celular",
   "onThisPhone": "Neste celular",
   "downloadedSongs": "Músicas baixadas",
-  "offlineEmpty": "Você está offline. As músicas que você baixar aparecem aqui."
+  "offlineEmpty": "Você está offline. As músicas que você baixar aparecem aqui.",
+  "savedWhileStreaming": "Salvas ao ouvir online",
+  "savedWhileStreamingDesc": "Músicas que você ouviu recentemente. Este dispositivo as guarda até precisar do espaço.",
+  "recentStreamsCanPlay": "As músicas que você ouviu recentemente ainda podem tocar"
 }

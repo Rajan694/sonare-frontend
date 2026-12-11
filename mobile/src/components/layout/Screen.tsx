@@ -23,9 +23,10 @@ interface ScreenProps {
    * `'default'` (the default) paints an opaque black status bar.
    * `'transparent'` lets content show through behind it, for screens that
    * draw over the status bar (e.g. Now Playing art later); the caller owns
-   * the top inset then.
+   * the top inset then. `'none'` leaves the status bar alone, for a copy of a screen drawn
+   * ahead of time (Now Playing's stand-in) that must not restyle the bar of the one showing.
    */
-  statusBar?: 'default' | 'transparent';
+  statusBar?: 'default' | 'transparent' | 'none';
 }
 
 // Edge-to-edge (Android 15+) ignores adjustResize, so the window no longer shrinks for the
@@ -77,7 +78,7 @@ export const Screen = ({
 
   return (
     <View className={cn('flex-1', bg)} style={sides}>
-      <StatusBar {...statusBarProps} />
+      {statusBar !== 'none' && <StatusBar {...statusBarProps} />}
       <KeyboardSafe>
         <View className={cn('flex-1', className)}>{children}</View>
       </KeyboardSafe>

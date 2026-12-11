@@ -234,6 +234,27 @@ class SonarePlayerModule(private val context: ReactApplicationContext) : ReactCo
     Thread { promise.resolve(StreamCache.bytes(context).toDouble()) }.start()
   }
 
+  /** The stream cache's keys (the `cacheKey`s loads passed), each with whether the whole song is saved. */
+  @ReactMethod
+  fun streamCacheEntries(promise: Promise) {
+    Thread {
+      try {
+        val list = Arguments.createArray()
+        for ((key, complete) in StreamCache.entries(context)) {
+          list.pushMap(
+            Arguments.createMap().apply {
+              putString("key", key)
+              putBoolean("complete", complete)
+            }
+          )
+        }
+        promise.resolve(list)
+      } catch (e: Exception) {
+        promise.reject("E_STREAM_CACHE", e.message, e)
+      }
+    }.start()
+  }
+
   /** Empties the stream cache (downloads are kept). */
   @ReactMethod
   fun clearStreamCache(promise: Promise) {

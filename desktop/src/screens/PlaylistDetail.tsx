@@ -14,7 +14,7 @@ import {
   notifyPlaylistsChanged,
 } from '../api/hooks';
 import { saveOfflinePlaylistSongs, useOfflinePlaylists } from '../storage/offlinePlaylists';
-import { localLibrary } from '../storage/local';
+import { isAvailableOffline } from '../storage/local';
 import { errorText } from '../i18n';
 import { api, ApiError } from '../api/api';
 import { requireAccount } from '../api/accountGate';
@@ -79,7 +79,7 @@ const PlaylistDetail = () => {
   const offlineMeta = offlineOwn ? offline.playlists.find((p) => p.id === id) : undefined;
   const info = playlist ?? offlineMeta ?? null;
   const offlineSongs = offlineOwn ? (offline.songs.get(id) ?? []) : [];
-  const playableSongs = offlineSongs.filter((t) => localLibrary.localIdFor(t.id) !== null);
+  const playableSongs = offlineSongs.filter((t) => isAvailableOffline(t.id));
   const needsInternet = offlineSongs.length - playableSongs.length;
 
   // Keep this playlist's songs for Offline Mode once the server answers (audit I7).

@@ -15,6 +15,7 @@ import { IconButton } from '../components/ui/IconButton';
 import { Button } from '../components/ui/Button';
 import { useModeStore } from '../store/mode';
 import { localUriFor, useDownloadsStore } from '../store/downloads';
+import { useStreamCacheStore } from '../store/streamCache';
 import { isAutoplayAdded } from '../store/autoplay';
 import { useDevicePrefsStore } from '../store/devicePrefs';
 import { showSnackbar } from '../store/snackbar';
@@ -34,7 +35,8 @@ import { nextQueuePlaylistName } from '../../../shared/player/playlistNames';
 import { upcomingMs } from '../../../shared/player/queueTime';
 import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
-import { useThemeColors, useHardShadows } from '../theme';
+import { useTheme, useThemeColors, useHardShadows } from '../theme';
+import { GlassBlur, GLASS_BAR_TINT } from '../theme/GlassBlur';
 
 export const QueueScreen = () => {
   const hard = useHardShadows();
@@ -53,6 +55,8 @@ export const QueueScreen = () => {
   const cycleRepeat = usePlayerStore((state) => state.cycleRepeat);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
   const setIsPlaying = usePlayerStore((state) => state.setIsPlaying);
+  // Streamed songs the phone saved whole, by track id: they play offline too.
+  const savedStreams = useStreamCacheStore((state) => state.complete);
   const insets = useSafeAreaInsets();
   const autoplayOn = useDevicePrefsStore((st) => st.autoplaySimilar);
   const setAutoplayOn = useDevicePrefsStore((st) => st.setAutoplaySimilar);
@@ -68,6 +72,8 @@ export const QueueScreen = () => {
   // A drag on a row turns the list's own scrolling off, so the drag can't scroll it.
   const [dragging, setDragging] = useState(false);
   const colors = useThemeColors();
+  // Glass frosts the footer: s1 alone is a 7% white wash the rows show through.
+  const glass = useTheme().id === 'glass';
 
   const artUri = useTrackArtwork(currentTrack, 140);
   const artColor = useArtColor(artUri);
@@ -116,7 +122,9 @@ export const QueueScreen = () => {
   const upcomingQueue = queue.slice(currentIndex + 1);
   const upcomingTime = upcomingMs(queue, currentIndex);
   // Only the exception is counted: songs that would still play with no internet.
-  const onPhoneCount = queue.filter((track) => track.source !== 'server' || !!localUriFor(track.id)).length;
+  const onPhoneCount = queue.filter(
+    (track) => track.source !== 'server' || !!localUriFor(track.id) || !!savedStreams[track.id],
+  ).length;
 
   const footerHeight = 72 + insets.bottom;
 
@@ -319,9 +327,13 @@ export const QueueScreen = () => {
 
       {/* Footer actions, clear of the system navigation bar */}
       <View
-        className="absolute bottom-0 left-0 right-0 px-5 pt-4 bg-s1 border-t border-ln flex-row gap-2.5"
+        className={cn(
+          'absolute bottom-0 left-0 right-0 px-5 pt-4 border-t border-ln flex-row gap-2.5',
+          !glass && 'bg-s1',
+        )}
         style={{ paddingBottom: insets.bottom + 16 }}
       >
+        {glass && <GlassBlur tint={GLASS_BAR_TINT} testID="queue-footer-glass" />}
         <Button
           variant="outline"
           className="flex-1"

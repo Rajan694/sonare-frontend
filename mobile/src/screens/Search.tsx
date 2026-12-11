@@ -12,7 +12,8 @@ import { IconButton } from '../components/ui/IconButton';
 import { useModeStore } from '../store/mode';
 import { usePlayerStore } from '../store/player';
 import { useLibraryStore } from '../store/library';
-import { folderLabel, musicFolders, useLocalMusicStore, usePhoneTracks } from '../store/localMusic';
+import { folderLabel, musicFolders, useLocalMusicStore } from '../store/localMusic';
+import { useOfflineTracks } from '../store/streamCache';
 import { useOfflinePlaylistsStore } from '../store/offlinePlaylists';
 import { useRecentSearchesStore } from '../store/recentSearches';
 import { SEARCH_MAX_LENGTH } from '../../../shared/search/recentSearches';
@@ -213,8 +214,8 @@ export const SearchScreen = () => {
   // The All tab previews five songs; a chip shows every song loaded so far.
   const listedTracks = filter === 'all' ? tracks.slice(0, 5) : tracks;
 
-  // The songs on the phone (downloads and music folders), searched with the same query while offline.
-  const deviceTracks = usePhoneTracks();
+  // The songs that play offline (downloads, music folders, streams saved whole), searched with the same query.
+  const deviceTracks = useOfflineTracks();
   const localMatches = useMemo(() => (online ? [] : searchLocalTracks(deviceTracks, q)), [online, deviceTracks, q]);
   const localAlbumGroups = useMemo(() => groupLocalByAlbum(localMatches), [localMatches]);
   const localArtistGroups = useMemo(() => groupLocalByArtist(localMatches), [localMatches]);

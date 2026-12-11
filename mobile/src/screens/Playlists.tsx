@@ -15,7 +15,7 @@ import { Artwork } from '../components/music/Artwork';
 import { StateView } from '../components/ui/StateView';
 import { useModeStore } from '../store/mode';
 import { useLibraryStore } from '../store/library';
-import { usePhoneTracks } from '../store/localMusic';
+import { useOfflineTracks } from '../store/streamCache';
 import { playablePlaylistTracks, useOfflinePlaylistsStore } from '../store/offlinePlaylists';
 import { artworkUrl } from '../data/config';
 import { api } from '../data/api';
@@ -117,7 +117,7 @@ export const PlaylistsScreen = () => {
   // Offline, the playlists this phone saved are listed, showing what plays without a network.
   const savedPlaylists = useOfflinePlaylistsStore((state) => state.playlists);
   const savedTracks = useOfflinePlaylistsStore((state) => state.tracks);
-  const phoneTracks = usePhoneTracks();
+  const phoneTracks = useOfflineTracks();
   const playableCount = (playlist: Playlist) =>
     playablePlaylistTracks(savedTracks[playlist.id] ?? [], phoneTracks).playable.length;
   const lists = online ? playlists : savedPlaylists;
@@ -169,7 +169,7 @@ export const PlaylistsScreen = () => {
                   accessibilityRole="button"
                   accessibilityLabel={t('library.liked')}
                 >
-                  <View className="w-[56px] h-[56px] rounded-md bg-accbg items-center justify-center">
+                  <View className="w-[56px] h-[56px] rounded-md bg-accbg border-btn border-ln items-center justify-center">
                     <Icon name="heart-filled" size={24} color={colors.acc} />
                   </View>
                   <View className="flex-1 gap-1 min-w-0">
@@ -193,7 +193,7 @@ export const PlaylistsScreen = () => {
                   accessibilityRole="button"
                   accessibilityLabel={t('library.mostPlayed')}
                 >
-                  <View className="w-[56px] h-[56px] rounded-md bg-goldbg items-center justify-center">
+                  <View className="w-[56px] h-[56px] rounded-md bg-goldbg border-btn border-ln items-center justify-center">
                     <Icon name="visualizer" size={24} color={colors.goldtx} />
                   </View>
                   <View className="flex-1 gap-1 min-w-0">

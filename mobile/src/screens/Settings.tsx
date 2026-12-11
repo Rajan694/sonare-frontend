@@ -42,7 +42,7 @@ export const SettingsScreen = () => {
   const sections = useSectionJump(visibleIds);
 
   return (
-    <Screen scrollable={false} className="bg-bg">
+    <Screen scrollable={false}>
       <Header
         titleAlign="start"
         title={<Text className="text-tl font-semibold text-t1">{t('title')}</Text>}
@@ -56,7 +56,7 @@ export const SettingsScreen = () => {
       />
 
       {/* Sticky Quick-jump Chips */}
-      <View className="border-b border-ln bg-bg">
+      <View className="border-b border-ln">
         <ScrollView
           ref={sections.chipRowRef}
           testID="settings-chips-scroll"

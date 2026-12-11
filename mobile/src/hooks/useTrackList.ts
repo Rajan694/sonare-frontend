@@ -7,7 +7,8 @@ import { useAuthStore } from '../data/auth';
 import { useModeStore } from '../store/mode';
 import { useLibraryStore } from '../store/library';
 import { useDownloadsStore } from '../store/downloads';
-import { tracksInFolder, useLocalMusicStore, usePhoneTracks } from '../store/localMusic';
+import { tracksInFolder, useLocalMusicStore } from '../store/localMusic';
+import { useOfflineTracks } from '../store/streamCache';
 import { usePlayerStore, type PlayingFrom } from '../store/player';
 import { playShuffled } from '../lib/playShuffled';
 import { showQueuedSnackbar, showSnackbar, showErrorSnackbar } from '../store/snackbar';
@@ -122,7 +123,8 @@ export const useTrackList = ({ kind, folder, enabled = true }: UseTrackListOptio
     }
   }, [kind, pagedQuery?.items]);
 
-  const phoneTracks = usePhoneTracks();
+  // Offline: the phone's songs and the streamed ones it saved whole.
+  const phoneTracks = useOfflineTracks();
 
   const serverTracks: Track[] = useMemo(() => {
     if (kind === 'mostPlayed') {

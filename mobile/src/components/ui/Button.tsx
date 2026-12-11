@@ -70,8 +70,8 @@ export const Button = ({
           className={cn(
             'font-semibold tracking-tight',
             size === 'sm' ? 'text-bs' : size === 'md' ? 'text-bm' : 'text-tm',
-            variant === 'accent' && 'text-black',
-            variant === 'gold' && 'text-black',
+            variant === 'accent' && 'text-accink',
+            variant === 'gold' && 'text-goldink',
             (variant === 'outline' || variant === 'solid' || variant === 'ghost') && 'text-t1',
           )}
         >

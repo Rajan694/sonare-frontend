@@ -5,6 +5,8 @@ import { springs } from '../../lib/motion';
 import { useTranslation } from 'react-i18next';
 import { GestureHandlerRootView, PanGestureHandler, PanGestureHandlerGestureEvent } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../theme';
+import { GlassBlur, GLASS_SHEET_TINT } from '../../theme/GlassBlur';
 
 interface SheetProps {
   visible: boolean;
@@ -20,6 +22,10 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
   // Clear the home indicator / gesture bar below the sheet.
   const { bottom: insetBottom } = useSafeAreaInsets();
+  // Glass frosts the sheet over the screen behind it: its s1 alone is a 7% white wash the
+  // list behind read straight through.
+  const theme = useTheme();
+  const glass = theme.id === 'glass';
   const translateY = useSharedValue(SCREEN_HEIGHT);
   const opacity = useSharedValue(0);
 
@@ -41,7 +47,7 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
     if (visible) {
       setMounted(true);
       translateY.value = withSpring(0, SPRING_CONFIG);
-      opacity.value = withTiming(0.6, { duration: 250 });
+      opacity.value = withTiming(1, { duration: 250 });
     } else {
       translateY.value = withSpring(SCREEN_HEIGHT, SPRING_CONFIG, () => {
         runOnJS(finishClose)();
@@ -96,7 +102,7 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
       <GestureHandlerRootView style={StyleSheet.absoluteFill}>
         <View style={StyleSheet.absoluteFill} className="justify-end" pointerEvents={visible ? 'auto' : 'none'}>
           <BackdropComponent style={[StyleSheet.absoluteFill, backdropStyle]}>
-            <Pressable className="flex-1 bg-black" onPress={onClose} accessibilityLabel={t('actions.close')} />
+            <Pressable className="flex-1 bg-scrim" onPress={onClose} accessibilityLabel={t('actions.close')} />
           </BackdropComponent>
 
           {/* Rises above the keyboard when one of its fields is focused (the Modal draws
@@ -105,8 +111,15 @@ export const Sheet = ({ visible, onClose, children }: SheetProps) => {
             <PanGestureHandler enabled={visible} onGestureEvent={onGestureEvent as any} onEnded={onGestureEnd as any}>
               <SheetComponent
                 style={[sheetStyle, { maxHeight: SCREEN_HEIGHT * 0.9, paddingBottom: insetBottom + 32 }]}
-                className="bg-s1 rounded-t-3xl pt-2 border-t border-ln mt-24"
+                className={`${glass ? 'overflow-hidden' : 'bg-s1'} rounded-t-3xl pt-2 border-t border-ln mt-24`}
               >
+                {glass && (
+                  <GlassBlur
+                    tint={GLASS_SHEET_TINT}
+                    testID="sheet-glass"
+                    style={{ borderTopLeftRadius: theme.radius['3xl'], borderTopRightRadius: theme.radius['3xl'] }}
+                  />
+                )}
                 <View className="w-12 h-1 bg-ln3 rounded-full self-center mb-6" />
                 {children}
               </SheetComponent>

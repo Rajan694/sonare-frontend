@@ -55,4 +55,18 @@ describe('Artwork fade-in (Phase 4b)', () => {
     expect(image(view).props.source).toEqual({ uri: 'https://img/small.jpg' });
     expect(timing).toHaveBeenCalledWith(1, { duration: durations.fast });
   });
+  it('MOB-P4-051 a cover shown once already appears at once elsewhere, even when its load reports late', async () => {
+    const first = render(<Artwork uri="https://img/again.jpg" size={84} />);
+    await act(async () => {});
+    load(first, 400);
+    expect(timing).toHaveBeenCalledTimes(1);
+    first.unmount();
+
+    // Drawn again (Now Playing opening over its stand-in): visible from the first frame, no fade.
+    const again = render(<Artwork uri="https://img/again.jpg" size={84} />);
+    await act(async () => {});
+    expect(image(again).props.style[1]).toEqual({ opacity: 1 });
+    load(again, 400);
+    expect(timing).toHaveBeenCalledTimes(1);
+  });
 });

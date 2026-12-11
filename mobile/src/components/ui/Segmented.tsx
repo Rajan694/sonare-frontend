@@ -4,7 +4,7 @@ import { Text } from './Text';
 import Animated, { ReduceMotion, useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { cn } from '../../lib/cn';
 import Icon from './Icon';
-import { useTheme, useThemeColors } from '../../theme';
+import { useThemeColors, useTokenRings } from '../../theme';
 
 interface SegmentedControlProps {
   options: Array<{ value: string; label: string }>;
@@ -22,9 +22,10 @@ export const SegmentedControl = ({
   className,
 }: SegmentedControlProps) => {
   const colors = useThemeColors();
-  // Neo-brutalist rings the chosen side in its own pale tone, not the dark theme's green/amber.
-  const brutal = useTheme().id === 'brutal';
-  const [containerWidth, setContainerWidth] = React.useState(160);
+  // Light and Glass themes ring the chosen side in their own pale tone, not the dark theme's green/amber.
+  const tokenRings = useTokenRings();
+  // 0 until the row is measured; the pill stays hidden till then so it never paints at a guessed width.
+  const [containerWidth, setContainerWidth] = React.useState(0);
   const activeIndex = options.findIndex((opt) => opt.value === value);
   const slidePosition = useSharedValue(activeIndex);
 
@@ -37,8 +38,9 @@ export const SegmentedControl = ({
   }, [activeIndex, slidePosition]);
 
   const animatedStyle = useAnimatedStyle(() => {
-    const itemWidth = (containerWidth - 6) / options.length;
+    const itemWidth = Math.max(0, (containerWidth - 6) / options.length);
     return {
+      opacity: containerWidth > 0 ? 1 : 0,
       width: itemWidth,
       transform: [
         {
@@ -65,10 +67,12 @@ export const SegmentedControl = ({
             variant === 'default' && 'bg-s3',
             variant === 'cloud-device' &&
               value === 'online' &&
-              (brutal ? 'bg-accbg border-[1px] border-accbg2' : 'bg-accbg2 border border-[rgba(0,226,138,0.35)]'),
+              (tokenRings ? 'bg-accbg border-[1px] border-accbg2' : 'bg-accbg2 border border-[rgba(0,226,138,0.35)]'),
             variant === 'cloud-device' &&
               value === 'offline' &&
-              (brutal ? 'bg-goldbg border-[1px] border-goldbg2' : 'bg-goldbg2 border border-[rgba(255,194,77,0.35)]'),
+              (tokenRings
+                ? 'bg-goldbg border-[1px] border-goldbg2'
+                : 'bg-goldbg2 border border-[rgba(255,194,77,0.35)]'),
           )}
         />
       </View>

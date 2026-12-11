@@ -26,7 +26,7 @@ const IconRail = () => {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="glass-bar flex flex-col items-center justify-center flex-none w-[76px] h-full border-r border-ln py-3.5 px-1.5 gap-1.5 bg-s0"
+      className="rail glass-bar flex flex-col items-center justify-center flex-none w-[76px] h-full border-r border-ln py-3.5 px-1.5 gap-1.5 bg-s0"
     >
       {RAIL_ITEMS.map((item) => {
         const active = isActive(item.to);

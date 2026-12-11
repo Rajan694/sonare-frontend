@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
+import androidx.media3.datasource.cache.ContentMetadata
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import java.io.File
@@ -33,6 +34,18 @@ object StreamCache {
       }
 
   fun bytes(context: Context): Long = get(context).cacheSpace
+
+  /**
+   * Every key the cache holds, with whether the whole stream is there (its length is known and
+   * every byte of it cached). A whole one plays from the phone, with no network at all.
+   */
+  fun entries(context: Context): List<Pair<String, Boolean>> {
+    val c = get(context)
+    return c.keys.toList().map { key ->
+      val length = ContentMetadata.getContentLength(c.getContentMetadata(key))
+      key to (length > 0 && c.isCached(key, 0, length))
+    }
+  }
 
   /** Removes everything not being read right now. */
   fun clear(context: Context) {

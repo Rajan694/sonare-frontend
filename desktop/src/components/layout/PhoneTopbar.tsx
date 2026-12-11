@@ -88,7 +88,7 @@ const HomeHeader = () => {
         />
       ) : (
         <Link to="/home" className="flex items-center gap-2.5 no-underline text-inherit">
-          <BrandMark size={28} className="flex-none" />
+          <BrandMark size={28} themed className="flex-none" />
           <span className="text-title-l text-t1 tracking-tight">Sonare</span>
         </Link>
       )}

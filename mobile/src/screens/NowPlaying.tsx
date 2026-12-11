@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, ScrollView, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, useWindowDimensions, type ViewStyle } from 'react-native';
 import { Text } from '../components/ui/Text';
 import { Pressable } from '../components/ui/Pressable';
 import { Screen } from '../components/layout/Screen';
@@ -23,7 +23,7 @@ import { playingFromName } from '../i18n';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../lib/cn';
 import { Waveform } from '../components/music/Waveform';
-import { PanGestureHandler, PanGestureHandlerGestureEvent } from 'react-native-gesture-handler';
+import { GestureDetector, ScrollView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -31,10 +31,12 @@ import Animated, {
   withSpring,
   runOnJS,
 } from 'react-native-reanimated';
+import { NowPlayingSheet, useNowPlayingSheet } from '../components/music/NowPlayingSheet';
 import { springs } from '../lib/motion';
 import Icon from '../components/ui/Icon';
 import { TrackDownloadButton } from '../components/music/TrackDownloadButton';
 import { useDownloadsStore } from '../store/downloads';
+import { useStreamCacheStore } from '../store/streamCache';
 import { useWaveform } from '../store/waveforms';
 import { openInCurrentTab } from '../navigation/openInCurrentTab';
 import { useTrackArtwork } from '../store/deviceArt';
@@ -50,6 +52,52 @@ const SWIPE_THRESHOLD = 50;
 const LANDSCAPE_ART_SIZES = [240, 200, 160, 132, 124] as const;
 
 export const NowPlayingScreen = () => {
+  const sheet = useNowPlayingSheet();
+  const hasTrack = usePlayerStore((state) => !!state.currentTrack);
+  return (
+    <NowPlayingSheet sheet={sheet}>
+      {hasTrack ? (
+        <Screen scrollable={false} className="bg-bg" statusBar="transparent">
+          <NowPlayingBody sheet={sheet} />
+        </Screen>
+      ) : (
+        <NothingPlaying />
+      )}
+    </NowPlayingSheet>
+  );
+};
+
+const NothingPlaying = () => {
+  const { t } = useTranslation('player');
+  const navigation = useNavigation<any>();
+  const colors = useThemeColors();
+  return (
+    <Screen>
+      <Header
+        title={t('nowPlaying.title')}
+        left={
+          <IconButton
+            icon={<Icon name="chevron-down" size={20} color={colors.t1} />}
+            onPress={() => navigation.goBack()}
+            accessibilityLabel={t('nowPlaying.closeNowPlaying')}
+          />
+        }
+      />
+      <View className="flex-1 items-center justify-center">
+        <Text className="text-t3 text-bm">{t('nowPlaying.nothingPlaying.title')}</Text>
+      </View>
+    </Screen>
+  );
+};
+
+type SheetParts = Pick<ReturnType<typeof useNowPlayingSheet>, 'onHeaderLayout' | 'scrollProps' | 'settled'>;
+
+/**
+ * Everything inside Now Playing's sheet. The stand-in under the tabs (`standIn`) draws the same
+ * thing ahead of time, so the sheet a swipe brings up matches the screen that replaces it. It
+ * looks the same but doesn't scroll or take touches, and leaves the lyrics check to the screen.
+ */
+export const NowPlayingBody = ({ sheet, standIn = false }: { sheet?: SheetParts; standIn?: boolean }) => {
   const { t } = useTranslation(['player', 'library', 'common']);
   const reduceMotion = useReducedMotion();
   const mode = useModeStore((state) => state.mode);
@@ -76,6 +124,11 @@ export const NowPlayingScreen = () => {
       currentTrack?.source === 'local' ||
       (!!currentTrack && state.items[currentTrack.id]?.status === 'done' && !state.items[currentTrack.id]?.missing),
   );
+  // Offline, a streamed song can only be playing because the stream cache holds it whole.
+  const savedStream = useStreamCacheStore(
+    (state) => mode === 'offline' && !onDevice && !!currentTrack && !!state.complete[currentTrack.id],
+  );
+  const fromPhone = onDevice || savedStream;
   // Rewind and fast-forward (Settings → Playback) make the row seven buttons wide, so the
   // buttons around Play get a little smaller to fit a narrow phone.
   const seekStep = useDevicePrefsStore((state) => state.seekStep);
@@ -92,8 +145,8 @@ export const NowPlayingScreen = () => {
   );
   const lyricsUnavailable = lyricsStatus === 'unavailable';
   useEffect(() => {
-    if (currentTrack) useLyricsAvailabilityStore.getState().check(currentTrack, lyricsScript);
-  }, [currentTrack, lyricsScript]);
+    if (currentTrack && !standIn) useLyricsAvailabilityStore.getState().check(currentTrack, lyricsScript);
+  }, [currentTrack, lyricsScript, standIn]);
 
   // The next few queue entries after the one playing; tapping one jumps to it.
   const upNext = index >= 0 ? queue.slice(index + 1, index + 1 + UP_NEXT_COUNT) : [];
@@ -113,29 +166,31 @@ export const NowPlayingScreen = () => {
 
   const translateX = useSharedValue(0);
 
-  const handleGestureEnd = (event: PanGestureHandlerGestureEvent) => {
-    const { translationX } = event.nativeEvent;
-
-    if (translationX > SWIPE_THRESHOLD) {
-      tapHaptic();
-      translateX.value = withSpring(400, springs.fling, () => {
-        runOnJS(playPrevious)();
-        translateX.value = 0;
-      });
-    } else if (translationX < -SWIPE_THRESHOLD) {
-      tapHaptic();
-      translateX.value = withSpring(-400, springs.fling, () => {
-        runOnJS(playNext)();
-        translateX.value = 0;
-      });
-    } else {
-      translateX.value = withSpring(0, springs.snapBack);
-    }
-  };
-
-  const handleGestureEvent = (event: PanGestureHandlerGestureEvent) => {
-    translateX.value = event.nativeEvent.translationX;
-  };
+  // Swipe the cover sideways to skip (on the UI thread); up and down moves are the sheet's.
+  const skipPan = usePanGesture({
+    activeOffsetX: [-15, 15],
+    failOffsetY: [-12, 12],
+    onUpdate: (e) => {
+      translateX.value = e.translationX;
+    },
+    onDeactivate: (e) => {
+      if (!e.canceled && e.translationX > SWIPE_THRESHOLD) {
+        runOnJS(tapHaptic)();
+        translateX.value = withSpring(400, springs.fling, () => {
+          runOnJS(playPrevious)();
+          translateX.value = 0;
+        });
+      } else if (!e.canceled && e.translationX < -SWIPE_THRESHOLD) {
+        runOnJS(tapHaptic)();
+        translateX.value = withSpring(-400, springs.fling, () => {
+          runOnJS(playNext)();
+          translateX.value = 0;
+        });
+      } else {
+        translateX.value = withSpring(0, springs.snapBack);
+      }
+    },
+  });
 
   const artworkStyle = useAnimatedStyle(() => {
     return {
@@ -150,46 +205,34 @@ export const NowPlayingScreen = () => {
   const colors = useThemeColors();
   const hard = useHardShadows();
 
-  if (!currentTrack) {
-    return (
-      <Screen>
-        <Header
-          title={t('nowPlaying.title')}
-          left={
-            <IconButton
-              icon={<Icon name="chevron-down" size={20} color={colors.t1} />}
-              onPress={() => navigation.goBack()}
-              accessibilityLabel={t('nowPlaying.closeNowPlaying')}
-            />
-          }
-        />
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-t3 text-bm">{t('nowPlaying.nothingPlaying.title')}</Text>
-        </View>
-      </Screen>
-    );
-  }
+  if (!currentTrack) return null;
 
   const isGold = mode === 'offline' || currentTrack.source === 'local';
   // Where the queue came from; a song's own album when it was started from elsewhere.
   const eyebrow = playingFrom ?? (currentTrack.album ? { kind: 'Album', name: currentTrack.album } : null);
 
   // Large artwork matching M09 (~306px); swipe it to skip.
-  const artwork = (
-    <PanGestureHandler onGestureEvent={handleGestureEvent as any} onEnded={handleGestureEnd as any}>
-      <AnimatedViewComponent style={artworkStyle} className={landscape ? undefined : 'self-center mt-3 mb-[26px]'}>
-        <View className="relative" style={hard.cover}>
-          <Artwork
-            uri={artUri}
-            fallbackUri={currentTrack.source === 'local' ? undefined : artworkUrl(currentTrack, 300)}
-            size={artSize}
-            rings
-            className="rounded-xl shadow-e4"
-            sharedTransitionTag={reduceMotion ? undefined : `artwork-${currentTrack.id}`}
-          />
-        </View>
+  const artPlace = landscape ? undefined : 'self-center mt-3 mb-[26px]';
+  const cover = (
+    <View className="relative" style={hard.cover}>
+      <Artwork
+        uri={artUri}
+        fallbackUri={currentTrack.source === 'local' ? undefined : artworkUrl(currentTrack, 300)}
+        size={artSize}
+        rings
+        className="rounded-xl shadow-e4"
+        sharedTransitionTag={reduceMotion || standIn ? undefined : `artwork-${currentTrack.id}`}
+      />
+    </View>
+  );
+  const artwork = standIn ? (
+    <View className={artPlace}>{cover}</View>
+  ) : (
+    <GestureDetector gesture={skipPan}>
+      <AnimatedViewComponent style={artworkStyle} className={artPlace}>
+        {cover}
       </AnimatedViewComponent>
-    </PanGestureHandler>
+    </GestureDetector>
   );
   const details = (
     <>
@@ -246,12 +289,16 @@ export const NowPlayingScreen = () => {
           <View
             className={cn(
               'flex-row items-center gap-1.5 h-6 px-[9px] rounded-full',
-              onDevice ? 'bg-goldbg' : 'bg-accbg',
+              fromPhone ? 'bg-goldbg' : 'bg-accbg',
             )}
           >
-            <Icon name={onDevice ? 'smartphone' : 'cloud'} size={13} color={onDevice ? colors.goldtx : colors.acc} />
-            <Text className={cn('text-ls', onDevice ? 'text-goldtx' : 'text-acc')}>
-              {onDevice ? t('nowPlaying.onThisDevice') : t('nowPlaying.needsInternet')}
+            <Icon name={fromPhone ? 'smartphone' : 'cloud'} size={13} color={fromPhone ? colors.goldtx : colors.acc} />
+            <Text className={cn('text-ls', fromPhone ? 'text-goldtx' : 'text-acc')}>
+              {onDevice
+                ? t('nowPlaying.onThisDevice')
+                : savedStream
+                  ? t('nowPlaying.savedWhileStreaming')
+                  : t('nowPlaying.needsInternet')}
             </Text>
           </View>
           {currentTrack.codec && (
@@ -281,7 +328,7 @@ export const NowPlayingScreen = () => {
         </View>
 
         {/* Waveform Seek Rail */}
-        <SeekRail track={currentTrack} gold={isGold} />
+        <SeekRail track={currentTrack} gold={isGold} coarse={standIn} />
 
         {/* Transport Controls */}
         <View className="flex-row items-center justify-between mt-1 px-1">
@@ -386,8 +433,10 @@ export const NowPlayingScreen = () => {
         </View>
       </View>
 
-      {/* Up next: the queue entries after this one; hidden when nothing comes next. */}
-      {upNext.length > 0 && (
+      {/* Up next: the queue entries after this one; hidden when nothing comes next. The screen
+          waits until its sheet is open, so the frames that bring it up have less to draw; the
+          stand-in, drawn ahead of time, shows it on the way up so it doesn't pop in at handover. */}
+      {(standIn || sheet?.settled) && upNext.length > 0 && (
         <View className="gap-1 mt-4 pt-3 border-t border-ln">
           <View className="flex-row items-center justify-between">
             <Text className="text-ov font-semibold text-t3 uppercase">{t('nowPlaying.upNextTitle')}</Text>
@@ -409,59 +458,72 @@ export const NowPlayingScreen = () => {
     </>
   );
 
+  // The details scroll; the stand-in's only need to sit in the same place.
+  const scroller = (style: ViewStyle, contentStyle: ViewStyle, children: React.ReactNode) =>
+    standIn ? (
+      <View style={[style, styles.clip]}>
+        <View style={contentStyle}>{children}</View>
+      </View>
+    ) : (
+      <ScrollView
+        {...sheet?.scrollProps}
+        style={style}
+        contentContainerStyle={contentStyle}
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+      </ScrollView>
+    );
+
   return (
-    <Screen scrollable={false} className="bg-bg" statusBar="transparent">
+    <>
       <Ambient uri={artUri} color={artColor} />
-      <Header
-        left={
-          <IconButton
-            icon={<Icon name="chevron-down" size={22} color={colors.t1} />}
-            onPress={() => navigation.goBack()}
-            accessibilityLabel={t('nowPlaying.closeNowPlaying')}
-          />
-        }
-        title={
-          eyebrow ? (
-            <View className="items-center">
-              <Text className="text-[11px] font-semibold tracking-[0.9px] text-t3 uppercase">
-                {t('nowPlaying.playingFrom', { kind: playingFromKind(eyebrow.kind) })}
-              </Text>
-              <Text className="text-ll font-semibold text-t1 truncate max-w-[200px]" numberOfLines={1}>
-                {playingFromName(eyebrow)}
-              </Text>
-            </View>
-          ) : undefined
-        }
-        right={
-          <IconButton
-            icon={<Icon name="more" size={20} color={colors.t1} />}
-            onPress={() => useTrackMenuStore.getState().open(currentTrack)}
-            accessibilityLabel={t('common:card.moreOptions')}
-          />
-        }
-      />
+      <View onLayout={sheet?.onHeaderLayout}>
+        <Header
+          left={
+            <IconButton
+              icon={<Icon name="chevron-down" size={22} color={colors.t1} />}
+              onPress={() => navigation.goBack()}
+              accessibilityLabel={t('nowPlaying.closeNowPlaying')}
+            />
+          }
+          title={
+            eyebrow ? (
+              <View className="items-center">
+                <Text className="text-[11px] font-semibold tracking-[0.9px] text-t3 uppercase">
+                  {t('nowPlaying.playingFrom', { kind: playingFromKind(eyebrow.kind) })}
+                </Text>
+                <Text className="text-ll font-semibold text-t1 truncate max-w-[200px]" numberOfLines={1}>
+                  {playingFromName(eyebrow)}
+                </Text>
+              </View>
+            ) : undefined
+          }
+          right={
+            <IconButton
+              icon={<Icon name="more" size={20} color={colors.t1} />}
+              onPress={() => useTrackMenuStore.getState().open(currentTrack)}
+              accessibilityLabel={t('common:card.moreOptions')}
+            />
+          }
+        />
+      </View>
       {landscape ? (
         <View className="flex-1 flex-row items-center gap-6 px-[22px]">
           {artwork}
-          <ScrollView
-            className="flex-1 self-stretch"
-            contentContainerStyle={{ paddingTop: 4, paddingBottom: 22 }}
-            showsVerticalScrollIndicator={false}
-          >
-            {details}
-          </ScrollView>
+          {scroller(styles.sideScroll, styles.sideScrollContent, details)}
         </View>
       ) : (
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 4, paddingBottom: 22 }}
-          showsVerticalScrollIndicator={false}
-        >
-          {artwork}
-          {details}
-        </ScrollView>
+        scroller(
+          styles.scroll,
+          styles.scrollContent,
+          <>
+            {artwork}
+            {details}
+          </>,
+        )
       )}
-    </Screen>
+    </>
   );
 };
 
@@ -469,9 +531,13 @@ export const NowPlayingScreen = () => {
  * The waveform and the times under it. The only part of Now Playing that follows the position,
  * so the twice-a-second position updates redraw this alone, not the whole screen.
  */
-const SeekRail = ({ track, gold }: { track: Track; gold: boolean }) => {
+const SeekRail = ({ track, gold, coarse }: { track: Track; gold: boolean; coarse?: boolean }) => {
   const wave = useWaveform(track, 76);
-  const positionMs = usePlayerStore((state) => state.positionMs);
+  // The stand-in, mostly out of sight, follows whole seconds: the times read the same, and it
+  // redraws half as often.
+  const positionMs = usePlayerStore((state) =>
+    coarse ? Math.floor(state.positionMs / 1000) * 1000 : state.positionMs,
+  );
   const durationMs = usePlayerStore((state) => state.durationMs);
   const seekTo = usePlayerStore((state) => state.seekTo);
   const progress = durationMs ? Math.min(1, positionMs / durationMs) : 0;
@@ -522,3 +588,11 @@ const UpNextRow = ({ track, onPress }: { track: Track; onPress: () => void }) =>
     </Pressable>
   );
 };
+
+const styles = StyleSheet.create({
+  scroll: { flex: 1 },
+  scrollContent: { paddingHorizontal: 22, paddingTop: 4, paddingBottom: 22 },
+  sideScroll: { flex: 1, alignSelf: 'stretch' },
+  sideScrollContent: { paddingTop: 4, paddingBottom: 22 },
+  clip: { overflow: 'hidden' },
+});

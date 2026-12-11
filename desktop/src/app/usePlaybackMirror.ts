@@ -10,6 +10,7 @@ import { showPositionInMediaSession } from '../audio/mediaSession';
 import { showPositionInMpris } from '../audio/mpris';
 import { noteResume, resumeAt } from '../storage/resumePoints';
 import { maybeRecordPlay, resetPlay } from '../api/plays';
+import { rememberSavedStream } from '../storage/savedStreams';
 import { formatDuration } from '../lib/format';
 import { showToast } from '../store/toasts';
 import { t } from './commonT';
@@ -70,7 +71,10 @@ export const usePlaybackMirror = ({
   }, [playerState]);
 
   // Plays held in Offline Mode upload in the background once the app is Online again.
-  useEffect(() => setSyncOnline(effectiveMode === 'online'), [effectiveMode]);
+  useEffect(() => {
+    setSyncOnline(effectiveMode === 'online');
+    player.setOfflinePlayback(effectiveMode !== 'online');
+  }, [effectiveMode]);
 
   // Mirror the audio element's state: the position into its own store, the rest into React
   // only when something other than the position changed.
@@ -130,6 +134,8 @@ export const usePlaybackMirror = ({
     const startedAt = Date.now();
     playStartedAt.current = startedAt;
     resetPlay(currentTrack.id, startedAt);
+    // Streamed songs stay in the stream cache; Offline Mode lists them from this.
+    rememberSavedStream(currentTrack);
     // Already playing: the engine moved on to it by itself.
     if (adopted.current === playerState.playId) {
       adopted.current = null;

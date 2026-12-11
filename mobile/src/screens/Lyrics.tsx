@@ -147,7 +147,7 @@ export const LyricsScreen = () => {
   const isGold = mode === 'offline' || currentTrack.source === 'local';
 
   return (
-    <Screen scrollable={false} className="bg-bg">
+    <Screen scrollable={false}>
       <Ambient uri={artUri} color={artColor} />
       <Header
         title={<Text className="text-ll font-semibold text-t1">{t('lyrics.title')}</Text>}
@@ -325,10 +325,7 @@ const LyricsPlayerBar = ({ track, isGold }: { track: Track; isGold: boolean }) =
   const playNext = usePlayerStore((state) => state.playNext);
   const playPrevious = usePlayerStore((state) => state.playPrevious);
   return (
-    <View
-      className="bg-[rgba(11,11,13,0.92)] border-t border-ln2 px-[22px] pt-3 gap-2.5"
-      style={{ paddingBottom: insets.bottom + 16 }}
-    >
+    <View className="bg-s1 border-t border-ln2 px-[22px] pt-3 gap-2.5" style={{ paddingBottom: insets.bottom + 16 }}>
       <Waveform
         trackId={track.id}
         peaks={wave?.peaks}

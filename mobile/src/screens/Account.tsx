@@ -304,7 +304,7 @@ export const AccountScreen = () => {
   }, [user, navigation]);
 
   return (
-    <Screen scrollable={false} className="bg-s0">
+    <Screen scrollable={false}>
       <Header
         titleAlign="start"
         title={t('account.section')}

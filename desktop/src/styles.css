@@ -200,7 +200,6 @@
 html,
 body {
   background: var(--bg);
-  color-scheme: dark;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
 }
@@ -238,7 +237,7 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 226, 138, 0.55);
+  background: color-mix(in srgb, var(--color-acc) 55%, transparent);
   background-clip: padding-box;
   border: 2px solid transparent;
   border-radius: 999px;
@@ -253,7 +252,7 @@ body {
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(0, 226, 138, 0.55) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-acc) 55%, transparent) transparent;
   }
 }
 
@@ -332,7 +331,7 @@ body {
   border: 0;
   cursor: pointer;
   background: var(--color-acc);
-  color: #000;
+  color: var(--color-accink);
   box-shadow: var(--shadow-glow-s);
   flex: none;
 }
@@ -758,6 +757,52 @@ a:focus-visible,
   --tw-shadow: var(--shadow-glow-g);
 }
 
+/* Tailwind's stock shadow-sm..2xl are soft black smudges: on the light themes they read as grey
+   haze (Retro Vinyl's shadows are warm brown, Neo-brutalist's hard offsets), so there they take
+   the theme's elevation tokens instead. */
+:is([data-theme='vinyl'], [data-theme='brutal']) .shadow-sm {
+  --tw-shadow: var(--shadow-e1);
+}
+:is([data-theme='vinyl'], [data-theme='brutal']) .shadow-md {
+  --tw-shadow: var(--shadow-e2);
+}
+:is([data-theme='vinyl'], [data-theme='brutal']) .shadow-lg {
+  --tw-shadow: var(--shadow-e3);
+}
+:is([data-theme='vinyl'], [data-theme='brutal']) :is(.shadow-xl, .shadow-2xl) {
+  --tw-shadow: var(--shadow-e4);
+}
+
+/* Offline (gold) play buttons take the gold ink, as the accent ones take the accent ink.
+   .playbtn-fab is unlayered (sonare.css), so its accent fill also beat the bg-gold utility. */
+.playbtn.bg-gold {
+  color: var(--color-goldink);
+}
+.playbtn-fab.bg-gold {
+  background: var(--color-gold);
+  color: var(--color-goldink);
+  box-shadow: var(--glow-g);
+}
+
+/* Liked Songs' cover: the accent heart on the liked gradient. On the light themes the gradient is
+   the accent's own blue (Neo-brutalist) or a dark brown (Retro Vinyl), so the heart takes the ink. */
+:is([data-theme='vinyl'], [data-theme='brutal']) .liked-art svg {
+  color: var(--color-accink);
+}
+
+/* The sidebar / top bar logo tile (BrandMark themed): the theme's accent with its ink. */
+.brand-mark {
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 22.6%;
+  background: linear-gradient(135deg, var(--color-acc), var(--color-acc3));
+  color: var(--color-accink);
+}
+.brand-mark svg {
+  display: block;
+}
+
 /* Glass: frosted translucent materials over a soft colour wallpaper.
    Bars blur what is behind them (blur <= 24px: the Linux WebKitGTK window is slow with more);
    reduced transparency and browsers without backdrop-filter get solid surfaces instead. The
@@ -866,6 +911,18 @@ a:focus-visible,
   }
 }
 
+/* The phone track sheet is the panel (fill, frame, shadow), so the menu inside it is bare.
+   TrackMenu asks for that with border-0 / shadow-none, but .menu (sonare.css) is unlayered and
+   beats those utilities, and Glass's pane rule (3, same specificity) would frost it a second
+   time, so this comes after Glass. Neo-brutalist's frame rule (4) comes later still: see its 21. */
+:root .sheet .menu {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 /* Neo-brutalist: square corners, 2px black lines, hard offset shadows, uppercase Space Grotesk
    headings, no glows or blur (the tokens already make every radius 0 and every shadow a hard
    offset; these rules reach what tokens can't). */
@@ -945,6 +1002,15 @@ a:focus-visible,
   color: #111111;
 }
 
+[data-theme='brutal'] .rail a[aria-current='page'] {
+  background: #ffd60a;
+  color: #111111;
+  box-shadow: inset 0 0 0 2px #111111;
+}
+[data-theme='brutal'] .rail a[aria-current='page'] span {
+  color: #111111;
+}
+
 /* 9. Bars: white players, black dividers. */
 [data-theme='brutal'] :is(.dplayer, .mini) {
   background: #ffffff;
@@ -964,6 +1030,130 @@ a:focus-visible,
 [data-theme='brutal'] .bg-local {
   background: var(--color-goldbg);
   box-shadow: inset 0 0 0 1px var(--color-goldbg2);
+}
+
+/* 12. Filled (accent / gold) buttons: a black frame around the fill, as in the design. */
+[data-theme='brutal'] :is(.shadow-glow, .shadow-glow-s, .shadow-glow-g, .playbtn-fab) {
+  border: 2px solid #111111;
+}
+
+/* 13. Jump-back-in tiles are cards: 2px frame and the card's hard shadow. */
+[data-theme='brutal'] .tile {
+  border-width: 2px;
+  box-shadow: 4px 4px 0 #111111;
+}
+
+/* 14. The cover image paints over .art's own outline (7), so the frame goes on the overlay above
+   it; the soft-light sheen would grey the black frame, and the design is flat anyway. */
+[data-theme='brutal'] .art::after {
+  background: none;
+  mix-blend-mode: normal;
+  box-shadow: inset 0 0 0 2px #111111;
+}
+
+/* 15. Switches: a framed white track with a black knob; on, the fill with a framed white knob.
+   (The default off track is the line colour, which is black here.) */
+[data-theme='brutal'] .sw {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #111111;
+}
+[data-theme='brutal'] .sw i {
+  background: #111111;
+}
+[data-theme='brutal'] .sw.on {
+  background: var(--color-acc);
+}
+[data-theme='brutal'] .sw.gold.on {
+  background: var(--color-gold);
+}
+[data-theme='brutal'] .sw.on i {
+  background: #ffffff;
+  box-shadow: 0 0 0 2px #111111;
+}
+
+/* 16. Slider knobs: white with a black frame (the track is black here), no soft shadow. */
+[data-theme='brutal'] :is(.track b, .vs-rail b) {
+  background: #ffffff;
+  border: 2px solid #111111;
+  box-shadow: none;
+}
+
+/* 17. Cover cards (shelves, grids): the cover sits on a hard shadow. Framed cards (.surf2, the
+   artist grid) already carry one. */
+[data-theme='brutal'] .acard:not(.surf2) .art {
+  box-shadow: 4px 4px 0 #111111;
+}
+
+/* 18. Back / forward in the top bar: square framed buttons. */
+[data-theme='brutal'] .topbar-nav .ib {
+  background: var(--color-s2);
+  box-shadow: inset 0 0 0 2px #111111;
+}
+
+/* 19. The logo tile: flat accent with the black frame. */
+[data-theme='brutal'] .brand-mark {
+  background: var(--color-acc);
+  box-shadow: inset 0 0 0 2px #111111;
+}
+
+/* 20. A dialog's red (danger) confirm button is a filled button too: frame it like 12. */
+[data-theme='brutal'] button.bg-red {
+  border-color: #111111;
+}
+
+/* 21. The phone track sheet: one frame along its top, and no offset shadow, which the screen's
+   bottom edge would clip into a black band. The menu inside stays bare (4 would frame it again). */
+[data-theme='brutal'] .scrim + .sheet {
+  border-width: 2px 0 0;
+  box-shadow: none;
+}
+[data-theme='brutal'] .sheet .menu {
+  border: 0;
+  box-shadow: none;
+}
+
+/* Retro Vinyl: warm paper. The current page in the sidebar is an espresso pill, the content
+   area has the paper's soft vignette, cards sit on a warm shadow (as in the design). */
+[data-theme='vinyl'] .sitem.on {
+  background: var(--color-t1);
+  color: var(--color-s2);
+  box-shadow: none;
+}
+[data-theme='vinyl'] .sitem.on svg {
+  color: var(--color-bg);
+}
+[data-theme='vinyl'] .sitem.on .text-t1 {
+  color: var(--color-s2);
+}
+[data-theme='vinyl'] .sitem.on :is(.text-t2, .text-t3) {
+  color: var(--color-ln2);
+}
+[data-theme='vinyl'] .rail a[aria-current='page'] {
+  background: var(--color-t1);
+  color: var(--color-bg);
+  box-shadow: none;
+}
+[data-theme='vinyl'] .rail a[aria-current='page'] span {
+  color: var(--color-s2);
+}
+[data-theme='vinyl'] .app-shell main {
+  background-image: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(120, 80, 40, 0.14) 100%);
+}
+[data-theme='vinyl'] .tile {
+  box-shadow: var(--shadow-e2);
+}
+[data-theme='vinyl'] :is(.track b, .vs-rail b) {
+  box-shadow: var(--shadow-e2);
+}
+
+/* Adaptive: the cover's hue glows in from the top-left of the content area, as in the design
+   (ln3 is the most saturated of the tinted surfaces; at rest it is the neutral dark grey). */
+[data-theme='adaptive'] .app-shell main {
+  background-image: radial-gradient(
+    70% 55% at 25% -5%,
+    color-mix(in srgb, var(--color-ln3) 70%, transparent) 0%,
+    transparent 70%
+  );
 }
 
 /* Theme picker: the chosen tile's preview is ringed in the active theme's accent. */

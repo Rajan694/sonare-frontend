@@ -11,6 +11,7 @@ import { usePlayerStore } from '../src/store/player';
 import { makeTrack } from '../test-utils';
 import { Text } from '../src/components/ui/Text';
 import { Button } from '../src/components/ui/Button';
+import { Artwork } from '../src/components/music/Artwork';
 import { THEME_IDS } from '../../shared/theme/ids';
 
 const { mockSonarePlayerNative } = require('../jest.setup');
@@ -159,5 +160,26 @@ describe('Neo-brutalist look (MOB-BRUTAL)', () => {
 
   afterEach(() => {
     mockSonarePlayerNative.setNotificationAccent.mockClear();
+  });
+
+  it('MOB-BRUTAL-008 generated cover art fits inside the hard border, clipped to the corners', () => {
+    asBrutal();
+    const view = render(<Artwork size={48} gradient={['#111111', '#222222']} />);
+    expect(viewStyles(view)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ width: 48, height: 48, borderWidth: 2, borderColor: '#111111' }),
+      ]),
+    );
+    // A full-size Svg would start inside the border and cover its right and bottom edges.
+    const svg = view.UNSAFE_getByType('Svg' as never);
+    expect(svg.props).toMatchObject({ width: 44, height: 44 });
+    expect(view.UNSAFE_getByType('ClipPath' as never).findByType('Rect' as never).props).toMatchObject({
+      width: 44,
+      height: 44,
+    });
+
+    asDark();
+    const dark = render(<Artwork size={48} gradient={['#111111', '#222222']} />);
+    expect(dark.UNSAFE_getByType('Svg' as never).props).toMatchObject({ width: 48, height: 48 });
   });
 });

@@ -82,14 +82,15 @@ describe('status bar and haptics call sites (Phase 4i)', () => {
     const second = makeTrack({ title: 'Second Song' });
     usePlayerStore.setState({ currentTrack: track, queue: [track, second], index: 0, isPlaying: true });
     const view = render(<NowPlayingScreen />);
-    const pans = view.UNSAFE_getAllByType('View' as never) as unknown as { props: Record<string, any> }[];
-    const pan = pans.find((n) => typeof n.props.onEnded === 'function' && typeof n.props.onGestureEvent === 'function');
+    // The artwork's sideways pan (the RNGH mock hands back each gesture's config).
+    const pan = view.UNSAFE_root.findAll((n) => n.props.gesture?.config?.activeOffsetX !== undefined)[0]?.props.gesture
+      .config;
     expect(pan).toBeTruthy();
     // Small swipe: snapped back, no haptic.
-    act(() => pan!.props.onEnded({ nativeEvent: { translationX: 10 } }));
+    act(() => pan.onDeactivate({ translationX: 10, canceled: false }));
     expect(tap).not.toHaveBeenCalled();
     // Past the threshold: skip + one tap.
-    await act(async () => pan!.props.onEnded({ nativeEvent: { translationX: -120 } }));
+    await act(async () => pan.onDeactivate({ translationX: -120, canceled: false }));
     expect(tap).toHaveBeenCalledTimes(1);
     expect(usePlayerStore.getState().currentTrack?.id).toBe(second.id);
   });

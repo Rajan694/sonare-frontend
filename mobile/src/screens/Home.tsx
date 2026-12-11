@@ -30,6 +30,7 @@ import { YouMayLike } from '../components/ai/YouMayLike';
 import { useUpdateWaiting } from '../components/UpdatePrompt';
 import { useThemeColors, useHardShadows } from '../theme';
 import { useTranslation } from 'react-i18next';
+import { useCachedStreamTracks } from '../store/streamCache';
 import i18n from '../i18n';
 
 const greeting = (now = new Date()) => {
@@ -61,6 +62,9 @@ export const HomeScreen = () => {
   const updateWaiting = useUpdateWaiting();
   const connected = useNetworkStore((s) => s.connected);
   const offlineTracks = usePhoneTracks();
+  // Streamed songs the phone saved whole: they play offline too.
+  const cachedTracks = useCachedStreamTracks();
+  const playableOffline = offlineTracks.length + cachedTracks.length;
   // History and favourites belong to an account; guests just get the catalog.
   const recent = useAsync(() => api.recentlyPlayed(12), [user?.id], {
     cacheKey: 'home:recent',
@@ -180,7 +184,7 @@ export const HomeScreen = () => {
               )}
             >
               {firstName ? (
-                <Text className="text-black text-bm font-semibold">{firstName.charAt(0).toUpperCase()}</Text>
+                <Text className="text-accink text-bm font-semibold">{firstName.charAt(0).toUpperCase()}</Text>
               ) : (
                 <Icon name="user" size={16} color={colors.t2} />
               )}
@@ -215,12 +219,10 @@ export const HomeScreen = () => {
                   <View className="flex-1 gap-0.5">
                     <Text className="text-ll font-semibold text-goldtx">{t('offline')}</Text>
                     <Text className="text-t2 text-bs">
-                      {offlineTracks.length
-                        ? t('songsCanStillPlay', { count: offlineTracks.length })
-                        : t('songsNeedInternet')}
+                      {playableOffline ? t('songsCanStillPlay', { count: playableOffline }) : t('songsNeedInternet')}
                     </Text>
                   </View>
-                  {offlineTracks.length > 0 && (
+                  {playableOffline > 0 && (
                     <Button variant="outline" size="sm" onPress={() => setMode('offline')}>
                       {t('common:banner.switchToOffline')}
                     </Button>
@@ -514,42 +516,46 @@ export const HomeScreen = () => {
                   <Text className="text-t2 text-bs">
                     {offlineTracks.length
                       ? t('downloadedOnPhone', { count: offlineTracks.length })
-                      : t('noMusicStored')}
+                      : cachedTracks.length
+                        ? t('recentStreamsCanPlay')
+                        : t('noMusicStored')}
                   </Text>
                 </View>
               </View>
 
               {/* M02: pick up the song that was playing, when it is on this phone */}
-              {currentTrack && offlineTracks.some((track) => track.id === currentTrack.id) && (
-                <Pressable
-                  onPress={() => setIsPlaying(!isPlaying)}
-                  className="bg-s1 border border-ln rounded-lg p-3 flex-row items-center gap-3.5"
-                  style={hard.card}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    isPlaying
-                      ? t('resumeSection.pauseAria', { title: currentTrack.title })
-                      : t('resumeSection.resumeAria', { title: currentTrack.title })
-                  }
-                >
-                  <Artwork uri={artworkUrl(currentTrack, 140)} size={68} rings className="rounded-sm" />
-                  <View className="flex-1 gap-1.5 justify-center min-w-0">
-                    <Text className="text-t3 text-ov uppercase">{t('resumeSection.resume')}</Text>
-                    <Text className="text-t1 text-tm font-medium" numberOfLines={1}>
-                      {currentTrack.title}
-                    </Text>
-                    <ResumeProgress gold showTime />
-                  </View>
-                  <View
-                    className="w-[52px] h-[52px] rounded-full items-center justify-center bg-gold border-btn border-ln shadow-glow-gold flex-none"
-                    style={hard.play}
+              {currentTrack &&
+                (offlineTracks.some((track) => track.id === currentTrack.id) ||
+                  cachedTracks.some((track) => track.id === currentTrack.id)) && (
+                  <Pressable
+                    onPress={() => setIsPlaying(!isPlaying)}
+                    className="bg-s1 border border-ln rounded-lg p-3 flex-row items-center gap-3.5"
+                    style={hard.card}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isPlaying
+                        ? t('resumeSection.pauseAria', { title: currentTrack.title })
+                        : t('resumeSection.resumeAria', { title: currentTrack.title })
+                    }
                   >
-                    <Icon name={isPlaying ? 'pause' : 'play'} size={22} color={colors.goldink} />
-                  </View>
-                </Pressable>
-              )}
+                    <Artwork uri={artworkUrl(currentTrack, 140)} size={68} rings className="rounded-sm" />
+                    <View className="flex-1 gap-1.5 justify-center min-w-0">
+                      <Text className="text-t3 text-ov uppercase">{t('resumeSection.resume')}</Text>
+                      <Text className="text-t1 text-tm font-medium" numberOfLines={1}>
+                        {currentTrack.title}
+                      </Text>
+                      <ResumeProgress gold showTime />
+                    </View>
+                    <View
+                      className="w-[52px] h-[52px] rounded-full items-center justify-center bg-gold border-btn border-ln shadow-glow-gold flex-none"
+                      style={hard.play}
+                    >
+                      <Icon name={isPlaying ? 'pause' : 'play'} size={22} color={colors.goldink} />
+                    </View>
+                  </Pressable>
+                )}
 
-              {offlineTracks.length > 0 ? (
+              {offlineTracks.length > 0 && (
                 <View className="gap-3">
                   <Text className="text-h2 font-semibold text-t1">{t('onThisPhone')}</Text>
                   <View className="-mx-2.5">
@@ -570,9 +576,36 @@ export const HomeScreen = () => {
                     ))}
                   </View>
                 </View>
-              ) : (
-                <StateView empty={t('offlineEmpty')} emptyIcon="music-note" />
               )}
+
+              {/* Streamed songs the stream cache holds whole, while it keeps them */}
+              {cachedTracks.length > 0 && (
+                <View className="gap-3">
+                  <View className="gap-0.5">
+                    <Text className="text-h2 font-semibold text-t1">{t('savedWhileStreaming')}</Text>
+                    <Text className="text-t3 text-bs">{t('savedWhileStreamingDesc')}</Text>
+                  </View>
+                  <View className="-mx-2.5">
+                    {cachedTracks.map((item, index) => (
+                      <SongRow
+                        key={item.id}
+                        track={item}
+                        index={index}
+                        isActive={currentTrack?.id === item.id}
+                        onPress={() =>
+                          playTrack(item, cachedTracks, {
+                            kind: 'This phone',
+                            name: t('savedWhileStreaming'),
+                            nameKey: 'home:savedWhileStreaming',
+                          })
+                        }
+                      />
+                    ))}
+                  </View>
+                </View>
+              )}
+
+              {playableOffline === 0 && <StateView empty={t('offlineEmpty')} emptyIcon="music-note" />}
             </>
           )}
         </View>

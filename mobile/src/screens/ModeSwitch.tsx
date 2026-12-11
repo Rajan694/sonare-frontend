@@ -13,7 +13,8 @@ import { offerMusicAccess } from '../lib/musicAccess';
 import Animated, { ReduceMotion, SlideInDown } from 'react-native-reanimated';
 import Icon, { type IconName } from '../components/ui/Icon';
 import { useTranslation } from 'react-i18next';
-import { useThemeColors } from '../theme';
+import { useTheme, useThemeColors } from '../theme';
+import { GlassBlur, GLASS_SHEET_TINT } from '../theme/GlassBlur';
 
 /** A line of the "stays / hidden" list (design M14): tinted icon box, text, ✓ or ×. */
 const Item = ({
@@ -53,6 +54,9 @@ export const ModeSwitchScreen = () => {
   const [localMode, setLocalMode] = React.useState<'online' | 'offline'>(route.params?.targetMode ?? 'offline');
   const offline = localMode === 'offline';
   const colors = useThemeColors();
+  const theme = useTheme();
+  // Glass frosts the sheet over the dimmed screen: its s1 alone is a 7% white wash.
+  const glass = theme.id === 'glass';
 
   const confirm = () => {
     if (offline) useSettingsStore.getState().update({ stayOffline });
@@ -66,7 +70,7 @@ export const ModeSwitchScreen = () => {
     <View className="flex-1 justify-end">
       {/* The screen underneath stays in view, dimmed; tapping it cancels. */}
       <Pressable
-        className="absolute inset-0 bg-[rgba(0,0,0,0.62)]"
+        className="absolute inset-0 bg-scrim"
         onPress={() => navigation.goBack()}
         accessibilityRole="button"
         accessibilityLabel={t('common:actions.cancel')}
@@ -74,9 +78,16 @@ export const ModeSwitchScreen = () => {
       <Animated.View
         // One plain slide up; switching Online/Offline inside the sheet swaps content without animating.
         entering={SlideInDown.duration(200).reduceMotion(ReduceMotion.System)}
-        className="bg-s1 rounded-t-2xl border-t border-ln2 px-[22px] pt-2.5"
+        className={`${glass ? 'overflow-hidden' : 'bg-s1'} rounded-t-2xl border-t border-ln2 px-[22px] pt-2.5`}
         style={{ paddingBottom: insets.bottom + 22 }}
       >
+        {glass && (
+          <GlassBlur
+            tint={GLASS_SHEET_TINT}
+            testID="mode-switch-glass"
+            style={{ borderTopLeftRadius: theme.radius['2xl'], borderTopRightRadius: theme.radius['2xl'] }}
+          />
+        )}
         <View className="w-10 h-1 bg-ln3 rounded-full self-center mb-5" />
 
         <View className="items-center gap-2.5 mb-5">

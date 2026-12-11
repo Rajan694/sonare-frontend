@@ -4,6 +4,7 @@ import { CAPS } from '../lib/caps';
 import { clean, readTags, tagsFromFileName } from './tags';
 import { idInFileName } from '../../../shared/downloads/fileNames';
 import type { Folder, Track } from '../types';
+import { savedStreamFor } from './savedStreams';
 import { AppError } from '../../../shared/i18n/errorText';
 import i18n from '../i18n';
 
@@ -449,9 +450,12 @@ let activeObjectUrl: string | null = null;
 
 const lazyCoverChecked = new Set<string>();
 
-/** Whether a track plays without a network here: a local file, or a song with a finished download. */
+/**
+ * Whether a track plays without a network here: a local file, a song with a finished download,
+ * or a song streamed here before that the stream cache still holds whole.
+ */
 export const isAvailableOffline = (trackId: string): boolean => {
-  return !!localLibrary.localIdFor(trackId);
+  return !!localLibrary.localIdFor(trackId) || !!savedStreamFor(trackId);
 };
 
 /**

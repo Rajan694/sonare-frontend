@@ -21,7 +21,7 @@ import { LoadMore } from '../components/ui/LoadMore';
 import { usePlayerStore } from '../store/player';
 import { useLibraryStore } from '../store/library';
 import { useModeStore } from '../store/mode';
-import { usePhoneTracks } from '../store/localMusic';
+import { useOfflineTracks } from '../store/streamCache';
 import { playablePlaylistTracks, useOfflinePlaylistsStore } from '../store/offlinePlaylists';
 import { playlistMeta } from '../../../shared/catalog/meta';
 import { api, isOwnPlaylist } from '../data/api';
@@ -71,7 +71,7 @@ export const PlaylistDetailScreen = () => {
   // Offline, an own playlist is what this phone saved the last time it was online.
   const savedPlaylists = useOfflinePlaylistsStore((state) => state.playlists);
   const savedTracks = useOfflinePlaylistsStore((state) => state.tracks);
-  const phoneTracks = usePhoneTracks();
+  const phoneTracks = useOfflineTracks();
   const offline = useMemo(
     () => playablePlaylistTracks(offlineOwn ? (savedTracks[id] ?? []) : [], phoneTracks),
     [offlineOwn, savedTracks, id, phoneTracks],

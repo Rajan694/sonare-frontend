@@ -233,15 +233,16 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/brutal-theme.test.tsx`
 
-| ID               | Use case                                                          |
-| :--------------- | :---------------------------------------------------------------- |
-| `MOB-BRUTAL-001` | theme tokens: bg #f2eee4, lines #111, all radii 0, Space Grotesk  |
-| `MOB-BRUTAL-002` | headings go bold and uppercase only under brutal; body text never |
-| `MOB-BRUTAL-003` | tab bar gets a hard 2px #111 top border under brutal              |
-| `MOB-BRUTAL-004` | mini player white bg + hard 2px #111 top border under brutal      |
-| `MOB-BRUTAL-005` | AppearanceSection shows Neo-brutalist tile under brutal           |
-| `MOB-BRUTAL-006` | picker shows the five themes in order, the chosen one ringed      |
-| `MOB-BRUTAL-007` | filled buttons take a hard 3px #111 shadow only under brutal      |
+| ID               | Use case                                                                |
+| :--------------- | :---------------------------------------------------------------------- |
+| `MOB-BRUTAL-001` | theme tokens: bg #f2eee4, lines #111, all radii 0, Space Grotesk        |
+| `MOB-BRUTAL-002` | headings go bold and uppercase only under brutal; body text never       |
+| `MOB-BRUTAL-003` | tab bar gets a hard 2px #111 top border under brutal                    |
+| `MOB-BRUTAL-004` | mini player white bg + hard 2px #111 top border under brutal            |
+| `MOB-BRUTAL-005` | AppearanceSection shows Neo-brutalist tile under brutal                 |
+| `MOB-BRUTAL-006` | picker shows the five themes in order, the chosen one ringed            |
+| `MOB-BRUTAL-007` | filled buttons take a hard 3px #111 shadow only under brutal            |
+| `MOB-BRUTAL-008` | generated cover art fits inside the hard border, clipped to the corners |
 
 ## `__tests__/adaptive-theme.test.tsx`
 
@@ -450,6 +451,8 @@ navigation mock live in `test-utils/`.
 | `MOB-AUDIO-RESUME-001` | a restored queue loads paused, at the saved position; the next load starts at 0                          |
 | `MOB-AUD-013`          | a song that can't load stops the one being left and says why in plain words                              |
 | `MOB-AUD-014`          | when the connection returns, a song that failed for want of it loads again, paused                       |
+| `MOB-AUD-015`          | offline, a streamed song the cache holds whole plays from it with no stream lookup; Next skips the rest  |
+| `MOB-AUD-016`          | a stream that loads is remembered for offline; a song the cache let go says it needs the internet        |
 
 ## `__tests__/playback-extras.test.ts`
 
@@ -580,9 +583,13 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/stream-cache.test.tsx`
 
-| ID              | Use case                                                            |
-| :-------------- | :------------------------------------------------------------------ |
-| `MOB-CACHE-001` | Settings shows how much the stream cache holds and Clear empties it |
+| ID              | Use case                                                                                      |
+| :-------------- | :-------------------------------------------------------------------------------------------- |
+| `MOB-CACHE-001` | Settings shows how much the stream cache holds and Clear empties it                           |
+| `MOB-CACHE-002` | knows which streamed songs the cache holds whole, and the url that plays one from it          |
+| `MOB-CACHE-003` | streamed songs are remembered per account, newest first, and another account doesn't see them |
+| `MOB-CACHE-004` | offline Home lists streamed songs saved whole under their own heading, and they play          |
+| `MOB-CACHE-005` | offline, Now Playing labels a song the cache holds whole as saved while streaming             |
 
 ## `__tests__/local-music.test.ts`
 
@@ -999,12 +1006,13 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 
 ## `__tests__/p4-artwork.test.tsx`
 
-| ID           | Use case                                                     |
-| :----------- | :----------------------------------------------------------- |
-| `MOB-P4-003` | a slow load fades in with the fast duration token            |
-| `MOB-P4-004` | a near-instant (cached) load is shown at once, no fade       |
-| `MOB-P4-005` | reduce-motion shows the cover at once even after a slow load |
-| `MOB-P4-006` | a failed first url fades the fallback in by the same rule    |
+| ID           | Use case                                                                              |
+| :----------- | :------------------------------------------------------------------------------------ |
+| `MOB-P4-003` | a slow load fades in with the fast duration token                                     |
+| `MOB-P4-004` | a near-instant (cached) load is shown at once, no fade                                |
+| `MOB-P4-005` | reduce-motion shows the cover at once even after a slow load                          |
+| `MOB-P4-006` | a failed first url fades the fallback in by the same rule                             |
+| `MOB-P4-051` | a cover shown once already appears at once elsewhere, even when its load reports late |
 
 ## `__tests__/p4-forms.test.tsx`
 
@@ -1081,13 +1089,28 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 
 ## `__tests__/p4-player-morph.test.tsx`
 
-| ID           | Use case                                                                |
-| :----------- | :---------------------------------------------------------------------- |
-| `MOB-P4-045` | Swipe-up on mini player navigates straight to NowPlaying                |
-| `MOB-P4-046` | Tap on mini player still opens NowPlaying                               |
-| `MOB-P4-047` | sharedTransitionTag pairs mini and full artwork by track id             |
-| `MOB-P4-048` | Reduced motion omits the sharedTransitionTag on both players            |
-| `MOB-P4-049` | shared element transitions static flag stays off (no morph, slide kept) |
+| ID           | Use case                                                                                                        |
+| :----------- | :-------------------------------------------------------------------------------------------------------------- |
+| `MOB-P4-045` | Swipe-up on mini player navigates straight to NowPlaying                                                        |
+| `MOB-P4-046` | Tap on mini player still opens NowPlaying                                                                       |
+| `MOB-P4-047` | sharedTransitionTag pairs mini and full artwork by track id                                                     |
+| `MOB-P4-048` | Reduced motion omits the sharedTransitionTag on both players                                                    |
+| `MOB-P4-049` | shared element transitions static flag stays off (no morph, slide kept)                                         |
+| `MOB-P4-050` | Swipe starts Now Playing at the bar's top (from the window and insets) and moves it one-for-one with the finger |
+
+## `__tests__/now-playing-stand-in.test.tsx`
+
+| ID            | Use case                                                                                              |
+| :------------ | :---------------------------------------------------------------------------------------------------- |
+| `MOB-NPS-001` | Stand-in draws the song and Up Next 1.5 s after it shows, without touches or accessibility            |
+| `MOB-NPS-002` | Stand-in follows sheetOffset, dims the screen behind, and rests once Now Playing is ready             |
+| `MOB-NPS-003` | Stand-in leaves the lyrics availability check to the real screen                                      |
+| `MOB-NPS-004` | Mini player tap slides the stand-in up and opens Now Playing once it is up; without it, opens at once |
+| `MOB-NPS-005` | Now Playing opening onto a sheet already up settles at once, takes over after 250 ms, resets on close |
+| `MOB-NPS-006` | Now Playing opened from a tap without the stand-in slides itself up                                   |
+| `MOB-NPS-007` | Stand-in takes touches only while the sheet is up on it alone                                         |
+| `MOB-NPS-008` | A sheet held mid-swipe stays; one open with no Now Playing to follow is put away after 4 s            |
+| `MOB-NPS-009` | With the stand-in drawn, a swipe opens Now Playing once the sheet is up; a short one puts it away     |
 
 ## `__tests__/glass-theme.test.tsx`
 

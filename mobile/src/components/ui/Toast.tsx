@@ -4,6 +4,8 @@ import { Text } from './Text';
 import { MotiView, MotiTransitionProp } from 'moti';
 import { springs } from '../../lib/motion';
 import { cn } from '../../lib/cn';
+import { useTheme } from '../../theme';
+import { GlassBlur, GLASS_SHEET_TINT } from '../../theme/GlassBlur';
 
 export interface ToastProps {
   visible: boolean;
@@ -30,6 +32,9 @@ export const Toast = ({
   // A button takes room from the text: such a toast uses more of the screen width.
   const { width: screenWidth } = useWindowDimensions();
   const actionWidth = action ? { width: Math.min(368, screenWidth - 32) } : undefined;
+  // Glass frosts the toast: its s2 alone let the row underneath read through the message.
+  const theme = useTheme();
+  const glass = theme.id === 'glass';
   return (
     <View
       pointerEvents="box-none"
@@ -56,11 +61,13 @@ export const Toast = ({
           // Faded out, it must not catch taps meant for what's underneath.
           pointerEvents={visible ? 'auto' : 'none'}
           className={cn(
-            'bg-s2 border border-ln rounded-lg p-3 flex-row items-center gap-3 shadow-e3',
+            'border border-ln rounded-lg p-3 flex-row items-center gap-3 shadow-e3',
+            glass ? 'overflow-hidden' : 'bg-s2',
             !action && 'w-80',
           )}
           style={actionWidth}
         >
+          {glass && <GlassBlur tint={GLASS_SHEET_TINT} style={{ borderRadius: theme.radius.lg }} />}
           {icon && (
             <View
               className={cn(

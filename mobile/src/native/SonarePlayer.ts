@@ -117,6 +117,11 @@ export interface WidgetQueue {
   seekStep: number;
 }
 
+export interface StreamCacheEntry {
+  key: string;
+  complete: boolean;
+}
+
 interface NativeSonarePlayer {
   load(options: LoadOptions): Promise<void>;
   play(): void;
@@ -127,6 +132,7 @@ interface NativeSonarePlayer {
   replaceUrl(url: string, fresh: string): void;
   streamCacheBytes(): Promise<number>;
   clearStreamCache(): Promise<number>;
+  streamCacheEntries?(): Promise<StreamCacheEntry[]>;
   setTransitions(options: Transitions): void;
   setSpeed(speed: number): void;
   setPitch(semitones: number): void;
@@ -171,6 +177,8 @@ export const SonarePlayer = {
   streamCacheBytes: (): Promise<number> => native?.streamCacheBytes?.() ?? Promise.resolve(0),
   /** Empties the stream cache; resolves with what's left (a song being played stays). */
   clearStreamCache: (): Promise<number> => native?.clearStreamCache?.() ?? Promise.resolve(0),
+  /** What the stream cache holds, by the `cacheKey` each load passed; `complete` = the whole song (plays with no network). */
+  streamCacheEntries: (): Promise<StreamCacheEntry[]> => native?.streamCacheEntries?.() ?? Promise.resolve([]),
   /** The track after the current one; the player starts it by itself (gapless or crossfade). */
   setNext: (options: LoadOptions | null) => native?.setNext(options),
   setTransitions: (options: Transitions) => native?.setTransitions(options),

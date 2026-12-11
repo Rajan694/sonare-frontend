@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HomeScreen } from '../screens/Home';
 import { MiniPlayer } from '../components/music/MiniPlayer';
+import { NowPlayingStandIn } from '../components/music/NowPlayingStandIn';
 import { useModeStore } from '../store/mode';
 import Icon from '../components/ui/Icon';
 import { CONTENT_MAX_WIDTH, RAIL_WIDTH, useWideLayout } from '../lib/wideLayout';
@@ -216,6 +217,7 @@ export const TabNavigator = () => {
         />
       </Tab.Navigator>
       <MiniPlayer />
+      <NowPlayingStandIn />
     </View>
   );
 };

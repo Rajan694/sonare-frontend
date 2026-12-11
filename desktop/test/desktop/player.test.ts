@@ -225,6 +225,24 @@ describe('local files on Linux', () => {
     expect(player.getStatus()).toMatchObject({ trackId: 'yt:song', playing: true });
   });
 
+  it('DSK-110 offline, a song saved while streaming plays from its cached file; a vanished file says so', async () => {
+    writeFile(`${MUSIC}/local.mp3`, mp3Frames(20));
+    const kept = '/home/me/.cache/sonare/yt-stream/song-251.webm';
+    writeFile(kept, mp3Frames(20));
+    const { player } = await launch();
+    const { streamCache } = await import('../../src/youtube/streamCache');
+    const entry = { itag: 251, size: 1, ext: 'webm', mimeType: 'audio/webm', lastAccessed: 1 };
+    streamCache._getIndex().set('song-251', { ...entry, videoId: 'song', path: kept });
+    streamCache._getIndex().set('gone-251', { ...entry, videoId: 'gone', path: '/nowhere/gone-251.webm' });
+    player.setOfflinePlayback(true);
+    await player.playTrackId('yt:song');
+    expect(h.FakePlayback.made[0].kind).toBe('buffer');
+    expect(player.getStatus()).toMatchObject({ trackId: 'yt:song', playing: true, error: null });
+
+    await expect(player.playTrackId('yt:gone')).rejects.toThrow();
+    expect(player.getStatus().error).toBe("You're offline, and this song isn't downloaded");
+  });
+
   it('DSK-043 a blocked start asks the user to press play', async () => {
     writeFile(`${MUSIC}/short.mp3`, mp3Frames(20));
     const { player, byTitle } = await launch();

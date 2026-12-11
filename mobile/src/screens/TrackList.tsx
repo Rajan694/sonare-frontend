@@ -33,7 +33,7 @@ export const TrackListScreen = () => {
   const colors = useThemeColors();
 
   return (
-    <Screen scrollable={false} className="bg-bg">
+    <Screen scrollable={false}>
       {state.selectionMode ? (
         <Header
           left={

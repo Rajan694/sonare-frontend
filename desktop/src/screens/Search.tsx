@@ -9,6 +9,7 @@ import { useAsync, useDebounce, useGenres, usePlaylist, useSearch, notifyPlaylis
 import { api } from '../api/api';
 import { showToast } from '../store/toasts';
 import { useLocalLibrary } from '../storage/local';
+import { useSavedStreams } from '../storage/savedStreams';
 import Icon from '../components/ui/Icon';
 import Button from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -127,8 +128,11 @@ const Search = () => {
   const searchError = isOnline && failed && !waitingForNetwork ? error : null;
   const needle = query.trim().toLowerCase();
 
+  // Offline, songs streamed here before still play from the stream cache: search them too.
+  const streamed = useSavedStreams();
+  const searchable = isOnline ? local.tracks : [...local.tracks, ...streamed.filter((t) => !local.downloads.has(t.id))];
   const localMatches = needle
-    ? local.tracks.filter((t) => [t.title, t.artist, t.album].some((v) => v?.toLowerCase().includes(needle)))
+    ? searchable.filter((t) => [t.title, t.artist, t.album].some((v) => v?.toLowerCase().includes(needle)))
     : [];
 
   const { data: genres } = useGenres();

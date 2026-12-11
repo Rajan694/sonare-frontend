@@ -29,11 +29,12 @@ export const EmptyState = ({ icon, title, body, action, children, compact }: Emp
   const colors = useThemeColors();
   return (
     <View className={compact ? 'px-6 py-8 items-center' : 'px-8 py-16 items-center'}>
+      {/* border-btn: Neo-brutalist frames the tile in black (0 wide in the other themes). */}
       <View
         className={
           compact
-            ? 'w-12 h-12 rounded-full bg-s2 items-center justify-center mb-3'
-            : 'w-16 h-16 rounded-full bg-s2 items-center justify-center mb-5'
+            ? 'w-12 h-12 rounded-full bg-s2 border-btn border-ln items-center justify-center mb-3'
+            : 'w-16 h-16 rounded-full bg-s2 border-btn border-ln items-center justify-center mb-5'
         }
       >
         <Icon name={icon} size={compact ? 20 : 28} color={colors.t2} />

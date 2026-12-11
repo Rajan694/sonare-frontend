@@ -14,6 +14,10 @@ export const nav = {
   setOptions: jest.fn(),
   setParams: jest.fn((params: Record<string, unknown>) => Object.assign(route.params, params)),
   canGoBack: () => true,
+  isFocused: () => true,
+  dispatch: jest.fn(),
+  // Returns the unsubscribe, as the real one does.
+  addListener: jest.fn(() => () => {}),
 };
 export const route: { params: Record<string, unknown> } = { params: {} };
 

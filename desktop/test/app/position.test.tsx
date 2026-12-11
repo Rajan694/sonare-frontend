@@ -32,6 +32,7 @@ const h = vi.hoisted(() => {
 });
 
 vi.mock('../../src/audio/player', () => ({
+  setOfflinePlayback: vi.fn(),
   getStatus: () => h.status,
   onPlaybackChange: (fn: (s: PlaybackStatus) => void) => {
     h.playbackListeners.add(fn);

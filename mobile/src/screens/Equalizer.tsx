@@ -84,7 +84,7 @@ export const EqualizerScreen = () => {
   const presets = preset === CUSTOM_PRESET ? [...EQ_PRESETS, CUSTOM_PRESET] : EQ_PRESETS;
 
   return (
-    <Screen scrollable={false} className="bg-bg">
+    <Screen scrollable={false}>
       <Header
         titleAlign="start"
         title={<Text className="text-tl font-semibold text-t1">{t('equalizer.audio')}</Text>}

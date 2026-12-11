@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../store/modeContext';
 import { useMyPlaylists, useSavedPlaylists, useAuth } from '../api/hooks';
 import { useOfflinePlaylists } from '../storage/offlinePlaylists';
-import { localLibrary } from '../storage/local';
+import { isAvailableOffline } from '../storage/local';
 import { errorText } from '../i18n';
 import { requireAccount } from '../api/accountGate';
 import { createPlaylistWithPrompt } from '../api/newPlaylist';
@@ -89,11 +89,11 @@ const Playlists = () => {
     : playlistsData?.items || [];
   const savedPlaylists = isOffline ? [] : savedData?.items || [];
 
-  /** What of a playlist can play here: songs whose file is on this device or downloaded. */
+  /** What of a playlist can play here: songs on this device, downloaded, or kept from streaming. */
   const onDevice = (id: string): { have: number; total: number } => {
     const songs = offline.songs.get(id) ?? [];
     const total = songs.length || rawPlaylists.find((p) => p.id === id)?.trackCount || 0;
-    return { have: songs.filter((t) => localLibrary.localIdFor(t.id) !== null).length, total };
+    return { have: songs.filter((t) => isAvailableOffline(t.id)).length, total };
   };
 
   const playlists = rawPlaylists;
@@ -220,7 +220,7 @@ const Playlists = () => {
           subtitle={t('library:playlist.auto')}
           badge={<Badge>{t('library:badge.favourites')}</Badge>}
           art={
-            <div className="aspect-square w-full rounded-lg bg-gradient-to-br from-liked-a to-liked-b flex items-center justify-center relative overflow-hidden shadow-lg">
+            <div className="liked-art aspect-square w-full rounded-lg bg-gradient-to-br from-liked-a to-liked-b flex items-center justify-center relative overflow-hidden shadow-lg">
               <Icon name="heart" size={36} className="text-acc" />
             </div>
           }

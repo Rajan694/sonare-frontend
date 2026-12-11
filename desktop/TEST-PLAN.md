@@ -270,6 +270,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `DSK-027` | with internet it stays online and syncs                                                       |
 | `DSK-028` | "stay offline" survives a restart; going online clears it                                     |
 | `DSK-029` | offline, the queue skips songs that are not on this device                                    |
+| `DSK-109` | offline, the queue also plays songs whose whole stream was saved while streaming              |
 | `DSK-030` | the confirmation shows what stays available and remembers "stay offline"                      |
 | `DSK-031` | settings on the desktop include connection mode and no longer a library & scanning section    |
 | `DSK-053` | About in the desktop app checks for a newer build; "What's new" shows its changes in a dialog |
@@ -281,24 +282,34 @@ request a test did not mock (`test/helpers/server.ts`).
 | `DSK-035` | the downloads folder cannot be removed from the list                                          |
 | `DSK-092` | Settings › Connection mode shows the music folders and Add folder in the desktop window       |
 
+## `test/desktop/savedStreams.test.tsx`
+
+| ID        | Use case                                                                                              |
+| :-------- | :---------------------------------------------------------------------------------------------------- |
+| `DSK-106` | a streamed song is listed while its whole file is in the stream cache, newest first                   |
+| `DSK-107` | the list belongs to whoever streamed: another account or a guest sees none, and it survives a restart |
+| `DSK-108` | offline with no songs on the device, Home lists the saved songs and plays them as a list              |
+| `DSK-111` | offline, Now Playing labels a song saved whole while streaming                                        |
+
 ## `test/desktop/player.test.ts`
 
-| ID        | Use case                                                                               |
-| :-------- | :------------------------------------------------------------------------------------- |
-| `DSK-036` | a short file is decoded and played through Web Audio, leaving the element empty        |
-| `DSK-037` | pause, play, seek and volume act on the decoded track                                  |
-| `DSK-038` | the end of a decoded track tells the queue to move on                                  |
-| `DSK-039` | a file too long to decode whole is streamed; a stream failure is reported              |
-| `DSK-040` | a format neither path can read plays through the audio element from a blob url         |
-| `DSK-041` | choosing another song stops and releases the previous decoded one                      |
-| `DSK-042` | a downloaded song plays from disk, never from the server                               |
-| `DSK-043` | a blocked start asks the user to press play                                            |
-| `DSK-076` | the next song fades in over the last 6 seconds while this one fades out                |
-| `DSK-077` | songs of one album join without a crossfade while gapless is on                        |
-| `DSK-093` | crossfade starts at custom crossfadeMs before the end                                  |
-| `DSK-094` | fades on play and pause ramp volume and cancel cleanly on rapid toggle                 |
-| `DSK-095` | skipping to another song while playing fades out the old one before new starts         |
-| `DSK-096` | a seek during the pause fade still pauses, and a skip during the skip fade still loads |
+| ID        | Use case                                                                                  |
+| :-------- | :---------------------------------------------------------------------------------------- |
+| `DSK-036` | a short file is decoded and played through Web Audio, leaving the element empty           |
+| `DSK-037` | pause, play, seek and volume act on the decoded track                                     |
+| `DSK-038` | the end of a decoded track tells the queue to move on                                     |
+| `DSK-039` | a file too long to decode whole is streamed; a stream failure is reported                 |
+| `DSK-040` | a format neither path can read plays through the audio element from a blob url            |
+| `DSK-041` | choosing another song stops and releases the previous decoded one                         |
+| `DSK-042` | a downloaded song plays from disk, never from the server                                  |
+| `DSK-110` | offline, a song saved while streaming plays from its cached file; a vanished file says so |
+| `DSK-043` | a blocked start asks the user to press play                                               |
+| `DSK-076` | the next song fades in over the last 6 seconds while this one fades out                   |
+| `DSK-077` | songs of one album join without a crossfade while gapless is on                           |
+| `DSK-093` | crossfade starts at custom crossfadeMs before the end                                     |
+| `DSK-094` | fades on play and pause ramp volume and cancel cleanly on rapid toggle                    |
+| `DSK-095` | skipping to another song while playing fades out the old one before new starts            |
+| `DSK-096` | a seek during the pause fade still pauses, and a skip during the skip fade still loads    |
 
 ## `test/screens/home-search.test.tsx`
 

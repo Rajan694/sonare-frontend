@@ -1,6 +1,7 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { storage } from '@neutralinojs/lib';
 import { opened, resetFs, writeFile } from '../helpers/fakeNeutralino';
 import { makeTrack } from '../helpers/fixtures';
 import { makePlayer, renderWithProviders } from '../helpers/render';
@@ -21,6 +22,7 @@ const h = vi.hoisted(() => ({
 vi.mock('../../src/lib/connectivity', () => ({ hasInternet: vi.fn(async () => h.online) }));
 vi.mock('../../src/store/toasts', () => ({ showToast: h.toast, dismissToast: () => {}, useToasts: () => [] }));
 vi.mock('../../src/audio/player', () => ({
+  setOfflinePlayback: vi.fn(),
   getStatus: () => ({
     trackId: null,
     playing: false,
@@ -77,6 +79,7 @@ import Home from '../../src/screens/Home';
 import { localLibrary, getLocalSnapshot } from '../../src/storage/local';
 import { getSettings, updateSettings } from '../../src/storage/settings';
 import { APP_VERSION } from '../../src/lib/buildInfo';
+import { streamCache } from '../../src/youtube/streamCache';
 
 const MUSIC = '/home/me/Music';
 const mode = () => screen.getByTestId('mode').textContent;
@@ -164,6 +167,27 @@ describe('offline mode at launch', () => {
     expect(h.probe.player!.currentTrack?.id).toBe(second.id);
     act(() => h.probe.player!.skipToPrevious());
     expect(h.probe.player!.currentTrack?.id).toBe(first.id);
+  });
+
+  it('DSK-109 offline, the queue also plays songs whose whole stream was saved while streaming', async () => {
+    writeFile(`${MUSIC}/one.mp3`, new Uint8Array(8));
+    await localLibrary.addFolder(MUSIC);
+    const [first] = getLocalSnapshot().tracks;
+    const keptPath = '/home/me/.cache/sonare/yt-stream/kept-251.webm';
+    writeFile(keptPath, new Uint8Array(8));
+    const entry = { videoId: 'kept', itag: 251, path: keptPath, size: 8, ext: 'webm', mimeType: 'audio/webm' };
+    await storage.setData('sonare_yt_stream_index', JSON.stringify([{ ...entry, lastAccessed: 1 }]));
+    streamCache._reset();
+    await streamCache.load();
+    onTestFinished(() => streamCache._reset());
+    const kept = makeTrack({ id: 'yt:kept' });
+    const streamOnly = makeTrack({ id: 'yt:cloud' });
+    h.online = false;
+    render(<App />);
+    await waitFor(() => expect(mode()).toBe('offline'));
+    act(() => h.probe.player!.playTrack(first, [first, streamOnly, kept]));
+    act(() => h.probe.player!.next());
+    expect(h.probe.player!.currentTrack?.id).toBe('yt:kept');
   });
 });
 

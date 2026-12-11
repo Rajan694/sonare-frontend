@@ -23,7 +23,8 @@ import { useTranslation } from 'react-i18next';
 import { toggle as toggleHaptic } from '../../lib/haptics';
 import Animated, { FadeIn, FadeInDown, FadeOutDown, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import i18n from '../../i18n';
-import { useThemeColors } from '../../theme';
+import { useTheme, useThemeColors } from '../../theme';
+import { GlassBlur, GLASS_BAR_TINT } from '../../theme/GlassBlur';
 
 export const SORTS: { value: LibrarySort; readonly label: string }[] = [
   {
@@ -75,6 +76,7 @@ interface TrackListViewProps {
 export const TrackListView = ({ state }: TrackListViewProps) => {
   const { t } = useTranslation(['library', 'player', 'common']);
   const colors = useThemeColors();
+  const glass = useTheme().id === 'glass';
   const grid = useGrid(150, 12);
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
@@ -300,9 +302,14 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
         <Animated.View
           entering={reduceMotion ? undefined : FadeInDown.duration(180).reduceMotion(ReduceMotion.System)}
           exiting={reduceMotion ? undefined : FadeOutDown.duration(180).reduceMotion(ReduceMotion.System)}
-          className="absolute inset-x-0 bg-s1 border-t border-ln flex-row items-center justify-around px-3 py-2 z-50"
+          className={cn(
+            'absolute inset-x-0 border-t border-ln flex-row items-center justify-around px-3 py-2 z-50',
+            !glass && 'bg-s1',
+          )}
           style={{ bottom: (currentTrack ? MINI_PLAYER_HEIGHT : 0) + TAB_BAR_HEIGHT + insets.bottom }}
         >
+          {/* Glass frosts the bar like its tab bar: s1 alone let the rows below read through it. */}
+          {glass && <GlassBlur tint={GLASS_BAR_TINT} testID="selection-bar-glass" />}
           <Button
             variant="outline"
             size="sm"

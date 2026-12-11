@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from './Text';
 import { cn } from '../../lib/cn';
-import { useTheme } from '../../theme';
+import { useTheme, useTokenRings } from '../../theme';
 
 interface ChipProps {
   label: string;
@@ -24,8 +24,10 @@ export const Chip = ({
   className,
 }: ChipProps) => {
   const Component = onPress ? Pressable : View;
-  // Neo-brutalist: the chosen chip keeps the black line on a pale fill (no dark-theme green ring).
+  // Neo-brutalist: the chosen chip keeps the black line on a pale fill (no dark-theme green ring);
+  // the other non-Dark themes ring their own pale fill in their own accent tone.
   const brutal = useTheme().id === 'brutal';
+  const tokenRings = useTokenRings();
 
   return (
     <Component
@@ -45,9 +47,13 @@ export const Chip = ({
             ? variant === 'gold'
               ? 'bg-goldbg border-ln'
               : 'bg-accbg border-ln'
-            : variant === 'gold'
-              ? 'bg-goldbg2 border-[rgba(255,194,77,0.45)]'
-              : 'bg-accbg2 border-[rgba(0,226,138,0.45)]',
+            : tokenRings
+              ? variant === 'gold'
+                ? 'bg-goldbg border-goldbg2'
+                : 'bg-accbg border-accbg2'
+              : variant === 'gold'
+                ? 'bg-goldbg2 border-[rgba(255,194,77,0.45)]'
+                : 'bg-accbg2 border-[rgba(0,226,138,0.45)]',
         className,
       )}
     >

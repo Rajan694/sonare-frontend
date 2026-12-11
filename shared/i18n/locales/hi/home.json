@@ -80,5 +80,8 @@
   "downloadedOnPhone_other": "इस फ़ोन पर {{count, number}} डाउनलोड किए गए गाने",
   "onThisPhone": "इस फ़ोन पर",
   "downloadedSongs": "डाउनलोड किए गए गाने",
-  "offlineEmpty": "आप ऑफ़लाइन हैं। आपके डाउनलोड किए गाने यहाँ दिखेंगे।"
+  "offlineEmpty": "आप ऑफ़लाइन हैं। आपके डाउनलोड किए गाने यहाँ दिखेंगे।",
+  "savedWhileStreaming": "स्ट्रीम करते समय सेव हुए",
+  "savedWhileStreamingDesc": "हाल में स्ट्रीम किए गाने। जगह की ज़रूरत पड़ने तक यह डिवाइस इन्हें रखता है।",
+  "recentStreamsCanPlay": "हाल में स्ट्रीम किए गाने अब भी चल सकते हैं"
 }

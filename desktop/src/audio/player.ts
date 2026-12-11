@@ -7,7 +7,8 @@ import * as dsp from './dsp';
 import { localLibrary, type LocalFileData } from '../storage/local';
 import { API_QUALITY, getSettings } from '../storage/settings';
 import { inAppYoutube, isInAppYoutubeAllowed } from '../youtube/inApp';
-import { isGooglevideo, StreamDownloadError, streamCache } from '../youtube/streamCache';
+import { isGooglevideo, StreamDownloadError, streamCache, type CachedStreamEntry } from '../youtube/streamCache';
+import { savedStreamFor } from '../storage/savedStreams';
 import { curlFetchRange, downloadChunkUnderWay } from '../youtube/curlFetch';
 import { songCache, songCacheKey } from './songCache';
 import i18n from '../i18n';
@@ -28,6 +29,7 @@ import {
   absolute,
   loadFailure,
   playFailure,
+  SAVED_STREAM_GONE,
   sameAlbum,
   sleep,
   storedVolume,
@@ -257,6 +259,23 @@ const resolveStream = async (trackId: string): Promise<ResolvedStream> => {
   };
 };
 
+/** Offline Mode, set by the app: songs then play only from this computer. */
+let offlineMode = false;
+
+export const setOfflinePlayback = (offline: boolean): void => {
+  offlineMode = offline;
+};
+
+/** No stream can be looked up: Offline Mode, or the computer says it has no connection. */
+const playOffline = (): boolean => offlineMode || (typeof navigator !== 'undefined' && navigator.onLine === false);
+
+/** A song kept whole in the stream cache, checked on disk first (it may have been cleared). */
+const readKeptStream = async (kept: CachedStreamEntry): Promise<LocalFileData> => {
+  const path = await streamCache.getCachedPath(kept.videoId, kept.itag);
+  if (!path) throw Object.assign(new Error('The saved stream is gone'), { name: SAVED_STREAM_GONE });
+  return streamCache.readFile(path, kept.mimeType);
+};
+
 /** Streams looked up ahead of time for the next song (prefetch), by track; each is used once. */
 const aheadStreams = new Map<string, Promise<ResolvedStream>>();
 
@@ -290,7 +309,7 @@ const downloadInApp = async (trackId: string, resolved: ResolvedStream, force: b
 
 /** Looks up the next song's stream now (and in the desktop window downloads it), so it starts at once. */
 const prefetch = (trackId: string) => {
-  if (aheadStreams.has(trackId) || localLibrary.localIdFor(trackId)) return;
+  if (aheadStreams.has(trackId) || localLibrary.localIdFor(trackId) || playOffline()) return;
   const pending = resolveStream(trackId);
   aheadStreams.set(trackId, pending);
   // Only the next song or two are worth keeping.
@@ -707,14 +726,16 @@ const loadInto = async (slot: Slot, trackId: string, force: boolean): Promise<vo
   const a = el(slot);
 
   try {
-    // Local files, and server tracks that have been downloaded, play from disk.
+    // Local files, and server tracks that have been downloaded, play from disk. So do songs
+    // streamed here before when offline: the stream cache keeps them whole.
     const localId = localLibrary.localIdFor(trackId);
+    const kept = localId || !playOffline() ? null : savedStreamFor(trackId);
     let src: string;
-    if (localId) {
+    if (localId || kept) {
       // Created here, still close to the click that chose the track: an AudioContext made
       // later can start suspended and stay silent.
       if (DECODE_LOCAL_FILES) void dsp.ensureGraph();
-      const file = await localLibrary.readFile(trackId);
+      const file = kept ? await readKeptStream(kept) : await localLibrary.readFile(trackId);
       slot.expiresAt = Number.POSITIVE_INFINITY;
       slot.muxed = false;
       if (!isCurrent()) return;

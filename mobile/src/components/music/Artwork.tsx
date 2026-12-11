@@ -2,7 +2,7 @@ import React from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { cn } from '../../lib/cn';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Stop, Rect, Circle } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, LinearGradient, Stop, Rect, Circle } from 'react-native-svg';
 import { artGradients } from '../../data/gradients';
 import { durations } from '../../lib/motion';
 import { useTheme } from '../../theme';
@@ -10,6 +10,16 @@ import { useTheme } from '../../theme';
 // An image already in cache is shown at once; only a load that actually took
 // a while gets the fade, so scrolling a list of covers doesn't shimmer.
 const INSTANT_LOAD_MS = 50;
+const BRUTAL_BORDER = 2;
+// Covers already shown this session appear at once wherever they're drawn again (the memory cache
+// has them): Now Playing opening over its stand-in, say, takes long enough to draw that its cover's
+// load looks slow and would fade in.
+const shown = new Set<string>();
+const SHOWN_LIMIT = 500;
+const remember = (uri: string) => {
+  if (shown.size >= SHOWN_LIMIT) shown.clear();
+  shown.add(uri);
+};
 
 // cn() only joins classes, so a caller's rounded-* can't override a default one.
 const radius = (className?: string) => (/\brounded-/.test(className ?? '') ? '' : 'rounded-md');
@@ -46,9 +56,15 @@ export const Artwork = ({
 
   const theme = useTheme();
   const brutal = theme.id === 'brutal';
-  const brutalArtStyle = brutal ? { borderWidth: 2, borderColor: '#111111' } : {};
+  const brutalArtStyle = brutal ? { borderWidth: BRUTAL_BORDER, borderColor: theme.colors.ln } : {};
+  // The generated art clips its own corners inside the Svg: Android draws nothing of an Svg whose
+  // overflow-hidden parent has rounded corners (only Neo-brutalist's square ones showed it).
+  const corner = /\brounded-(xs|sm|md|lg|xl|2xl|3xl|full)\b/.exec(className ?? '')?.[1] ?? 'md';
+  const artRadius = corner === 'full' ? (brutal ? 0 : size / 2) : theme.radius[corner as keyof typeof theme.radius];
+  // Inside Neo-brutalist's border: an Svg the full size would cover its right and bottom edges.
+  const inner = brutal ? size - 2 * BRUTAL_BORDER : size;
 
-  const opacity = useSharedValue(0);
+  const opacity = useSharedValue(uri && shown.has(uri) ? 1 : 0);
   const reduceMotion = React.useRef(false);
   const requestedAt = React.useRef(0);
   const requestedUri = React.useRef<string | undefined>(undefined);
@@ -66,15 +82,18 @@ export const Artwork = ({
       alive = false;
     };
   }, []);
-  // A new (or fallback) cover starts invisible; onLoad decides the fade. A cover already in the
-  // memory cache can report onLoad before this effect runs, so don't hide one that has loaded.
+  // A new (or fallback) cover starts invisible unless it has been shown before; onLoad decides the
+  // fade. A cover already in the memory cache can report onLoad before this effect runs, so don't
+  // hide one that has loaded.
   React.useEffect(() => {
-    if (loadedUri.current !== uri) opacity.value = 0;
+    if (loadedUri.current !== uri) opacity.value = uri && shown.has(uri) ? 1 : 0;
   }, [uri, opacity]);
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
   const onLoad = () => {
     loadedUri.current = uri;
-    if (reduceMotion.current || Date.now() - requestedAt.current < INSTANT_LOAD_MS) {
+    const again = !!uri && shown.has(uri);
+    if (uri) remember(uri);
+    if (reduceMotion.current || again || Date.now() - requestedAt.current < INSTANT_LOAD_MS) {
       opacity.value = 1;
     } else {
       opacity.value = withTiming(1, { duration: durations.fast });
@@ -106,48 +125,53 @@ export const Artwork = ({
 
     return (
       <AnimatedViewComponent
-        className={cn(radius(className), 'overflow-hidden', className)}
+        className={cn(radius(className), className)}
         style={{ width: size, height: size, ...brutalArtStyle }}
         sharedTransitionTag={sharedTransitionTag}
       >
-        <Svg width={size} height={size}>
+        <Svg width={inner} height={inner}>
           <Defs>
             <LinearGradient id="grad" x1="0%" y1="0%" x2="82%" y2="100%">
               {offsets.map((offset, i) => (
                 <Stop key={offset} offset={offset} stopColor={stops[i]} />
               ))}
             </LinearGradient>
+            <ClipPath id="art-clip">
+              <Rect width={inner} height={inner} rx={artRadius} ry={artRadius} />
+            </ClipPath>
           </Defs>
-          <Rect width="100%" height="100%" fill="url(#grad)" />
+          <G clipPath="url(#art-clip)">
+            <Rect width="100%" height="100%" fill="url(#grad)" />
 
-          {hasRings && (
-            <>
-              <Circle
-                cx={size / 2}
-                cy={size / 2}
-                r={size * 0.3}
-                stroke="rgba(255,255,255,0.06)"
-                strokeWidth="1"
-                fill="none"
-              />
-              <Circle
-                cx={size / 2}
-                cy={size / 2}
-                r={size * 0.55}
-                stroke="rgba(255,255,255,0.04)"
-                strokeWidth="1"
-                fill="none"
-              />
-              <Circle
-                cx={size / 2}
-                cy={size / 2}
-                r={size * 0.8}
-                stroke="rgba(255,255,255,0.02)"
-                strokeWidth="1"
-                fill="none"
-              />
-            </>
-          )}
+            {hasRings && (
+              <>
+                <Circle
+                  cx={inner / 2}
+                  cy={inner / 2}
+                  r={size * 0.3}
+                  stroke="rgba(255,255,255,0.06)"
+                  strokeWidth="1"
+                  fill="none"
+                />
+                <Circle
+                  cx={inner / 2}
+                  cy={inner / 2}
+                  r={size * 0.55}
+                  stroke="rgba(255,255,255,0.04)"
+                  strokeWidth="1"
+                  fill="none"
+                />
+                <Circle
+                  cx={inner / 2}
+                  cy={inner / 2}
+                  r={size * 0.8}
+                  stroke="rgba(255,255,255,0.02)"
+                  strokeWidth="1"
+                  fill="none"
+                />
+              </>
+            )}
+          </G>
         </Svg>
       </AnimatedViewComponent>
     );

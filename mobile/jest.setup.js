@@ -9,6 +9,7 @@ const mockSonarePlayerNative = {
   replaceUrl: jest.fn(),
   streamCacheBytes: jest.fn().mockResolvedValue(0),
   clearStreamCache: jest.fn().mockResolvedValue(0),
+  streamCacheEntries: jest.fn().mockResolvedValue([]),
   setTransitions: jest.fn(),
   setSpeed: jest.fn(),
   setPitch: jest.fn(),
@@ -388,7 +389,9 @@ const mockReanimated = {
   Layout: mockLayout,
   ReduceMotion: { System: 'system', Never: 'never', Always: 'always' },
   useSharedValue: (init) => ({ value: init }),
+  makeMutable: (init) => ({ value: init }),
   useAnimatedStyle: (fn) => fn(),
+  useAnimatedReaction: () => {},
   withTiming: (val, _cfg, cb) => {
     cb?.(true);
     return val;
@@ -446,6 +449,7 @@ jest.mock('react-native-svg', () => {
     Ellipse: 'Ellipse',
     Line: 'Line',
     G: 'G',
+    ClipPath: 'ClipPath',
     Defs: 'Defs',
     LinearGradient: 'LinearGradient',
     RadialGradient: 'RadialGradient',
@@ -483,7 +487,12 @@ jest.mock('react-native-gesture-handler', () => {
     PanGestureHandler: 'View',
     // Sliders: tests drive them through their accessibility actions.
     GestureDetector: ({ children }) => children,
-    usePanGesture: () => ({}),
+    // Tests drive a gesture through the config it was made with (`props.gesture.config`).
+    usePanGesture: (config) => ({ type: 'pan', config }),
+    // Read when used: the mocked react-native's ScrollView.
+    get ScrollView() {
+      return require('react-native').ScrollView;
+    },
     State: {},
     Directions: {},
   };

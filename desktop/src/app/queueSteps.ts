@@ -1,13 +1,13 @@
 import type { Mode, PlayerState, Track } from '../types';
 import * as queueOps from '../../../shared/player/queue';
-import { localLibrary } from '../storage/local';
+import { isAvailableOffline } from '../storage/local';
 import type { MutableRefObject } from 'react';
 
 export type StepQueue = (prev: PlayerState, delta: 1 | -1) => PlayerState;
 
-/** Offline, only tracks on this device (local files or downloads) can play. */
+/** Offline, only tracks on this device (local files, downloads, streams the cache kept) can play. */
 export const playable = (modeRef: MutableRefObject<Mode>, t: Track) => {
-  return modeRef.current === 'online' || !!localLibrary.localIdFor(t.id);
+  return modeRef.current === 'online' || isAvailableOffline(t.id);
 };
 
 // Shuffle reorders the queue itself (shared/player/queue.ts), so the queue's order is the

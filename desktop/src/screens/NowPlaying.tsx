@@ -24,6 +24,7 @@ import { playingFromName } from '../i18n';
 import { cn } from '../lib/cn';
 import * as player from '../audio/player';
 import { isAvailableOffline, playsFrom, useLocalLibrary } from '../storage/local';
+import { useSavedStreams } from '../storage/savedStreams';
 
 export const UP_NEXT_COUNT = 10;
 
@@ -71,6 +72,7 @@ const NowPlaying = () => {
   const isOffline = mode === 'offline';
   const networkUp = useNetworkUp();
   const local = useLocalLibrary();
+  const savedStreams = useSavedStreams();
 
   const { peaks, real: realPeaks } = useWaveform(currentTrack);
   const { favourite, toggle: toggleFavourite } = useFavourite(currentTrack);
@@ -119,6 +121,9 @@ const NowPlaying = () => {
 
   // A finished download plays from disk too.
   const onDevice = playsFrom(currentTrack, local) === 'local';
+  // Offline, a streamed song can only be playing because the stream cache holds it whole.
+  const savedStream = isOffline && !onDevice && savedStreams.some((track) => track.id === currentTrack.id);
+  const fromPhone = onDevice || savedStream;
 
   // Codec/bitrate/origin metadata
   const metaParts: string[] = [];
@@ -267,11 +272,17 @@ const NowPlaying = () => {
                 <span
                   className={cn(
                     'inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-label-s font-semibold flex-none',
-                    onDevice ? 'bg-goldbg text-goldtx' : 'bg-accbg text-acc',
+                    fromPhone ? 'bg-goldbg text-goldtx' : 'bg-accbg text-acc',
                   )}
                 >
-                  <Icon name={onDevice ? 'smartphone' : 'cloud'} size={12} />
-                  <span>{onDevice ? t('player:nowPlaying.onThisDevice') : t('player:nowPlaying.needsInternet')}</span>
+                  <Icon name={fromPhone ? 'smartphone' : 'cloud'} size={12} />
+                  <span>
+                    {onDevice
+                      ? t('player:nowPlaying.onThisDevice')
+                      : savedStream
+                        ? t('player:nowPlaying.savedWhileStreaming')
+                        : t('player:nowPlaying.needsInternet')}
+                  </span>
                 </span>
                 {metaParts.length > 0 && <span className="text-mono-s text-t3 truncate">{metaParts.join(' · ')}</span>}
               </div>

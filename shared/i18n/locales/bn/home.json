@@ -76,5 +76,8 @@
   "downloadedOnPhone_other": "এই ফোনে {{count, number}} ডাউনলোড করা গান",
   "onThisPhone": "এই ফোনে",
   "downloadedSongs": "ডাউনলোড করা গান",
-  "offlineEmpty": "আপনি অফলাইন আছেন। আপনার ডাউনলোড করা গান এখানে দেখাবে।"
+  "offlineEmpty": "আপনি অফলাইন আছেন। আপনার ডাউনলোড করা গান এখানে দেখাবে।",
+  "savedWhileStreaming": "স্ট্রিম করার সময় সংরক্ষিত",
+  "savedWhileStreamingDesc": "সম্প্রতি স্ট্রিম করা গান। জায়গার দরকার না হওয়া পর্যন্ত এই ডিভাইস এগুলো রাখে।",
+  "recentStreamsCanPlay": "সম্প্রতি স্ট্রিম করা গান এখনও চলতে পারে"
 }

@@ -29,7 +29,7 @@ const Topbar = () => {
 
   return (
     <header className="topbar">
-      <span className="flex items-center gap-1 flex-none">
+      <span className="topbar-nav flex items-center gap-1 flex-none">
         <IconButton icon="chevron-left" label={t('actions.back')} size={32} onClick={() => navigate(-1)} />
         <IconButton icon="chevron-right" label={t('actions.forward')} size={32} onClick={() => navigate(1)} />
       </span>

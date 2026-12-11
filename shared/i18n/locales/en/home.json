@@ -76,5 +76,8 @@
   "downloadedOnPhone_other": "{{count, number}} downloaded songs on this phone",
   "onThisPhone": "On this phone",
   "downloadedSongs": "Downloaded songs",
-  "offlineEmpty": "You're offline. Songs you download show up here."
+  "offlineEmpty": "You're offline. Songs you download show up here.",
+  "savedWhileStreaming": "Saved while streaming",
+  "savedWhileStreamingDesc": "Songs you streamed recently. This device keeps them until it needs the room.",
+  "recentStreamsCanPlay": "Songs you streamed recently can still play"
 }

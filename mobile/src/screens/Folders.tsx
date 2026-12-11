@@ -68,7 +68,7 @@ export const FoldersScreen = () => {
   if (permission !== 'granted') {
     const blocked = permission === 'blocked';
     return (
-      <Screen scrollable={false} className="bg-s0">
+      <Screen scrollable={false}>
         {header}
         <View className="flex-1 items-center justify-center px-8 pb-40 gap-3">
           <View className="w-14 h-14 rounded-full bg-goldbg items-center justify-center mb-1">
@@ -91,7 +91,7 @@ export const FoldersScreen = () => {
   }
 
   return (
-    <Screen scrollable={false} className="bg-s0">
+    <Screen scrollable={false}>
       {header}
       <ScrollView contentContainerClassName="px-[22px] pb-40 gap-3">
         <Text className="text-t3 text-bs">{t('folder.phoneIntro')}</Text>

@@ -117,7 +117,7 @@ export const Slider = ({
         </View>
         <View
           pointerEvents="none"
-          className="absolute w-3.5 h-3.5 rounded-full bg-white"
+          className="absolute w-3.5 h-3.5 rounded-full bg-t1"
           style={
             vertical ? { bottom: `${ratio * 100}%`, marginBottom: -7 } : { left: `${ratio * 100}%`, marginLeft: -7 }
           }

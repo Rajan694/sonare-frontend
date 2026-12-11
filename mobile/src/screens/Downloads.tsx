@@ -19,7 +19,7 @@ export const DownloadsScreen = () => {
   const colors = useThemeColors();
 
   return (
-    <Screen scrollable={false} className="bg-bg">
+    <Screen scrollable={false}>
       <Header
         titleAlign="start"
         title={t('download.title')}

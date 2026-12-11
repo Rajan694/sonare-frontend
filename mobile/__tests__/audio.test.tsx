@@ -6,6 +6,8 @@ import { api } from '../src/data/api';
 import { EQ_PRESET_GAINS, useSettingsStore } from '../src/data/settings';
 import { useAudioStore } from '../src/store/audio';
 import { usePlayerStore } from '../src/store/player';
+import { useModeStore } from '../src/store/mode';
+import { cachedStreamUrl, useStreamCacheStore } from '../src/store/streamCache';
 import { makeTrack } from '../test-utils';
 
 const native = NativeModules.SonarePlayer as Record<string, jest.Mock>;
@@ -337,5 +339,65 @@ describe('streaming ahead', () => {
     refresh.mockRestore();
     stream.mockRestore();
     jest.spyOn(api, 'stream').mockImplementation(async (id: string) => ({ url: `/api/v1/stream/${id}` }) as never);
+  });
+});
+
+describe('offline from the stream cache', () => {
+  afterEach(async () => {
+    act(() => useModeStore.setState({ mode: 'online' }));
+    native.streamCacheEntries.mockResolvedValue([]);
+    await act(() => useStreamCacheStore.getState().refresh());
+    act(() => usePlayerStore.setState({ error: null }));
+  });
+
+  it('MOB-AUD-015 offline, a streamed song the cache holds whole plays from it with no stream lookup; Next skips the rest', async () => {
+    native.streamCacheEntries.mockResolvedValue([
+      { key: `${a.id}:251`, complete: true },
+      { key: `${b.id}:251`, complete: false },
+      { key: `${c.id}:high`, complete: true },
+    ]);
+    await act(() => useStreamCacheStore.getState().refresh());
+    act(() => useModeStore.setState({ mode: 'offline' }));
+    const stream = jest.mocked(api.stream);
+    stream.mockClear();
+    await playFrom(a, [a, b, c]);
+    expect(native.load).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: a.id, url: cachedStreamUrl(`${a.id}:251`), cacheKey: `${a.id}:251` }),
+    );
+    // B is only half saved: Next goes on to C, from its own saved format.
+    act(() => usePlayerStore.getState().playNext());
+    await waitFor(() =>
+      expect(native.load).toHaveBeenLastCalledWith(expect.objectContaining({ id: c.id, cacheKey: `${c.id}:high` })),
+    );
+    expect(stream).not.toHaveBeenCalled();
+
+    // Back online, songs stream as before.
+    act(() => useModeStore.setState({ mode: 'online' }));
+    await playFrom(b, [b]);
+    expect(native.load).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: b.id, url: expect.stringContaining('/api/v1/stream/') }),
+    );
+  });
+
+  it('MOB-AUD-016 a stream that loads is remembered for offline; a song the cache let go says it needs the internet', async () => {
+    await playFrom(a, [a]);
+    expect(useStreamCacheStore.getState().tracks[0]?.id).toBe(a.id);
+
+    native.streamCacheEntries.mockResolvedValue([{ key: `${b.id}:251`, complete: true }]);
+    await act(() => useStreamCacheStore.getState().refresh());
+    act(() => useModeStore.setState({ mode: 'offline' }));
+    await playFrom(b, [b]);
+    // The cache made room meanwhile: the player can't open the song.
+    native.streamCacheEntries.mockResolvedValue([]);
+    act(() =>
+      mockEventEmitter.emit('SonarePlayer.error', {
+        code: 'ERROR_CODE_IO_NETWORK_CONNECTION_FAILED',
+        message: 'Unable to connect',
+        mediaId: b.id,
+        positionMs: 0,
+      }),
+    );
+    expect(usePlayerStore.getState().error).toBe("You're offline, and this song isn't downloaded");
+    await waitFor(() => expect(useStreamCacheStore.getState().complete).toEqual({}));
   });
 });
