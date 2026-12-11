@@ -68,7 +68,7 @@ export const FoldersScreen = () => {
       <Screen scrollable={false} className="bg-s0">
         {header}
         <View className="flex-1 items-center justify-center px-8 pb-40 gap-3">
-          <View className="w-14 h-14 rounded-full bg-gold/10 items-center justify-center mb-1">
+          <View className="w-14 h-14 rounded-full bg-goldbg items-center justify-center mb-1">
             <Icon name="folder" size={22} color="#FFC24D" />
           </View>
           <Text className="text-t1 text-tl font-medium text-center">{t('folder.seeMusicTitle')}</Text>

@@ -9,6 +9,7 @@ import { startWaveformTap } from './audio/waveform';
 import { songCache } from './audio/songCache';
 import { store } from './store';
 import { syncDocumentLanguage } from './i18n';
+import { useAppliedTheme } from './hooks/useAppliedTheme';
 
 const TITLE_FIXES_KEY = 'sonare_ai_title_fixes';
 
@@ -41,6 +42,8 @@ export const bootApp = () => {
 
 export default function AppRoot() {
   bootApp();
+  // Theme follows the signed-in user's choice; guests and signed-out devices stay on dark.
+  useAppliedTheme();
   return (
     <Provider store={store}>
       <App />

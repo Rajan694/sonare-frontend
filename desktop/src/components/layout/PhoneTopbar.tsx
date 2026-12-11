@@ -115,7 +115,7 @@ const HomeHeader = () => {
             onClick={() => navigate('/settings')}
           >
             <UpdateDot className="top-1 right-1" />
-            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-acc text-black text-label-l font-semibold">
+            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-acc text-accink text-label-l font-semibold">
               {user.displayName.charAt(0).toUpperCase()}
             </span>
           </button>

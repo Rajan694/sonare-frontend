@@ -325,7 +325,7 @@ const NowPlaying = () => {
                 <button
                   className={cn(
                     'playbtn playbtn-56 flex-none transition-transform active:scale-95',
-                    isOffline ? 'bg-gold text-black shadow-glow-g' : 'bg-acc text-black shadow-glow-s',
+                    isOffline ? 'bg-gold text-goldink shadow-glow-g' : 'bg-acc text-accink shadow-glow-s',
                   )}
                   aria-label={isPlaying ? t('player:nowPlaying.pause') : t('player:nowPlaying.play')}
                   data-tip={isPlaying ? t('player:nowPlaying.pause') : t('player:nowPlaying.play')}

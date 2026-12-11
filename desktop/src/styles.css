@@ -4,7 +4,8 @@
 @custom-variant landscape-short (@media (orientation: landscape) and (min-width: 640px) and (max-height: 600px));
 
 /* The design's faces, bundled so the app looks the same offline (both SIL OFL 1.1):
-   Geist from the `geist` package (one variable file, 100-900), JetBrains Mono's Latin subset. */
+   Geist from the `geist` package (one variable file, 100-900), JetBrains Mono's Latin subset,
+   and Fraunces (Retro Vinyl's headings, via --font-display). */
 @font-face {
   font-family: 'Geist';
   src: url('./assets/fonts/Geist-Variable.woff2') format('woff2');
@@ -23,6 +24,13 @@
   font-family: 'JetBrains Mono';
   src: url('./assets/fonts/JetBrainsMono-500.woff2') format('woff2');
   font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('./assets/fonts/Fraunces-Variable.woff2') format('woff2');
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
@@ -50,10 +58,15 @@
   --color-acc3: #00c074;
   --color-accbg: rgba(0, 226, 138, 0.12);
   --color-accbg2: rgba(0, 226, 138, 0.2);
+  --color-accink: #000000;
 
   --color-gold: #ffc24d;
+  --color-gold2: #ffcf70;
   --color-goldbg: rgba(255, 194, 77, 0.12);
   --color-goldbg2: rgba(255, 194, 77, 0.22);
+  --color-goldink: #000000;
+
+  --color-scrim: rgba(0, 0, 0, 0.6);
 
   --color-red: #ff4d5e;
   --color-blue: #4da3ff;
@@ -91,11 +104,13 @@
   --radius-xl: 20px;
   --radius-2xl: 28px;
   --radius-3xl: 40px;
+  --radius-art: 12px;
   --radius-full: 999px;
 
   /* ===== TYPOGRAPHY ===== */
   --font-sans: 'Geist', 'Geist Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: var(--font-sans);
 
   /* The type scale (text-display … text-mono-s) is the @utility set below. It must not
      also be declared here as --text-* tokens: Tailwind turns each one into a
@@ -126,47 +141,48 @@
 
 /* ===== LEGACY SUPPORT - keep :root vars for existing sonare.css ===== */
 :root {
-  --bg: #000000;
-  --s0: #060607;
-  --s1: #0b0b0d;
-  --s2: #111114;
-  --s3: #17171b;
-  --s4: #1e1e23;
-  --ln: #1a1a1f;
-  --ln2: #26262c;
-  --ln3: #33333b;
-  --t1: #ffffff;
-  --t2: #9a9aa8;
-  --t3: #7e7e8c;
-  --t4: #5a5a66;
-  --tinv: #000000;
-  --acc: #00e28a;
-  --acc2: #1fe795;
-  --acc3: #00c074;
-  --accbg: rgba(0, 226, 138, 0.12);
-  --accbg2: rgba(0, 226, 138, 0.2);
-  --gold: #ffc24d;
-  --goldbg: rgba(255, 194, 77, 0.12);
-  --goldbg2: rgba(255, 194, 77, 0.22);
-  --red: #ff4d5e;
-  --blue: #4da3ff;
-  --r-xs: 4px;
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 20px;
-  --r-2xl: 28px;
+  --bg: var(--color-bg);
+  --s0: var(--color-s0);
+  --s1: var(--color-s1);
+  --s2: var(--color-s2);
+  --s3: var(--color-s3);
+  --s4: var(--color-s4);
+  --ln: var(--color-ln);
+  --ln2: var(--color-ln2);
+  --ln3: var(--color-ln3);
+  --t1: var(--color-t1);
+  --t2: var(--color-t2);
+  --t3: var(--color-t3);
+  --t4: var(--color-t4);
+  --tinv: var(--color-tinv);
+  --acc: var(--color-acc);
+  --acc2: var(--color-acc2);
+  --acc3: var(--color-acc3);
+  --accbg: var(--color-accbg);
+  --accbg2: var(--color-accbg2);
+  --gold: var(--color-gold);
+  --goldbg: var(--color-goldbg);
+  --goldbg2: var(--color-goldbg2);
+  --red: var(--color-red);
+  --blue: var(--color-blue);
+  --r-xs: var(--radius-xs);
+  --r-sm: var(--radius-sm);
+  --r-md: var(--radius-md);
+  --r-lg: var(--radius-lg);
+  --r-xl: var(--radius-xl);
+  --r-2xl: var(--radius-2xl);
   --r-full: 999px;
   --font: 'Geist', 'Geist Sans', system-ui, -apple-system, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
-  --e1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 1px rgba(0, 0, 0, 0.24);
-  --e2: 0 4px 12px -2px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --e3: 0 12px 32px -6px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.35);
-  --e4: 0 24px 64px -12px rgba(0, 0, 0, 0.7), 0 4px 12px rgba(0, 0, 0, 0.4);
-  --eplayer: 0 -8px 32px -8px rgba(0, 0, 0, 0.75);
-  --glow: 0 4px 20px -4px rgba(0, 226, 138, 0.35);
-  --glow-s: 0 6px 28px -2px rgba(0, 226, 138, 0.55);
-  --glow-g: 0 4px 20px -4px rgba(255, 194, 77, 0.32);
+  --e1: var(--shadow-e1);
+  --e2: var(--shadow-e2);
+  --e3: var(--shadow-e3);
+  --e4: var(--shadow-e4);
+  --eplayer: var(--shadow-eplayer);
+  --glow: var(--shadow-glow);
+  --glow-s: var(--shadow-glow-s);
+  --glow-g: var(--shadow-glow-g);
+  --ambient: 1;
   color-scheme: dark;
 }
 

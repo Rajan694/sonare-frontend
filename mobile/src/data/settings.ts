@@ -13,6 +13,7 @@ import {
   type DownloadFormat,
 } from '../../../shared/settings';
 import { type LanguageCode } from '../../../shared/i18n/languages';
+import { type ThemeId } from '../../../shared/theme/ids';
 import { applyLanguage } from '../i18n';
 
 /**
@@ -50,6 +51,8 @@ interface SettingsStore {
   normalization: boolean;
   stayOffline: boolean;
   language: LanguageCode | null;
+  /** The app theme (shared/theme). Guests always get DEFAULT_THEME. */
+  theme: ThemeId;
   hydrate: () => Promise<void>;
   update: (
     patch: Partial<
@@ -63,6 +66,7 @@ interface SettingsStore {
         | 'normalization'
         | 'stayOffline'
         | 'language'
+        | 'theme'
       >
     >,
   ) => void;
@@ -85,6 +89,7 @@ const stored = (s: SettingsStore) => {
     normalization: s.normalization,
     stayOffline: s.stayOffline,
     language: s.language,
+    theme: s.theme,
   });
 };
 

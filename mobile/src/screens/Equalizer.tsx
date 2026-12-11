@@ -287,7 +287,7 @@ export const EqualizerScreen = () => {
 
           {/* Crossfade length slider (only when crossfade is on) */}
           {crossfade && (
-            <View className="flex-row items-center gap-3.5 px-4 py-3 border-b border-ln bg-s2/30">
+            <View className="flex-row items-center gap-3.5 px-4 py-3 border-b border-ln bg-s3">
               <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
                 <Icon name="timer" size={18} color="#7E7E8C" />
               </View>

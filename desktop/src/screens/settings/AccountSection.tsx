@@ -24,7 +24,7 @@ export const AccountSection = () => {
       <div className="surf flex flex-wrap items-center gap-4 p-5 rounded-2xl">
         {user ? (
           <>
-            <span className="flex items-center justify-center flex-none w-12 h-12 rounded-full bg-acc text-black text-title-l font-semibold">
+            <span className="flex items-center justify-center flex-none w-12 h-12 rounded-full bg-acc text-accink text-title-l font-semibold">
               {user.displayName.charAt(0).toUpperCase() || 'U'}
             </span>
             <span className="flex flex-col grow basis-40 min-w-0">

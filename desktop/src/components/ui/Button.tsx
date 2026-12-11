@@ -18,11 +18,11 @@ interface ButtonOwnProps {
 type ButtonProps = ButtonOwnProps & Omit<React.ComponentPropsWithRef<'button'>, keyof ButtonOwnProps>;
 
 const variantClasses = {
-  acc: 'bg-acc text-black shadow-glow hover:bg-acc2',
+  acc: 'bg-acc text-accink shadow-glow hover:bg-acc2',
   solid: 'bg-s3 text-t1 border-ln2 hover:bg-s4',
   out: 'border-ln2 text-t1 bg-transparent hover:bg-s3 hover:border-ln3',
   ghost: 'text-t2 hover:bg-s3 hover:text-t1',
-  gold: 'bg-gold text-black shadow-glow-g',
+  gold: 'bg-gold text-goldink shadow-glow-g',
 };
 
 const sizeClasses = {

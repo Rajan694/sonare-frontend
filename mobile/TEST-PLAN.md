@@ -213,6 +213,18 @@ navigation mock live in `test-utils/`.
 | `MOB-NAT-003` | player events reach their own handlers until unsubscribed   |
 | `MOB-NAT-006` | download events reach their own handlers until unsubscribed |
 
+## `__tests__/theme.test.tsx`
+
+| ID              | Use case                                                    |
+| :-------------- | :---------------------------------------------------------- |
+| `MOB-THEME-001` | active theme is dark for a guest                            |
+| `MOB-THEME-002` | active theme follows settings.theme for a signed-in user    |
+| `MOB-THEME-003` | falls back to dark after sign-out                           |
+| `MOB-THEME-004` | useThemeColors returns vinyl bg for a signed-in vinyl user  |
+| `MOB-THEME-005` | Screen paints the themed status bar colour on dark          |
+| `MOB-THEME-006` | Screen paints the themed status bar colour on light         |
+| `MOB-THEME-007` | useThemeColors re-renders when the theme or sign-in changes |
+
 ## `__tests__/navigation.test.tsx`
 
 | ID            | Use case                                                                                                     |

@@ -38,6 +38,7 @@ class MainApplication : Application(), ReactApplication {
     // XML font families, so fontWeight 500 / 600 pick the real Medium / SemiBold files.
     ReactFontManager.getInstance().addCustomFont(this, "Geist", R.font.geist)
     ReactFontManager.getInstance().addCustomFont(this, "JetBrains Mono", R.font.jetbrains_mono)
+    ReactFontManager.getInstance().addCustomFont(this, "Fraunces", R.font.fraunces)
     loadReactNative(this)
   }
 }

@@ -300,7 +300,7 @@ export const Soundstage = ({ custom, disabled = false, variant = 'acc', onChange
             {/* Outer puck border */}
             <circle cx="0" cy="0" r="10" fill={accent} className="drop-shadow-md cursor-grab active:cursor-grabbing" />
             {/* Inner white dot */}
-            <circle cx="0" cy="0" r="3.5" fill="#ffffff" />
+            <circle cx="0" cy="0" r="3.5" fill="var(--color-t1)" />
           </g>
         </svg>
       </div>

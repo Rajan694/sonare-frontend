@@ -331,12 +331,12 @@ svg.ic {
   text-decoration: none;
 }
 .btn-acc {
-  background: var(--acc);
-  color: #000;
+  background: var(--color-acc);
+  color: var(--color-accink);
   box-shadow: var(--glow);
 }
 .btn-acc:hover {
-  background: var(--acc2);
+  background: var(--color-acc2);
 }
 .btn-out {
   border-color: var(--ln2);
@@ -370,8 +370,8 @@ svg.ic {
   font-size: 15px;
 }
 .btn-gold {
-  background: var(--gold);
-  color: #000;
+  background: var(--color-gold);
+  color: var(--color-goldink);
   box-shadow: var(--glow-g);
 }
 
@@ -415,8 +415,8 @@ svg.ic {
   width: 52px;
   height: 52px;
   border-radius: var(--r-full);
-  background: var(--acc);
-  color: #000;
+  background: var(--color-acc);
+  color: var(--color-accink);
   box-shadow: var(--glow-s);
   display: inline-flex;
   align-items: center;
@@ -433,7 +433,7 @@ svg.ic {
 }
 .chip-on {
   background: var(--accbg2);
-  border-color: rgba(0, 226, 138, 0.45);
+  border-color: color-mix(in srgb, var(--color-acc) 45%, transparent);
   color: var(--acc);
 }
 .chip-sm {
@@ -469,7 +469,7 @@ svg.ic {
   color: var(--acc);
 }
 .bg-dl {
-  background: rgba(77, 163, 255, 0.18);
+  background: color-mix(in srgb, var(--color-blue) 18%, transparent);
   color: var(--blue);
 }
 .bg-neutral {
@@ -485,11 +485,11 @@ svg.ic {
 }
 .dot-acc {
   background: var(--acc);
-  box-shadow: 0 0 8px rgba(0, 226, 138, 0.8);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-acc) 80%, transparent);
 }
 .dot-gold {
   background: var(--gold);
-  box-shadow: 0 0 8px rgba(255, 194, 77, 0.8);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-gold) 80%, transparent);
 }
 .dot-off {
   background: var(--t4);
@@ -531,12 +531,12 @@ svg.ic {
 .seg-on-cloud {
   background: var(--accbg2);
   color: var(--acc);
-  box-shadow: inset 0 0 0 1px rgba(0, 226, 138, 0.35);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-acc) 35%, transparent);
 }
 .seg-on-dev {
   background: var(--goldbg2);
   color: var(--gold);
-  box-shadow: inset 0 0 0 1px rgba(255, 194, 77, 0.35);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 35%, transparent);
 }
 .seg-lg .seg-i {
   height: 34px;
@@ -551,7 +551,7 @@ svg.ic {
   gap: 10px;
   padding: 10px 14px;
   background: var(--goldbg);
-  border: 1px solid rgba(255, 194, 77, 0.22);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent);
   border-radius: var(--r-md);
   color: var(--gold);
 }
@@ -561,7 +561,7 @@ svg.ic {
   gap: 10px;
   padding: 10px 14px;
   background: var(--accbg);
-  border: 1px solid rgba(0, 226, 138, 0.22);
+  border: 1px solid color-mix(in srgb, var(--color-acc) 22%, transparent);
   border-radius: var(--r-md);
   color: var(--acc);
 }
@@ -802,7 +802,7 @@ svg.ic {
   margin-top: -6px;
   margin-left: -6px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-t1);
   display: block;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
@@ -856,7 +856,7 @@ svg.ic {
   display: flex;
   align-items: stretch;
   height: 64px;
-  background: rgba(6, 6, 7, 0.92);
+  background: color-mix(in srgb, var(--color-s0) 92%, transparent);
   border-top: 1px solid var(--ln);
 }
 .mnav a {
@@ -932,7 +932,7 @@ svg.ic {
   gap: 16px;
   padding: 0 24px;
   border-bottom: 1px solid var(--ln);
-  background: rgba(6, 6, 7, 0.86);
+  background: color-mix(in srgb, var(--color-s0) 86%, transparent);
 }
 .wctl {
   display: flex;
@@ -1002,7 +1002,7 @@ svg.ic {
 }
 .field:focus-within {
   border-color: var(--acc);
-  box-shadow: 0 0 0 3px rgba(0, 226, 138, 0.16);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-acc) 16%, transparent);
 }
 
 /* tabs */
@@ -1065,14 +1065,14 @@ svg.ic {
   display: block;
 }
 .sw.on {
-  background: var(--acc);
+  background: var(--color-acc);
 }
 .sw.on i {
   left: 21px;
-  background: #000;
+  background: var(--color-accink);
 }
 .sw.gold.on {
-  background: var(--gold);
+  background: var(--color-gold);
 }
 .sw:disabled {
   opacity: 0.4;
@@ -1111,7 +1111,7 @@ svg.ic {
   margin-left: -8px;
   margin-top: -8px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-t1);
   display: block;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
 }
@@ -1236,7 +1236,7 @@ svg.ic {
 .scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.66);
+  background: var(--color-scrim);
 }
 
 /* misc */

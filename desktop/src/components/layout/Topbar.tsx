@@ -71,7 +71,7 @@ const Topbar = () => {
       >
         <UpdateDot />
         {user ? (
-          <span className="flex items-center justify-center w-[26px] h-[26px] rounded-full bg-acc text-black text-label-l font-semibold">
+          <span className="flex items-center justify-center w-[26px] h-[26px] rounded-full bg-acc text-accink text-label-l font-semibold">
             {user.displayName.charAt(0).toUpperCase()}
           </span>
         ) : (

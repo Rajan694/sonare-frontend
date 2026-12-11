@@ -98,8 +98,9 @@ describe('Step 2m tokens', () => {
       if (!files.has(rel)) files.set(rel, readFileSync(join(rootDir, rel), 'utf-8'));
       return files.get(rel)!;
     };
-    // s0 token: #060607 lives only in its two definitions; the bars/dot use bg-s0 / ring-s0 (with opacity kept).
-    expect(css.match(/#060607/gi)).toHaveLength(2);
+    // s0 token: #060607 lives only in its @theme definition (the legacy --s0 points at it); the
+    // bars/dot use bg-s0 / ring-s0 (with opacity kept).
+    expect(css.match(/#060607/gi)).toHaveLength(1);
     expect(read('components/layout/MobileTabBar.tsx')).toContain('bg-s0/95');
     expect(read('components/layout/TabletTopbar.tsx')).toContain('bg-s0/90');
     expect(read('components/layout/UpdateNotice.tsx')).toContain('ring-s0');

@@ -59,7 +59,7 @@ export const Card = ({ title, subtitle, artVariant = 'a1', to, thumbnail, width 
       )}
       {onMore && (
         <button
-          className="ib ib-28 absolute top-2 right-2 bg-black/60 text-t1 opacity-0 hover-reveal group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+          className="ib ib-28 absolute top-2 right-2 bg-scrim text-white opacity-0 hover-reveal group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
           aria-label={t('card.moreOptionsFor', { title })}
           data-tip={t('card.moreOptions')}
           onClick={onMore}

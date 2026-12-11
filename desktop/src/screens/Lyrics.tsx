@@ -196,7 +196,9 @@ const Lyrics = () => {
     if (resume) changeOffset(resume.delta);
   };
 
-  const glow = isOffline ? '0 0 30px rgba(255,194,77,.35)' : '0 0 30px rgba(0,226,138,.35)';
+  const glow = isOffline
+    ? '0 0 30px color-mix(in srgb, var(--color-gold) 35%, transparent)'
+    : '0 0 30px color-mix(in srgb, var(--color-acc) 35%, transparent)';
   // Web only: lyrics, titles and error text can be selected and copied; the desktop window
   // keeps the whole chrome unselectable. CAPS.landing is the web build (!native).
   const selectable = CAPS.landing ? 'select-text' : undefined;

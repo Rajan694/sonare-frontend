@@ -2,6 +2,7 @@ import React from 'react';
 import { KeyboardAvoidingView, ScrollView, StatusBar, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cn } from '../../lib/cn';
+import { useTheme } from '../../theme';
 
 // RN 0.87 dropped the Android-only StatusBar props (backgroundColor,
 // translucent) from its types (and css-interop's StatusBarProps augmentation
@@ -48,10 +49,11 @@ export const Screen = ({
   // Sideways, the camera cutout is on the left or the right: keep content clear of it.
   const { left, right } = useSafeAreaInsets();
   const sides = { paddingLeft: left, paddingRight: right };
+  const { scheme, colors } = useTheme();
   const transparent = statusBar === 'transparent';
   const statusBarProps: ScreenStatusBarProps = {
-    barStyle: 'light-content',
-    backgroundColor: transparent ? 'transparent' : '#000000',
+    barStyle: scheme === 'dark' ? 'light-content' : 'dark-content',
+    backgroundColor: transparent ? 'transparent' : colors.bg,
     translucent: transparent,
   };
   if (scrollable) {

@@ -36,7 +36,7 @@ const appCopy = (
 };
 
 const downloadBtn =
-  'focus-visible:focusring inline-flex items-center justify-center gap-2 h-8 px-[14px] rounded-full border border-transparent bg-acc text-black text-[13px] font-semibold tracking-[-0.1px] shadow-glow no-underline transition-colors duration-150 hover:bg-acc2';
+  'focus-visible:focusring inline-flex items-center justify-center gap-2 h-8 px-[14px] rounded-full border border-transparent bg-acc text-accink text-[13px] font-semibold tracking-[-0.1px] shadow-glow no-underline transition-colors duration-150 hover:bg-acc2';
 
 /**
  * Web build only: every visit, a few seconds after the first song starts, a card in the notice
