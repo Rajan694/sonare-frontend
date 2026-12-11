@@ -27,6 +27,7 @@ describe('user settings', () => {
       downloadFormat: 'opus',
       stayOffline: false,
       language: null,
+      theme: 'dark',
     });
   });
 

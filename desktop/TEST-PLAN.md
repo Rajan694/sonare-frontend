@@ -112,7 +112,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAYOUT-043` | with no network the status says "No internet" and a banner says what still works                |
 | `WEB-LAYOUT-044` | the offline banner shows over every screen until the connection returns                         |
 | `WEB-LAYOUT-045` | the sidebar orders its sections Home, Search, Library, Playlists                                |
-| `WEB-LAYOUT-046` | in Hindi the saved queue is named "क़तार N"; English "Queue N" names are not counted             |
+| `WEB-LAYOUT-046` | in Hindi the saved queue is named "क़तार N"; English "Queue N" names are not counted            |
 | `WEB-LAYOUT-047` | an open menu keeps the arrows and Space even when it was opened with the mouse                  |
 
 ## `test/components/get-app-reminder.test.tsx`
@@ -1541,7 +1541,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-I18N-KEYS-005` | placeholders and `<tag>`s must match English; a plural form may leave out `{{count}}`                                          |
 | `WEB-I18N-KEYS-006` | an English key no source uses is reported; literals, template heads, plural bases and `$t()` count as use                      |
 | `WEB-I18N-KEYS-007` | the source scan reads strings inside template expressions and skips comments and regular expressions                           |
-| `WEB-I18N-KEYS-008` | any language may add a `_zero` form (Hindi "0 गाने", not "0 गाना"); its placeholders are checked like the other forms           |
+| `WEB-I18N-KEYS-008` | any language may add a `_zero` form (Hindi "0 गाने", not "0 गाना"); its placeholders are checked like the other forms          |
 | `WEB-I18N-LINT-001` | the lint rule reports JSX text, text in JSX expressions and shown props, and passes handlers, classes, symbols and brand names |
 | `WEB-I18N-LINT-002` | the landing site and the admin panel, which stay English, are not linted for literal text                                      |
 
@@ -1625,3 +1625,12 @@ request a test did not mock (`test/helpers/server.ts`).
 | ID           | Use case                                                               |
 | :----------- | :--------------------------------------------------------------------- |
 | `WEB-P2-002` | a toast is a polite status message that waits while hovered or focused |
+
+## `test/unit/theme.test.ts`
+
+| ID              | Use case                                                  |
+| :-------------- | :-------------------------------------------------------- |
+| `WEB-THEME-001` | every theme id has tokens with the same set of names      |
+| `WEB-THEME-002` | an unknown id falls back to the default theme             |
+| `WEB-THEME-003` | css variables use the names Tailwind gives the utilities  |
+| `WEB-THEME-004` | saved settings keep a known theme and drop an unknown one |

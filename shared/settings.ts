@@ -5,6 +5,7 @@
  */
 
 import { isLanguageCode, type LanguageCode } from './i18n/languages';
+import { DEFAULT_THEME, isThemeId, type ThemeId } from './theme/ids';
 
 export type AudioQuality = 'low' | 'normal' | 'high';
 export type DownloadFormat = 'opus' | 'm4a';
@@ -19,6 +20,8 @@ export interface UserSettings {
   stayOffline: boolean;
   /** The app language someone picked; null = never picked, so the app shows English. */
   language: LanguageCode | null;
+  /** The app theme (shared/theme). Signed-in only: guests always get DEFAULT_THEME. */
+  theme: ThemeId;
 }
 
 /** The same defaults on both apps and the backend. */
@@ -31,6 +34,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   downloadFormat: 'opus',
   stayOffline: false,
   language: null,
+  theme: DEFAULT_THEME,
 };
 
 export const AUDIO_QUALITIES: AudioQuality[] = ['low', 'normal', 'high'];
@@ -81,5 +85,7 @@ export const sanitizeSettings = (
   // A code this build doesn't know (one a newer build added) is dropped, not shown as English
   // over the account's choice: the device simply keeps what it had.
   if (s.language === null || isLanguageCode(s.language)) out.language = s.language;
+  // Same for a theme a newer build added: keep what the device has.
+  if (isThemeId(s.theme)) out.theme = s.theme;
   return out;
 };
