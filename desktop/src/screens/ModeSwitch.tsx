@@ -54,7 +54,7 @@ const ModeSwitch = () => {
         <div className="grid grid-cols-1 @[480px]:grid-cols-2 gap-4">
           {/* Stays available */}
           <div className="inset flex flex-col p-4 gap-3 rounded-xl bg-s0 border border-ln">
-            <span className="text-overline text-gold font-semibold tracking-wider">
+            <span className="text-overline text-goldtx font-semibold tracking-wider">
               {t('connection.staysAvailable')}
             </span>
             <div className="flex items-center gap-2.5">

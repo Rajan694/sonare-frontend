@@ -54,21 +54,21 @@ export const ConnectionSection = () => {
               <Icon name="smartphone" size={15} />
               <span>{t('connection.songsOnDeviceLabel')}</span>
             </span>
-            <span className="text-h1 text-gold font-semibold">{totalLocalTracks.toLocaleString()}</span>
+            <span className="text-h1 text-goldtx font-semibold">{totalLocalTracks.toLocaleString()}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-label-s text-t3 font-medium">
               <Icon name="folder" size={15} />
               <span>{t('connection.scannedFoldersLabel')}</span>
             </span>
-            <span className="text-h1 text-gold font-semibold">{totalFoldersCount}</span>
+            <span className="text-h1 text-goldtx font-semibold">{totalFoldersCount}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-label-s text-t3 font-medium">
               <Icon name="download" size={15} />
               <span>{t('connection.storageUsedLabel')}</span>
             </span>
-            <span className="text-h1 text-gold font-semibold">{formatBytes(totalLocalBytes)}</span>
+            <span className="text-h1 text-goldtx font-semibold">{formatBytes(totalLocalBytes)}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-2 text-label-s text-t3 font-medium">

@@ -162,7 +162,7 @@ const Home = () => {
       >
         <div className="flex flex-col gap-1">
           {!isOnline && (
-            <span className="inline-flex items-center gap-2 text-label-s text-gold font-semibold uppercase">
+            <span className="inline-flex items-center gap-2 text-label-s text-goldtx font-semibold uppercase">
               <span className="w-2 h-2 rounded-full bg-gold" />
               <span>{t('offlineMode')}</span>
             </span>
@@ -216,9 +216,9 @@ const Home = () => {
       {/* Offline banner (matching D02) */}
       {!isOnline && (
         <motion.div className="offstrip gap-3" variants={staggerItem} transition={transition.normal}>
-          <Icon name="smartphone" size={16} className="text-gold flex-none" />
+          <Icon name="smartphone" size={16} className="text-goldtx flex-none" />
           <span className="flex flex-col grow gap-px">
-            <span className="text-label-l text-gold">{t('offlineBanner.title')}</span>
+            <span className="text-label-l text-goldtx">{t('offlineBanner.title')}</span>
             <span className="text-body-s text-t3">{t('offlineBanner.desc')}</span>
           </span>
           <Button variant="out" size="sm" icon="cloud" className="flex-none" onClick={() => setMode('online')}>
@@ -504,9 +504,9 @@ const PhoneHome = ({
         </motion.div>
       ) : (
         <motion.div className="offstrip gap-2.5" variants={staggerItem} transition={transition.normal}>
-          <Icon name="wifi-off" size={18} className="text-gold flex-none" />
+          <Icon name="wifi-off" size={18} className="text-goldtx flex-none" />
           <span className="flex flex-col gap-px">
-            <span className="text-label-l text-gold">{t('offline')}</span>
+            <span className="text-label-l text-goldtx">{t('offline')}</span>
             <span className="text-body-s text-t2">
               {localCount ? t('songsStoredOnDevice', { count: localCount }) : t('noMusicStored')}
             </span>

@@ -25,7 +25,7 @@ export const SourceGlyph = ({ source, size = 18 }: SourceGlyphProps) => {
       accessibilityLabel={t('source.onThisDevice')}
       style={{ width: size, height: size, backgroundColor: colors.goldbg }}
     >
-      <Icon name="smartphone" size={size - 8} color={colors.gold} />
+      <Icon name="smartphone" size={size - 8} color={colors.goldtx} />
     </View>
   );
 };

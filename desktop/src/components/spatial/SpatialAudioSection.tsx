@@ -80,7 +80,7 @@ export const SpatialAudioSection = ({ variant = 'acc', className }: SpatialAudio
                 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-mono-s border',
                 support === 'hrtf'
                   ? gold
-                    ? 'bg-goldbg text-gold border-gold/20'
+                    ? 'bg-goldbg text-goldtx border-gold/20'
                     : 'bg-accbg text-acc border-acc/20'
                   : 'bg-s3 text-t3 border-ln',
               )}

@@ -27,9 +27,9 @@ const ConnectionBanner = () => {
 
   return (
     <div role="status" className="offstrip gap-3 mx-4 mt-3 @container flex-none" data-testid="connection-banner">
-      <Icon name="wifi-off" size={16} className="text-gold flex-none" />
+      <Icon name="wifi-off" size={16} className="text-goldtx flex-none" />
       <span className="flex flex-col grow gap-px min-w-0">
-        <span className="text-label-l text-gold">{t('banner.youreOffline')}</span>
+        <span className="text-label-l text-goldtx">{t('banner.youreOffline')}</span>
         <span className="text-body-s text-t3">{detail}</span>
       </span>
       {CAPS.offlineMode && (

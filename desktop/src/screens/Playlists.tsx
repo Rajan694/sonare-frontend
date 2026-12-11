@@ -235,7 +235,7 @@ const Playlists = () => {
             badge={<Badge>{t('library:badge.topTracks')}</Badge>}
             art={
               <div className="aspect-square w-full rounded-lg bg-goldbg flex items-center justify-center relative overflow-hidden shadow-lg">
-                <Icon name="trending" size={36} className="text-gold" />
+                <Icon name="trending" size={36} className="text-goldtx" />
               </div>
             }
           />

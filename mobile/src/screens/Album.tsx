@@ -142,7 +142,7 @@ export const AlbumScreen = () => {
                       <Icon
                         name={info.source === 'local' ? 'smartphone' : 'cloud'}
                         size={10}
-                        color={info.source === 'local' ? colors.gold : colors.acc}
+                        color={info.source === 'local' ? colors.goldtx : colors.acc}
                       />
                     }
                   />

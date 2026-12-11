@@ -100,7 +100,7 @@ const ModeToast = () => {
     >
       <View className={cn('w-1.5 h-1.5 rounded-full mt-1.5', gold ? 'bg-gold' : 'bg-acc')} />
       <View className="flex-1 gap-0.5">
-        <Text className={cn('text-ll', gold ? 'text-gold' : 'text-acc')}>{toast.title ?? defaultTitle}</Text>
+        <Text className={cn('text-ll', gold ? 'text-goldtx' : 'text-acc')}>{toast.title ?? defaultTitle}</Text>
         <Text className="text-t2 text-bs">{toast.description ?? defaultDesc}</Text>
       </View>
       <Pressable

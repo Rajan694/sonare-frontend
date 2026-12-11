@@ -8,7 +8,7 @@ export const Notice = ({ tone = 'error', children }: { tone?: 'error' | 'warn'; 
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
         'flex items-start gap-2 rounded-md px-3 py-2.5 text-body-s',
-        tone === 'error' ? 'bg-red/10 text-red' : 'bg-goldbg text-gold',
+        tone === 'error' ? 'bg-red/10 text-red' : 'bg-goldbg text-goldtx',
       )}
     >
       <AlertTriangle size={16} className="flex-none mt-0.5" aria-hidden />

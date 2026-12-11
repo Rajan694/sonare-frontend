@@ -276,12 +276,12 @@ export const SearchScreen = () => {
             // read OFFLINE here (`online` already includes the connection), beside an "Online" toggle.
             <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-goldbg">
               <View className="w-1.5 h-1.5 rounded-full bg-gold" />
-              <Text className="text-ls font-semibold text-gold">{t('common:connection.noInternet')}</Text>
+              <Text className="text-ls font-semibold text-goldtx">{t('common:connection.noInternet')}</Text>
             </View>
           ) : (
             <View className="flex-row items-center gap-1.5 h-[26px] px-2.5 rounded-full bg-goldbg">
               <View className="w-1.5 h-1.5 rounded-full bg-gold" />
-              <Text className="text-ls font-semibold text-gold">{t('common:connection.chipOffline')}</Text>
+              <Text className="text-ls font-semibold text-goldtx">{t('common:connection.chipOffline')}</Text>
             </View>
           )
         }

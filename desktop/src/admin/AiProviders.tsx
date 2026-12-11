@@ -361,7 +361,7 @@ const AiProviders = () => {
             role="status"
             className={cn(
               'flex items-start gap-2 rounded-md px-3.5 py-3 text-body-s',
-              data.available ? 'bg-accbg text-acc' : 'bg-goldbg text-gold',
+              data.available ? 'bg-accbg text-acc' : 'bg-goldbg text-goldtx',
             )}
           >
             {data.available ? (

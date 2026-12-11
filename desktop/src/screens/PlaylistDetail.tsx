@@ -270,7 +270,7 @@ const PlaylistDetail = () => {
             {durationStr ? ` · ${durationStr}` : ''}
           </span>
           {needsInternet > 0 && (
-            <span className="text-body-s text-gold">
+            <span className="text-body-s text-goldtx">
               {t('library:playlist.needsInternet', { count: needsInternet })}
             </span>
           )}

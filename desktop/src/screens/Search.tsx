@@ -243,7 +243,7 @@ const Search = () => {
       {!isOnline && hasQuery && !parsedLink && CAPS.offlineMode && (
         <div className="mx-8 mt-4 offstrip flex-none">
           <Icon name="wifi-off" size={16} />
-          <span className="text-body-m text-gold grow">{t('offlineUnavailable')}</span>
+          <span className="text-body-m text-goldtx grow">{t('offlineUnavailable')}</span>
           <Button variant="out" size="sm" icon="cloud" onClick={() => setMode('online')}>
             {t('searchOnlineInstead')}
           </Button>

@@ -49,7 +49,7 @@ export const Chip = ({
         className={cn(
           'font-medium',
           size === 'sm' ? 'text-[12px]' : 'text-[13px]',
-          active ? (variant === 'gold' ? 'text-gold' : 'text-acc') : 'text-t2',
+          active ? (variant === 'gold' ? 'text-goldtx' : 'text-acc') : 'text-t2',
         )}
       >
         {label}

@@ -25,7 +25,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
   if (item?.status === 'done') {
     return (
       <IconButton
-        icon={<Icon name="check" size={22} color={colors.gold} />}
+        icon={<Icon name="check" size={22} color={colors.goldtx} />}
         size={44}
         onPress={() => confirmRemoveDownloads([item])}
         accessibilityLabel={t('download.downloadedDelete')}
@@ -62,7 +62,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
                 strokeDashoffset={circ * (1 - ratio)}
               />
             </Svg>
-            <Icon name="pause" size={12} color={colors.gold} />
+            <Icon name="pause" size={12} color={colors.goldtx} />
           </View>
         }
         size={44}
@@ -75,7 +75,7 @@ export const TrackDownloadButton = ({ track }: { track: Track }) => {
   if (item) {
     return (
       <IconButton
-        icon={<Icon name="download" size={22} color={colors.gold} />}
+        icon={<Icon name="download" size={22} color={colors.goldtx} />}
         size={44}
         onPress={() => useDownloadsStore.getState().resume(track.id)}
         accessibilityLabel={item.status === 'failed' ? t('download.retry') : t('download.resume')}

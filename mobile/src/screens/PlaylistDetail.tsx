@@ -344,7 +344,7 @@ export const PlaylistDetailScreen = () => {
                       <Badge
                         label={t('playlist.onThisDevice')}
                         variant="local"
-                        icon={<Icon name="smartphone" size={10} color={colors.gold} />}
+                        icon={<Icon name="smartphone" size={10} color={colors.goldtx} />}
                       />
                     ) : null}
                     {!own && (

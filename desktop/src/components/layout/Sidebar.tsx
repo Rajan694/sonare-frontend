@@ -35,7 +35,7 @@ const LIBRARY_ITEMS = [
 ] as const;
 
 const playlistIcon = (kind: Playlist['kind']) => {
-  if (kind === 'local') return { icon: 'smartphone' as const, cls: 'text-gold' };
+  if (kind === 'local') return { icon: 'smartphone' as const, cls: 'text-goldtx' };
   if (kind === 'synced') return { icon: 'sync' as const, cls: 'text-blue' };
   return { icon: 'cloud' as const, cls: 'text-acc' };
 };
@@ -58,7 +58,7 @@ const PINNED = [
     icon: 'trending' as const,
     label: 'nav.mostPlayed',
     sub: 'nav.mostPlayedSub',
-    tile: 'bg-goldbg text-gold',
+    tile: 'bg-goldbg text-goldtx',
   },
 ] as const;
 
@@ -349,7 +349,7 @@ const Sidebar = () => {
             <span className="dot dot-gold" />
             {!collapsed && (
               <span className="flex flex-col grow gap-px">
-                <span className="text-label-s font-medium tracking-[0.4px] text-gold">
+                <span className="text-label-s font-medium tracking-[0.4px] text-goldtx">
                   {user ? t('connection.noInternet') : t('connection.noInternetGuest')}
                 </span>
                 <span className="text-label-s text-t3">
@@ -378,7 +378,7 @@ const Sidebar = () => {
             <span className={cn('dot', online ? 'dot-acc' : 'dot-gold')} />
             {!collapsed && (
               <span className="flex flex-col grow gap-px">
-                <span className={cn('text-label-s font-medium tracking-[0.4px]', online ? 'text-acc' : 'text-gold')}>
+                <span className={cn('text-label-s font-medium tracking-[0.4px]', online ? 'text-acc' : 'text-goldtx')}>
                   {online ? syncStatus : t('connection.offlineMode')}
                 </span>
                 <span className="text-label-s text-t3">

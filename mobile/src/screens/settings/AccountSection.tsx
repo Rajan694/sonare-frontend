@@ -50,7 +50,7 @@ export const AccountProfileCard = () => {
           )}
         >
           <View className={cn('w-1.5 h-1.5 rounded-full', isGold || !connected ? 'bg-gold' : 'bg-acc')} />
-          <Text className={cn('text-ls font-semibold uppercase', isGold || !connected ? 'text-gold' : 'text-acc')}>
+          <Text className={cn('text-ls font-semibold uppercase', isGold || !connected ? 'text-goldtx' : 'text-acc')}>
             {isGold
               ? t('common:connection.chipOffline')
               : connected

@@ -146,7 +146,7 @@ export const MiniPlayer = () => {
               <Icon
                 name={favourite ? 'heart-filled' : 'heart'}
                 size={18}
-                color={favourite ? (isGold ? colors.gold : colors.acc) : colors.t2}
+                color={favourite ? (isGold ? colors.goldtx : colors.acc) : colors.t2}
               />
             }
             size={32}

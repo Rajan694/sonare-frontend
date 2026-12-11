@@ -173,7 +173,7 @@ export const SpatialPresetCard = ({
         <div className="flex flex-col gap-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-body-m font-semibold text-t1">{label}</span>
-            {active && <Icon name="check" size={14} className={gold ? 'text-gold' : 'text-acc'} />}
+            {active && <Icon name="check" size={14} className={gold ? 'text-goldtx' : 'text-acc'} />}
           </div>
           <span className="text-mono-s text-t3">
             {t('equalizer.spatialPreset.decay', { seconds: room.rt60Low.toFixed(1) })}

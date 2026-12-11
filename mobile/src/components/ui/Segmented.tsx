@@ -81,7 +81,7 @@ export const SegmentedControl = ({
               (option.value === 'online' ? (
                 <Icon name="cloud" size={14} color={isActive ? colors.acc : colors.t3} />
               ) : (
-                <Icon name="smartphone" size={14} color={isActive ? colors.gold : colors.t3} />
+                <Icon name="smartphone" size={14} color={isActive ? colors.goldtx : colors.t3} />
               ))}
             <Text
               numberOfLines={1}
@@ -89,7 +89,7 @@ export const SegmentedControl = ({
                 'text-[12px] font-semibold tracking-[0.2px] text-center',
                 isActive && variant === 'default' && 'text-t1',
                 isActive && variant === 'cloud-device' && option.value === 'online' && 'text-acc',
-                isActive && variant === 'cloud-device' && option.value === 'offline' && 'text-gold',
+                isActive && variant === 'cloud-device' && option.value === 'offline' && 'text-goldtx',
                 !isActive && 'text-t3',
               )}
             >

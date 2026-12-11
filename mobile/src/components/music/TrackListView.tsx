@@ -120,7 +120,7 @@ export const TrackListView = ({ state }: TrackListViewProps) => {
           />
           {state.online && (
             <IconButton
-              icon={<Icon name="filter" size={16} color={state.onPhoneOnly ? colors.gold : colors.t2} />}
+              icon={<Icon name="filter" size={16} color={state.onPhoneOnly ? colors.goldtx : colors.t2} />}
               size={32}
               variant={state.onPhoneOnly ? 'active' : 'default'}
               onPress={() => state.setOnPhoneOnly((v) => !v)}

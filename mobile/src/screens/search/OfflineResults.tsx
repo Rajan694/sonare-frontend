@@ -66,7 +66,7 @@ export const OfflineResults = ({
     >
       {/* Offline info strip */}
       <View className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-goldbg2 rounded-md">
-        <Icon name="smartphone" size={16} color={colors.gold} />
+        <Icon name="smartphone" size={16} color={colors.goldtx} />
         <Text className="text-t2 text-bs flex-1">{modeOnline ? t('offlineNoNetwork') : t('offlineLocalOnly')}</Text>
       </View>
 

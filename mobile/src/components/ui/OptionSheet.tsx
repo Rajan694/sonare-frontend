@@ -77,7 +77,9 @@ export const OptionSheet = <T extends string | number>({
                   </View>
                 )}
                 <View className="flex-1 gap-0.5 min-w-0">
-                  <Text className={cn('text-tm font-medium', selected ? (gold ? 'text-gold' : 'text-acc') : 'text-t1')}>
+                  <Text
+                    className={cn('text-tm font-medium', selected ? (gold ? 'text-goldtx' : 'text-acc') : 'text-t1')}
+                  >
                     {o.label}
                   </Text>
                   {o.detail && (

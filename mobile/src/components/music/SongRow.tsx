@@ -140,7 +140,7 @@ export const SongRow = ({
           <View className="flex-row items-center gap-1.5 min-w-0">
             <Text
               numberOfLines={1}
-              className={cn('text-tm font-medium shrink', isActive ? (local ? 'text-gold' : 'text-acc') : 'text-t1')}
+              className={cn('text-tm font-medium shrink', isActive ? (local ? 'text-goldtx' : 'text-acc') : 'text-t1')}
             >
               {track.title}
             </Text>

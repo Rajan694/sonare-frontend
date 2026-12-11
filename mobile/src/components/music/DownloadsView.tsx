@@ -281,7 +281,7 @@ export const DownloadsView = () => {
                 <Row
                   d={d}
                   onPress={!d.missing || mode === 'online' ? () => play(d) : undefined}
-                  subClass={d.missing ? 'text-gold' : currentId === d.id ? 'text-acc' : undefined}
+                  subClass={d.missing ? 'text-goldtx' : currentId === d.id ? 'text-acc' : undefined}
                   sub={d.missing ? t('downloads.fileMissing') : fileLine(d)}
                 >
                   <IconButton

@@ -11,7 +11,7 @@ const variantClasses = {
   acc: 'bg-accbg text-acc',
   blue: 'bg-blue/10 text-blue',
   red: 'bg-red/10 text-red',
-  gold: 'bg-goldbg text-gold',
+  gold: 'bg-goldbg text-goldtx',
   muted: 'bg-s3 text-t2',
   mutedDim: 'bg-s3 text-t3',
   solidAcc: 'bg-acc text-tinv',

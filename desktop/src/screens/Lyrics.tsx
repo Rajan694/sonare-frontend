@@ -379,7 +379,7 @@ const Lyrics = () => {
                       <span
                         className={cn(
                           'text-mono-s @3xl:text-mono-m w-9 pt-1.5 flex-none font-medium',
-                          isActive ? (isOffline ? 'text-gold' : 'text-acc') : 'text-t4',
+                          isActive ? (isOffline ? 'text-goldtx' : 'text-acc') : 'text-t4',
                         )}
                       >
                         {formatDuration(line.atMs + offsetMs)}

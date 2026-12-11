@@ -33,7 +33,7 @@ const COLUMNS: { key: SortKey; label: string; numeric: boolean }[] = [
 
 const statusClassTone = (cls: string) => {
   if (cls.startsWith('5')) return 'text-red';
-  if (cls.startsWith('4')) return 'text-gold';
+  if (cls.startsWith('4')) return 'text-goldtx';
   if (cls.startsWith('3')) return 'text-t2';
   return 'text-acc';
 };
@@ -141,7 +141,7 @@ const ApiMetrics = () => {
                         <td className="py-2 text-right text-t1 font-medium">{fmtInt(r.count)}</td>
                         <td className="py-2 text-right text-t2">{fmtMs(r.avg)}</td>
                         <td className="py-2 text-right text-t2">{fmtMs(r.p95)}</td>
-                        <td className={cn('py-2 text-right', r.clientErrors ? 'text-gold' : 'text-t4')}>
+                        <td className={cn('py-2 text-right', r.clientErrors ? 'text-goldtx' : 'text-t4')}>
                           {fmtInt(r.clientErrors)}
                         </td>
                         <td className={cn('py-2 text-right', r.serverErrors ? 'text-red' : 'text-t4')}>

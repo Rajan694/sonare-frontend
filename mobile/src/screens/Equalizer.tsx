@@ -165,7 +165,7 @@ export const EqualizerScreen = () => {
                 <View
                   className={cn('w-9 h-9 items-center justify-center rounded-sm', isGold ? 'bg-goldbg' : 'bg-accbg')}
                 >
-                  <Icon name={effect.icon} size={18} color={isGold ? colors.gold : colors.acc} />
+                  <Icon name={effect.icon} size={18} color={isGold ? colors.goldtx : colors.acc} />
                 </View>
                 <View className="flex-1 gap-0.5">
                   <Text className="text-tm font-medium text-t1">{effect.label}</Text>

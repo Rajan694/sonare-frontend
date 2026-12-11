@@ -39,7 +39,7 @@ class MainApplication : Application(), ReactApplication {
     ReactFontManager.getInstance().addCustomFont(this, "Geist", R.font.geist)
     ReactFontManager.getInstance().addCustomFont(this, "JetBrains Mono", R.font.jetbrains_mono)
     ReactFontManager.getInstance().addCustomFont(this, "Fraunces", R.font.fraunces)
-    ReactFontManager.getInstance().addCustomFont(this, "Chakra Petch", R.font.chakra_petch)
+    ReactFontManager.getInstance().addCustomFont(this, "Space Grotesk", R.font.space_grotesk)
     loadReactNative(this)
   }
 }

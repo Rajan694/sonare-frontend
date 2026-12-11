@@ -14,19 +14,17 @@
     "guestHint": "Inicia sesión para elegir un tema",
     "themes": {
       "dark": "Sonare Oscuro",
-      "vinyl": "Vinilo Retro",
-      "mocha": "Catppuccin Mocha",
-      "synth": "Synthwave Neón",
       "glass": "Cristal",
-      "adaptive": "Adaptable"
+      "adaptive": "Adaptable",
+      "vinyl": "Vinilo Retro",
+      "brutal": "Neobrutalista"
     },
     "descriptions": {
       "dark": "Negro, con acentos verdes y dorados",
-      "vinyl": "Papel crema, tinta café y títulos con serifa",
-      "mocha": "Pasteles suaves sobre azul marino profundo",
-      "synth": "Cian neón y naranja atardecer sobre morado nocturno",
       "glass": "Paneles translúcidos y esmerilados sobre color suave",
-      "adaptive": "Toma sus colores de la canción que suena"
+      "adaptive": "Toma sus colores de la canción que suena",
+      "vinyl": "Papel crema, tinta café y títulos con serifa",
+      "brutal": "Esquinas rectas, líneas negras gruesas y color intenso"
     }
   },
   "account": {

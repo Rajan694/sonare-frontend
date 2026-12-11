@@ -60,7 +60,7 @@ export const SpatialAudioSection = ({ variant = 'default', className }: SpatialA
               <Text
                 className={cn(
                   'text-mono-s font-mono',
-                  enabled ? (variant === 'gold' ? 'text-gold' : 'text-acc') : 'text-t3',
+                  enabled ? (variant === 'gold' ? 'text-goldtx' : 'text-acc') : 'text-t3',
                 )}
               >
                 {t('equalizer.spatial.renderer.stereoStage')}

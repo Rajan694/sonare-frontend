@@ -37,6 +37,8 @@ export interface ThemeColors {
   accink: string;
   gold: string;
   gold2: string;
+  /** Offline colour for text and small icons; a light theme darkens it where gold is a fill colour. */
+  goldtx: string;
   goldbg: string;
   goldbg2: string;
   goldink: string;
@@ -114,6 +116,7 @@ const dark: ThemeTokens = {
     accink: '#000000',
     gold: '#ffc24d',
     gold2: '#ffcf70',
+    goldtx: '#ffc24d',
     goldbg: 'rgba(255, 194, 77, 0.12)',
     goldbg2: 'rgba(255, 194, 77, 0.22)',
     goldink: '#000000',
@@ -169,6 +172,7 @@ const vinyl: ThemeTokens = {
     accink: '#fff8ec',
     gold: '#a8441a',
     gold2: '#bd4f1f',
+    goldtx: '#a8441a',
     goldbg: 'rgba(168, 68, 26, 0.10)',
     goldbg2: 'rgba(168, 68, 26, 0.24)',
     goldink: '#fff8ec',
@@ -197,114 +201,64 @@ const vinyl: ThemeTokens = {
   ambient: 0.4,
 };
 
-/** Catppuccin Mocha: the community palette's darkest flavour, teal online and peach offline. */
-const mocha: ThemeTokens = {
-  id: 'mocha',
-  scheme: 'dark',
+/**
+ * Neo-brutalist: cream paper, black ink, square corners, 2px black lines and hard offset
+ * shadows; electric blue online, orange offline, uppercase Space Grotesk headings. It changes
+ * shape as well as colour, so each app adds its own look on top (borders, square pills).
+ */
+const brutal: ThemeTokens = {
+  id: 'brutal',
+  scheme: 'light',
   colors: {
-    bg: '#11111b',
-    s0: '#181825',
-    s1: '#1e1e2e',
-    s2: '#232334',
-    s3: '#313244',
-    s4: '#45475a',
-    ln: '#262637',
-    ln2: '#313244',
-    ln3: '#45475a',
-    t1: '#cdd6f4',
-    t2: '#bac2de',
-    t3: '#a6adc8',
-    t4: '#6c7086',
-    tinv: '#11111b',
-    acc: '#94e2d5',
-    acc2: '#a9eae0',
-    acc3: '#7cc9bc',
-    accbg: 'rgba(148, 226, 213, 0.12)',
-    accbg2: 'rgba(148, 226, 213, 0.26)',
-    accink: '#11111b',
-    gold: '#fab387',
-    gold2: '#fbc19d',
-    goldbg: 'rgba(250, 179, 135, 0.12)',
-    goldbg2: 'rgba(250, 179, 135, 0.26)',
-    goldink: '#11111b',
-    red: '#f38ba8',
-    blue: '#89b4fa',
-    scrim: 'rgba(17, 17, 27, 0.65)',
-    'blob-blue': '#3d5a9a',
-    'blob-green': '#2f6f66',
-    'blob-amber': '#8f5d3c',
-    'blob-purple': '#6e4f9e',
-    'liked-a': '#6c5a9c',
-    'liked-b': '#1e1e2e',
+    bg: '#f2eee4',
+    s0: '#fffdf6',
+    s1: '#ffffff',
+    s2: '#ffffff',
+    s3: '#ebe5d8',
+    s4: '#e2dbcc',
+    ln: '#111111',
+    ln2: '#111111',
+    ln3: '#111111',
+    t1: '#111111',
+    t2: '#2e2e2e',
+    t3: '#4d4d4d',
+    t4: '#8c8475',
+    tinv: '#fffdf6',
+    acc: '#2b50ff',
+    acc2: '#4466ff',
+    acc3: '#1f3fd9',
+    accbg: '#e3e8ff',
+    accbg2: '#c8d2ff',
+    accink: '#ffffff',
+    gold: '#ff8a00',
+    gold2: '#ff9d26',
+    goldtx: '#a65400',
+    goldbg: '#ffeacc',
+    goldbg2: '#ffd29c',
+    goldink: '#111111',
+    red: '#e5262b',
+    blue: '#2b50ff',
+    scrim: 'rgba(17, 17, 17, 0.5)',
+    'blob-blue': '#2b50ff',
+    'blob-green': '#00a86b',
+    'blob-amber': '#ff8a00',
+    'blob-purple': '#7b4dff',
+    'liked-a': '#2b50ff',
+    'liked-b': '#111111',
   },
-  radius: { xs: 4, sm: 8, md: 12, lg: 14, xl: 18, '2xl': 24, '3xl': 36, art: 10 },
+  radius: { xs: 0, sm: 0, md: 0, lg: 0, xl: 0, '2xl': 0, '3xl': 0, art: 0 },
   shadow: {
-    e1: '0 1px 2px rgba(0, 0, 0, 0.35), 0 0 1px rgba(0, 0, 0, 0.2)',
-    e2: '0 4px 12px -2px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.25)',
-    e3: '0 12px 32px -6px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3)',
-    e4: '0 24px 64px -12px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35)',
-    eplayer: '0 -8px 32px -8px rgba(0, 0, 0, 0.6)',
-    glow: '0 4px 20px -4px rgba(148, 226, 213, 0.35)',
-    'glow-s': '0 6px 28px -2px rgba(148, 226, 213, 0.5)',
-    'glow-g': '0 4px 20px -4px rgba(250, 179, 135, 0.35)',
+    e1: '2px 2px 0 #111111',
+    e2: '4px 4px 0 #111111',
+    e3: '6px 6px 0 #111111',
+    e4: '10px 10px 0 #111111',
+    eplayer: '0 0 0 0 transparent',
+    glow: '3px 3px 0 #111111',
+    'glow-s': '3px 3px 0 #111111',
+    'glow-g': '3px 3px 0 #111111',
   },
-  fontDisplay: null,
-  ambient: 0.45,
-};
-
-/** Synthwave Neon: night-purple surfaces, cyan online, sunset orange offline, magenta glow. */
-const synth: ThemeTokens = {
-  id: 'synth',
-  scheme: 'dark',
-  colors: {
-    bg: '#0c0220',
-    s0: '#11042b',
-    s1: '#160736',
-    s2: '#1c0b42',
-    s3: '#261252',
-    s4: '#311a63',
-    ln: '#2a1556',
-    ln2: '#3d2179',
-    ln3: '#57319f',
-    t1: '#fbf6ff',
-    t2: '#d3c2f2',
-    t3: '#b19fdc',
-    t4: '#7a63ad',
-    tinv: '#0c0220',
-    acc: '#2de2e6',
-    acc2: '#6ff0f2',
-    acc3: '#1fbcc0',
-    accbg: 'rgba(45, 226, 230, 0.12)',
-    accbg2: 'rgba(45, 226, 230, 0.32)',
-    accink: '#05121a',
-    gold: '#ff9a3c',
-    gold2: '#ffb066',
-    goldbg: 'rgba(255, 154, 60, 0.12)',
-    goldbg2: 'rgba(255, 154, 60, 0.32)',
-    goldink: '#1a0800',
-    red: '#ff4d6d',
-    blue: '#6f8cff',
-    scrim: 'rgba(12, 2, 32, 0.7)',
-    'blob-blue': '#3b2aa0',
-    'blob-green': '#0f6f80',
-    'blob-amber': '#b0482a',
-    'blob-purple': '#a01f8f',
-    'liked-a': '#a3207f',
-    'liked-b': '#2a0a4a',
-  },
-  radius: { xs: 2, sm: 4, md: 6, lg: 8, xl: 10, '2xl': 14, '3xl': 20, art: 4 },
-  shadow: {
-    e1: '0 1px 2px rgba(0, 0, 0, 0.5)',
-    e2: '0 0 28px -14px rgba(255, 60, 172, 0.7)',
-    e3: '0 0 36px -12px rgba(255, 60, 172, 0.6), 0 8px 24px -8px rgba(0, 0, 0, 0.6)',
-    e4: '0 0 0 1px rgba(255, 60, 172, 0.55), 0 0 70px -10px rgba(255, 60, 172, 0.6)',
-    eplayer: '0 -1px 0 rgba(255, 60, 172, 0.45), 0 -12px 40px -16px rgba(255, 60, 172, 0.5)',
-    glow: '0 0 26px -2px rgba(45, 226, 230, 0.65)',
-    'glow-s': '0 0 0 1px #2de2e6, 0 0 26px -2px rgba(45, 226, 230, 0.65)',
-    'glow-g': '0 0 26px -2px rgba(255, 154, 60, 0.6)',
-  },
-  fontDisplay: 'Chakra Petch',
-  ambient: 0.9,
+  fontDisplay: 'Space Grotesk',
+  ambient: 0,
 };
 
 /**
@@ -338,6 +292,7 @@ const glass: ThemeTokens = {
     accink: '#03140c',
     gold: '#ffc46b',
     gold2: '#ffd492',
+    goldtx: '#ffc46b',
     goldbg: 'rgba(255, 196, 107, 0.16)',
     goldbg2: 'rgba(255, 196, 107, 0.32)',
     goldink: '#1a1000',
@@ -401,7 +356,7 @@ export const adaptiveColors = (hue: number): ThemeColors => {
   };
 };
 
-export const THEMES: Record<ThemeId, ThemeTokens> = { dark, vinyl, mocha, synth, glass, adaptive };
+export const THEMES: Record<ThemeId, ThemeTokens> = { dark, glass, adaptive, vinyl, brutal };
 
 /** The tokens for an id; anything unknown (an id from a newer build, junk) gets the default. */
 export const themeTokens = (id: unknown): ThemeTokens => THEMES[isThemeId(id) ? id : DEFAULT_THEME];
@@ -409,7 +364,7 @@ export const themeTokens = (id: unknown): ThemeTokens => THEMES[isThemeId(id) ? 
 /** What a heading face falls back to while it loads (or for scripts it lacks). */
 const DISPLAY_FALLBACK: Record<string, string> = {
   Fraunces: 'Georgia, serif',
-  'Chakra Petch': 'var(--font-sans)',
+  'Space Grotesk': 'var(--font-sans)',
 };
 
 /** CSS custom properties for a theme, named the way Tailwind's @theme names them. */

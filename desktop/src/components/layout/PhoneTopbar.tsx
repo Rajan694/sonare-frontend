@@ -53,7 +53,7 @@ const ModeChip = () => {
     <span
       className={cn(
         'inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-label-s font-semibold tracking-[0.4px] flex-none',
-        offline ? 'bg-goldbg text-gold' : 'bg-accbg text-acc',
+        offline ? 'bg-goldbg text-goldtx' : 'bg-accbg text-acc',
       )}
     >
       <span className={cn('dot', offline ? 'dot-gold' : 'dot-acc')} />

@@ -65,7 +65,7 @@ export const Toast = ({
             <View
               className={cn(
                 'w-8 h-8 rounded-full items-center justify-center',
-                mode === 'online' ? 'bg-accbg2 text-acc' : 'bg-goldbg2 text-gold',
+                mode === 'online' ? 'bg-accbg2 text-acc' : 'bg-goldbg2 text-goldtx',
               )}
             >
               {icon}
@@ -83,7 +83,7 @@ export const Toast = ({
               hitSlop={12}
               className="pl-1"
             >
-              <Text className={cn('text-ll font-semibold', mode === 'online' ? 'text-acc' : 'text-gold')}>
+              <Text className={cn('text-ll font-semibold', mode === 'online' ? 'text-acc' : 'text-goldtx')}>
                 {action.label}
               </Text>
             </Pressable>

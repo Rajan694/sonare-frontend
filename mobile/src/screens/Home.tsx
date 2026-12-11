@@ -210,9 +210,9 @@ export const HomeScreen = () => {
                   className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-goldbg2 rounded-md"
                   accessibilityRole="alert"
                 >
-                  <Icon name="wifi-off" size={18} color={colors.gold} />
+                  <Icon name="wifi-off" size={18} color={colors.goldtx} />
                   <View className="flex-1 gap-0.5">
-                    <Text className="text-ll font-semibold text-gold">{t('offline')}</Text>
+                    <Text className="text-ll font-semibold text-goldtx">{t('offline')}</Text>
                     <Text className="text-t2 text-bs">
                       {offlineTracks.length
                         ? t('songsCanStillPlay', { count: offlineTracks.length })
@@ -503,9 +503,9 @@ export const HomeScreen = () => {
             <>
               {/* You're offline banner */}
               <View className="flex-row items-center gap-2.5 p-2.5 px-3.5 bg-goldbg border border-goldbg2 rounded-md">
-                <Icon name="wifi-off" size={18} color={colors.gold} />
+                <Icon name="wifi-off" size={18} color={colors.goldtx} />
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-ll font-semibold text-gold">{t('offline')}</Text>
+                  <Text className="text-ll font-semibold text-goldtx">{t('offline')}</Text>
                   <Text className="text-t2 text-bs">
                     {offlineTracks.length
                       ? t('downloadedOnPhone', { count: offlineTracks.length })

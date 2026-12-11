@@ -30,6 +30,7 @@ module.exports = {
         accink: 'var(--color-accink)',
         gold: 'var(--color-gold)',
         gold2: 'var(--color-gold2)',
+        goldtx: 'var(--color-goldtx)',
         goldbg: 'var(--color-goldbg)',
         goldbg2: 'var(--color-goldbg2)',
         goldink: 'var(--color-goldink)',
@@ -46,7 +47,7 @@ module.exports = {
       fontFamily: {
         sans: ['Geist', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
-        // The theme's heading face (ThemeProvider sets it: Geist, Fraunces for Retro Vinyl, Chakra Petch for Synthwave).
+        // The theme's heading face (ThemeProvider sets it: Geist, Fraunces for Retro Vinyl, Space Grotesk for Neo-brutalist).
         display: 'var(--font-display)',
       },
       fontSize: {

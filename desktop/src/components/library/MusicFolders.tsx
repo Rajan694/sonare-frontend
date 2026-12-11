@@ -95,7 +95,7 @@ export const MusicFolders = () => {
         <div className="surf2 flex flex-col gap-2.5 p-4 rounded-xl border border-ln2" role="status">
           <div className="flex items-center justify-between">
             <span className="text-body-m text-t1 font-medium">{t('folder.scanning')}</span>
-            <span className="text-mono-s text-gold">
+            <span className="text-mono-s text-goldtx">
               {t('folder.scanProgress', { done: scanning.done, total: scanning.total })}
             </span>
           </div>
@@ -142,10 +142,10 @@ export const MusicFolders = () => {
             </div>
 
             <div className="empty p-4 @[480px]:p-5 rounded-2xl border-gold/30 bg-goldbg/20 justify-center">
-              <span className="empty-ic w-10 h-10 rounded-full bg-gold/15 text-gold flex items-center justify-center mb-1">
+              <span className="empty-ic w-10 h-10 rounded-full bg-gold/15 text-goldtx flex items-center justify-center mb-1">
                 <Icon name="download" size={20} />
               </span>
-              <span className="text-title-m text-gold font-semibold">{t('folder.localFormatsTitle')}</span>
+              <span className="text-title-m text-goldtx font-semibold">{t('folder.localFormatsTitle')}</span>
               <span className="text-body-s text-t2">{t('folder.localFormats')}</span>
             </div>
           </div>

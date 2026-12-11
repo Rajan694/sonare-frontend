@@ -25,7 +25,7 @@ const variants = {
 const iconVariants = {
   neutral: 'text-t3 bg-s3',
   acc: 'text-acc bg-accbg',
-  gold: 'text-gold bg-goldbg',
+  gold: 'text-goldtx bg-goldbg',
 };
 
 export const Toast = ({ show, title, description, icon, variant = 'neutral', onClose, action }: ToastProps) => {
@@ -96,7 +96,7 @@ export const Toast = ({ show, title, description, icon, variant = 'neutral', onC
               onClick={action.onClick}
               className={cn(
                 'flex-none ml-2 px-2 h-7 rounded-md text-label-l font-semibold hover:bg-s3',
-                variant === 'gold' ? 'text-gold' : 'text-acc',
+                variant === 'gold' ? 'text-goldtx' : 'text-acc',
               )}
             >
               {action.label}

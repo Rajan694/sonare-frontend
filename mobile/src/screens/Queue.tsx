@@ -171,8 +171,8 @@ export const QueueScreen = () => {
                   isGold ? 'bg-goldbg' : 'bg-accbg',
                 )}
               >
-                <Icon name={isGold ? 'smartphone' : 'cloud'} size={13} color={isGold ? colors.gold : colors.acc} />
-                <Text className={cn('text-ls font-semibold uppercase', isGold ? 'text-gold' : 'text-acc')}>
+                <Icon name={isGold ? 'smartphone' : 'cloud'} size={13} color={isGold ? colors.goldtx : colors.acc} />
+                <Text className={cn('text-ls font-semibold uppercase', isGold ? 'text-goldtx' : 'text-acc')}>
                   {mode === 'offline'
                     ? t('queuePanel.offlineMode')
                     : isGold
@@ -188,7 +188,11 @@ export const QueueScreen = () => {
               <View className="flex-row items-center gap-1">
                 <IconButton
                   icon={
-                    <Icon name="shuffle" size={18} color={shuffle ? (isGold ? colors.gold : colors.acc) : colors.t2} />
+                    <Icon
+                      name="shuffle"
+                      size={18}
+                      color={shuffle ? (isGold ? colors.goldtx : colors.acc) : colors.t2}
+                    />
                   }
                   size={32}
                   onPress={toggleShuffle}
@@ -199,7 +203,7 @@ export const QueueScreen = () => {
                     <Icon
                       name={repeat === 'one' ? 'repeat-one' : 'repeat'}
                       size={18}
-                      color={repeat !== 'off' ? (isGold ? colors.gold : colors.acc) : colors.t2}
+                      color={repeat !== 'off' ? (isGold ? colors.goldtx : colors.acc) : colors.t2}
                     />
                   }
                   size={32}
@@ -231,7 +235,7 @@ export const QueueScreen = () => {
               <Artwork uri={artUri} size={48} className="rounded-sm" />
               <View className="flex-1 gap-1.5 min-w-0">
                 <View className="flex-row items-center gap-1.5 min-w-0">
-                  <Text className={cn('text-tm shrink', isGold ? 'text-gold' : 'text-acc')} numberOfLines={1}>
+                  <Text className={cn('text-tm shrink', isGold ? 'text-goldtx' : 'text-acc')} numberOfLines={1}>
                     {currentTrack.title}
                   </Text>
                   <SourceGlyph source={sourceOf(currentTrack)} />
@@ -278,7 +282,9 @@ export const QueueScreen = () => {
                   accessibilityRole="button"
                   hitSlop={12}
                 >
-                  <Text className={cn('text-ll', isGold ? 'text-gold' : 'text-acc')}>{t('queuePanel.clearQueue')}</Text>
+                  <Text className={cn('text-ll', isGold ? 'text-goldtx' : 'text-acc')}>
+                    {t('queuePanel.clearQueue')}
+                  </Text>
                 </Pressable>
               )}
             </View>

@@ -308,7 +308,7 @@ const Landing = () => {
                     <article className="group h-full rounded-xl border border-ln2 bg-s1 p-6 transition-colors hover:border-ln3 hover:bg-s2">
                       <span
                         className={`flex h-11 w-11 items-center justify-center rounded-md ${
-                          f.tone === 'gold' ? 'bg-goldbg text-gold' : 'bg-accbg text-acc'
+                          f.tone === 'gold' ? 'bg-goldbg text-goldtx' : 'bg-accbg text-acc'
                         }`}
                         aria-hidden="true"
                       >

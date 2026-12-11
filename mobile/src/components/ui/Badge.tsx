@@ -26,7 +26,7 @@ export const Badge = ({ label, icon, variant, className }: BadgeProps) => {
       <Text
         className={cn(
           'text-[10px] font-semibold tracking-[0.4px] uppercase',
-          variant === 'local' && 'text-gold',
+          variant === 'local' && 'text-goldtx',
           variant === 'cloud' && 'text-acc',
           variant === 'download' && 'text-blue',
           variant === 'neutral' && 'text-t2',

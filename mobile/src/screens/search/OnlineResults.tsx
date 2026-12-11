@@ -279,7 +279,7 @@ export const OnlineResults = ({
                         <Icon
                           name={'source' in topResult && topResult.source === 'local' ? 'smartphone' : 'cloud'}
                           size={10}
-                          color={'source' in topResult && topResult.source === 'local' ? colors.gold : colors.acc}
+                          color={'source' in topResult && topResult.source === 'local' ? colors.goldtx : colors.acc}
                         />
                       }
                     />

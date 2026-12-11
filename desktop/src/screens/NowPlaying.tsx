@@ -181,7 +181,7 @@ const NowPlaying = () => {
           <span
             className={cn(
               'inline-flex items-center gap-1.5 h-6.5 px-2.5 rounded-full text-label-s font-semibold',
-              isOffline || !networkUp ? 'bg-goldbg text-gold' : 'bg-accbg text-acc',
+              isOffline || !networkUp ? 'bg-goldbg text-goldtx' : 'bg-accbg text-acc',
             )}
           >
             <Icon name={isOffline ? 'smartphone' : networkUp ? 'cloud' : 'wifi-off'} size={12} />
@@ -267,7 +267,7 @@ const NowPlaying = () => {
                 <span
                   className={cn(
                     'inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-label-s font-semibold flex-none',
-                    onDevice ? 'bg-goldbg text-gold' : 'bg-accbg text-acc',
+                    onDevice ? 'bg-goldbg text-goldtx' : 'bg-accbg text-acc',
                   )}
                 >
                   <Icon name={onDevice ? 'smartphone' : 'cloud'} size={12} />
@@ -309,7 +309,7 @@ const NowPlaying = () => {
                   size={40}
                   active={state.shuffle}
                   onClick={toggleShuffle}
-                  className={state.shuffle ? (isOffline ? 'text-gold' : 'text-acc') : 'text-t2'}
+                  className={state.shuffle ? (isOffline ? 'text-goldtx' : 'text-acc') : 'text-t2'}
                 />
                 <IconButton
                   icon="skip-back"
@@ -362,7 +362,7 @@ const NowPlaying = () => {
                   size={40}
                   active={state.repeat !== 'off'}
                   onClick={cycleRepeat}
-                  className={state.repeat !== 'off' ? (isOffline ? 'text-gold' : 'text-acc') : 'text-t2'}
+                  className={state.repeat !== 'off' ? (isOffline ? 'text-goldtx' : 'text-acc') : 'text-t2'}
                 />
               </div>
 
@@ -377,7 +377,7 @@ const NowPlaying = () => {
                     size={40}
                     active={favourite}
                     onClick={toggleFavourite}
-                    className={favourite ? (isOffline ? 'text-gold' : 'text-acc') : 'text-t2'}
+                    className={favourite ? (isOffline ? 'text-goldtx' : 'text-acc') : 'text-t2'}
                   />
                   <IconButton
                     icon="playlist-add"

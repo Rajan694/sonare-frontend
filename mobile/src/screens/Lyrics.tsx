@@ -175,7 +175,7 @@ export const LyricsScreen = () => {
             <Badge
               label={t('lyrics.synced')}
               variant="local"
-              icon={<Icon name="lyrics" size={10} color={colors.gold} />}
+              icon={<Icon name="lyrics" size={10} color={colors.goldtx} />}
             />
           ) : data?.provider ? (
             <Badge label={data.provider} variant="neutral" />

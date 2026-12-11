@@ -56,7 +56,7 @@ const TrackDownloadButton = ({
         label={t('download.downloadedDelete')}
         tip={t('download.downloaded')}
         size={size}
-        className={cn(className, 'text-gold')}
+        className={cn(className, 'text-goldtx')}
         onClick={async () => {
           const ok = await confirmDialog({
             title: t('download.deleteOneConfirm'),
@@ -79,7 +79,7 @@ const TrackDownloadButton = ({
     const circ = 2 * Math.PI * r;
     return (
       <button
-        className={cn('ib relative', box, className, 'text-gold')}
+        className={cn('ib relative', box, className, 'text-goldtx')}
         aria-label={t('download.progressPause', { pct })}
         data-tip={download.status === 'queued' ? t('download.waiting') : t('download.progress', { pct })}
         onClick={() => void downloads.pause(track.id)}
@@ -110,7 +110,7 @@ const TrackDownloadButton = ({
         icon="download"
         label={download.status === 'failed' ? t('download.retry') : t('download.resume')}
         size={size}
-        className={cn(className, 'text-gold')}
+        className={cn(className, 'text-goldtx')}
         onClick={() => void downloads.resume(track.id)}
       />
     );

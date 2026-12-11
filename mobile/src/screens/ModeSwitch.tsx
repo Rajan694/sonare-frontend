@@ -30,10 +30,10 @@ const Item = ({
   return (
     <View className="flex-row items-center gap-3 py-1.5">
       <View className={`w-[26px] h-[26px] rounded-[6px] items-center justify-center ${kept ? 'bg-goldbg' : 'bg-s3'}`}>
-        <Icon name={icon} size={14} color={kept ? colors.gold : colors.t3} />
+        <Icon name={icon} size={14} color={kept ? colors.goldtx : colors.t3} />
       </View>
       <Text className={`text-bs flex-1 ${kept ? 'text-t1' : 'text-t3'}`}>{label}</Text>
-      <Icon name={kept ? 'check' : 'close'} size={14} color={kept ? colors.gold : colors.t4} />
+      <Icon name={kept ? 'check' : 'close'} size={14} color={kept ? colors.goldtx : colors.t4} />
     </View>
   );
 };

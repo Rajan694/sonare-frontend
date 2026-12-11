@@ -220,7 +220,7 @@ export const NowPlayingScreen = () => {
               <Icon
                 name={favourite ? 'heart-filled' : 'heart'}
                 size={23}
-                color={favourite ? (isGold ? colors.gold : colors.acc) : colors.t2}
+                color={favourite ? (isGold ? colors.goldtx : colors.acc) : colors.t2}
               />
             }
             size={44}
@@ -248,8 +248,8 @@ export const NowPlayingScreen = () => {
               onDevice ? 'bg-goldbg' : 'bg-accbg',
             )}
           >
-            <Icon name={onDevice ? 'smartphone' : 'cloud'} size={13} color={onDevice ? colors.gold : colors.acc} />
-            <Text className={cn('text-ls', onDevice ? 'text-gold' : 'text-acc')}>
+            <Icon name={onDevice ? 'smartphone' : 'cloud'} size={13} color={onDevice ? colors.goldtx : colors.acc} />
+            <Text className={cn('text-ls', onDevice ? 'text-goldtx' : 'text-acc')}>
               {onDevice ? t('nowPlaying.onThisDevice') : t('nowPlaying.needsInternet')}
             </Text>
           </View>
@@ -285,7 +285,7 @@ export const NowPlayingScreen = () => {
         {/* Transport Controls */}
         <View className="flex-row items-center justify-between mt-1 px-1">
           <IconButton
-            icon={<Icon name="shuffle" size={21} color={shuffle ? (isGold ? colors.gold : colors.acc) : colors.t2} />}
+            icon={<Icon name="shuffle" size={21} color={shuffle ? (isGold ? colors.goldtx : colors.acc) : colors.t2} />}
             size={sideSize}
             onPress={toggleShuffle}
             accessibilityLabel={t('nowPlaying.toggleShuffle')}
@@ -344,7 +344,7 @@ export const NowPlayingScreen = () => {
               <Icon
                 name={repeat === 'one' ? 'repeat-one' : 'repeat'}
                 size={21}
-                color={repeat !== 'off' ? (isGold ? colors.gold : colors.acc) : colors.t2}
+                color={repeat !== 'off' ? (isGold ? colors.goldtx : colors.acc) : colors.t2}
               />
             }
             size={sideSize}

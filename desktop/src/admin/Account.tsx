@@ -48,7 +48,7 @@ const Account = ({ account, onChange }: { account: AdminAccount | null; onChange
             <dt className="text-t3">Signed in</dt>
             <dd className="text-t1">{fmtDateTime(account?.lastLoginAt ?? null)}</dd>
             <dt className="text-t3">Password changed</dt>
-            <dd className={account?.passwordChangedAt ? 'text-t1' : 'text-gold'}>
+            <dd className={account?.passwordChangedAt ? 'text-t1' : 'text-goldtx'}>
               {account?.passwordChangedAt
                 ? fmtDateTime(account.passwordChangedAt)
                 : 'Never - still the initial password'}
@@ -75,7 +75,7 @@ const Account = ({ account, onChange }: { account: AdminAccount | null; onChange
               required
               value={next}
               onChange={(e) => setNext(e.target.value)}
-              hint={<span className={tooShort ? 'text-gold' : undefined}>At least 8 characters.</span>}
+              hint={<span className={tooShort ? 'text-goldtx' : undefined}>At least 8 characters.</span>}
             />
             <TextInput
               label="Confirm new password"
@@ -84,7 +84,7 @@ const Account = ({ account, onChange }: { account: AdminAccount | null; onChange
               required
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              hint={mismatch ? <span className="text-gold">Doesn't match the new password.</span> : undefined}
+              hint={mismatch ? <span className="text-goldtx">Doesn't match the new password.</span> : undefined}
             />
             {error && <Notice>{error}</Notice>}
             {done && (

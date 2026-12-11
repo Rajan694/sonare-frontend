@@ -208,7 +208,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
           <span
             className={cn(
               'inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-label-s font-semibold flex-none',
-              isOffline ? 'bg-goldbg text-gold' : 'bg-accbg text-acc',
+              isOffline ? 'bg-goldbg text-goldtx' : 'bg-accbg text-acc',
             )}
           >
             <Icon name={isOffline ? 'smartphone' : 'cloud'} size={12} />
@@ -263,7 +263,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
               />
               <div className="flex flex-col grow gap-1 min-w-0">
                 <span className="flex items-center gap-1.5 min-w-0">
-                  <span className={cn('text-label-l truncate', isOffline ? 'text-gold' : 'text-acc')}>
+                  <span className={cn('text-label-l truncate', isOffline ? 'text-goldtx' : 'text-acc')}>
                     {currentTrack.title}
                   </span>
                   <SourceGlyph source={playsFrom(currentTrack, local)} />
@@ -307,7 +307,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
               className={cn(
                 // A 40 px tall target around the small word, without moving the header.
                 'text-label-l font-medium bg-transparent border-0 cursor-pointer px-3 py-3 -mx-3 -my-3 rounded-md',
-                isOffline ? 'text-gold hover:underline' : 'text-acc hover:underline',
+                isOffline ? 'text-goldtx hover:underline' : 'text-acc hover:underline',
               )}
             >
               {t('queuePanel.clear')}

@@ -88,7 +88,7 @@ const CurrentBanner = ({ current, phones, epoch }: { current: PipedHostCurrent; 
       role="status"
       className={cn(
         'flex flex-wrap items-start justify-between gap-2 rounded-md px-3.5 py-3 text-body-s',
-        onPhone ? 'bg-accbg text-acc' : 'bg-goldbg text-gold',
+        onPhone ? 'bg-accbg text-acc' : 'bg-goldbg text-goldtx',
       )}
     >
       <span>
@@ -246,11 +246,11 @@ const LiveDetails = ({ reply, stale }: { reply: PipedHostLiveReply; stale: boole
         <Fact label="Uptime">{s.startedAt ? fmtDuration(uptimeSec(s.startedAt)) : 'Not started'}</Fact>
         <Fact label="Versions">
           hostd {s.version ?? 'unknown'} · bundle {s.bundle?.version ?? 'unknown'}
-          {s.bundle?.ready === false && <span className="text-gold"> (not ready)</span>}
+          {s.bundle?.ready === false && <span className="text-goldtx"> (not ready)</span>}
         </Fact>
         <Fact label="Tailscale">
           {s.tailscale?.state ?? 'Unknown'}
-          {s.tailscale?.serving === false && <span className="text-gold">, Funnel off</span>}
+          {s.tailscale?.serving === false && <span className="text-goldtx">, Funnel off</span>}
           {s.tailscale?.certOk === false && <span className="text-red">, no certificate</span>}
         </Fact>
         <Fact label="Device">

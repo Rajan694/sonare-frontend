@@ -52,7 +52,7 @@ export const ChipsBar = ({
         ) : (
           <>
             <Icon name="smartphone" size={15} />
-            <span className="text-gold">{t('deviceOnlyMatches', { count: totalResultsCount })}</span>
+            <span className="text-goldtx">{t('deviceOnlyMatches', { count: totalResultsCount })}</span>
           </>
         )}
       </div>

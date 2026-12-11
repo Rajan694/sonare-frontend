@@ -309,7 +309,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
                       key={d.id}
                       d={d}
                       index={i + 1}
-                      subClass={gone ? 'text-gold' : undefined}
+                      subClass={gone ? 'text-goldtx' : undefined}
                       sub={
                         gone
                           ? t('library:downloads.fileMissing')

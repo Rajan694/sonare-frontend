@@ -48,7 +48,7 @@ export const SnackbarHost = () => {
       visible={visible}
       message={item.title}
       subtext={item.subtitle}
-      icon={item.icon && <Icon name={item.icon} size={18} color={mode === 'offline' ? colors.gold : colors.acc} />}
+      icon={item.icon && <Icon name={item.icon} size={18} color={mode === 'offline' ? colors.goldtx : colors.acc} />}
       mode={mode}
       bottom={bottom}
       accessibilityLiveRegion="polite"

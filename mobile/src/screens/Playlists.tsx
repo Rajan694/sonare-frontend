@@ -194,7 +194,7 @@ export const PlaylistsScreen = () => {
                   accessibilityLabel={t('library.mostPlayed')}
                 >
                   <View className="w-[56px] h-[56px] rounded-md bg-goldbg items-center justify-center">
-                    <Icon name="visualizer" size={24} color={colors.gold} />
+                    <Icon name="visualizer" size={24} color={colors.goldtx} />
                   </View>
                   <View className="flex-1 gap-1 min-w-0">
                     <Text className="text-tm font-medium text-t1 truncate" numberOfLines={1}>
@@ -263,7 +263,7 @@ export const PlaylistsScreen = () => {
                     <Badge
                       label={t('common:playlistKind.local')}
                       variant="local"
-                      icon={<Icon name="smartphone" size={10} color={colors.gold} />}
+                      icon={<Icon name="smartphone" size={10} color={colors.goldtx} />}
                     />
                   )}
                   {online && item.kind === 'online' && (
