@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { base64ToBytes, pickArtColor } from '../../../../shared/color/artColor';
+import { base64ToBytes, hexHue, pickArtColor } from '../../../../shared/color/artColor';
 
 /** `count` pixels of one colour, as RGBA bytes. */
 const fill = (count: number, [r, g, b, a = 255]: number[]): number[] =>
@@ -51,5 +51,13 @@ describe('shared artColor: the Now Playing glow colour', () => {
   it('ART-COLOR-005 decodes the base64 RGBA Android sends', () => {
     expect(Array.from(base64ToBytes('3h4o/w=='))).toEqual([222, 30, 40, 255]);
     expect(Array.from(base64ToBytes(''))).toEqual([]);
+  });
+
+  it('ART-COLOR-006 reads the hue of a picked colour for the Adaptive theme', () => {
+    expect(hexHue('#ff0000')).toBe(0);
+    expect(hexHue('#00FF00')).toBeCloseTo(120);
+    expect(hexHue('#3355cc')).toBeCloseTo(hueOf('#3355cc'));
+    expect(hexHue(null)).toBeNull();
+    expect(hexHue('red')).toBeNull();
   });
 });

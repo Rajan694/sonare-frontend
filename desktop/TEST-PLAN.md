@@ -1339,6 +1339,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `ART-COLOR-003` | clamps a very dark or very light colour to one that reads on the dark UI |
 | `ART-COLOR-004` | averages hues across 0°, and ignores transparent pixels                  |
 | `ART-COLOR-005` | decodes the base64 RGBA Android sends                                    |
+| `ART-COLOR-006` | reads the hue of a picked colour for the Adaptive theme                  |
 
 ## `test/unit/sharedCatalog/sharedAi.test.ts`
 

@@ -14,11 +14,19 @@
     "guestHint": "Sign in to choose a theme",
     "themes": {
       "dark": "Sonare Dark",
-      "vinyl": "Retro Vinyl"
+      "vinyl": "Retro Vinyl",
+      "mocha": "Catppuccin Mocha",
+      "synth": "Synthwave Neon",
+      "glass": "Glass",
+      "adaptive": "Adaptive"
     },
     "descriptions": {
       "dark": "Black, with green and gold accents",
-      "vinyl": "Cream paper, espresso ink and serif headings"
+      "vinyl": "Cream paper, espresso ink and serif headings",
+      "mocha": "Soft pastels on deep navy",
+      "synth": "Neon cyan and sunset orange on night purple",
+      "glass": "Frosted, see-through panels over soft colour",
+      "adaptive": "Takes its colours from the song that is playing"
     }
   },
   "account": {

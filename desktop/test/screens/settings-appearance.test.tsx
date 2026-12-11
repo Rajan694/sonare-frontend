@@ -36,9 +36,14 @@ describe('Settings > Appearance', () => {
     expect(screen.getByRole('radio', { name: /Retro Vinyl/ })).toHaveAttribute('aria-checked', 'true');
 
     fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowDown' });
-    expect(getSettings().theme).toBe('dark');
-    const dark = screen.getByRole('radio', { name: /Sonare Dark/ });
-    expect(dark).toHaveAttribute('aria-checked', 'true');
-    expect(dark).toHaveFocus();
+    expect(getSettings().theme).toBe('mocha');
+    const mocha = screen.getByRole('radio', { name: /Catppuccin Mocha/ });
+    expect(mocha).toHaveAttribute('aria-checked', 'true');
+    expect(mocha).toHaveFocus();
+
+    // Up from the first theme wraps round to the last.
+    fireEvent.click(screen.getByRole('radio', { name: /Sonare Dark/ }));
+    fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowUp' });
+    expect(getSettings().theme).toBe('adaptive');
   });
 });

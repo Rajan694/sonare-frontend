@@ -716,3 +716,15 @@ a:focus-visible,
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== THEME EXTRAS =====
+   What a theme changes beyond tokens. Keyed on <html data-theme> (lib/theme.ts). */
+
+/* Synthwave Neon: uppercase headings with a magenta neon glow. */
+[data-theme='synth'] :is(.text-display, .text-display-m, .text-h1, .text-h2) {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 18px rgba(255, 60, 172, 0.75),
+    0 0 2px rgba(255, 140, 210, 0.9);
+}

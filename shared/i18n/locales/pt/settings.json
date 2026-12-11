@@ -14,11 +14,19 @@
     "guestHint": "Entre para escolher um tema",
     "themes": {
       "dark": "Sonare Escuro",
-      "vinyl": "Vinil Retrô"
+      "vinyl": "Vinil Retrô",
+      "mocha": "Catppuccin Mocha",
+      "synth": "Synthwave Neon",
+      "glass": "Vidro",
+      "adaptive": "Adaptável"
     },
     "descriptions": {
       "dark": "Preto, com detalhes em verde e dourado",
-      "vinyl": "Papel creme, tinta café e títulos com serifa"
+      "vinyl": "Papel creme, tinta café e títulos com serifa",
+      "mocha": "Tons pastel suaves sobre azul-marinho profundo",
+      "synth": "Ciano neon e laranja pôr do sol sobre roxo noturno",
+      "glass": "Painéis foscos e translúcidos sobre cores suaves",
+      "adaptive": "Pega as cores da música que está tocando"
     }
   },
   "account": {

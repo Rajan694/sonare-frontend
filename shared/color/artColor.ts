@@ -99,3 +99,10 @@ export const base64ToBytes = (b64: string): Uint8Array => {
   }
   return out.subarray(0, o);
 };
+
+/** The hue (0-360) of a `#rrggbb` colour such as pickArtColor's; null for anything else. */
+export const hexHue = (hex: string | null | undefined): number | null => {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? '');
+  if (!m) return null;
+  return toHsl(parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16))[0];
+};
