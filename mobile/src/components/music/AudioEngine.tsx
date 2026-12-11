@@ -17,7 +17,7 @@ import { useLibraryStore } from '../../store/library';
 import { useDevicePrefsStore } from '../../store/devicePrefs';
 import { showSnackbar } from '../../store/snackbar';
 import { localUriFor } from '../../store/downloads';
-import { deviceUriFor } from '../../store/localMusic';
+import { deviceUriFor, recheckOnDevice } from '../../store/localMusic';
 import { cachedStreamKey, cachedStreamUrl, keyOfCachedStreamUrl, useStreamCacheStore } from '../../store/streamCache';
 import { refreshInAppSession } from '../../youtube/inApp';
 import { noteLevel, saveWaveforms, watchWaveform } from '../../store/waveforms';
@@ -685,7 +685,10 @@ const startAudio = () => {
   pushWidgetQueue();
   useModeStore.subscribe((state, prev) => {
     if (state.mode !== prev.mode) pushWidgetQueue();
-    if (state.mode === 'offline' && prev.mode !== 'offline') useStreamCacheStore.getState().refresh();
+    if (state.mode === 'offline' && prev.mode !== 'offline') {
+      useStreamCacheStore.getState().refresh();
+      recheckOnDevice();
+    }
   });
   pushLikedState();
   useLibraryStore.subscribe((state, prev) => {

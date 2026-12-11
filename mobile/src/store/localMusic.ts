@@ -195,6 +195,17 @@ export const useLocalMusicStore = create<LocalMusicStore>((set, get) => ({
   },
 }));
 
+/**
+ * On the way into Offline Mode: songs may have been deleted or moved since the last look, so the
+ * music folders are scanned again (when the permission is given) and the downloads' files are
+ * checked, before the listener goes looking for something to play.
+ */
+export const recheckOnDevice = (): void => {
+  const local = useLocalMusicStore.getState();
+  if (local.permission === 'granted') void local.scan();
+  void useDownloadsStore.getState().checkFiles();
+};
+
 /** The folders that hold songs, with how many and whether they show. */
 export const musicFolders = (state: Pick<LocalMusicStore, 'songs' | 'hidden'>): MusicFolder[] => {
   const byPath = new Map<string, MusicFolder>();

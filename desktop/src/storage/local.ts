@@ -492,6 +492,42 @@ const fillCoverArt = (entry: LocalEntry) => {
   })();
 };
 
+let rescanQueue: Promise<unknown> = Promise.resolve();
+
+const rescanNow = async (id?: string): Promise<{ added: number; removed: number; scannedAt: number }> => {
+  if (!CAPS.localLibrary) return { added: 0, removed: 0, scannedAt: Date.now() };
+  await load();
+  const targets = index.folders.filter((f) => !id || f.id === id);
+  const before = new Set(index.entries.map((e) => e.id));
+  const lists = await Promise.all(
+    targets.map((f) =>
+      (f.id === DOWNLOADS_FOLDER_ID ? existingDownloadFiles() : listAudioFiles(f.path)).catch(() => [] as string[]),
+    ),
+  );
+  const total = lists.reduce((n, l) => n + l.length, 0);
+  let done = 0;
+  rebuild({ scanning: { done, total } });
+  for (let i = 0; i < targets.length; i++) {
+    await scanFolder(
+      targets[i],
+      () => {
+        done++;
+        if (done % 10 === 0 || done === total) rebuild({ scanning: { done, total } });
+      },
+      lists[i],
+    );
+  }
+  const after = new Set(index.entries.map((e) => e.id));
+  rebuild({ scanning: null });
+  await persist();
+  for (const l of scanListeners) l();
+  return {
+    added: [...after].filter((x) => !before.has(x)).length,
+    removed: [...before].filter((x) => !after.has(x)).length,
+    scannedAt: Date.now(),
+  };
+};
+
 export const localLibrary = {
   async listFolders(): Promise<Folder[]> {
     await load();
@@ -545,39 +581,15 @@ export const localLibrary = {
     await persist();
   },
 
-  /** Re-index one folder, or all of them. Unchanged files (same size + mtime) are not re-read. */
-  async rescan(id?: string): Promise<{ added: number; removed: number; scannedAt: number }> {
-    if (!CAPS.localLibrary) return { added: 0, removed: 0, scannedAt: Date.now() };
-    await load();
-    const targets = index.folders.filter((f) => !id || f.id === id);
-    const before = new Set(index.entries.map((e) => e.id));
-    const lists = await Promise.all(
-      targets.map((f) =>
-        (f.id === DOWNLOADS_FOLDER_ID ? existingDownloadFiles() : listAudioFiles(f.path)).catch(() => [] as string[]),
-      ),
-    );
-    const total = lists.reduce((n, l) => n + l.length, 0);
-    let done = 0;
-    rebuild({ scanning: { done, total } });
-    for (let i = 0; i < targets.length; i++) {
-      await scanFolder(
-        targets[i],
-        () => {
-          done++;
-          if (done % 10 === 0 || done === total) rebuild({ scanning: { done, total } });
-        },
-        lists[i],
-      );
-    }
-    const after = new Set(index.entries.map((e) => e.id));
-    rebuild({ scanning: null });
-    await persist();
-    for (const l of scanListeners) l();
-    return {
-      added: [...after].filter((x) => !before.has(x)).length,
-      removed: [...before].filter((x) => !after.has(x)).length,
-      scannedAt: Date.now(),
-    };
+  /**
+   * Re-index one folder, or all of them. Unchanged files (same size + mtime) are not re-read.
+   * One rescan runs at a time (Offline Mode starts one on its own, the Rescan button another):
+   * two at once would share the progress and miscount what each added and removed.
+   */
+  rescan(id?: string): Promise<{ added: number; removed: number; scannedAt: number }> {
+    const run = rescanQueue.then(() => rescanNow(id));
+    rescanQueue = run.catch(() => undefined);
+    return run;
   },
 
   async storageStats(): Promise<{ total: number; albums: number; downloads: number }> {

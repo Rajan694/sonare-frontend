@@ -3,6 +3,7 @@ import type { Mode } from '../types';
 import { CAPS } from '../lib/caps';
 import { hasInternet } from '../lib/connectivity';
 import { updateSettings, useSettings } from '../storage/settings';
+import { localLibrary } from '../storage/local';
 import { showToast } from '../store/toasts';
 import { t } from './commonT';
 
@@ -35,6 +36,13 @@ export const useMode = () => {
       });
     }
   };
+
+  // On the way into Offline Mode (a switch, a lost connection, or a launch that starts there), scan
+  // the music folders again: songs may have been deleted or moved since the last scan, and the
+  // offline library is all there is to play. Unchanged files aren't re-read, so this stays quick.
+  useEffect(() => {
+    if (effectiveMode === 'offline') void localLibrary.rescan().catch(() => {});
+  }, [effectiveMode]);
 
   // "Stay offline until I switch back" survives restarts (FLOWS 1.1).
   useEffect(() => {

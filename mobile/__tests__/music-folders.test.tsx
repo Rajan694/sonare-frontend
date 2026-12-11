@@ -3,6 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, Linking, NativeModules, PermissionsAndroid } from 'react-native';
 import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react-native';
 import { FoldersScreen } from '../src/screens/Folders';
+import { AudioEngine } from '../src/components/music/AudioEngine';
+import { useModeStore } from '../src/store/mode';
 import { usePhoneTracks, useLocalMusicStore } from '../src/store/localMusic';
 import { useDownloadsStore } from '../src/store/downloads';
 import { offerMusicAccess, resetMusicAccessOffers } from '../src/lib/musicAccess';
@@ -112,5 +114,34 @@ describe('songs on the phone', () => {
     expect(alert).toHaveBeenCalledTimes(2);
     pressAlertButton('Open settings');
     expect(Linking.openSettings).toHaveBeenCalled();
+  });
+
+  it('MOB-FOLD-006 going offline scans the music folders again and checks the downloads are still there', async () => {
+    const downloads = NativeModules.SonareDownloads as { exists: jest.Mock };
+    const kept = song({ mediaId: '1', fileName: 'kept.mp3' });
+    const deleted = song({ mediaId: '2', uri: 'content://media/external/audio/media/2', fileName: 'deleted.mp3' });
+    const saved = makeTrack({ title: 'Saved' });
+    useModeStore.setState({ mode: 'online' });
+    useLocalMusicStore.setState({ permission: 'granted', songs: [kept, deleted] });
+    useDownloadsStore.setState({
+      items: { [saved.id]: makeDownload(saved, { uri: 'content://dl/1', fileName: 'saved.m4a' }) },
+    });
+    render(<AudioEngine />);
+    native.scan.mockResolvedValue([kept]);
+    downloads.exists.mockResolvedValueOnce(false);
+
+    act(() => useModeStore.setState({ mode: 'offline' }));
+    await waitFor(() => expect(useLocalMusicStore.getState().songs).toEqual([kept]));
+    await waitFor(() => expect(useDownloadsStore.getState().items[saved.id].missing).toBe(true));
+
+    // Without the permission there is nothing to scan; the downloads are still checked.
+    native.scan.mockClear();
+    downloads.exists.mockClear();
+    act(() => useModeStore.setState({ mode: 'online' }));
+    useLocalMusicStore.setState({ permission: 'denied' });
+    act(() => useModeStore.setState({ mode: 'offline' }));
+    await waitFor(() => expect(downloads.exists).toHaveBeenCalled());
+    expect(native.scan).not.toHaveBeenCalled();
+    useModeStore.setState({ mode: 'online' });
   });
 });

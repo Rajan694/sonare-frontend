@@ -2,7 +2,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { storage } from '@neutralinojs/lib';
-import { opened, resetFs, writeFile } from '../helpers/fakeNeutralino';
+import { files, opened, resetFs, writeFile } from '../helpers/fakeNeutralino';
 import { makeTrack } from '../helpers/fixtures';
 import { makePlayer, renderWithProviders } from '../helpers/render';
 import { API, http, HttpResponse, server } from '../helpers/server';
@@ -148,6 +148,29 @@ describe('offline mode at launch', () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(mode()).toBe('offline');
     expect(h.toast).not.toHaveBeenCalled();
+  });
+
+  it('DSK-112 going offline scans the music folders again, so deleted and moved songs drop out', async () => {
+    writeFile(`${MUSIC}/kept.mp3`, new Uint8Array(8));
+    writeFile(`${MUSIC}/deleted.mp3`, new Uint8Array(8));
+    writeFile(`${MUSIC}/moved.mp3`, new Uint8Array(8));
+    await localLibrary.addFolder(MUSIC);
+    const titles = () =>
+      getLocalSnapshot()
+        .tracks.map((t) => t.title)
+        .sort();
+    expect(titles()).toEqual(['deleted', 'kept', 'moved']);
+    render(<App />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(mode()).toBe('online');
+
+    // Changed behind the app's back: one file deleted, one moved into a subfolder.
+    files.delete(`${MUSIC}/deleted.mp3`);
+    files.delete(`${MUSIC}/moved.mp3`);
+    writeFile(`${MUSIC}/Elsewhere/moved.mp3`, new Uint8Array(8));
+    act(() => h.probe.mode!.setMode('offline'));
+    await waitFor(() => expect(titles()).toEqual(['kept', 'moved']));
+    expect(getLocalSnapshot().tracks.find((t) => t.title === 'moved')?.localPath).toBe(`${MUSIC}/Elsewhere/moved.mp3`);
   });
 
   it('DSK-029 offline, the queue skips songs that are not on this device', async () => {

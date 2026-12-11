@@ -269,6 +269,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `DSK-026` | with no internet the app starts in Offline Mode and says why                                  |
 | `DSK-027` | with internet it stays online and syncs                                                       |
 | `DSK-028` | "stay offline" survives a restart; going online clears it                                     |
+| `DSK-112` | going offline scans the music folders again, so deleted and moved songs drop out              |
 | `DSK-029` | offline, the queue skips songs that are not on this device                                    |
 | `DSK-109` | offline, the queue also plays songs whose whole stream was saved while streaming              |
 | `DSK-030` | the confirmation shows what stays available and remembers "stay offline"                      |

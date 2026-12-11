@@ -615,6 +615,7 @@ navigation mock live in `test-utils/`.
 | `MOB-FOLD-003` | when Android will not ask again, the button opens the app settings                        |
 | `MOB-FOLD-004` | Offline Mode lists the downloads, then the songs of shown folders                         |
 | `MOB-FOLD-005` | the offline player and downloading offer the permission once each; blocked opens settings |
+| `MOB-FOLD-006` | going offline scans the music folders again and checks the downloads are still there      |
 
 ## Own playlists
 
