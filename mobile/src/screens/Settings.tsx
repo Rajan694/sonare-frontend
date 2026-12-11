@@ -95,13 +95,13 @@ export const SettingsScreen = () => {
         {/* Downloads */}
         <LibrarySection layout={sections.sectionLayout} />
 
-        <AccountSection layout={sections.sectionLayout} />
-
         {/* Language */}
         <LanguageSection layout={sections.sectionLayout} />
 
         {/* Appearance */}
         <AppearanceSection layout={sections.sectionLayout} />
+
+        <AccountSection layout={sections.sectionLayout} />
 
         <View testID="settings-section-about" onLayout={sections.sectionLayout('about')}>
           <AboutSection online={mode !== 'offline'} />

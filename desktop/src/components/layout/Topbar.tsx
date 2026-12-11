@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Segmented } from '../ui/Segmented';
@@ -51,8 +50,7 @@ const Topbar = () => {
             onChange={(m) => handleModeSwitch(m as Mode)}
             color={mode === 'offline' ? 'gold' : 'acc'}
           />
-
-          <span className="vr flex-none h-6" />
+          <span className="flex-none h-6" />
         </>
       )}
 

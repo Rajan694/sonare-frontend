@@ -21,12 +21,6 @@ export const SETTINGS_SECTIONS = [
     },
   },
   {
-    id: 'account',
-    get label() {
-      return i18n.t('settings:account.section');
-    },
-  },
-  {
     id: 'language',
     get label() {
       return i18n.t('settings:language.section');
@@ -36,6 +30,12 @@ export const SETTINGS_SECTIONS = [
     id: 'appearance',
     get label() {
       return i18n.t('settings:appearance.section');
+    },
+  },
+  {
+    id: 'account',
+    get label() {
+      return i18n.t('settings:account.section');
     },
   },
   {
