@@ -149,8 +149,8 @@ describe('press and hover feel', () => {
     expect(sonareCss).toContain('.mi:active');
     expect(sonareCss).toMatch(/transform 120ms ease-out/);
     expect(sonareCss).toMatch(/\.tile:active[\s\S]*?transform: scale\(0\.97\)/);
-    expect(sonareCss).toMatch(/\.tile:hover \{\s*background-color: var\(--s3\)/);
-    expect(sonareCss).toMatch(/\.acard:hover \{\s*background-color: var\(--s2\)/);
+    expect(sonareCss).toMatch(/\.tile:hover \{\s*background-color: var\(--color-s3\)/);
+    expect(sonareCss).toMatch(/\.acard:hover \{\s*background-color: var\(--color-s2\)/);
     // Reduced motion: styles.css already zeroes every transition duration (WEB-P2-012).
     const stylesCss = readFileSync(join(rootDir, 'styles.css'), 'utf-8');
     expect(stylesCss).toContain('@media (prefers-reduced-motion: reduce)');

@@ -154,8 +154,8 @@ const SearchField = ({
               className="mi cursor-pointer"
               // Inline: .mi is unlayered CSS and would beat Tailwind colour classes.
               style={{
-                background: i === active ? 'var(--s3)' : undefined,
-                color: i === active ? 'var(--t1)' : undefined,
+                background: i === active ? 'var(--color-s3)' : undefined,
+                color: i === active ? 'var(--color-t1)' : undefined,
               }}
             >
               <Icon name="search" size={14} className="flex-none text-t3" />

@@ -129,7 +129,7 @@ export const MusicFolders = () => {
               </span>
               <div className="flex flex-wrap items-center gap-5 pt-1">
                 {folders.slice(0, 4).map((f, i) => {
-                  const colors = ['var(--gold)', 'var(--blue)', 'var(--acc)', 'var(--t4)'];
+                  const colors = ['var(--color-gold)', 'var(--color-blue)', 'var(--color-acc)', 'var(--color-t4)'];
                   return (
                     <span key={f.id} className="flex items-center gap-2">
                       <i className="dot" style={{ background: colors[i % colors.length] }} />

@@ -85,7 +85,7 @@ const TrackDownloadButton = ({
         onClick={() => void downloads.pause(track.id)}
       >
         <svg width={ring} height={ring} className="absolute -rotate-90" aria-hidden>
-          <circle cx={ring / 2} cy={ring / 2} r={r} fill="none" stroke="var(--ln2)" strokeWidth={2} />
+          <circle cx={ring / 2} cy={ring / 2} r={r} fill="none" stroke="var(--color-ln2)" strokeWidth={2} />
           <circle
             cx={ring / 2}
             cy={ring / 2}

@@ -149,64 +149,21 @@
   --animate-slower: 600ms;
 }
 
-/* ===== LEGACY SUPPORT - keep :root vars for existing sonare.css ===== */
+/* Dark is the default colour scheme; lib/theme.ts switches it per theme. */
 :root {
-  --bg: var(--color-bg);
-  --s0: var(--color-s0);
-  --s1: var(--color-s1);
-  --s2: var(--color-s2);
-  --s3: var(--color-s3);
-  --s4: var(--color-s4);
-  --ln: var(--color-ln);
-  --ln2: var(--color-ln2);
-  --ln3: var(--color-ln3);
-  --t1: var(--color-t1);
-  --t2: var(--color-t2);
-  --t3: var(--color-t3);
-  --t4: var(--color-t4);
-  --tinv: var(--color-tinv);
-  --acc: var(--color-acc);
-  --acc2: var(--color-acc2);
-  --acc3: var(--color-acc3);
-  --accbg: var(--color-accbg);
-  --accbg2: var(--color-accbg2);
-  --gold: var(--color-gold);
-  --goldtx: var(--color-goldtx);
-  --goldbg: var(--color-goldbg);
-  --goldbg2: var(--color-goldbg2);
-  --red: var(--color-red);
-  --blue: var(--color-blue);
-  --r-xs: var(--radius-xs);
-  --r-sm: var(--radius-sm);
-  --r-md: var(--radius-md);
-  --r-lg: var(--radius-lg);
-  --r-xl: var(--radius-xl);
-  --r-2xl: var(--radius-2xl);
-  --r-full: 999px;
-  --font: 'Geist', 'Geist Sans', system-ui, -apple-system, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
-  --e1: var(--shadow-e1);
-  --e2: var(--shadow-e2);
-  --e3: var(--shadow-e3);
-  --e4: var(--shadow-e4);
-  --eplayer: var(--shadow-eplayer);
-  --glow: var(--shadow-glow);
-  --glow-s: var(--shadow-glow-s);
-  --glow-g: var(--shadow-glow-g);
-  --ambient: 1;
   color-scheme: dark;
 }
 
 html,
 body {
-  background: var(--bg);
+  background: var(--color-bg);
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
 }
 
 body {
   margin: 0;
-  color: var(--t1);
+  color: var(--color-t1);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'ss01', 'cv01';
@@ -244,7 +201,7 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-thumb:active {
-  background-color: var(--acc);
+  background-color: var(--color-acc);
 }
 ::-webkit-scrollbar-button {
   display: none;
@@ -781,7 +738,7 @@ a:focus-visible,
 .playbtn-fab.bg-gold {
   background: var(--color-gold);
   color: var(--color-goldink);
-  box-shadow: var(--glow-g);
+  box-shadow: var(--shadow-glow-g);
 }
 
 /* Liked Songs' cover: the accent heart on the liked gradient. On the light themes the gradient is

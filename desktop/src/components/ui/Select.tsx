@@ -242,8 +242,8 @@ export const Select = <T extends string | number>({
                     // Inline: .mi is unlayered CSS and would beat Tailwind colour classes.
                     style={{
                       height: o.detail ? 'auto' : undefined,
-                      background: i === active ? 'var(--s3)' : undefined,
-                      color: isSelected ? 'var(--acc)' : i === active ? 'var(--t1)' : undefined,
+                      background: i === active ? 'var(--color-s3)' : undefined,
+                      color: isSelected ? 'var(--color-acc)' : i === active ? 'var(--color-t1)' : undefined,
                     }}
                   >
                     {o.icon && <Icon name={o.icon} size={16} className="flex-none" />}
