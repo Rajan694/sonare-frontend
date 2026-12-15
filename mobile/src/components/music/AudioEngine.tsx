@@ -32,6 +32,7 @@ import { useNetworkStore } from '../../store/network';
 import { widgetQueue, widgetRowIndex } from '../../lib/widgetQueue';
 import { startNativeLabels } from '../../lib/nativeLabels';
 import { isNetworkError } from '../../../../shared/i18n/errorText';
+import { createAutoSkip } from '../../../../shared/player/autoSkip';
 
 // A play counts once the listener has heard 30s, or half of anything shorter. Asking for
 // a stream url doesn't count, or skipping through a queue would inflate every count.
@@ -415,6 +416,31 @@ const stopLeftSong = () => {
   usePlayerStore.getState().setBuffering(false);
 };
 
+/** A run of songs that wouldn't play: see shared/player/autoSkip. */
+const autoSkip = createAutoSkip();
+
+/**
+ * The current song can't play. Show why, then move on to the next song by itself - a few in a
+ * row at most, after which the player stays on the error.
+ */
+const failed = (message: string) => {
+  const player = usePlayerStore.getState();
+  const track = player.currentTrack;
+  const wasPlaying = player.isPlaying;
+  player.setError(message);
+  if (!track) return;
+  const next = player.nextForSkip();
+  if (!autoSkip.shouldSkip(track.id, next?.id ?? null)) return;
+  showSnackbar({
+    title: i18n.t('common:toast.skippedUnplayable', { title: track.title }),
+    subtitle: i18n.t('common:toast.skippedUnplayableDesc'),
+    icon: 'skip-forward',
+  });
+  // setError paused the player; the next song carries on as this one was meant to.
+  usePlayerStore.setState({ isPlaying: wasPlaying });
+  usePlayerStore.getState().playNext();
+};
+
 const loadCurrent = async () => {
   const token = ++loadToken;
   closed = false;
@@ -429,7 +455,7 @@ const loadCurrent = async () => {
   }
   if (track.source !== 'server' && !onPhone(track.id)) {
     stopLeftSong();
-    player.setError(i18n.t('player:engine.onAnotherDevice'));
+    failed(i18n.t('player:engine.onAnotherDevice'));
     return;
   }
   player.setBuffering(true);
@@ -462,7 +488,7 @@ const loadCurrent = async () => {
     if (token !== loadToken) return;
     stopLeftSong();
     const message = await loadFailureMessage(e);
-    if (token === loadToken) usePlayerStore.getState().setError(message);
+    if (token === loadToken) failed(message);
   }
 };
 
@@ -500,6 +526,7 @@ const startAudio = () => {
     const player = usePlayerStore.getState();
     if (!listen || listen.trackId !== player.currentTrack?.id || loadedId !== listen.trackId) return;
     player.setPositionMs(e.positionMs);
+    if (e.positionMs > 0 && player.isPlaying) autoSkip.played();
     if (e.durationMs > 0 && e.durationMs !== player.durationMs) player.setDurationMs(e.durationMs);
     // The waveform: the level heard since the last event covers the stretch played since then.
     // After a seek (a jump) it holds audio from before it, so that one is skipped.
@@ -527,7 +554,7 @@ const startAudio = () => {
     // Offline, a song from the stream cache that the cache no longer holds whole (it made room).
     if (track && e.mediaId === track.id && offline() && cachedStreamKey(track.id) && !onPhone(track.id)) {
       useStreamCacheStore.getState().refresh();
-      usePlayerStore.getState().setError(offlineLoadError());
+      failed(offlineLoadError());
       return;
     }
     // A YouTube url that stopped working mid-song (403) and couldn't be swapped in time: get a
@@ -553,7 +580,7 @@ const startAudio = () => {
       return;
     }
     // The native player's own English (its codes are ExoPlayer's): other languages get the plain text.
-    usePlayerStore.getState().setError(errorText({ message: e.message }, i18n.t('player:engine.playbackFailed')));
+    failed(errorText({ message: e.message }, i18n.t('player:engine.playbackFailed')));
   });
 
   SonarePlayer.onRemote((e) => {

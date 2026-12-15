@@ -146,7 +146,8 @@ describe('AudioEngine and the native player', () => {
   it('MOB-AUD-008 a stream url the player gave up on is reloaded fresh where it stopped, twice at most', async () => {
     const inApp = require('../src/youtube/inApp');
     const refresh = jest.spyOn(inApp, 'refreshInAppSession').mockResolvedValue(undefined);
-    await playFrom(a, [a, b]);
+    // Nothing after it, so the last refusal stays on the error rather than skipping on.
+    await playFrom(a, [a]);
     native.load.mockClear();
 
     const refused = { message: 'ERROR_CODE_IO_BAD_HTTP_STATUS: 403', code: 'ERROR_CODE_IO_BAD_HTTP_STATUS' };
@@ -216,7 +217,8 @@ describe('AudioEngine and the native player', () => {
     const other = makeTrack({ title: 'Other' });
 
     // No connection: the song being left is stopped, not left playing under a stopped screen.
-    await playFrom(a, [a, offline, later]);
+    // Each failing song is the last in its queue, so the player stays on its error.
+    await playFrom(a, [a, offline]);
     native.stop.mockClear();
     NetInfo.fetch.mockResolvedValueOnce({ isConnected: false, isInternetReachable: false });
     stream.mockRejectedValueOnce(new Error('Network request failed'));
@@ -229,7 +231,7 @@ describe('AudioEngine and the native player', () => {
 
     // Connected, but Sonare can't be reached.
     stream.mockRejectedValueOnce(new Error('Network request failed'));
-    act(() => usePlayerStore.getState().playNext());
+    act(() => usePlayerStore.getState().playTrack(later, [later]));
     await waitFor(() =>
       expect(usePlayerStore.getState().error).toBe("Couldn't reach Sonare. Check your connection and try again"),
     );
@@ -399,5 +401,64 @@ describe('offline from the stream cache', () => {
     );
     expect(usePlayerStore.getState().error).toBe("You're offline, and this song isn't downloaded");
     await waitFor(() => expect(useStreamCacheStore.getState().complete).toEqual({}));
+  });
+});
+
+describe('skipping songs that will not play', () => {
+  afterEach(() => act(() => usePlayerStore.setState({ error: null })));
+
+  it('MOB-AUD-017 a song that fails is skipped by itself, three in a row at most; one that plays resets the count', async () => {
+    const { useSnackbarStore } = require('../src/store/snackbar');
+    const stream = jest.mocked(api.stream);
+    const songs = ['D', 'E', 'F', 'G', 'H'].map((title) => makeTrack({ title }));
+    const [d, e, f, g, h] = songs;
+    const nativeError = (mediaId: string) =>
+      act(() =>
+        mockEventEmitter.emit('SonarePlayer.error', {
+          message: 'Source error',
+          code: 'ERROR_CODE_IO_UNSPECIFIED',
+          mediaId,
+        }),
+      );
+
+    // d breaks mid-song: e plays instead, still playing, and the snackbar says what happened.
+    await playFrom(d, songs);
+    nativeError(d.id);
+    await waitFor(() => expect(native.load).toHaveBeenLastCalledWith(expect.objectContaining({ id: e.id })));
+    expect(usePlayerStore.getState()).toMatchObject({ currentTrack: e, isPlaying: true, error: null });
+    expect(useSnackbarStore.getState().current).toMatchObject({ title: "Couldn't play “D”", icon: 'skip-forward' });
+
+    // e breaks too, and f's stream can't even be found: two more skips, to g…
+    stream.mockRejectedValueOnce(new Error('This video is not available'));
+    nativeError(e.id);
+    await waitFor(() => expect(native.load).toHaveBeenLastCalledWith(expect.objectContaining({ id: g.id })));
+    expect(native.load).not.toHaveBeenCalledWith(expect.objectContaining({ id: f.id }));
+
+    // …and the fourth failure in a row stops on its error instead of running down the queue.
+    nativeError(g.id);
+    expect(usePlayerStore.getState()).toMatchObject({ currentTrack: g, isPlaying: false });
+    expect(usePlayerStore.getState().error).toBe('Source error');
+    expect(native.load).not.toHaveBeenCalledWith(expect.objectContaining({ id: h.id }));
+
+    // A song that plays ends the run. Two skips (d → e → f), then f plays a while before it
+    // breaks: that starts a new run, so g and h are still reached.
+    const skipsTo = async (from: typeof d, to: typeof d) => {
+      nativeError(from.id);
+      await waitFor(() => expect(native.load).toHaveBeenLastCalledWith(expect.objectContaining({ id: to.id })));
+    };
+    act(() => usePlayerStore.getState().playTrack(d, songs));
+    await waitFor(() => expect(native.load).toHaveBeenLastCalledWith(expect.objectContaining({ id: d.id })));
+    await skipsTo(d, e);
+    await skipsTo(e, f);
+    reach(5_000);
+    await skipsTo(f, g);
+    await skipsTo(g, h);
+    expect(usePlayerStore.getState()).toMatchObject({ currentTrack: h, isPlaying: true });
+
+    // Nothing after it: the last song stays on its error.
+    act(() => usePlayerStore.getState().playTrack(h, songs));
+    await waitFor(() => expect(native.load).toHaveBeenLastCalledWith(expect.objectContaining({ id: h.id })));
+    nativeError(h.id);
+    expect(usePlayerStore.getState()).toMatchObject({ currentTrack: h, isPlaying: false, error: 'Source error' });
   });
 });

@@ -34,6 +34,7 @@ vi.mock('../../src/audio/player', () => ({
     volume: 1,
   }),
   onPlaybackChange: () => () => {},
+  onFailed: () => () => {},
   onEnded: (fn: () => void) => {
     h.ended.add(fn);
     return () => h.ended.delete(fn);

@@ -139,6 +139,8 @@
     "connected": "Sonare অনলাইনের সাথে সংযুক্ত",
     "muted": "Sonare মিউট করা আছে",
     "mutedDesc": "বাজছে, কিন্তু কিছু শোনা যাচ্ছে না",
+    "skippedUnplayable": "“{{title}}” বাজানো গেল না",
+    "skippedUnplayableDesc": "পরের গানে চলে যাওয়া হয়েছে",
     "noDownloadedSongs": "কিউতে আর কোনো ডাউনলোড করা গান নেই",
     "noDownloadedSongsDesc": "বাকি গান বাজাতে ইন্টারনেট দরকার",
     "noInternet": "কোনো ইন্টারনেট সংযোগ নেই",

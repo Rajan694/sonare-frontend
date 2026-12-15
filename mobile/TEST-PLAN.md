@@ -453,6 +453,7 @@ navigation mock live in `test-utils/`.
 | `MOB-AUD-014`          | when the connection returns, a song that failed for want of it loads again, paused                       |
 | `MOB-AUD-015`          | offline, a streamed song the cache holds whole plays from it with no stream lookup; Next skips the rest  |
 | `MOB-AUD-016`          | a stream that loads is remembered for offline; a song the cache let go says it needs the internet        |
+| `MOB-AUD-017`          | a song that fails is skipped by itself, three in a row at most; one that plays resets the count          |
 
 ## `__tests__/playback-extras.test.ts`
 

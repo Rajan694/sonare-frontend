@@ -139,6 +139,8 @@
     "connected": "Connected to Sonare Online",
     "muted": "Sonare is muted",
     "mutedDesc": "Playing, but nothing can be heard",
+    "skippedUnplayable": "Couldn't play “{{title}}”",
+    "skippedUnplayableDesc": "Skipped to the next song",
     "noDownloadedSongs": "No downloaded songs left in the queue",
     "noDownloadedSongsDesc": "The rest need internet to play",
     "noInternet": "No internet connection",

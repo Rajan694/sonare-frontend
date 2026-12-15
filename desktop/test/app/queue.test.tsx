@@ -25,6 +25,7 @@ const h = vi.hoisted(() => {
     playbackListeners: new Set<(s: PlaybackStatus) => void>(),
     endedListeners: new Set<() => void>(),
     advanceListeners: new Set<(id: string) => void>(),
+    failedListeners: new Set<(id: string) => void>(),
     store: { current: null as PlayerStore | null },
   };
 });
@@ -36,6 +37,10 @@ vi.mock('../../src/audio/player', () => ({
     h.playbackListeners.add(fn);
     fn(h.status);
     return () => h.playbackListeners.delete(fn);
+  },
+  onFailed: (fn: (id: string) => void) => {
+    h.failedListeners.add(fn);
+    return () => h.failedListeners.delete(fn);
   },
   onEnded: (fn: () => void) => {
     h.endedListeners.add(fn);
@@ -85,6 +90,10 @@ const playback = (patch: Partial<PlaybackStatus>) => {
   Object.assign(h.status, patch);
   act(() => h.playbackListeners.forEach((fn) => fn({ ...h.status })));
 };
+/** The (mocked) audio engine gives up on the playing song. */
+const trackFails = (id = current()!) => {
+  act(() => h.failedListeners.forEach((fn) => fn(id)));
+};
 const trackEnds = () => {
   act(() => h.endedListeners.forEach((fn) => fn()));
 };
@@ -98,6 +107,7 @@ beforeEach(() => {
   Object.assign(h.status, { trackId: null, playing: false, positionMs: 0, durationMs: 0 });
   h.playbackListeners.clear();
   h.endedListeners.clear();
+  h.failedListeners.clear();
   window.history.pushState({}, '', '/home');
   render(<App />);
 });
@@ -567,5 +577,42 @@ describe('what the app does by itself, and the way back', () => {
     playback({ playing: false });
     playback({ playing: true });
     expect(toasts.result.current).toHaveLength(0);
+  });
+
+  it('WEB-QUEUE-038 a song that fails is skipped by itself, three in a row at most; one that plays resets the count', () => {
+    const e = makeTrack({ id: 'yt:e', title: 'E', durationMs: 200_000 });
+    const songs = [a, b, c, d, e];
+    run(() => store().playTrack(a, songs));
+
+    // a breaks: b plays instead, and a toast says what happened.
+    trackFails();
+    expect(current()).toBe('yt:b');
+    expect(player.playTrackId).toHaveBeenLastCalledWith('yt:b', true);
+    expect(lastToast()).toMatchObject({ title: "Couldn't play “A”", icon: 'skip-forward' });
+
+    // A failure the engine reports for a song no longer playing changes nothing.
+    trackFails('yt:a');
+    expect(current()).toBe('yt:b');
+
+    // Two more in a row (to d)…
+    trackFails();
+    trackFails();
+    expect(current()).toBe('yt:d');
+    // …and the fourth stays on its error instead of running down the queue.
+    trackFails();
+    expect(current()).toBe('yt:d');
+
+    // A song that plays ends the run: two skips, c plays a while, then two more are allowed.
+    run(() => store().playTrack(a, songs));
+    trackFails();
+    trackFails();
+    playback({ trackId: 'yt:c', playing: true, positionMs: 3000 });
+    trackFails();
+    trackFails();
+    expect(current()).toBe('yt:e');
+
+    // Nothing after it: the last song stays.
+    trackFails();
+    expect(current()).toBe('yt:e');
   });
 });

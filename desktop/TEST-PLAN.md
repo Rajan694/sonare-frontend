@@ -56,6 +56,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-QUEUE-035` | ordinary songs always start from 0, and a long next song is not prepared for a gapless start                   |
 | `WEB-QUEUE-036` | starting playback with Sonare muted says so; Unmute turns it back up; not again for a while                    |
 | `WEB-QUEUE-037` | Clear says how many songs went, and Undo puts them back after the playing song                                 |
+| `WEB-QUEUE-038` | a song that fails is skipped by itself, three in a row at most; one that plays resets the count                |
 | `WEB-P2-001`    | removing a queued song offers Undo, which puts it back where it was                                            |
 
 ## `test/components/layout.test.tsx`
@@ -1018,34 +1019,35 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/unit/player.test.ts`
 
-| ID               | Use case                                                                                      |
-| :--------------- | :-------------------------------------------------------------------------------------------- |
-| `WEB-PLAYER-001` | resolves a stream at the chosen quality, points the element at it and plays                   |
-| `WEB-PLAYER-002` | keeps an absolute stream url as it is                                                         |
-| `WEB-PLAYER-003` | reuses a fresh url for the same track, and re-resolves one about to expire                    |
-| `WEB-PLAYER-004` | a slow answer for a track the user already skipped does not replace the new one               |
-| `WEB-PLAYER-005` | a stream that cannot be resolved says why, by its error code                                  |
-| `WEB-PLAYER-006` | reports buffering between waiting and playing                                                 |
-| `WEB-PLAYER-007` | flags a muxed (video) fallback stream                                                         |
-| `WEB-PLAYER-008` | a media error re-resolves the url once without showing an error                               |
-| `WEB-PLAYER-009` | a second media error on the same track shows "Playback failed"                                |
-| `WEB-PLAYER-010` | retry fetches a fresh url and plays again, even after giving up                               |
-| `WEB-PLAYER-011` | a blocked autoplay asks the user to press play instead of reporting a failure                 |
-| `WEB-PLAYER-012` | toggle plays when paused and pauses when playing; does nothing with no track                  |
-| `WEB-PLAYER-013` | seek clamps to the track and waits for a known duration                                       |
-| `WEB-PLAYER-014` | notifies ended-listeners when a track finishes                                                |
-| `WEB-PLAYER-015` | a playback listener gets the current state at once and stops after unsubscribing              |
-| `WEB-PLAYER-016` | clamps, applies and remembers the volume                                                      |
-| `WEB-PLAYER-017` | mute goes to 0 and unmute restores the previous level                                         |
-| `WEB-PLAYER-018` | unmuting after muting by dragging to 0 goes back to full volume                               |
-| `WEB-PLAYER-019` | starts at the remembered volume; bad or out-of-range values fall back safely                  |
-| `WEB-PLAYER-020` | gapless: the next song waits ready in a second element and starts as this one ends            |
-| `WEB-PLAYER-021` | with gapless and crossfade off, the next stream is looked up ahead and used                   |
-| `WEB-PLAYER-022` | skipping to the prepared song takes it over without loading it again                          |
-| `WEB-PLAYER-023` | a prepared song that is no longer next is dropped; one that fails loads at its turn           |
-| `WEB-PLAYER-024` | nothing of the next song is fetched until 15 s before this one ends                           |
-| `WEB-PLAYER-025` | a saved song plays from the song cache without a stream lookup; others are tagged to be saved |
-| `WEB-PLAYER-026` | a song that can't load stops the one being left and says why in plain words                   |
+| ID               | Use case                                                                                            |
+| :--------------- | :-------------------------------------------------------------------------------------------------- |
+| `WEB-PLAYER-001` | resolves a stream at the chosen quality, points the element at it and plays                         |
+| `WEB-PLAYER-002` | keeps an absolute stream url as it is                                                               |
+| `WEB-PLAYER-003` | reuses a fresh url for the same track, and re-resolves one about to expire                          |
+| `WEB-PLAYER-004` | a slow answer for a track the user already skipped does not replace the new one                     |
+| `WEB-PLAYER-005` | a stream that cannot be resolved says why, by its error code                                        |
+| `WEB-PLAYER-006` | reports buffering between waiting and playing                                                       |
+| `WEB-PLAYER-007` | flags a muxed (video) fallback stream                                                               |
+| `WEB-PLAYER-008` | a media error re-resolves the url once without showing an error                                     |
+| `WEB-PLAYER-009` | a second media error on the same track shows "Playback failed"                                      |
+| `WEB-PLAYER-010` | retry fetches a fresh url and plays again, even after giving up                                     |
+| `WEB-PLAYER-011` | a blocked autoplay asks the user to press play instead of reporting a failure                       |
+| `WEB-PLAYER-012` | toggle plays when paused and pauses when playing; does nothing with no track                        |
+| `WEB-PLAYER-013` | seek clamps to the track and waits for a known duration                                             |
+| `WEB-PLAYER-014` | notifies ended-listeners when a track finishes                                                      |
+| `WEB-PLAYER-015` | a playback listener gets the current state at once and stops after unsubscribing                    |
+| `WEB-PLAYER-016` | clamps, applies and remembers the volume                                                            |
+| `WEB-PLAYER-017` | mute goes to 0 and unmute restores the previous level                                               |
+| `WEB-PLAYER-018` | unmuting after muting by dragging to 0 goes back to full volume                                     |
+| `WEB-PLAYER-019` | starts at the remembered volume; bad or out-of-range values fall back safely                        |
+| `WEB-PLAYER-020` | gapless: the next song waits ready in a second element and starts as this one ends                  |
+| `WEB-PLAYER-021` | with gapless and crossfade off, the next stream is looked up ahead and used                         |
+| `WEB-PLAYER-022` | skipping to the prepared song takes it over without loading it again                                |
+| `WEB-PLAYER-023` | a prepared song that is no longer next is dropped; one that fails loads at its turn                 |
+| `WEB-PLAYER-024` | nothing of the next song is fetched until 15 s before this one ends                                 |
+| `WEB-PLAYER-025` | a saved song plays from the song cache without a stream lookup; others are tagged to be saved       |
+| `WEB-PLAYER-026` | a song that can't load stops the one being left and says why in plain words                         |
+| `WEB-PLAYER-027` | tells failure listeners once a song is given up on, not for a recovered error or a blocked autoplay |
 
 ## `test/unit/streamPlayback.test.ts`
 

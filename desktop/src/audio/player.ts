@@ -97,6 +97,13 @@ const newSlot = (): Slot => ({
 const listeners = new Set<Listener>();
 const endedListeners = new Set<() => void>();
 const advanceListeners = new Set<(trackId: string) => void>();
+const failedListeners = new Set<(trackId: string) => void>();
+
+/** The active song couldn't load or play: the error is set, and the app may move on (autoSkip). */
+const activeFailed = () => {
+  const id = active.trackId;
+  if (id) for (const fn of failedListeners) fn(id);
+};
 
 let active = newSlot();
 let standby = newSlot();
@@ -238,6 +245,7 @@ const el = (slot: Slot): HTMLAudioElement => {
     loading = false;
     error = i18n.t('player:engine.playbackFailed');
     emit();
+    activeFailed();
   });
   slot.audio = a;
   return a;
@@ -348,6 +356,7 @@ const decodedFailed = (playback: Playback) => {
   stopTicker();
   error = i18n.t('player:engine.playbackFailed');
   emit();
+  activeFailed();
 };
 
 /** Decodes a local file for BufferPlayback; null when Web Audio can't (the element then tries). */
@@ -812,6 +821,7 @@ const loadInto = async (slot: Slot, trackId: string, force: boolean): Promise<vo
     // under the new one's title (and its position is saved as the new song's).
     emptyElement(a);
     emit();
+    activeFailed();
     throw e;
   }
 };
@@ -1192,6 +1202,14 @@ export const toggleMute = (): void => {
 
 export const getVolume = (): number => {
   return volume;
+};
+
+/** The active song couldn't load or play (not a play() the browser wants a click for). */
+export const onFailed = (fn: (trackId: string) => void): (() => void) => {
+  failedListeners.add(fn);
+  return () => {
+    failedListeners.delete(fn);
+  };
 };
 
 export const onEnded = (fn: () => void): (() => void) => {

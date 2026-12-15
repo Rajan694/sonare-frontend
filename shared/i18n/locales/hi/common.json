@@ -143,6 +143,8 @@
     "connected": "Sonare ऑनलाइन से कनेक्ट हो गया",
     "muted": "Sonare की आवाज़ बंद है",
     "mutedDesc": "गाना चल रहा है, पर कुछ सुनाई नहीं देगा",
+    "skippedUnplayable": "“{{title}}” नहीं चल सका",
+    "skippedUnplayableDesc": "अगला गाना चला दिया गया",
     "noDownloadedSongs": "क़तार में कोई डाउनलोड किया गाना नहीं बचा",
     "noDownloadedSongsDesc": "बाकी गानों के लिए इंटरनेट चाहिए",
     "noInternet": "इंटरनेट कनेक्शन नहीं है",

@@ -37,6 +37,7 @@ vi.mock('../../src/audio/player', () => ({
     fn(h.status);
     return () => h.playbackListeners.delete(fn);
   },
+  onFailed: () => () => {},
   onEnded: () => () => {},
   playTrackId: vi.fn(async () => {}),
   setNext: vi.fn(),

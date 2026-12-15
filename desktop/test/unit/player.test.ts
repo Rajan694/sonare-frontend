@@ -237,6 +237,37 @@ describe('recovering from errors', () => {
   });
 });
 
+describe('a song that will not play', () => {
+  it('WEB-PLAYER-027 tells failure listeners once the song is given up on, not for a recovered error or a blocked autoplay', async () => {
+    streamEndpoint();
+    const player = await freshPlayer();
+    const failed: string[] = [];
+    player.onFailed((id) => failed.push(id));
+
+    // The first media error is recovered by a fresh url; the second is final.
+    await player.playTrackId('yt:t1');
+    audio().fire('error');
+    await vi.waitFor(() => expect(audio().src).toMatch(/-2$/));
+    expect(failed).toEqual([]);
+    audio().fire('error');
+    expect(failed).toEqual(['yt:t1']);
+
+    // Autoplay blocked: the user presses play, nothing to skip.
+    await player.load('yt:t2');
+    audio().playError = Object.assign(new Error('blocked'), { name: 'NotAllowedError' });
+    await player.play();
+    expect(failed).toEqual(['yt:t1']);
+
+    // A stream that can't be found at all.
+    server.use(
+      http.get(`${API}/tracks/:id/stream`, () => apiError(404, 'CONTENT_UNAVAILABLE', 'This video is not available')),
+    );
+    await expect(player.playTrackId('yt:gone')).rejects.toMatchObject({ code: 'CONTENT_UNAVAILABLE' });
+    expect(failed).toEqual(['yt:t1', 'yt:gone']);
+    expect(player.getStatus().error).toBe("This song isn't available on YouTube. Try another one.");
+  });
+});
+
 describe('transport controls', () => {
   it('WEB-PLAYER-012 toggle plays when paused and pauses when playing; does nothing with no track', async () => {
     streamEndpoint();

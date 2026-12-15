@@ -15,6 +15,10 @@ import { formatDuration } from '../lib/format';
 import { showToast } from '../store/toasts';
 import { t } from './commonT';
 import { inPlayerState } from './inPlayerState';
+import { createAutoSkip } from '../../../shared/player/autoSkip';
+
+/** Songs that won't play are skipped, a few in a row at most (shared/player/autoSkip). */
+const autoSkip = createAutoSkip();
 
 export const usePlaybackMirror = ({
   playerState,
@@ -112,6 +116,7 @@ export const usePlaybackMirror = ({
         });
       }
       wasPlaying.current = s.playing;
+      if (s.playing && ownPosition && s.positionMs > 0) autoSkip.played();
       setPlayback((prev) => (samePlayback(prev, s) ? prev : withoutPosition(s)));
       // Count the play once enough of the track has actually been heard.
       const track = currentTrackRef.current;
@@ -179,6 +184,28 @@ export const usePlaybackMirror = ({
         // The queue changed under the engine: play what the queue says is current.
         setPlayerState((p) => ({ ...p, playId: p.playId + 1 }));
       }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stepQueue only reads modeRef; refs and setters never change; subscribe once
+  }, []);
+
+  // A song that won't load or play: move on to the next one (a few in a row at most), saying
+  // which one was skipped. Past that, or with nothing after it, the error stays on screen.
+  useEffect(() => {
+    return player.onFailed((trackId) => {
+      const prev = playerStateRef.current;
+      const failed = prev.queue[prev.index];
+      if (failed?.id !== trackId) return; // a song already left behind
+      // As Next would, repeat-one included: that song can't play again either.
+      const moved = stepQueue(prev, 1);
+      const nextId = moved !== prev ? (moved.queue[moved.index]?.id ?? null) : null;
+      if (!autoSkip.shouldSkip(trackId, nextId)) return;
+      showToast({
+        title: t('toast.skippedUnplayable', { title: failed.title }),
+        description: t('toast.skippedUnplayableDesc'),
+        icon: 'skip-forward',
+      });
+      // Unless the queue moved meanwhile (a click, the engine), in which case that wins.
+      setPlayerState((p) => (p.playId === prev.playId ? moved : p));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- stepQueue only reads modeRef; refs and setters never change; subscribe once
   }, []);

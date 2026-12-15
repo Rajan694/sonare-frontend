@@ -145,6 +145,8 @@
     "connected": "Conectado a Sonare Online",
     "muted": "Sonare está silenciado",
     "mutedDesc": "Se reproduce, pero no se oye nada",
+    "skippedUnplayable": "No se pudo reproducir «{{title}}»",
+    "skippedUnplayableDesc": "Se pasó a la siguiente canción",
     "noDownloadedSongs": "No quedan canciones descargadas en la cola",
     "noDownloadedSongsDesc": "El resto necesita internet para reproducirse",
     "noInternet": "Sin conexión a internet",

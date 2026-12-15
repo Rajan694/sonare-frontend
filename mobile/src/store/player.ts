@@ -118,6 +118,8 @@ interface PlayerStore {
   toggleShuffle: () => void;
   cycleRepeat: () => void;
   playNext: () => void;
+  /** The song Next would move to now (repeat one included), or null when there is none. */
+  nextForSkip: () => Track | null;
   playPrevious: () => void;
   /** Called by the audio engine when a track finishes. */
   onTrackEnded: () => void;
@@ -342,6 +344,12 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     if (nothingPlayableAhead(get())) return sayNothingPlayable();
     const at = playableIndex(get(), 1);
     if (at >= 0) get().playAt(at);
+  },
+
+  nextForSkip: () => {
+    if (!get().currentTrack || nothingPlayableAhead(get())) return null;
+    const at = playableIndex(get(), 1);
+    return at < 0 ? null : get().queue[at];
   },
 
   playPrevious: () => {
