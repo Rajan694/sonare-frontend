@@ -181,7 +181,7 @@ const Playlists = () => {
       {!user && !isOffline && (
         <motion.div className="onstrip gap-3" variants={staggerItem} transition={transition.normal}>
           <Icon name="info" size={16} className="text-acc flex-none" />
-          <span className="flex flex-col grow gap-px">
+          <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-acc">{t('library:account.createAndSync')}</span>
             <span className="text-body-s text-t2">{t('library:account.organizeLibrary')}</span>
           </span>
@@ -197,7 +197,7 @@ const Playlists = () => {
       {savedFailed && (
         <motion.div className="onstrip gap-3" role="alert" variants={staggerItem} transition={transition.normal}>
           <Icon name="info" size={16} className="text-red flex-none" />
-          <span className="flex flex-col grow gap-px">
+          <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-t1">{t('library:error.couldNotLoadSavedPlaylists')}</span>
             <span className="text-body-s text-t2">{errorText(savedError, '')}</span>
           </span>

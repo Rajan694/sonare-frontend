@@ -232,7 +232,7 @@ const Settings = () => {
           onTouchStart={userScrolls}
           onPointerDown={userScrolls}
           onKeyDown={userScrolls}
-          className="flex flex-col grow min-h-0 p-4 gap-6 overflow-y-auto pb-8"
+          className="flex flex-col grow min-w-0 min-h-0 p-4 gap-6 overflow-y-auto pb-8"
         >
           {activeSections.map((sec) => (
             <div
@@ -251,7 +251,7 @@ const Settings = () => {
       </div>
 
       {/* Desktop / Wide: W15 / D15 sub-nav on left + selected section on right */}
-      <div className="hidden @[480px]:flex flex-row grow overflow-hidden h-full">
+      <div className="hidden @[480px]:flex flex-row grow min-w-0 overflow-hidden h-full">
         {/* Left Sub-nav */}
         <div className="flex flex-col flex-none w-56 border-r border-ln p-6 gap-1 overflow-y-auto">
           <h1 className="text-overline text-t3 px-3 pb-3">{t('title')}</h1>

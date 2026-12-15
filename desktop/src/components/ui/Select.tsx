@@ -253,7 +253,7 @@ export const Select = <T extends string | number>({
                         <span className="text-label-s text-t3 truncate font-normal">{o.detail}</span>
                       </span>
                     ) : (
-                      <span className="grow text-left truncate">{o.label}</span>
+                      <span className="grow min-w-0 text-left truncate">{o.label}</span>
                     )}
                     {isSelected && <Icon name="check" size={14} className="flex-none" />}
                   </div>

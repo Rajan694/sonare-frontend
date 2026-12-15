@@ -314,7 +314,7 @@ const AddToPlaylistBody = ({ dialog }: { dialog: Extract<OpenDialog, { kind: 'ad
         <Field
           square
           icon="plus"
-          className="grow"
+          className="grow min-w-0"
           value={name}
           placeholder={t('dialog.newPlaylistName')}
           maxLength={100}

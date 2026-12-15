@@ -208,7 +208,7 @@ const Home = () => {
       {isOnline && !user && (
         <motion.div className="onstrip gap-3" variants={staggerItem} transition={transition.normal}>
           <Icon name="info" size={16} className="text-acc flex-none" />
-          <span className="flex flex-col grow gap-px">
+          <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-acc">{t('guestBanner.title')}</span>
             <span className="text-body-s text-t2">{t('guestBanner.desc')}</span>
           </span>
@@ -225,7 +225,7 @@ const Home = () => {
       {!isOnline && (
         <motion.div className="offstrip gap-3" variants={staggerItem} transition={transition.normal}>
           <Icon name="smartphone" size={16} className="text-goldtx flex-none" />
-          <span className="flex flex-col grow gap-px">
+          <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-goldtx">{t('offlineBanner.title')}</span>
             <span className="text-body-s text-t3">{t('offlineBanner.desc')}</span>
           </span>

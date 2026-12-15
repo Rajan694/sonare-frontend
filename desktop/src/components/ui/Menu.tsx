@@ -28,7 +28,7 @@ export const MenuItem = ({ icon, shortcut, danger, disabled, children, className
       {...props}
     >
       {icon && <Icon name={icon} size={16} />}
-      <span className="grow text-left">{children}</span>
+      <span className="grow min-w-0 text-left">{children}</span>
       {shortcut && <span className="kbd">{shortcut}</span>}
     </button>
   );

@@ -83,7 +83,7 @@ const Album = () => {
       <div aria-busy="true" className="flex flex-col p-8 gap-6">
         <div className="flex items-end gap-6 pb-6">
           <SkeletonBlock className="w-[200px] h-[200px] rounded-xl" />
-          <div className="flex flex-col gap-4 grow">
+          <div className="flex flex-col gap-4 grow min-w-0">
             <SkeletonLine className="h-4 w-20" />
             <SkeletonLine className="h-10 w-1/2" />
             <SkeletonLine className="h-4 w-1/3" />

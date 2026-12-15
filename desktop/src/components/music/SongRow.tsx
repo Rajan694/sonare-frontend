@@ -173,7 +173,7 @@ const SongRow = ({
       </div>
 
       {/* Title & Artist */}
-      <div className="flex flex-col gap-0.5 min-w-0 grow @[480px]:grow-0 pr-1">
+      <div className="flex flex-col gap-0.5 min-w-0 grow pr-1">
         <div className="flex items-center gap-1.5 min-w-0">
           {/* The keyboard's way to play the row: its click (Enter, Space) reaches the row's handler. */}
           <button

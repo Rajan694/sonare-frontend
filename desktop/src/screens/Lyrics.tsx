@@ -234,7 +234,7 @@ const Lyrics = () => {
       </header>
 
       {/* Main Container */}
-      <div className="relative z-10 flex flex-col @3xl:flex-row grow gap-6 @3xl:gap-10 px-5 @sm:px-8 @3xl:px-10 pt-4 @3xl:pt-8 pb-4 overflow-hidden">
+      <div className="relative z-10 flex flex-col @3xl:flex-row grow min-w-0 gap-6 @3xl:gap-10 px-5 @sm:px-8 @3xl:px-10 pt-4 @3xl:pt-8 pb-4 overflow-hidden">
         {/* Left Column: Artwork + Metadata + Actions */}
         <aside className="flex flex-col flex-none w-full @3xl:w-[300px] @4xl:w-[320px] gap-4 @3xl:gap-5 overflow-y-auto overflow-x-hidden">
           <div className="flex @3xl:flex-col items-center @3xl:items-start gap-4">
@@ -344,7 +344,7 @@ const Lyrics = () => {
             </div>
           )}
 
-          <div className="flex flex-col grow overflow-y-auto pr-2 @3xl:pr-6 pb-12">
+          <div className="flex flex-col grow min-w-0 overflow-y-auto pr-2 @3xl:pr-6 pb-12">
             {loading ? (
               <div aria-busy="true" className="flex flex-col gap-6 pt-4">
                 <SkeletonLine className="h-8 w-3/4" />
@@ -353,7 +353,10 @@ const Lyrics = () => {
                 <SkeletonLine className="h-8 w-3/5" />
               </div>
             ) : loadError ? (
-              <div className="flex flex-col items-center justify-center gap-3 grow text-center py-16" role="alert">
+              <div
+                className="flex flex-col items-center justify-center gap-3 grow min-w-0 text-center py-16"
+                role="alert"
+              >
                 <Icon name="lyrics" size={36} className="text-t4" />
                 <span className={cn('text-title-l text-t2 font-semibold', selectable)}>{t('lyrics.couldNotLoad')}</span>
                 <span className={cn('text-body-s text-t3', selectable)}>{loadErrorMessage(loadError)}</span>
@@ -403,7 +406,7 @@ const Lyrics = () => {
             ) : plainText ? (
               <p className={cn('text-h2 text-t2 whitespace-pre-line leading-[1.7] pt-2', selectable)}>{plainText}</p>
             ) : (
-              <div className="flex flex-col items-center justify-center gap-3 grow text-center py-16">
+              <div className="flex flex-col items-center justify-center gap-3 grow min-w-0 text-center py-16">
                 <Icon name="lyrics" size={36} className="text-t4" />
                 <span className="text-title-l text-t2 font-semibold">{t('lyrics.noLyrics')}</span>
                 <span className="text-body-s text-t3">{isLocal ? t('lyrics.lrcFile') : t('lyrics.noLyricsYet')}</span>

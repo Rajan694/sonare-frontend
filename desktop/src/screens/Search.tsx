@@ -213,7 +213,7 @@ const Search = () => {
       <h1 className="sr-only">{t('pageTitle')}</h1>
       {addTo && (
         <div className="onstrip mx-4 mt-6 gap-3 flex-none @[480px]:mx-8">
-          <span className="flex flex-col grow gap-px">
+          <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-acc">
               {addToPlaylist?.name ? t('addingTo', { name: addToPlaylist.name }) : t('addingToPlaylist')}
             </span>
@@ -247,7 +247,7 @@ const Search = () => {
       {!isOnline && hasQuery && !parsedLink && CAPS.offlineMode && (
         <div className="mx-8 mt-4 offstrip flex-none">
           <Icon name="wifi-off" size={16} />
-          <span className="text-body-m text-goldtx grow">{t('offlineUnavailable')}</span>
+          <span className="text-body-m text-goldtx grow min-w-0">{t('offlineUnavailable')}</span>
           <Button variant="out" size="sm" icon="cloud" onClick={() => setMode('online')}>
             {t('searchOnlineInstead')}
           </Button>
@@ -255,7 +255,7 @@ const Search = () => {
       )}
 
       {/* Main content body */}
-      <div className={cn('flex flex-col grow overflow-auto px-8 pb-8', (!hasQuery || parsedLink) && 'pt-6')}>
+      <div className={cn('flex flex-col grow min-w-0 overflow-auto px-8 pb-8', (!hasQuery || parsedLink) && 'pt-6')}>
         <AnimatePresence mode="wait">
           {hasQuery ? (
             <motion.div

@@ -38,12 +38,12 @@ export const RecentAndGenres = ({
             {recent.map((entry) => (
               <div key={entry} className="flex items-center gap-1">
                 <button
-                  className="flex items-center gap-3 grow h-11 px-3 rounded-lg bg-transparent border-0 cursor-pointer text-left hover:bg-s2"
+                  className="flex items-center gap-3 grow min-w-0 h-11 px-3 rounded-lg bg-transparent border-0 cursor-pointer text-left hover:bg-s2"
                   aria-label={t('searchForEntry', { entry })}
                   onClick={() => onPickRecent(entry)}
                 >
                   <Icon name="clock" size={15} className="text-t3 flex-none" />
-                  <span className="grow text-body-m text-t2 truncate">{entry}</span>
+                  <span className="grow min-w-0 text-body-m text-t2 truncate">{entry}</span>
                 </button>
                 <button
                   className="ib ib-28 flex-none"

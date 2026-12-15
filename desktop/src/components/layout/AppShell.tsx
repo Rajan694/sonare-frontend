@@ -152,11 +152,11 @@ const AppShell = () => {
   if (layout === 'desktop' || layout === 'web') {
     return (
       <div className="app-shell flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-screen min-w-[1100px] min-h-[640px] overflow-hidden">
-        <div className="flex grow overflow-hidden">
+        <div className="flex grow min-w-0 overflow-hidden">
           {!immersive && <Sidebar />}
           <div className="flex flex-col grow overflow-hidden min-w-0">
             {!immersive && <Topbar />}
-            <div className="flex grow overflow-hidden relative">
+            <div className="flex grow min-w-0 overflow-hidden relative">
               <main className="flex flex-col grow overflow-hidden relative min-w-0">
                 {!immersive && <ConnectionBanner />}
                 <AnimatePresence mode="wait">
@@ -168,7 +168,7 @@ const AppShell = () => {
                     animate="visible"
                     exit="exit"
                     transition={transition.normal}
-                    className="flex flex-col grow overflow-auto h-full"
+                    className="flex flex-col grow min-w-0 overflow-auto h-full"
                   >
                     <ErrorBoundary key={location.pathname}>
                       <Suspense fallback={null}>

@@ -3,32 +3,6 @@
    These will be progressively replaced by @utility directives
    ============================================================ */
 
-/* ---------- layout helpers ---------- */
-.row {
-  display: flex;
-  align-items: center;
-}
-.col {
-  display: flex;
-  flex-direction: column;
-}
-.between {
-  justify-content: space-between;
-}
-.center {
-  justify-content: center;
-  align-items: center;
-}
-.wrap {
-  flex-wrap: wrap;
-}
-.grow {
-  flex-grow: 1;
-  min-width: 0;
-}
-.none {
-  flex: none;
-}
 .grid {
   display: grid;
 }

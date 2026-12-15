@@ -202,7 +202,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
       </div>
 
       {/* Content */}
-      <div className="flex flex-col grow min-h-0 p-4 gap-3.5 overflow-y-auto">
+      <div className="flex flex-col grow min-w-0 min-h-0 p-4 gap-3.5 overflow-y-auto">
         {/* Badge & count summary */}
         <div className="flex items-center gap-2 flex-none">
           <span
@@ -269,7 +269,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
                   <SourceGlyph source={playsFrom(currentTrack, local)} />
                 </span>
                 <div className="flex items-center gap-2">
-                  <div className="track grow h-1">
+                  <div className="track grow min-w-0 h-1">
                     <i className={isOffline ? 'bg-gold' : 'bg-acc'} style={{ width: `${progressPercent}%` }} />
                     <b style={{ left: `${progressPercent}%` }} />
                   </div>
@@ -339,7 +339,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
             {t('queuePanel.noUpcomingSongs')}
           </div>
         ) : (
-          <div ref={listRef} className="flex flex-col gap-0.5 overflow-y-auto grow min-h-[240px]">
+          <div ref={listRef} className="flex flex-col gap-0.5 overflow-y-auto grow min-w-0 min-h-[240px]">
             <div data-virtual-rows className="flex flex-col gap-0.5 shrink-0" style={virtual.style}>
               {upcoming.slice(virtual.start, virtual.end).map(({ track, index }) => (
                 <div
@@ -404,7 +404,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
           variant="out"
           size="sm"
           icon="playlist"
-          className="grow w-full"
+          className="grow min-w-0 w-full"
           onClick={saveAsPlaylist}
           disabled={saving || rows.length === 0}
         >

@@ -122,7 +122,7 @@ const Sidebar = () => {
         {!collapsed && (
           <>
             <BrandMark size={28} themed className="flex-none" />
-            <span className="text-title-l text-t1 tracking-tight grow">Sonare</span>
+            <span className="text-title-l text-t1 tracking-tight grow min-w-0">Sonare</span>
           </>
         )}
         <IconButton
@@ -137,7 +137,7 @@ const Sidebar = () => {
 
       {/* Nav, library links and playlists scroll as one, so a short window still reaches
       every playlist instead of squeezing that list to a sliver. */}
-      <div className="flex flex-col grow min-h-0 overflow-y-auto overflow-x-hidden">
+      <div className="flex flex-col grow min-w-0 min-h-0 overflow-y-auto overflow-x-hidden">
         <nav aria-label={t('nav.main')} className="flex flex-col flex-none py-3 px-2.5 gap-0.5">
           {NAV_ITEMS.map((item) => {
             const label = t(item.label);
@@ -199,7 +199,7 @@ const Sidebar = () => {
             <Link
               to="/playlists"
               aria-current={isActive('/playlists') ? 'page' : undefined}
-              className={cn('sitem grow', collapsed && 'justify-center px-0', isActive('/playlists') && 'on')}
+              className={cn('sitem grow min-w-0', collapsed && 'justify-center px-0', isActive('/playlists') && 'on')}
               {...tip(t('nav.playlists'))}
             >
               <Icon name="playlist" size={18} />
@@ -348,7 +348,7 @@ const Sidebar = () => {
           <div className={cn(collapsed ? 'flex p-2' : 'offstrip')} {...tip(t('connection.noInternetTip'))}>
             <span className="dot dot-gold" />
             {!collapsed && (
-              <span className="flex flex-col grow gap-px">
+              <span className="flex flex-col grow min-w-0 gap-px">
                 <span className="text-label-s font-medium tracking-[0.4px] text-goldtx">
                   {user ? t('connection.noInternet') : t('connection.noInternetGuest')}
                 </span>
@@ -362,7 +362,7 @@ const Sidebar = () => {
           <div className={cn(collapsed ? 'flex p-2' : 'onstrip')} {...tip(t('connection.onlineGuestTip'))}>
             <span className="dot dot-acc" />
             {!collapsed && (
-              <span className="flex flex-col grow gap-px">
+              <span className="flex flex-col grow min-w-0 gap-px">
                 <span className="text-label-s font-medium tracking-[0.4px] text-acc">
                   {t('connection.onlineGuest')}
                 </span>
@@ -377,7 +377,7 @@ const Sidebar = () => {
           >
             <span className={cn('dot', online ? 'dot-acc' : 'dot-gold')} />
             {!collapsed && (
-              <span className="flex flex-col grow gap-px">
+              <span className="flex flex-col grow min-w-0 gap-px">
                 <span className={cn('text-label-s font-medium tracking-[0.4px]', online ? 'text-acc' : 'text-goldtx')}>
                   {online ? syncStatus : t('connection.offlineMode')}
                 </span>

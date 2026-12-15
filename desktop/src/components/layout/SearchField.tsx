@@ -159,7 +159,7 @@ const SearchField = ({
               }}
             >
               <Icon name="search" size={14} className="flex-none text-t3" />
-              <span className="grow text-left truncate">
+              <span className="grow min-w-0 text-left truncate">
                 <SuggestionText text={s} typed={query.trim()} />
               </span>
             </div>

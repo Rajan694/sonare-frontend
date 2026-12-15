@@ -52,7 +52,7 @@ export const VerifyEmailCode = ({ email, onVerified }: { email: string; onVerifi
       <div className="flex items-center gap-3">
         <Field
           icon="check"
-          className="grow"
+          className="grow min-w-0"
           value={code}
           onChange={(e) => {
             setCode(e.target.value.replace(/[^\d\s]/g, '').slice(0, 7));
