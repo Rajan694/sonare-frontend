@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
+import { brutal } from '../../styles/themes/brutal';
+import { vinyl } from '../../styles/themes/vinyl';
 
 interface SliderProps {
   value: number;
@@ -124,7 +126,9 @@ export const Slider = ({
 
   if (vertical) {
     return (
-      <div className={cn('vs', disabled && 'opacity-40', className)}>
+      <div
+        className={cn('flex flex-none flex-col items-center gap-[10px] w-[36px]', disabled && 'opacity-40', className)}
+      >
         {label && <span className="text-mono-s text-t3">{label}</span>}
         <span
           {...handlers}
@@ -133,9 +137,21 @@ export const Slider = ({
             interactive && 'cursor-pointer',
           )}
         >
-          <span ref={railRef} className="vs-rail">
-            <i style={{ top: `${100 - fillEnd}%`, bottom: `${fillStart}%` }} aria-hidden />
-            <b style={{ top: `${100 - pct}%` }} aria-hidden />
+          <span ref={railRef} className="relative w-[4px] h-[150px] rounded-[2px] bg-ln2">
+            <i
+              style={{ top: `${100 - fillEnd}%`, bottom: `${fillStart}%` }}
+              className="absolute left-0 right-0 block rounded-[2px] bg-acc"
+              aria-hidden
+            />
+            <b
+              style={{ top: `${100 - pct}%` }}
+              className={cn(
+                'absolute left-1/2 block w-[16px] h-[16px] -ml-[8px] -mt-[8px] rounded-[50%] bg-t1 [box-shadow:0_2px_8px_rgba(0,0,0,0.7)]',
+                brutal.vsKnob,
+                vinyl.vsKnob,
+              )}
+              aria-hidden
+            />
           </span>
         </span>
       </div>

@@ -512,11 +512,15 @@ const Library = () => {
         </div>
 
         {showTabs && (
-          <div className="tabs overflow-x-auto no-scrollbar flex items-center">
+          <div className="flex items-center gap-[4px] [border-bottom:1px_solid_var(--color-ln)] overflow-x-auto no-scrollbar">
             {TABS.map((tab) => (
               <button
                 key={tab}
-                className={cn('tab flex-none', activeTab === tab && 'on')}
+                className={cn(
+                  'relative inline-flex items-center h-[40px] px-[14px] border-0 bg-transparent font-sans text-[14px] font-medium text-t3 no-underline cursor-pointer flex-none',
+                  activeTab === tab &&
+                    'text-t1 after:absolute after:left-[10px] after:right-[10px] after:bottom-[-1px] after:block after:h-[2px] after:rounded-t-[2px] after:bg-acc',
+                )}
                 onClick={() => setActiveTab(tab)}
                 ref={activeTab === tab ? activeTabRef : undefined}
               >

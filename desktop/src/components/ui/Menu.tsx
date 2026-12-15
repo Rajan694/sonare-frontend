@@ -38,6 +38,8 @@ export interface MenuProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   /** Escape closes the menu; the caller decides what closing means. */
   onClose?: () => void;
+  /** Drawn without a panel of its own (fill, frame, shadow): for a menu inside a sheet that is the panel. */
+  bare?: boolean;
 }
 
 /** The items the keyboard can reach, in screen order. */
@@ -48,7 +50,7 @@ const itemsIn = (menu: HTMLElement): HTMLElement[] =>
  * A menu: opening moves focus to its first item, ↑/↓/Home/End move between items, and
  * Escape closes it. Items are `menuitem`s, so they are not part of the Tab order.
  */
-export const Menu = ({ children, className, onClose, onKeyDown, ...props }: MenuProps) => {
+export const Menu = ({ children, className, onClose, bare, onKeyDown, ...props }: MenuProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
   // Opening, or a submenu swap that drops focus, starts at the first item.
@@ -84,7 +86,13 @@ export const Menu = ({ children, className, onClose, onKeyDown, ...props }: Menu
   };
 
   return (
-    <div ref={ref} role="menu" className={cn('menu', className)} onKeyDown={keys} {...props}>
+    <div
+      ref={ref}
+      role="menu"
+      className={cn(bare ? 'rounded-md p-[6px]' : 'menu', className)}
+      onKeyDown={keys}
+      {...props}
+    >
       {children}
     </div>
   );

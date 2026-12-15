@@ -1,7 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { cn } from '../../lib/cn';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, MenuItem } from '../ui/Menu';
+import { glass } from '../../styles/themes/glass';
+import { brutal } from '../../styles/themes/brutal';
 import Icon from '../ui/Icon';
 import { transition } from '../../lib/motion';
 import { useLayout } from '../../lib/layout';
@@ -402,14 +405,18 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
     >
       <div className="scrim" aria-hidden onPointerDown={close} />
       <motion.div
-        className="sheet relative w-full max-h-[85dvh] overflow-y-auto pb-2"
+        className={cn(
+          'relative w-full max-h-[85dvh] overflow-y-auto pb-2 bg-s2 [border:1px_solid_var(--color-ln2)] rounded-t-2xl [box-shadow:var(--shadow-e4)]',
+          glass.pane,
+          brutal.sheet,
+        )}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
       >
-        <span className="grab mx-auto" aria-hidden />
-        <Menu onClose={close} className="border-0 shadow-none min-w-0 max-h-none overflow-visible">
+        <span className="block w-[36px] h-[4px] rounded-[2px] bg-ln3 mt-[10px] mx-auto" aria-hidden />
+        <Menu onClose={close} bare className="min-w-0 max-h-none overflow-visible">
           {menuBody}
         </Menu>
       </motion.div>

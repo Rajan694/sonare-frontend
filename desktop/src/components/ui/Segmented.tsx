@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, LayoutGroup } from 'motion/react';
 import { cn } from '../../lib/cn';
+import { brutal } from '../../styles/themes/brutal';
 import Icon, { type IconName } from './Icon';
 import { transition } from '../../lib/motion';
 
@@ -27,16 +28,27 @@ export const Segmented = ({
   className,
   layoutId = 'seg-pill-bg',
 }: SegmentedProps) => {
-  const activeClass = color === 'acc' ? 'seg-on-cloud' : 'seg-on-dev';
+  const activeClass = cn(
+    color === 'acc'
+      ? 'bg-accbg2 text-acc [box-shadow:inset_0_0_0_1px_color-mix(in_srgb,var(--color-acc)_35%,transparent)]'
+      : 'bg-goldbg2 text-goldtx [box-shadow:inset_0_0_0_1px_color-mix(in_srgb,var(--color-gold)_35%,transparent)]',
+    brutal.segOn,
+  );
   return (
     <LayoutGroup id={layoutId}>
-      <span className={cn('seg', className)}>
+      <span
+        className={cn(
+          'inline-flex flex-none items-center gap-[2px] p-[3px] rounded-[999px] bg-s1 border border-ln2',
+          brutal.seg,
+          className,
+        )}
+      >
         {options.map((opt) => {
           const isActive = value === opt.id;
           return (
             <button
               key={opt.id}
-              className={cn('seg-i relative', isActive && activeClass)}
+              className={cn('seg-i relative hover:text-t1', isActive && activeClass)}
               onClick={() => onChange(opt.id)}
               aria-pressed={isActive}
             >

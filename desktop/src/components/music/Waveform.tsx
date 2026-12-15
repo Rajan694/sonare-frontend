@@ -3,7 +3,7 @@ import { cn } from '../../lib/cn';
 import { useTranslation } from 'react-i18next';
 import { formatDuration, generatePeaks } from '../../lib/format';
 
-/** `.wave` bars have a 2px gap (sonare.css); the playhead bar is 1px wider than the rest. */
+/** The bars have a 2px gap (`gap-[2px]` below); the playhead bar is 1px wider than the rest. */
 const BAR_GAP_PX = 2;
 /** Narrowest a bar may get before we draw fewer of them. */
 const MIN_BAR_PX = 2;
@@ -128,8 +128,7 @@ const Waveform = ({
       aria-valuetext={onSeek ? formatDuration(positionRatio * durationMs) : undefined}
       className={cn(
         // min-w-0: the rail takes its width from its container, never from its bars.
-        'wave relative min-w-0 touch-none outline-none',
-        offline && 'wave-gold',
+        'flex items-center gap-[2px] h-[32px] w-full relative min-w-0 touch-none outline-none',
         onSeek && 'cursor-pointer',
         className,
       )}
@@ -146,7 +145,11 @@ const Waveform = ({
         return (
           <i
             key={i}
-            className={cn(isHead ? 'hd' : isPlayed && 'on', dim?.[i] && 'ph')}
+            className={cn(
+              'block flex-none rounded-[1px]',
+              isHead ? 'bg-t1' : isPlayed ? (offline ? 'bg-gold' : 'bg-acc') : 'bg-ln3',
+              dim?.[i] && 'opacity-45',
+            )}
             style={{ height: `${h * 100}%`, width: isHead ? barWidth + 1 : barWidth }}
             aria-hidden
           />

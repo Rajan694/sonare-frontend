@@ -193,7 +193,7 @@ const BottomPlayer = () => {
               positionRatio={positionRatio}
               durationMs={effectiveDurationMs}
               offline={isOffline}
-              className="wave-sm"
+              className="h-[20px]"
               onSeek={seekRatio}
             />
           </div>

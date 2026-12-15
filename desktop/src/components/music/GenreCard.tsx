@@ -11,7 +11,7 @@ export const genreName = (g: Genre): string => sharedGenreName(g, i18n as unknow
 
 /**
  * A photo per genre id (shared/assets/genres, sources in its CREDITS.md). Genres without one -
- * the server can add more - keep the generated gradient across the whole card (`.gcard`).
+ * the server can add more - keep the generated gradient across the whole card (`cardClass`).
  */
 const GENRE_PHOTOS: Record<string, string> = Object.fromEntries(
   Object.entries(
@@ -23,8 +23,10 @@ export const genreVariant = (i: number): ArtVariant => {
   return `a${(i % 12) + 1}` as ArtVariant;
 };
 
-const cardClass = 'gcard art art-rings no-underline border-0 cursor-pointer text-left hover:brightness-110';
-const photoCardClass = 'gcard group no-underline border-0 cursor-pointer text-left';
+const cardClass =
+  'art art-rings relative flex items-end flex-none overflow-hidden rounded-md p-[14px] h-[92px] no-underline border-0 cursor-pointer text-left hover:brightness-110';
+const photoCardClass =
+  'relative flex items-end flex-none overflow-hidden rounded-md p-[14px] h-[92px] group no-underline border-0 cursor-pointer text-left';
 // Darkens the photo towards the label so white text reads on any of them.
 const photoShade = { background: 'linear-gradient(to top, rgba(0,0,0,0.78), rgba(0,0,0,0.12) 75%)' };
 

@@ -513,8 +513,9 @@ describe('track menu', () => {
     Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });
     try {
       const { user, menu } = open();
-      const sheet = menu().closest('.sheet');
-      expect(sheet).not.toBeNull();
+      // The sheet is the panel: the menu inside it is drawn bare.
+      expect(menu().parentElement).toHaveClass('rounded-t-2xl');
+      expect(menu()).not.toHaveClass('menu');
       expect(within(menu()).getByRole('menuitem', { name: 'Play next' })).toBeInTheDocument();
       await user.click(document.querySelector('.scrim')!);
       await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
@@ -673,8 +674,8 @@ describe('waveform', () => {
     const w = screen.getByRole('slider', { name: 'Seek' });
     expect(w).toHaveAttribute('aria-valuenow', '70');
     expect(w).toHaveAttribute('aria-valuetext', '1:10');
-    expect(w.querySelectorAll('i.on')).toHaveLength(3);
-    expect(w.querySelectorAll('i.hd')).toHaveLength(1);
+    expect(w.querySelectorAll('i.bg-acc')).toHaveLength(3);
+    expect(w.querySelectorAll('i.bg-t1')).toHaveLength(1);
   });
 
   it('WEB-MUSIC-028 arrow keys jump 10 seconds, within the track', () => {
