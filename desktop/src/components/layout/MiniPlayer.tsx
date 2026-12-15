@@ -5,6 +5,8 @@ import { cn } from '../../lib/cn';
 import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../../store/modeContext';
 import { usePlayerStore } from '../../store/playerContext';
+import { glass } from '../../styles/themes/glass';
+import { brutal } from '../../styles/themes/brutal';
 import { usePlaybackPosition } from '../../store/playbackPosition';
 import { useFavourite } from '../../api/favourites';
 import Icon from '../ui/Icon';
@@ -32,7 +34,10 @@ const MiniPlayer = () => {
   return (
     <div
       className={cn(
-        'mini flex items-center gap-3 h-16 px-3 bg-s2 border-t border-ln2 flex-none relative no-underline text-inherit',
+        'flex items-center gap-3 h-16 px-[10px] bg-s2 border-t border-ln2 flex-none relative no-underline text-inherit before:absolute before:left-0 before:right-0 before:top-[-1px] before:block before:h-[2px] before:bg-[linear-gradient(90deg,var(--color-acc)_0%,var(--color-acc)_38%,var(--color-ln2)_38%,var(--color-ln2)_100%)]',
+        glass.bar,
+        glass.mini,
+        brutal.player,
       )}
     >
       {/* 2px progress line along top edge */}

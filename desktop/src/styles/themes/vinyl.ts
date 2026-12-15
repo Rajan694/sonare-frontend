@@ -1,0 +1,11 @@
+/**
+ * Retro Vinyl theme overrides for elements owned by one component. Merge them with cn().
+ * Overrides of shared utilities live in styles.css instead.
+ */
+export const vinyl = {
+  /** The icon rail's current link: an ink chip. */
+  railOn: 'vinyl:bg-t1 vinyl:text-bg vinyl:[box-shadow:none]',
+  railOnLabel: 'vinyl:text-s2',
+  /** A warm vignette around the content area. */
+  main: 'vinyl:bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgba(120,80,40,0.14)_100%)]',
+} as const;

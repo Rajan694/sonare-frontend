@@ -3,6 +3,7 @@ import { cn } from '../../lib/cn';
 import { CAPS } from '../../lib/caps';
 import { useModeStore } from '../../store/modeContext';
 import { useNetworkUp } from '../../lib/network';
+import { glass } from '../../styles/themes/glass';
 import { useMyPlaylists, useSavedPlaylists, useAuth } from '../../api/hooks';
 import { requireAccount } from '../../api/accountGate';
 import { createPlaylistWithPrompt } from '../../api/newPlaylist';
@@ -108,10 +109,12 @@ const Sidebar = () => {
   };
 
   return (
-    // Width is inline: .side (sonare.css) is unlayered and would beat a Tailwind width class.
     <aside
-      className="side transition-[width] duration-200 ease-out overflow-hidden"
-      style={{ width: collapsed ? 72 : 260 }}
+      className={cn(
+        'flex flex-none flex-col border-r border-r-ln bg-s0 transition-[width] duration-200 ease-out overflow-hidden',
+        collapsed ? 'w-[72px]' : 'w-[260px]',
+        glass.bar,
+      )}
     >
       <div
         className={cn(

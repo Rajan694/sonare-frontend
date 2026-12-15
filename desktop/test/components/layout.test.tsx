@@ -184,7 +184,7 @@ describe('mini player and navigation bars', () => {
   it('WEB-LAYOUT-008 the mini player opens now-playing from its body, but not from its buttons', async () => {
     const p = makePlayer({ queue: [song], index: 0, positionMs: 50_000, durationMs: 200_000 });
     const { user, location, container } = renderWithProviders(<MiniPlayer />, { player: p, route: '/home' });
-    expect((container.querySelector('.mini .h-full') as HTMLElement).style.width).toBe('25%');
+    expect((container.querySelector('.h-full.transition-all') as HTMLElement).style.width).toBe('25%');
     await user.click(screen.getByRole('button', { name: 'Next track' }));
     await user.click(screen.getByRole('button', { name: 'Play' }));
     expect(p.next).toHaveBeenCalled();

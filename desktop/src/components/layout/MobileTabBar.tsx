@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/cn';
+import { glass } from '../../styles/themes/glass';
 import Icon from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
 
@@ -27,7 +28,10 @@ const MobileTabBar = () => {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="glass-bar flex items-stretch h-16 bg-s0/95 border-t border-ln flex-none pb-[env(safe-area-inset-bottom)] z-20"
+      className={cn(
+        'flex items-stretch h-16 bg-s0/95 border-t border-ln flex-none pb-[env(safe-area-inset-bottom)] z-20',
+        glass.bar,
+      )}
     >
       {MOBILE_TABS.map((tab) => {
         const active = isActive(tab.to);

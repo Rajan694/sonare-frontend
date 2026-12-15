@@ -4,6 +4,8 @@ import { cn } from '../../lib/cn';
 import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../../store/modeContext';
 import { usePlayerStore } from '../../store/playerContext';
+import { glass } from '../../styles/themes/glass';
+import { brutal } from '../../styles/themes/brutal';
 import { usePlaybackPosition } from '../../store/playbackPosition';
 import { useWaveform } from '../../audio/waveform';
 import { useFavourite } from '../../api/favourites';
@@ -72,7 +74,13 @@ const BottomPlayer = () => {
   return (
     // Three columns: the side ones split whatever the transport leaves, so the transport
     // stays centred and the utilities sit against the right edge at any width.
-    <footer className="dplayer min-w-0 overflow-hidden">
+    <footer
+      className={cn(
+        'flex h-[88px] flex-none items-center gap-5 border-t border-t-ln2 bg-s1 px-5 [box-shadow:var(--shadow-eplayer)] min-w-0 overflow-hidden',
+        glass.bar,
+        brutal.player,
+      )}
+    >
       <div className="flex items-center gap-2 sm:gap-3 flex-1 basis-0 min-w-[240px]">
         <Link
           to="/now-playing"

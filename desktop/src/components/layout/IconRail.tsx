@@ -1,6 +1,9 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../lib/cn';
+import { glass } from '../../styles/themes/glass';
+import { brutal } from '../../styles/themes/brutal';
+import { vinyl } from '../../styles/themes/vinyl';
 import Icon from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
 
@@ -26,7 +29,10 @@ const IconRail = () => {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="rail glass-bar flex flex-col items-center justify-center flex-none w-[76px] h-full border-r border-ln py-3.5 px-1.5 gap-1.5 bg-s0"
+      className={cn(
+        'flex flex-col items-center justify-center flex-none w-[76px] h-full border-r border-ln py-3.5 px-1.5 gap-1.5 bg-s0',
+        glass.bar,
+      )}
     >
       {RAIL_ITEMS.map((item) => {
         const active = isActive(item.to);
@@ -37,11 +43,20 @@ const IconRail = () => {
             aria-current={active ? 'page' : undefined}
             className={cn(
               'flex flex-col items-center justify-center w-16 h-14 rounded-[14px] gap-1 no-underline transition-colors',
-              active ? 'bg-s3 text-acc shadow-sm' : 'text-t3 hover:text-t1 hover:bg-s2/60',
+              active
+                ? cn('bg-s3 text-acc shadow-sm', brutal.railOn, vinyl.railOn)
+                : 'text-t3 hover:text-t1 hover:bg-s2/60',
             )}
           >
             <Icon name={item.icon} size={20} />
-            <span className={cn('text-label-s', active ? 'text-acc font-medium' : 'text-t3')}>{t(item.label)}</span>
+            <span
+              className={cn(
+                'text-label-s',
+                active ? cn('text-acc font-medium', brutal.railOnLabel, vinyl.railOnLabel) : 'text-t3',
+              )}
+            >
+              {t(item.label)}
+            </span>
           </Link>
         );
       })}

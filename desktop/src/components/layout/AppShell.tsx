@@ -28,6 +28,8 @@ import { useAppDispatch, useAppSelector } from '../../store';
 import { closeQueue, toggleQueue, toggleSidebar } from '../../store/uiSlice';
 import { cn } from '../../lib/cn';
 import { CAPS } from '../../lib/caps';
+import { vinyl } from '../../styles/themes/vinyl';
+import { adaptive } from '../../styles/themes/adaptive';
 import { isQuietPath } from '../../lib/getAppReminder';
 
 const isTyping = (el: EventTarget | null) => {
@@ -157,7 +159,7 @@ const AppShell = () => {
           <div className="flex flex-col grow overflow-hidden min-w-0">
             {!immersive && <Topbar />}
             <div className="flex grow min-w-0 overflow-hidden relative">
-              <main className="flex flex-col grow overflow-hidden relative min-w-0">
+              <main className={cn('flex flex-col grow overflow-hidden relative min-w-0', vinyl.main, adaptive.main)}>
                 {!immersive && <ConnectionBanner />}
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -199,7 +201,7 @@ const AppShell = () => {
         <div className="flex grow overflow-hidden min-w-0">
           {!immersive && <IconRail />}
           <div className="flex grow overflow-hidden min-w-0 relative">
-            <main className="flex flex-col grow overflow-hidden min-w-0 relative">
+            <main className={cn('flex flex-col grow overflow-hidden min-w-0 relative', vinyl.main, adaptive.main)}>
               {!immersive && <ConnectionBanner />}
               <AnimatePresence mode="wait">
                 <motion.div
@@ -239,7 +241,7 @@ const AppShell = () => {
       className="app-shell flex flex-col bg-bg text-t1 font-sans antialiased w-screen h-dvh overflow-hidden min-w-0 relative"
     >
       {!immersive && <PhoneTopbar />}
-      <main className="flex flex-col grow overflow-hidden min-w-0 relative">
+      <main className={cn('flex flex-col grow overflow-hidden min-w-0 relative', vinyl.main, adaptive.main)}>
         {!immersive && <ConnectionBanner />}
         <AnimatePresence mode="wait">
           <motion.div

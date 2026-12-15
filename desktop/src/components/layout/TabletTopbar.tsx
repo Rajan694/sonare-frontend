@@ -11,6 +11,8 @@ import SearchField from './SearchField';
 import { UpdateDot, useProfileLabel } from './UpdateNotice';
 import { useAuth } from '../../api/hooks';
 import type { Mode } from '../../types';
+import { cn } from '../../lib/cn';
+import { glass } from '../../styles/themes/glass';
 
 const TabletTopbar = () => {
   const navigate = useNavigate();
@@ -29,7 +31,12 @@ const TabletTopbar = () => {
   };
 
   return (
-    <header className="glass-bar relative flex items-center gap-4 flex-none h-[60px] px-5 border-b border-ln bg-s0/90 z-40">
+    <header
+      className={cn(
+        'relative flex items-center gap-4 flex-none h-[60px] px-5 border-b border-ln bg-s0/90 z-40',
+        glass.bar,
+      )}
+    >
       <Link to="/home" className="flex items-center gap-2.5 flex-none no-underline text-inherit">
         <BrandMark size={26} themed className="flex-none" />
         <span className="text-title-l text-t1 tracking-tight">Sonare</span>

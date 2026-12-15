@@ -7,6 +7,9 @@ import Icon from '../ui/Icon';
 import Button, { IconButton } from '../ui/Button';
 import { useAuth } from '../../api/hooks';
 import type { Mode } from '../../types';
+import { cn } from '../../lib/cn';
+import { glass } from '../../styles/themes/glass';
+import { brutal } from '../../styles/themes/brutal';
 import SearchField from './SearchField';
 import { UpdateDot, useProfileLabel } from './UpdateNotice';
 
@@ -27,8 +30,13 @@ const Topbar = () => {
   };
 
   return (
-    <header className="topbar">
-      <span className="topbar-nav flex items-center gap-1 flex-none">
+    <header
+      className={cn(
+        'relative z-40 flex h-16 flex-none items-center gap-4 border-b border-b-ln bg-[color-mix(in_srgb,var(--color-s0)_86%,transparent)] px-6',
+        glass.bar,
+      )}
+    >
+      <span className={cn('flex items-center gap-1 flex-none', brutal.topbarNav)}>
         <IconButton icon="chevron-left" label={t('actions.back')} size={32} onClick={() => navigate(-1)} />
         <IconButton icon="chevron-right" label={t('actions.forward')} size={32} onClick={() => navigate(1)} />
       </span>

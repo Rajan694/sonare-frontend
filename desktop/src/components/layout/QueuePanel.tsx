@@ -18,6 +18,7 @@ import { SourceGlyph } from '../ui/SourceGlyph';
 import Artwork, { trackArtwork } from '../music/Artwork';
 import { cn } from '../../lib/cn';
 import { formatDuration, roughDuration } from '../../lib/format';
+import { glass } from '../../styles/themes/glass';
 import { useVirtualRows } from '../../lib/useVirtualRows';
 
 export const PLAYED_COUNT = 2;
@@ -170,7 +171,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
       className={cn(
         isMobileSheet
           ? 'flex flex-col h-full w-full bg-bg text-t1 overflow-hidden'
-          : 'qpanel w-[340px] h-full bg-s0 border-l border-ln flex flex-col z-30',
+          : cn('w-[320px] flex-none h-full bg-s0 border-l border-ln flex flex-col z-30', glass.bar),
       )}
     >
       {/* Header */}
