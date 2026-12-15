@@ -26,8 +26,9 @@ const variantClasses = {
 };
 
 const sizeClasses = {
-  // btn-sm draws the same pill; it's here for its 44 px touch area (sonare.css, pointer: coarse).
-  sm: 'btn-sm h-8 px-[14px] text-[13px]',
+  // Touch screens: the small pill keeps its look but takes a 44 px tap (an invisible ::after
+  // reaches past its edges; never inside: 100% - 44px is clamped at 0). A mouse keeps the shape.
+  sm: 'h-8 px-[14px] text-[13px] pointer-coarse:[&:not(.absolute,.fixed,.sticky)]:relative pointer-coarse:after:absolute pointer-coarse:after:inset-[min(0px,calc((100%-44px)/2))]',
   md: 'h-10 px-[18px] text-[14px]',
   lg: 'h-12 px-[24px] text-[15px]',
 };
@@ -35,7 +36,7 @@ const sizeClasses = {
 const Button = ({ variant = 'solid', size = 'md', icon, children, className, to, state, ...props }: ButtonProps) => {
   const classes = cn(
     // A label never wraps inside its pill (at tablet width "Create account" broke onto two lines).
-    // Press scale and keyboard focus ring match the legacy .btn (sonare.css, styles.css).
+    // Press scale and keyboard focus ring match the legacy .btn.
     // Disabled dims and stops hover/press, so an empty form's Create no longer glows as if ready.
     'inline-flex items-center justify-center gap-2 whitespace-nowrap flex-none rounded-full font-sans font-semibold tracking-[-0.1px] border border-transparent cursor-pointer no-underline transition duration-150 ease-out active:scale-[0.97] focusring disabled:opacity-40 disabled:shadow-none disabled:pointer-events-none',
     sizeClasses[size],
@@ -101,7 +102,13 @@ export const IconButton = ({
       data-tip={tip ?? label}
       data-tip-kbd={kbd}
       // Active colours go last: the old .ib-on rule beat any colour a caller passed.
-      className={cn('ib', dim, bordered && 'ib-bord', className, active && 'text-acc bg-accbg')}
+      className={cn(
+        'ib',
+        dim,
+        bordered && '[border:1px_solid_var(--color-ln2)]',
+        className,
+        active && 'text-acc bg-accbg',
+      )}
       {...props}
     >
       <Icon name={icon} size={iconSize} />

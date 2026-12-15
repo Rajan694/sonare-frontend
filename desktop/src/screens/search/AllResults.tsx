@@ -87,7 +87,7 @@ export const AllResults = ({
                 </div>
                 <div className="flex items-center gap-2.5 mt-2">
                   <button
-                    className="playbtn playbtn-48"
+                    className="playbtn w-[48px] h-[48px]"
                     aria-label={t('playTrack', { title: topSong.title })}
                     onClick={() => handlePlay(topSong)}
                   >
@@ -153,7 +153,7 @@ export const AllResults = ({
                         ? `/album/${topCollection.item.id}`
                         : `/playlist/${topCollection.item.id}`
                     }
-                    className="playbtn playbtn-48 no-underline"
+                    className="playbtn w-[48px] h-[48px] no-underline"
                     aria-label={
                       topCollection.kind === 'album'
                         ? t('openTrack', { title: (topCollection.item as Album).title })

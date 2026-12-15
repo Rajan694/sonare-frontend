@@ -29,7 +29,8 @@ const COVER: Record<ThemeId, string> = {
 /**
  * A small home screen drawn in a theme's own tokens (never the active theme's): a cover, two
  * lines of text and a mini player. `.theme-preview` keeps Neo-brutalist's square-everything rule
- * off it, so each tile shows its own corners.
+ * off it, so each tile shows its own corners. The chosen (or focused) tile's preview is ringed in
+ * the active theme's accent.
  */
 const ThemePreview = ({ id }: { id: ThemeId }) => {
   const { colors: c, radius: r } = THEMES[id];
@@ -38,7 +39,7 @@ const ThemePreview = ({ id }: { id: ThemeId }) => {
   return (
     <span
       aria-hidden
-      className="theme-preview relative block w-full h-[92px] overflow-hidden rounded-[14px]"
+      className="theme-preview relative block w-full h-[92px] overflow-hidden rounded-[14px] group-aria-checked/tile:[outline:2px_solid_var(--color-acc)] group-aria-checked/tile:[outline-offset:2px] group-focus-visible/tile:[outline:2px_solid_var(--color-acc)] group-focus-visible/tile:[outline-offset:2px]"
       style={{ background: c.bg, boxShadow: 'inset 0 0 0 1px rgba(128,128,128,.35)' }}
     >
       {WALLPAPER[id] && <span className="absolute inset-0" style={{ background: WALLPAPER[id] }} />}
@@ -135,8 +136,7 @@ export const AppearanceSection = () => {
               data-testid={`theme-option-${id}`}
               onClick={() => select(id)}
               className={cn(
-                'theme-tile flex flex-col items-stretch gap-[6px] min-w-0 outline-none',
-                checked && 'on',
+                'group/tile flex flex-col items-stretch gap-[6px] min-w-0 outline-none',
                 !signedIn && 'opacity-50 cursor-not-allowed',
               )}
             >

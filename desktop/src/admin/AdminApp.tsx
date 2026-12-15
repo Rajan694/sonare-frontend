@@ -23,7 +23,6 @@ import Settings from './Settings';
 import AiProviders from './AiProviders';
 import PipedHosts from './PipedHosts';
 import Account from './Account';
-import '../sonare.css';
 
 // /admin on the web build (main.tsx never loads this in the Linux window). Not linked from
 // the app; it asks for the admin email and password (an admin row in users).

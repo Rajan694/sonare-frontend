@@ -153,7 +153,10 @@ const BottomPlayer = () => {
           <IconButton icon="skip-back" label={t('bottomPlayer.previousTrack')} kbd="←←" size={32} onClick={previous} />
           <SeekButton direction="back" size={32} />
           <button
-            className={cn('playbtn playbtn-40 flex-none', isOffline ? 'bg-gold shadow-glow-g' : 'bg-acc shadow-glow-s')}
+            className={cn(
+              'playbtn playbtn-40 flex-none',
+              isOffline ? 'bg-gold text-goldink shadow-glow-g' : 'bg-acc shadow-glow-s',
+            )}
             aria-label={isPlaying ? t('bottomPlayer.pause') : t('bottomPlayer.play')}
             data-tip={isPlaying ? t('bottomPlayer.pause') : t('bottomPlayer.play')}
             data-tip-kbd="Space"

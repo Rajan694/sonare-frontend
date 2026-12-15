@@ -62,7 +62,7 @@ const Equalizer = () => {
       {/* Header with Title and EQ Bypass Switch */}
       <div className="flex items-center justify-between gap-4 flex-none shrink-0">
         <div className="flex flex-col gap-1">
-          <h1 className="phone-shell-hide text-h2 @sm:text-display-m font-bold text-t1 tracking-tight">
+          <h1 className="phone-shell:hidden text-h2 @sm:text-display-m font-bold text-t1 tracking-tight">
             {t('equalizer.audio')}
           </h1>
           <span className="text-body-s @sm:text-body-m text-t2">{t('equalizer.subtitle')}</span>

@@ -173,7 +173,7 @@ export const MusicFolders = () => {
                   key={folder.id}
                   className="flex flex-col @[680px]:grid @[680px]:grid-cols-[36px_minmax(0,1.8fr)_minmax(0,2.2fr)_80px_80px_100px_140px] gap-3 @[680px]:gap-4 items-start @[680px]:items-center px-4 @[480px]:px-5 py-3.5 hover:bg-s2/50 transition-colors"
                 >
-                  <span className={cn('icobox', folder.included ? 'icobox-gold' : '')}>
+                  <span className={cn('icobox', folder.included ? 'bg-goldbg text-goldtx' : '')}>
                     <Icon name={folder.id === 'downloads' ? 'download' : 'folder'} size={18} />
                   </span>
 

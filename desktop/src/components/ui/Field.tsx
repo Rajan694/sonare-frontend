@@ -11,7 +11,7 @@ interface FieldProps extends React.ComponentPropsWithRef<'input'> {
 
 export const Field = ({ icon, shortcut, square, children, className, ...props }: FieldProps) => {
   return (
-    <label className={cn('field', square && 'field-sq', className)}>
+    <label className={cn('field', square && 'rounded-md', className)}>
       {icon && <Icon name={icon} size={16} className="text-t3 flex-none" />}
       <input
         type="text"

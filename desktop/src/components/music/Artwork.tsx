@@ -30,11 +30,11 @@ export interface ArtworkProps {
 
 const radiusClass = {
   xs: 'art-r-xs',
-  sm: 'art-r-sm',
+  sm: 'rounded-sm',
   md: '',
-  lg: 'art-r-lg',
-  xl: 'art-r-xl',
-  circ: 'art-circ',
+  lg: 'rounded-lg',
+  xl: 'rounded-xl',
+  circ: 'rounded-[999px]',
 };
 
 /** Artwork for a track: a download's own embedded cover, else its catalogue artwork. */

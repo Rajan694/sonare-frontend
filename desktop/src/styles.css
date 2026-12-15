@@ -1008,13 +1008,6 @@ body {
   background: var(--color-scrim);
 }
 
-/* Phone shell: PhoneTopbar already shows these screens' titles. */
-@utility phone-shell-hide {
-  [data-shell='phone'] & {
-    display: none;
-  }
-}
-
 /* Hover-only controls (`hover-reveal`) stay visible on touch screens and while their row or card
    holds keyboard focus. Unlayered, so it beats the opacity utilities at every width. */
 @media (hover: none) {
@@ -1376,36 +1369,6 @@ a:focus-visible,
   --tw-shadow: var(--shadow-e4);
 }
 
-/* Offline (gold) play buttons take the gold ink, as the accent ones take the accent ink.
-   .playbtn-fab is unlayered (sonare.css), so its accent fill also beat the bg-gold utility. */
-.playbtn.bg-gold {
-  color: var(--color-goldink);
-}
-.playbtn-fab.bg-gold {
-  background: var(--color-gold);
-  color: var(--color-goldink);
-  box-shadow: var(--shadow-glow-g);
-}
-
-/* Liked Songs' cover: the accent heart on the liked gradient. On the light themes the gradient is
-   the accent's own blue (Neo-brutalist) or a dark brown (Retro Vinyl), so the heart takes the ink. */
-:is([data-theme='vinyl'], [data-theme='brutal']) .liked-art svg {
-  color: var(--color-accink);
-}
-
-/* The sidebar / top bar logo tile (BrandMark themed): the theme's accent with its ink. */
-.brand-mark {
-  display: inline-block;
-  flex: none;
-  overflow: hidden;
-  border-radius: 22.6%;
-  background: linear-gradient(135deg, var(--color-acc), var(--color-acc3));
-  color: var(--color-accink);
-}
-.brand-mark svg {
-  display: block;
-}
-
 /* Glass: frosted translucent materials over a soft colour wallpaper.
    Bars blur what is behind them (blur <= 24px: the Linux WebKitGTK window is slow with more);
    reduced transparency and browsers without backdrop-filter get solid surfaces instead. The
@@ -1518,25 +1481,9 @@ a:focus-visible,
   border: 2px solid #111111;
 }
 
-/* 11. Source badges: pale fills with a ring, as in the design. */
-[data-theme='brutal'] .bg-cloud {
-  background: var(--color-accbg);
-  box-shadow: inset 0 0 0 1px var(--color-accbg2);
-}
-[data-theme='brutal'] .bg-local {
-  background: var(--color-goldbg);
-  box-shadow: inset 0 0 0 1px var(--color-goldbg2);
-}
-
 /* 12. Filled (accent / gold) buttons: a black frame around the fill, as in the design. */
-[data-theme='brutal'] :is(.shadow-glow, .shadow-glow-s, .shadow-glow-g, .playbtn-fab) {
+[data-theme='brutal'] :is(.shadow-glow, .shadow-glow-s, .shadow-glow-g) {
   border: 2px solid #111111;
-}
-
-/* 19. The logo tile: flat accent with the black frame. */
-[data-theme='brutal'] .brand-mark {
-  background: var(--color-acc);
-  box-shadow: inset 0 0 0 2px #111111;
 }
 
 /* 20. A dialog's red (danger) confirm button is a filled button too: frame it like 12. */
@@ -1547,14 +1494,4 @@ a:focus-visible,
 /* Smooth the tint between songs when the cover colour shifts the adaptive theme's bg. */
 html[data-theme='adaptive'] body {
   transition: background-color 0.6s ease;
-}
-
-/* Theme picker: the chosen tile's preview is ringed in the active theme's accent. */
-.theme-tile.on .theme-preview {
-  outline: 2px solid var(--color-acc);
-  outline-offset: 2px;
-}
-.theme-tile:focus-visible .theme-preview {
-  outline: 2px solid var(--color-acc);
-  outline-offset: 2px;
 }

@@ -195,7 +195,7 @@ const Settings = () => {
           chips that jump to each section. The chips sit outside the scrolling list, so nothing
           scrolls behind them. */}
       <div className="flex @[480px]:hidden flex-col h-full min-h-0">
-        <h1 className="phone-shell-hide text-title-l text-t1 font-semibold px-4 pt-4">{t('title')}</h1>
+        <h1 className="phone-shell:hidden text-title-l text-t1 font-semibold px-4 pt-4">{t('title')}</h1>
 
         <div
           ref={chipRowRef}

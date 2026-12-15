@@ -18,6 +18,8 @@ import Icon from '../components/ui/Icon';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SkeletonBlock, SkeletonLine } from '../components/ui/Skeleton';
 import { staggerContainer, staggerItem, transition } from '../lib/motion';
+import { vinyl } from '../styles/themes/vinyl';
+import { brutal } from '../styles/themes/brutal';
 import { cn } from '../lib/cn';
 import type { Playlist } from '../types';
 
@@ -220,7 +222,13 @@ const Playlists = () => {
           subtitle={t('library:playlist.auto')}
           badge={<Badge>{t('library:badge.favourites')}</Badge>}
           art={
-            <div className="liked-art aspect-square w-full rounded-lg bg-gradient-to-br from-liked-a to-liked-b flex items-center justify-center relative overflow-hidden shadow-lg">
+            <div
+              className={cn(
+                'aspect-square w-full rounded-lg bg-gradient-to-br from-liked-a to-liked-b flex items-center justify-center relative overflow-hidden shadow-lg',
+                vinyl.likedArt,
+                brutal.likedArt,
+              )}
+            >
               <Icon name="heart" size={36} className="text-acc" />
             </div>
           }

@@ -25,6 +25,7 @@ import { formatLocale } from '../i18n';
 import Artwork from '../components/music/Artwork';
 import { cn } from '../lib/cn';
 import type { Track } from '../types';
+import { brutal } from '../styles/themes/brutal';
 import { YouMayLike } from '../components/ai/YouMayLike';
 
 const Home = () => {
@@ -586,7 +587,15 @@ const PhoneHome = ({
               </span>
             </span>
           </span>
-          <span className={cn('playbtn-fab flex-none', gold && 'bg-gold')}>
+          <span
+            className={cn(
+              'inline-flex items-center justify-center w-[52px] h-[52px] rounded-[999px] border-0 cursor-pointer flex-none',
+              gold
+                ? 'bg-gold text-goldink [box-shadow:var(--shadow-glow-g)]'
+                : 'bg-acc text-accink [box-shadow:var(--shadow-glow-s)]',
+              brutal.fab,
+            )}
+          >
             <Icon name={currentTrack && isPlaying ? 'pause' : 'play'} size={22} />
           </span>
         </motion.button>

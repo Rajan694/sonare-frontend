@@ -1,13 +1,14 @@
 import React from 'react';
 import { cn } from '../../lib/cn';
+import { brutal } from '../../styles/themes/brutal';
 import type { IconName } from './Icon';
 import Icon from './Icon';
 
 const variantClasses = {
-  local: 'bg-local',
-  cloud: 'bg-cloud',
-  dl: 'bg-dl',
-  neutral: 'bg-neutral',
+  local: cn('bg-goldbg2 text-goldtx', brutal.badgeLocal),
+  cloud: cn('bg-accbg2 text-acc', brutal.badgeCloud),
+  dl: 'bg-[color-mix(in_srgb,var(--color-blue)_18%,transparent)] text-blue',
+  neutral: 'bg-s3 text-t2',
   acc: 'bg-accbg text-acc',
   blue: 'bg-blue/10 text-blue',
   red: 'bg-red/10 text-red',

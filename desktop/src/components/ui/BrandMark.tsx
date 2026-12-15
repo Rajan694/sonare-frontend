@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { cn } from '../../lib/cn';
+import { brutal } from '../../styles/themes/brutal';
 
 /** The logo's three bars (on the 256-unit tile). */
 const Bars = ({ fill }: { fill: string }) => (
@@ -13,8 +14,9 @@ const Bars = ({ fill }: { fill: string }) => (
 /**
  * The Sonare logo tile (design-system/sonare-logo, green tile). Header sizes are under
  * 32px, so it draws the logo's small three-bar version - the five-bar one thins out there.
- * `themed` (the app's own bars) paints the tile in the theme's accent and ink instead (.brand-mark,
- * styles.css), so it matches each theme's design; the landing and admin pages keep the brand green.
+ * `themed` (the app's own bars) paints the tile in the theme's accent and ink instead (flat and
+ * framed on Neo-brutalist: brutal.brandMark), so it matches each theme's design; the landing and
+ * admin pages keep the brand green.
  */
 export const BrandMark = ({
   size = 28,
@@ -28,7 +30,15 @@ export const BrandMark = ({
   const gradient = `sonare-${useId().replace(/[^\w-]/g, '')}`;
   if (themed) {
     return (
-      <span className={cn('brand-mark', className)} style={{ width: size, height: size }} aria-hidden="true">
+      <span
+        className={cn(
+          'inline-block flex-none overflow-hidden rounded-[22.6%] [background:linear-gradient(135deg,var(--color-acc),var(--color-acc3))] text-accink [&_svg]:block',
+          brutal.brandMark,
+          className,
+        )}
+        style={{ width: size, height: size }}
+        aria-hidden="true"
+      >
         <svg viewBox="0 0 256 256" width={size} height={size}>
           <Bars fill="currentColor" />
         </svg>

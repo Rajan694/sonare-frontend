@@ -9,7 +9,6 @@ import { useDocumentTitle } from './lib/useDocumentTitle';
 import AppShell from './components/layout/AppShell';
 import Home from './screens/Home';
 import './styles.css';
-import './sonare.css';
 import { inPlayerState } from './app/inPlayerState';
 import type { PlayerActions } from './app/playerActionsTypes';
 import { makeStepQueue } from './app/queueSteps';
