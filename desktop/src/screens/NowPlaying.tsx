@@ -200,7 +200,7 @@ const NowPlaying = () => {
           </span>
           <button
             onClick={exit}
-            className="ib ib-32 text-t2 hover:text-t1 hover:bg-s3 rounded-full flex items-center justify-center transition-colors"
+            className="ib ib-32 text-t2 rounded-full flex items-center justify-center"
             aria-label={t('player:nowPlaying.exitFullScreen')}
             data-tip={t('player:nowPlaying.exitFullScreen')}
             data-tip-kbd="Esc"
@@ -400,12 +400,12 @@ const NowPlaying = () => {
                   <TrackDownloadButton track={currentTrack} size={40} className="text-t2" />
                   <LyricsButton
                     track={currentTrack}
-                    className="ib ib-40 flex items-center justify-center text-t2 hover:text-t1 hover:bg-s3 rounded-full transition-colors"
+                    className="ib ib-40 flex items-center justify-center text-t2 rounded-full"
                     iconSize={20}
                   />
                   <Link
                     to="/equalizer"
-                    className="ib ib-40 flex items-center justify-center text-t2 hover:text-t1 hover:bg-s3 rounded-full transition-colors"
+                    className="ib ib-40 flex items-center justify-center text-t2 rounded-full"
                     aria-label={t('player:nowPlaying.equalizer')}
                     data-tip={t('player:nowPlaying.equalizer')}
                   >
@@ -416,7 +416,7 @@ const NowPlaying = () => {
                 {/* Volume (padded on the right so the slider thumb at 100% stays inside the column) */}
                 <div className="hidden @[400px]:flex items-center gap-2 flex-none w-[130px] pr-1.5">
                   <button
-                    className="ib ib-28 flex-none text-t2 hover:text-t1"
+                    className="ib ib-28 flex-none text-t2"
                     aria-label={volume === 0 ? t('player:nowPlaying.unmute') : t('player:nowPlaying.mute')}
                     data-tip={volume === 0 ? t('player:nowPlaying.unmute') : t('player:nowPlaying.mute')}
                     onClick={toggleMute}

@@ -377,7 +377,7 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
       )}
       {playlist && (
         <>
-          {tracks.length > 0 && <hr className="hr mx-2 my-[5px]" />}
+          {tracks.length > 0 && <hr className="hr" />}
           <MenuItem icon="edit" onClick={run(() => void renamePlaylistWithPrompt(playlist))}>
             {t('library:menu.renamePlaylist')}
           </MenuItem>

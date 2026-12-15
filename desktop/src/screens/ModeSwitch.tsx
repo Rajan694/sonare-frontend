@@ -31,7 +31,7 @@ const ModeSwitch = () => {
   return (
     <div className="@container flex items-center justify-center h-full p-4 @[480px]:p-8 overflow-y-auto">
       <motion.div
-        className="surf2 flex flex-col gap-6 p-6 @[480px]:p-8 max-w-[560px] w-full rounded-2xl border border-ln2 shadow-2xl"
+        className="surf2 flex flex-col gap-6 p-6 @[480px]:p-8 max-w-[560px] w-full shadow-2xl"
         variants={fadeRise}
         initial="hidden"
         animate="visible"
@@ -53,12 +53,12 @@ const ModeSwitch = () => {
 
         <div className="grid grid-cols-1 @[480px]:grid-cols-2 gap-4">
           {/* Stays available */}
-          <div className="inset flex flex-col p-4 gap-3 rounded-xl bg-s0 border border-ln">
+          <div className="inset flex flex-col p-4 gap-3">
             <span className="text-overline text-goldtx font-semibold tracking-wider">
               {t('connection.staysAvailable')}
             </span>
             <div className="flex items-center gap-2.5">
-              <span className="src src-local flex items-center justify-center w-5 h-5 rounded flex-none">
+              <span className="src src-local">
                 <Icon name="smartphone" size={13} />
               </span>
               <span className="text-body-s text-t1 leading-snug">
@@ -68,7 +68,7 @@ const ModeSwitch = () => {
               </span>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="src src-local flex items-center justify-center w-5 h-5 rounded flex-none">
+              <span className="src src-local">
                 <Icon name="folder" size={13} />
               </span>
               <span className="text-body-s text-t1 leading-snug">
@@ -78,7 +78,7 @@ const ModeSwitch = () => {
               </span>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="src src-local flex items-center justify-center w-5 h-5 rounded flex-none">
+              <span className="src src-local">
                 <Icon name="heart" size={13} />
               </span>
               <span className="text-body-s text-t1 leading-snug">{t('connection.favouritesHistoryEqualizer')}</span>
@@ -86,24 +86,24 @@ const ModeSwitch = () => {
           </div>
 
           {/* Hidden while offline */}
-          <div className="inset flex flex-col p-4 gap-3 rounded-xl bg-s0 border border-ln">
+          <div className="inset flex flex-col p-4 gap-3">
             <span className="text-overline text-t3 font-semibold tracking-wider">
               {t('connection.hiddenWhileOffline')}
             </span>
             <div className="flex items-center gap-2.5">
-              <span className="src flex items-center justify-center w-5 h-5 rounded bg-s3 text-t4 flex-none">
+              <span className="src bg-s3 text-t4">
                 <Icon name="cloud" size={13} />
               </span>
               <span className="text-body-s text-t3 leading-snug">{t('connection.serverLibrary')}</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="src flex items-center justify-center w-5 h-5 rounded bg-s3 text-t4 flex-none">
+              <span className="src bg-s3 text-t4">
                 <Icon name="search" size={13} />
               </span>
               <span className="text-body-s text-t3 leading-snug">{t('connection.onlineSearch')}</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="src flex items-center justify-center w-5 h-5 rounded bg-s3 text-t4 flex-none">
+              <span className="src bg-s3 text-t4">
                 <Icon name="music" size={13} />
               </span>
               <span className="text-body-s text-t3 leading-snug">{t('connection.onlinePlaylists')}</span>
@@ -111,7 +111,7 @@ const ModeSwitch = () => {
           </div>
         </div>
 
-        <label className="flex items-center justify-between gap-4 p-3 surf rounded-xl cursor-pointer">
+        <label className="flex items-center justify-between gap-4 p-3 surf cursor-pointer">
           <div className="flex flex-col gap-0.5">
             <span className="text-body-m text-t1 font-medium">{t('connection.stayOffline')}</span>
             <span className="text-body-s text-t3">{t('connection.ignoreNetwork')}</span>

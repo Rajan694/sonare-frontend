@@ -239,6 +239,10 @@ body {
 @utility srow-on {
   background: var(--color-s2);
   box-shadow: inset 0 0 0 1px var(--color-ln2);
+  [data-theme='brutal'] & {
+    background: #ffffff;
+    box-shadow: inset 0 0 0 2px #111111;
+  }
 }
 
 @utility srow-hover {
@@ -276,6 +280,28 @@ body {
   cursor: pointer;
   flex: none;
   text-decoration: none;
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+  &:active {
+    transform: scale(0.97);
+  }
+  &:hover {
+    background: var(--color-s3);
+    color: var(--color-t1);
+  }
+  @media (pointer: coarse) {
+    &:not(.absolute, .fixed, .sticky) {
+      position: relative;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 44px) / 2));
+    }
+  }
 }
 
 @utility playbtn {
@@ -291,6 +317,9 @@ body {
   color: var(--color-accink);
   box-shadow: var(--shadow-glow-s);
   flex: none;
+  [data-theme='brutal'] & {
+    border: 2px solid #111111;
+  }
 }
 
 @utility chip {
@@ -309,6 +338,28 @@ body {
   flex: none;
   font-family: var(--font-sans);
   text-decoration: none;
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+  &:active {
+    transform: scale(0.97);
+  }
+  &:hover {
+    background: var(--color-s3);
+    color: var(--color-t1);
+  }
+  @media (pointer: coarse) {
+    &:not(.absolute, .fixed, .sticky) {
+      position: relative;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 44px) / 2));
+    }
+  }
 }
 
 @utility badge {
@@ -335,6 +386,29 @@ body {
   border: 1px solid var(--color-ln2);
   border-radius: var(--radius-full);
   color: var(--color-t1);
+  & input {
+    border: 0;
+    background: transparent;
+    color: var(--color-t1);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    width: 100%;
+    padding: 0;
+  }
+  & input:focus:not(:focus-visible) {
+    outline: 0;
+  }
+  & input::placeholder {
+    color: var(--color-t3);
+  }
+  &:focus-within {
+    border-color: var(--color-acc);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-acc) 16%, transparent);
+  }
+  [data-theme='brutal'] & {
+    background: #ffffff;
+    border: 2px solid #111111;
+  }
 }
 
 @utility sitem {
@@ -348,6 +422,48 @@ body {
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+  &:active {
+    transform: scale(0.97);
+  }
+  &:hover {
+    background: var(--color-s2);
+    color: var(--color-t1);
+  }
+  &.on {
+    background: var(--color-s3);
+    color: var(--color-t1);
+    box-shadow: inset 2px 0 0 var(--color-acc);
+  }
+  &.on svg {
+    color: var(--color-acc);
+  }
+  [data-theme='brutal'] &.on {
+    background: #ffd60a;
+    color: #111111;
+    box-shadow: inset 0 0 0 2px #111111;
+  }
+  [data-theme='brutal'] &.on svg {
+    color: #111111;
+  }
+  [data-theme='vinyl'] &.on {
+    background: var(--color-t1);
+    color: var(--color-s2);
+    box-shadow: none;
+  }
+  [data-theme='vinyl'] &.on svg {
+    color: var(--color-bg);
+  }
+  [data-theme='vinyl'] &.on .text-t1 {
+    color: var(--color-s2);
+  }
+  [data-theme='vinyl'] &.on :is(.text-t2, .text-t3) {
+    color: var(--color-ln2);
+  }
 }
 
 @utility art {
@@ -359,6 +475,24 @@ body {
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--color-s2);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 78% 8%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%),
+      repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(255, 255, 255, 0) 1px 9px);
+    mix-blend-mode: soft-light;
+  }
+  [data-theme='brutal'] & {
+    outline: 2px solid #111111;
+    outline-offset: -2px;
+  }
+  [data-theme='brutal'] &::after {
+    background: none;
+    mix-blend-mode: normal;
+    box-shadow: inset 0 0 0 2px #111111;
+  }
 }
 
 @utility wave-bar {
@@ -367,6 +501,431 @@ body {
   background: var(--color-ln3);
   display: block;
   flex: none;
+}
+
+@utility tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  background: var(--color-s2);
+  border: 1px solid var(--color-ln);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+  &:active {
+    transform: scale(0.97);
+  }
+  &:hover {
+    background-color: var(--color-s3);
+    border-color: var(--color-ln2);
+  }
+  [data-theme='brutal'] & {
+    border-width: 2px;
+    box-shadow: 4px 4px 0 #111111;
+  }
+  [data-theme='vinyl'] & {
+    box-shadow: var(--shadow-e2);
+  }
+}
+
+@utility acard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: none;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+  &:active {
+    transform: scale(0.97);
+  }
+  &:hover {
+    background-color: var(--color-s2);
+  }
+  [data-theme='brutal'] &:not(.surf2) .art {
+    box-shadow: 4px 4px 0 #111111;
+  }
+}
+
+@utility mi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--color-t2);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+  &:active {
+    transform: scale(0.97);
+  }
+  &:hover {
+    background: var(--color-s3);
+    color: var(--color-t1);
+  }
+  &.dis {
+    color: var(--color-t4);
+  }
+  &.danger {
+    color: var(--color-red);
+  }
+}
+
+@utility ib-32 {
+  width: 32px;
+  height: 32px;
+}
+
+@utility ib-28 {
+  width: 28px;
+  height: 28px;
+}
+
+@utility playbtn-56 {
+  width: 56px;
+  height: 56px;
+}
+
+@utility playbtn-40 {
+  width: 40px;
+  height: 40px;
+}
+
+@utility chip-on {
+  background: var(--color-accbg2);
+  border-color: color-mix(in srgb, var(--color-acc) 45%, transparent);
+  color: var(--color-acc);
+}
+
+@utility chip-sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+@utility hr {
+  height: 1px;
+  background: var(--color-ln);
+  border: 0;
+  margin: 0;
+}
+
+@utility surf {
+  background: var(--color-s1);
+  border: 1px solid var(--color-ln);
+  border-radius: var(--radius-lg);
+  [data-theme='glass'] & {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    [data-theme='glass'] & {
+      background: #1b1e33;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-theme='glass'] & {
+      background: #1b1e33;
+    }
+  }
+  [data-theme='brutal'] & {
+    border-width: 2px;
+  }
+  [data-theme='brutal'] & {
+    box-shadow: 4px 4px 0 #111111;
+  }
+}
+
+@utility surf2 {
+  background: var(--color-s2);
+  border: 1px solid var(--color-ln2);
+  border-radius: var(--radius-lg);
+  [data-theme='glass'] & {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    [data-theme='glass'] & {
+      background: #1b1e33;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-theme='glass'] & {
+      background: #1b1e33;
+    }
+  }
+  [data-theme='brutal'] & {
+    border-width: 2px;
+  }
+  [data-theme='brutal'] & {
+    box-shadow: 4px 4px 0 #111111;
+  }
+}
+
+@utility inset {
+  background: var(--color-s0);
+  border: 1px solid var(--color-ln);
+  border-radius: var(--radius-md);
+  [data-theme='brutal'] & {
+    border-width: 2px;
+  }
+}
+
+@utility dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex: none;
+}
+
+@utility dot-acc {
+  background: var(--color-acc);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-acc) 80%, transparent);
+}
+
+@utility dot-gold {
+  background: var(--color-gold);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-gold) 80%, transparent);
+}
+
+@utility src {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-xs);
+  flex: none;
+}
+
+@utility src-local {
+  background: var(--color-goldbg);
+  color: var(--color-goldtx);
+}
+
+@utility offstrip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--color-goldbg);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--color-goldtx);
+}
+
+@utility onstrip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--color-accbg);
+  border: 1px solid color-mix(in srgb, var(--color-acc) 22%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--color-acc);
+}
+
+@utility art-rings {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-radial-gradient(circle at 50% 52%, rgba(0, 0, 0, 0) 0 8px, rgba(0, 0, 0, 0.16) 8px 9px);
+    opacity: 0.7;
+  }
+}
+
+@utility art-r-xs {
+  border-radius: var(--radius-xs);
+}
+
+@utility ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* The theme's ambient strength (1 on dark, subtle on light themes, none on Neo-brutalist). */
+  opacity: var(--ambient, 1);
+  & i {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.55;
+  }
+}
+
+@utility track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-ln2);
+  position: relative;
+  width: 100%;
+  & i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--color-acc);
+    border-radius: 2px;
+    display: block;
+  }
+  & b {
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    margin-left: -6px;
+    border-radius: 50%;
+    background: var(--color-t1);
+    display: block;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+  [data-theme='brutal'] & b {
+    background: #ffffff;
+    border: 2px solid #111111;
+    box-shadow: none;
+  }
+  [data-theme='vinyl'] & b {
+    box-shadow: var(--shadow-e2);
+  }
+}
+
+@utility track-gold {
+  & i {
+    background: var(--color-gold);
+  }
+}
+
+@utility lrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  & + .lrow {
+    border-top: 1px solid var(--color-ln);
+  }
+}
+
+@utility icobox {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-s3);
+  color: var(--color-t2);
+  flex: none;
+}
+
+@utility shead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@utility empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 34px 24px;
+  border: 1px dashed var(--color-ln2);
+  border-radius: var(--radius-lg);
+  background: var(--color-s0);
+}
+
+@utility empty-ic {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-s2);
+  color: var(--color-t3);
+  margin-bottom: 6px;
+}
+
+@utility menu {
+  background: var(--color-s2);
+  border: 1px solid var(--color-ln2);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-e4);
+  padding: 6px;
+  min-width: 216px;
+  [data-theme='glass'] & {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    [data-theme='glass'] & {
+      background: #1b1e33;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-theme='glass'] & {
+      background: #1b1e33;
+    }
+  }
+  [data-theme='brutal'] & {
+    border: 2px solid #111111;
+  }
+}
+
+@utility kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-t4);
+  border: 1px solid var(--color-ln2);
+  border-radius: var(--radius-xs);
+  padding: 1px 5px;
+  background: var(--color-s0);
+}
+
+@utility scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--color-scrim);
+}
+
+/* Phone shell: PhoneTopbar already shows these screens' titles. */
+@utility phone-shell-hide {
+  [data-shell='phone'] & {
+    display: none;
+  }
 }
 
 /* Hover-only controls (`hover-reveal`) stay visible on touch screens and while their row or card
@@ -801,14 +1360,7 @@ a:focus-visible,
 
 /* 3. Cards, sheets, menus and dialogs: lighter frosted panes. Menus, sheets and dialogs keep
    their --e4 shadow (which already carries the highlight for this theme). */
-[data-theme='glass'] :is(.surf, .surf2) {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-}
-
-[data-theme='glass'] :is(.menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
+[data-theme='glass'] :is(.sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -834,8 +1386,7 @@ a:focus-visible,
     background: #151829;
   }
 
-  [data-theme='glass']
-    :is(.surf, .surf2, .menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
+  [data-theme='glass'] :is(.menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
     background: #1b1e33;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -858,8 +1409,7 @@ a:focus-visible,
     background: #151829;
   }
 
-  [data-theme='glass']
-    :is(.surf, .surf2, .menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
+  [data-theme='glass'] :is(.menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
     background: #1b1e33;
   }
 
@@ -901,7 +1451,7 @@ a:focus-visible,
 }
 
 /* 3. Every line is 2px. */
-[data-theme='brutal'] :is(.border, .surf, .surf2, .inset, .field) {
+[data-theme='brutal'] .border {
   border-width: 2px;
 }
 [data-theme='brutal'] .border-t {
@@ -922,15 +1472,12 @@ a:focus-visible,
 
 /* 4. Cards get the hard shadow; menus, sheets and dialogs a black frame (their e4 shadow is
    already the 10px offset). */
-[data-theme='brutal'] :is(.surf, .surf2) {
-  box-shadow: 4px 4px 0 #111111;
-}
-[data-theme='brutal'] :is(.menu, .sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
+[data-theme='brutal'] :is(.sheet, [role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']) {
   border: 2px solid #111111;
 }
 
 /* 5. Fields and segmented controls: white with a black frame. */
-[data-theme='brutal'] :is(.field, .seg) {
+[data-theme='brutal'] .seg {
   background: #ffffff;
   border: 2px solid #111111;
 }
@@ -938,27 +1485,7 @@ a:focus-visible,
   box-shadow: inset 0 0 0 2px #111111;
 }
 
-/* 6. Play buttons: black frame and a hard shadow (the shadow is the glow-s token). */
-[data-theme='brutal'] .playbtn {
-  border: 2px solid #111111;
-}
-
-/* 7. Artwork: a 2px black frame drawn inside the cover. */
-[data-theme='brutal'] .art {
-  outline: 2px solid #111111;
-  outline-offset: -2px;
-}
-
-/* 8. The sidebar's current page: yellow with a black frame. */
-[data-theme='brutal'] .sitem.on {
-  background: #ffd60a;
-  color: #111111;
-  box-shadow: inset 0 0 0 2px #111111;
-}
-[data-theme='brutal'] .sitem.on svg {
-  color: #111111;
-}
-
+/* 8. The icon rail's current page: yellow with a black frame. */
 [data-theme='brutal'] .rail a[aria-current='page'] {
   background: #ffd60a;
   color: #111111;
@@ -971,12 +1498,6 @@ a:focus-visible,
 /* 9. Bars: white players, black dividers. */
 [data-theme='brutal'] :is(.dplayer, .mini) {
   background: #ffffff;
-}
-
-/* 10. The playing row: white with a black frame. */
-[data-theme='brutal'] .srow-on {
-  background: #ffffff;
-  box-shadow: inset 0 0 0 2px #111111;
 }
 
 /* 11. Source badges: pale fills with a ring, as in the design. */
@@ -992,20 +1513,6 @@ a:focus-visible,
 /* 12. Filled (accent / gold) buttons: a black frame around the fill, as in the design. */
 [data-theme='brutal'] :is(.shadow-glow, .shadow-glow-s, .shadow-glow-g, .playbtn-fab) {
   border: 2px solid #111111;
-}
-
-/* 13. Jump-back-in tiles are cards: 2px frame and the card's hard shadow. */
-[data-theme='brutal'] .tile {
-  border-width: 2px;
-  box-shadow: 4px 4px 0 #111111;
-}
-
-/* 14. The cover image paints over .art's own outline (7), so the frame goes on the overlay above
-   it; the soft-light sheen would grey the black frame, and the design is flat anyway. */
-[data-theme='brutal'] .art::after {
-  background: none;
-  mix-blend-mode: normal;
-  box-shadow: inset 0 0 0 2px #111111;
 }
 
 /* 15. Switches: a framed white track with a black knob; on, the fill with a framed white knob.
@@ -1029,16 +1536,10 @@ a:focus-visible,
 }
 
 /* 16. Slider knobs: white with a black frame (the track is black here), no soft shadow. */
-[data-theme='brutal'] :is(.track b, .vs-rail b) {
+[data-theme='brutal'] .vs-rail b {
   background: #ffffff;
   border: 2px solid #111111;
   box-shadow: none;
-}
-
-/* 17. Cover cards (shelves, grids): the cover sits on a hard shadow. Framed cards (.surf2, the
-   artist grid) already carry one. */
-[data-theme='brutal'] .acard:not(.surf2) .art {
-  box-shadow: 4px 4px 0 #111111;
 }
 
 /* 18. Back / forward in the top bar: square framed buttons. */
@@ -1071,20 +1572,6 @@ a:focus-visible,
 
 /* Retro Vinyl: warm paper. The current page in the sidebar is an espresso pill, the content
    area has the paper's soft vignette, cards sit on a warm shadow (as in the design). */
-[data-theme='vinyl'] .sitem.on {
-  background: var(--color-t1);
-  color: var(--color-s2);
-  box-shadow: none;
-}
-[data-theme='vinyl'] .sitem.on svg {
-  color: var(--color-bg);
-}
-[data-theme='vinyl'] .sitem.on .text-t1 {
-  color: var(--color-s2);
-}
-[data-theme='vinyl'] .sitem.on :is(.text-t2, .text-t3) {
-  color: var(--color-ln2);
-}
 [data-theme='vinyl'] .rail a[aria-current='page'] {
   background: var(--color-t1);
   color: var(--color-bg);
@@ -1096,10 +1583,7 @@ a:focus-visible,
 [data-theme='vinyl'] .app-shell main {
   background-image: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(120, 80, 40, 0.14) 100%);
 }
-[data-theme='vinyl'] .tile {
-  box-shadow: var(--shadow-e2);
-}
-[data-theme='vinyl'] :is(.track b, .vs-rail b) {
+[data-theme='vinyl'] .vs-rail b {
   box-shadow: var(--shadow-e2);
 }
 
@@ -1111,6 +1595,11 @@ a:focus-visible,
     color-mix(in srgb, var(--color-ln3) 70%, transparent) 0%,
     transparent 70%
   );
+}
+
+/* Smooth the tint between songs when the cover colour shifts the adaptive theme's bg. */
+html[data-theme='adaptive'] body {
+  transition: background-color 0.6s ease;
 }
 
 /* Theme picker: the chosen tile's preview is ringed in the active theme's accent. */

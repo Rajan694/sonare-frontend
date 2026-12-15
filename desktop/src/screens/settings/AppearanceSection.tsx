@@ -107,7 +107,7 @@ export const AppearanceSection = () => {
   };
 
   return (
-    <div className="surf flex flex-col rounded-2xl overflow-hidden">
+    <div className="surf flex flex-col overflow-hidden">
       <div
         role="radiogroup"
         aria-label={t('appearance.label')}

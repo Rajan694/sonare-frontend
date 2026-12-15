@@ -49,7 +49,7 @@ export const ArtistsTab = ({ t, artistsData, artistsLoading, artistsError, refet
           <Link
             key={artist.id}
             to={`/artist/${artist.id}`}
-            className="acard w-[160px] no-underline text-inherit flex flex-col items-center text-center p-3 surf2 rounded-lg"
+            className="acard w-[160px] items-center text-center p-3 surf2"
           >
             <Artwork
               src={artist.thumbnail || `/api/v1/artists/${artist.id}/artwork?size=140`}

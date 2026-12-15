@@ -69,7 +69,7 @@ export const DownloadsSection = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
+      <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
         <div className="lrow">
           <span className="icobox">
             <Icon name="music" size={18} />
@@ -129,7 +129,7 @@ export const DownloadsSection = () => {
           )}
         </div>
       </div>
-      <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
+      <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
         <Link to="/downloads" className="no-underline block">
           <Row
             icon="download"

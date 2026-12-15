@@ -60,7 +60,7 @@ describe('buttons', () => {
     const play = screen.getByRole('button', { name: 'Play' });
     expect(play).toHaveAttribute('data-tip', 'Play');
     expect(play).toHaveAttribute('data-tip-kbd', 'Space');
-    expect(play).toHaveClass('ib-on');
+    expect(play).toHaveAttribute('aria-pressed', 'true');
   });
 });
 

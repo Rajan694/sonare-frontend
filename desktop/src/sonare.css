@@ -3,126 +3,16 @@
    These will be progressively replaced by @utility directives
    ============================================================ */
 
-.grid {
-  display: grid;
-}
-.hr {
-  height: 1px;
-  background: var(--color-ln);
-  border: 0;
-  margin: 0;
-}
-
-/* ---------- typography ---------- */
-
-.c1 {
-  color: var(--color-t1);
-}
-.c2 {
-  color: var(--color-t2);
-}
-
 /* ---------- surfaces ---------- */
-.surf {
-  background: var(--color-s1);
-  border: 1px solid var(--color-ln);
-  border-radius: var(--radius-lg);
-}
-.surf2 {
-  background: var(--color-s2);
-  border: 1px solid var(--color-ln2);
-  border-radius: var(--radius-lg);
-}
-.inset {
-  background: var(--color-s0);
-  border: 1px solid var(--color-ln);
-  border-radius: var(--radius-md);
-}
-
-/* ---------- press + hover feel ----------
-   Short transitions and a press (`:active` scale, token-darkened) for everything tappable.
-   These rules are unlayered like the hover rules below them, so they beat Tailwind's layered
-   utilities; the scale is a transform, so it never repaints layout. Under reduced motion the
-   styles.css block already zeroes the transition/anim durations. */
-.tile,
-.acard,
-.sitem,
-.ib,
-.chip,
-.btn,
-.mi {
-  transition:
-    transform 120ms ease-out,
-    background-color 120ms ease-out,
-    border-color 120ms ease-out,
-    color 120ms ease-out;
-}
-.tile:active,
-.acard:active,
-.sitem:active,
-.ib:active,
-.chip:active,
-.btn:active,
-.mi:active {
-  transform: scale(0.97);
-}
-.tile:hover {
-  background-color: var(--color-s3);
-  border-color: var(--color-ln2);
-}
-.acard:hover {
-  background-color: var(--color-s2);
-}
-
-/* ---------- buttons ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  white-space: nowrap;
-  height: 40px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.1px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  background: transparent;
-  color: var(--color-t1);
-  text-decoration: none;
-}
 .btn-sm {
   height: 32px;
   padding: 0 14px;
   font-size: 13px;
 }
-.ib-32 {
-  width: 32px;
-  height: 32px;
-}
-.ib-28 {
-  width: 28px;
-  height: 28px;
-}
-.ib-on {
-  color: var(--color-acc);
-  background: var(--color-accbg);
-}
 .ib-bord {
   border: 1px solid var(--color-ln2);
 }
-.ib:hover {
-  background: var(--color-s3);
-  color: var(--color-t1);
-}
 
-.playbtn-56 {
-  width: 56px;
-  height: 56px;
-}
 .playbtn-48 {
   width: 48px;
   height: 48px;
@@ -146,33 +36,13 @@
   flex: none;
 }
 
-/* ---------- chips / pills / badges ---------- */
-.chip:hover {
-  background: var(--color-s3);
-  color: var(--color-t1);
-}
-.chip-on {
-  background: var(--color-accbg2);
-  border-color: color-mix(in srgb, var(--color-acc) 45%, transparent);
-  color: var(--color-acc);
-}
-.chip-sm {
-  height: 26px;
-  padding: 0 10px;
-  font-size: 12px;
-}
-
 /* Touch screens: small icon buttons and chips keep their look but take a 44 px tap. An
    invisible ::after reaches past their edges (never inside: 100% - 44px is clamped at 0). A
    mouse keeps the exact shapes, so the Linux window and desktop browsers don't change. */
 @media (pointer: coarse) {
-  .ib:not(.absolute, .fixed, .sticky),
-  .chip:not(.absolute, .fixed, .sticky),
   .btn-sm:not(.absolute, .fixed, .sticky) {
     position: relative;
   }
-  .ib::after,
-  .chip::after,
   .btn-sm::after {
     content: '';
     position: absolute;
@@ -195,36 +65,6 @@
 .bg-neutral {
   background: var(--color-s3);
   color: var(--color-t2);
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  flex: none;
-}
-.dot-acc {
-  background: var(--color-acc);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--color-acc) 80%, transparent);
-}
-.dot-gold {
-  background: var(--color-gold);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--color-gold) 80%, transparent);
-}
-
-/* source glyph */
-.src {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: var(--radius-xs);
-  flex: none;
-}
-.src-local {
-  background: var(--color-goldbg);
-  color: var(--color-goldtx);
 }
 
 /* ---------- online/offline segmented toggle ---------- */
@@ -252,48 +92,7 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 35%, transparent);
 }
 
-/* status strip */
-.offstrip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: var(--color-goldbg);
-  border: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent);
-  border-radius: var(--radius-md);
-  color: var(--color-goldtx);
-}
-.onstrip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: var(--color-accbg);
-  border: 1px solid color-mix(in srgb, var(--color-acc) 22%, transparent);
-  border-radius: var(--radius-md);
-  color: var(--color-acc);
-}
-
 /* ---------- artwork ---------- */
-.art::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(120% 90% at 78% 8%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%),
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(255, 255, 255, 0) 1px 9px);
-  mix-blend-mode: soft-light;
-}
-.art-rings::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-radial-gradient(circle at 50% 52%, rgba(0, 0, 0, 0) 0 8px, rgba(0, 0, 0, 0.16) 8px 9px);
-  opacity: 0.7;
-}
-.art-r-xs {
-  border-radius: var(--radius-xs);
-}
 .art-r-sm {
   border-radius: var(--radius-sm);
 }
@@ -305,58 +104,6 @@
 }
 .art-circ {
   border-radius: 999px;
-}
-
-.a1 {
-  background: linear-gradient(145deg, #2a5aa8 0%, #16305c 45%, #0a1526 100%);
-}
-.a2 {
-  background: linear-gradient(145deg, #0f7a5e 0%, #0a4034 48%, #04150f 100%);
-}
-.a3 {
-  background: linear-gradient(145deg, #6b3fa0 0%, #33195c 46%, #12081f 100%);
-}
-.a4 {
-  background: linear-gradient(145deg, #a8365a 0%, #5a1a30 46%, #1e0912 100%);
-}
-.a5 {
-  background: linear-gradient(145deg, #1f6e7a 0%, #0e3a42 46%, #05171b 100%);
-}
-.a6 {
-  background: linear-gradient(145deg, #a86b25 0%, #5c3812 46%, #1f1206 100%);
-}
-.a7 {
-  background: linear-gradient(145deg, #4a4a5c 0%, #26262f 46%, #0d0d11 100%);
-}
-.a8 {
-  background: linear-gradient(145deg, #a8472a 0%, #5c2115 46%, #1f0b06 100%);
-}
-.a9 {
-  background: linear-gradient(145deg, #2e7d4f 0%, #144028 46%, #07160d 100%);
-}
-.a10 {
-  background: linear-gradient(145deg, #8a3f7a 0%, #461c3d 46%, #170a14 100%);
-}
-.a11 {
-  background: linear-gradient(145deg, #3b5bd9 0%, #1c2a6b 46%, #090e22 100%);
-}
-.a12 {
-  background: linear-gradient(145deg, #c08a2e 0%, #684616 46%, #221707 100%);
-}
-
-.ambient {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  /* The theme's ambient strength (1 on dark, subtle on light themes, none on Neo-brutalist). */
-  opacity: var(--ambient, 1);
-}
-.ambient i {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.55;
 }
 
 /* ---------- song rows ---------- */
@@ -480,49 +227,11 @@
   background: var(--color-t1);
 }
 
-/* plain track bar */
-.track {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--color-ln2);
-  position: relative;
-  width: 100%;
-}
-.track i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--color-acc);
-  border-radius: 2px;
-  display: block;
-}
-.track b {
-  position: absolute;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  margin-top: -6px;
-  margin-left: -6px;
-  border-radius: 50%;
-  background: var(--color-t1);
-  display: block;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-}
-.track-gold i {
-  background: var(--color-gold);
-}
 .track-thin {
   height: 3px;
 }
 
 /* ---------- cards ---------- */
-.acard {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: none;
-  text-decoration: none;
-  color: inherit;
-}
 .gcard {
   position: relative;
   overflow: hidden;
@@ -532,18 +241,6 @@
   display: flex;
   align-items: flex-end;
   flex: none;
-}
-.tile {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px;
-  padding-right: 14px;
-  background: var(--color-s2);
-  border: 1px solid var(--color-ln);
-  border-radius: var(--radius-sm);
-  text-decoration: none;
-  color: inherit;
 }
 
 /* ---------- navigation ---------- */
@@ -586,18 +283,6 @@
   display: flex;
   flex-direction: column;
 }
-.sitem:hover {
-  background: var(--color-s2);
-  color: var(--color-t1);
-}
-.sitem.on {
-  background: var(--color-s3);
-  color: var(--color-t1);
-  box-shadow: inset 2px 0 0 var(--color-acc);
-}
-.sitem.on svg {
-  color: var(--color-acc);
-}
 
 .topbar {
   height: 64px;
@@ -634,27 +319,8 @@
 }
 
 /* search input */
-.field input {
-  border: 0;
-  background: transparent;
-  color: var(--color-t1);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  width: 100%;
-  padding: 0;
-}
-.field input:focus:not(:focus-visible) {
-  outline: 0;
-}
-.field input::placeholder {
-  color: var(--color-t3);
-}
 .field-sq {
   border-radius: var(--radius-md);
-}
-.field:focus-within {
-  border-color: var(--color-acc);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-acc) 16%, transparent);
 }
 
 /* tabs */
@@ -768,62 +434,9 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
 }
 
-/* list rows / settings */
-.lrow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-}
-.lrow + .lrow {
-  border-top: 1px solid var(--color-ln);
-}
-.icobox {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-s3);
-  color: var(--color-t2);
-  flex: none;
-}
 .icobox-gold {
   background: var(--color-goldbg);
   color: var(--color-goldtx);
-}
-
-/* section headers */
-.shead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-/* empty state */
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 6px;
-  padding: 34px 24px;
-  border: 1px dashed var(--color-ln2);
-  border-radius: var(--radius-lg);
-  background: var(--color-s0);
-}
-.empty-ic {
-  width: 56px;
-  height: 56px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-s2);
-  color: var(--color-t3);
-  margin-bottom: 6px;
 }
 
 /* overlays */
@@ -841,68 +454,4 @@
   background: var(--color-ln3);
   margin: 10px auto 0;
   display: block;
-}
-.menu {
-  background: var(--color-s2);
-  border: 1px solid var(--color-ln2);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-e4);
-  padding: 6px;
-  min-width: 216px;
-}
-.mi {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  color: var(--color-t2);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-}
-.mi:hover {
-  background: var(--color-s3);
-  color: var(--color-t1);
-}
-.mi.dis {
-  color: var(--color-t4);
-}
-.mi.danger {
-  color: var(--color-red);
-}
-.kbd {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--color-t4);
-  border: 1px solid var(--color-ln2);
-  border-radius: var(--radius-xs);
-  padding: 1px 5px;
-  background: var(--color-s0);
-}
-.scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--color-scrim);
-}
-
-/* misc */
-.drag {
-  color: var(--color-t4);
-  cursor: grab;
-}
-.ghost {
-  opacity: 0.55;
-  border: 1px dashed var(--color-ln3);
-}
-
-/* Phone shell: PhoneTopbar already shows these screens' titles. */
-[data-shell='phone'] .phone-shell-hide {
-  display: none;
-}
-
-/* Smooth the tint between songs when the cover colour shifts the adaptive theme's bg. */
-html[data-theme='adaptive'] body {
-  transition: background-color 0.6s ease;
 }

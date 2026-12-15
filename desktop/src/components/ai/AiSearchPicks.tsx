@@ -77,7 +77,7 @@ export const AiSearchPicks = ({ query, currentTrackId, onPlay }: AiSearchPicksPr
   }
 
   return (
-    <section className="surf flex flex-col gap-3 p-4 rounded-xl" aria-label={t('aiPicks.title')}>
+    <section className="surf flex flex-col gap-3 p-4" aria-label={t('aiPicks.title')}>
       <div className="flex flex-col gap-0.5">
         <span className="inline-flex items-center gap-2 text-overline text-t3 uppercase font-semibold">
           <Icon name="sparkles" size={12} className="text-acc" />

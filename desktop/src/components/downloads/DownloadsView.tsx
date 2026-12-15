@@ -214,7 +214,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
       </div>
 
       {!ready ? (
-        <SkeletonRows count={3} className="gap-3" rowClassName="surf2 h-16 rounded-xl" />
+        <SkeletonRows count={3} className="gap-3" rowClassName="surf2 h-16" />
       ) : items.length === 0 ? (
         <EmptyState
           icon="download"
@@ -233,7 +233,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
                   {t('library:downloads.active', { running: running.length, stopped: stopped.length })}
                 </span>
               </div>
-              <div className="surf flex flex-col rounded-2xl divide-y divide-ln overflow-hidden">
+              <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
                 {active.map((d, i) => {
                   const pct = downloadProgress(d);
                   return (
@@ -301,7 +301,7 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
                   {t('library:downloads.deleteAll')}
                 </Button>
               </div>
-              <div className="surf flex flex-col rounded-2xl divide-y divide-ln overflow-hidden">
+              <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
                 {done.map((d, i) => {
                   const gone = missing(d);
                   return (

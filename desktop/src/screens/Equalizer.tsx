@@ -85,7 +85,7 @@ const Equalizer = () => {
             key={name}
             type="button"
             className={cn(
-              'chip chip-sm flex-none shrink-0 h-8 transition-colors whitespace-nowrap inline-flex items-center',
+              'chip chip-sm flex-none shrink-0 whitespace-nowrap inline-flex items-center',
               dsp.preset === name && 'chip-on',
             )}
             disabled={!dsp.enabled}
@@ -96,7 +96,7 @@ const Equalizer = () => {
         ))}
         {dsp.preset === CUSTOM_PRESET && (
           <span
-            className="chip chip-sm chip-on flex-none shrink-0 h-8 whitespace-nowrap inline-flex items-center"
+            className="chip chip-sm chip-on flex-none shrink-0 whitespace-nowrap inline-flex items-center"
             aria-live="polite"
           >
             {t('equalizer.presets.custom')}
@@ -143,7 +143,7 @@ const Equalizer = () => {
 
           <span className="text-label-s text-t4 text-center">{t('equalizer.dragFader')}</span>
 
-          <hr className="hr border-ln" />
+          <hr className="hr" />
 
           {/* Bass Boost & Virtualizer bottom sliders */}
           <div className="grid grid-cols-1 @md:grid-cols-2 gap-6 pt-1">
@@ -182,7 +182,7 @@ const Equalizer = () => {
         <div className="flex flex-col gap-5 w-full">
           {/* Toggles list */}
           <div className="surf flex flex-col divide-y divide-ln">
-            <label className="lrow cursor-pointer flex items-center justify-between p-4">
+            <label className="lrow cursor-pointer justify-between">
               <span className="icobox">
                 <Icon name="sync" size={16} />
               </span>
@@ -219,7 +219,7 @@ const Equalizer = () => {
               </div>
             )}
 
-            <label className="lrow cursor-pointer flex items-center justify-between p-4">
+            <label className="lrow cursor-pointer justify-between">
               <span className="icobox">
                 <Icon name="music" size={16} />
               </span>
@@ -237,7 +237,7 @@ const Equalizer = () => {
               />
             </label>
 
-            <label className="lrow cursor-pointer flex items-center justify-between p-4">
+            <label className="lrow cursor-pointer justify-between">
               <span className="icobox">
                 <Icon name="sliders" size={16} />
               </span>
@@ -253,7 +253,7 @@ const Equalizer = () => {
               />
             </label>
 
-            <label className="lrow cursor-pointer flex items-center justify-between p-4">
+            <label className="lrow cursor-pointer justify-between">
               <span className="icobox">
                 <Icon name="volume" size={16} />
               </span>
@@ -269,7 +269,7 @@ const Equalizer = () => {
               />
             </label>
 
-            <div className="lrow flex items-center justify-between p-4">
+            <div className="lrow justify-between">
               <span className="icobox">
                 <Icon name="play" size={16} />
               </span>

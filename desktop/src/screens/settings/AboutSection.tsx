@@ -10,7 +10,7 @@ export const AboutSection = () => {
   const { t } = useTranslation(['settings', 'common']);
   return (
     <div className="flex flex-col gap-4">
-      <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
+      <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
         <Row
           icon="info"
           label={t('about.aboutSonare')}

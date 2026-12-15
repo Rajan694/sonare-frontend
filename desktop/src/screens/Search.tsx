@@ -212,7 +212,7 @@ const Search = () => {
     <div className="@container flex flex-col overflow-hidden h-full">
       <h1 className="sr-only">{t('pageTitle')}</h1>
       {addTo && (
-        <div className="onstrip mx-4 mt-6 gap-3 flex-none @[480px]:mx-8">
+        <div className="onstrip mx-4 mt-6 flex-none @[480px]:mx-8">
           <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-acc">
               {addToPlaylist?.name ? t('addingTo', { name: addToPlaylist.name }) : t('addingToPlaylist')}

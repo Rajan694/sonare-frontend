@@ -984,13 +984,13 @@ describe('album', () => {
     );
     const { user } = openAlbum();
     const heart = await screen.findByRole('button', { name: 'Favourite album' });
-    expect(heart).not.toHaveClass('ib-on');
+    expect(heart).toHaveAttribute('aria-pressed', 'false');
     await user.click(heart);
     await waitFor(() => expect(rec.paths()).toContain('PUT /me/favourites/albums/yt%3Ainr'));
-    expect(heart).toHaveClass('ib-on');
+    expect(heart).toHaveAttribute('aria-pressed', 'true');
     await user.click(heart);
     await waitFor(() => expect(rec.paths()).toContain('DELETE /me/favourites/albums/yt%3Ainr'));
-    await waitFor(() => expect(heart).toHaveClass('ib-on'));
+    await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'true'));
     expect(showToast).toHaveBeenLastCalledWith(
       expect.objectContaining({
         title: 'Could not remove from library',
@@ -1009,7 +1009,7 @@ describe('album', () => {
     );
     openAlbum();
     const heart = await screen.findByRole('button', { name: 'Favourite album' });
-    await waitFor(() => expect(heart).toHaveClass('ib-on'));
+    await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'true'));
   });
 
   it('WEB-ALBUM-005 a guest hearting an album is asked to sign up', async () => {

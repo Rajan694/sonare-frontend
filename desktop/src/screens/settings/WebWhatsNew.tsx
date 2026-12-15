@@ -33,7 +33,7 @@ export const WebWhatsNew = () => {
   }, [mode]);
   if (!latest) return null;
   return (
-    <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
+    <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
       <Row
         icon="sparkles"
         label={t('about.whatsNewIn', { version: latest.version })}

@@ -26,7 +26,7 @@ const ConnectionBanner = () => {
     : t('banner.needsInternet');
 
   return (
-    <div role="status" className="offstrip gap-3 mx-4 mt-3 @container flex-none" data-testid="connection-banner">
+    <div role="status" className="offstrip mx-4 mt-3 @container flex-none" data-testid="connection-banner">
       <Icon name="wifi-off" size={16} className="text-goldtx flex-none" />
       <span className="flex flex-col grow gap-px min-w-0">
         <span className="text-label-l text-goldtx">{t('banner.youreOffline')}</span>

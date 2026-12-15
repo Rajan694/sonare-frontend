@@ -206,7 +206,7 @@ const Home = () => {
 
       {/* Guest Banner */}
       {isOnline && !user && (
-        <motion.div className="onstrip gap-3" variants={staggerItem} transition={transition.normal}>
+        <motion.div className="onstrip" variants={staggerItem} transition={transition.normal}>
           <Icon name="info" size={16} className="text-acc flex-none" />
           <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-acc">{t('guestBanner.title')}</span>
@@ -223,7 +223,7 @@ const Home = () => {
 
       {/* Offline banner (matching D02) */}
       {!isOnline && (
-        <motion.div className="offstrip gap-3" variants={staggerItem} transition={transition.normal}>
+        <motion.div className="offstrip" variants={staggerItem} transition={transition.normal}>
           <Icon name="smartphone" size={16} className="text-goldtx flex-none" />
           <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-goldtx">{t('offlineBanner.title')}</span>
@@ -244,7 +244,7 @@ const Home = () => {
               <SkeletonTiles
                 count={6}
                 className="col-span-full grid grid-cols-1 @[480px]:grid-cols-2 @[960px]:grid-cols-3 gap-3"
-                tileClassName="tile opacity-50 h-14 w-full rounded-md"
+                tileClassName="tile opacity-50 h-14 w-full"
               />
             ) : (
               tiles.map((tile) => (
@@ -547,7 +547,7 @@ const PhoneHome = ({
           </h1>
         </motion.div>
       ) : (
-        <motion.div className="offstrip gap-2.5" variants={staggerItem} transition={transition.normal}>
+        <motion.div className="offstrip" variants={staggerItem} transition={transition.normal}>
           <Icon name="wifi-off" size={18} className="text-goldtx flex-none" />
           <span className="flex flex-col gap-px">
             <span className="text-label-l text-goldtx">{t('offline')}</span>

@@ -168,7 +168,7 @@ export const UpdatesCard = () => {
   return (
     <div className="flex flex-col gap-2">
       <span className="text-overline text-t3 pl-1">{t('about.updates')}</span>
-      <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">{row}</div>
+      <div className="surf flex flex-col divide-y divide-ln overflow-hidden">{row}</div>
     </div>
   );
 };

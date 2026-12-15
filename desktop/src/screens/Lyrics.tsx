@@ -224,7 +224,7 @@ const Lyrics = () => {
       <header className="relative z-10 flex @3xl:hidden items-center justify-between flex-none h-14 px-4 border-b border-ln bg-s0/40 backdrop-blur-md">
         <button
           onClick={exit}
-          className="ib ib-32 text-t2 hover:text-t1 flex items-center justify-center"
+          className="ib ib-32 text-t2 flex items-center justify-center"
           aria-label={t('lyrics.back')}
         >
           <Icon name="chevron-left" size={20} />
@@ -314,7 +314,7 @@ const Lyrics = () => {
               <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-nowrap shrink-0">
                 <button
                   className={cn(
-                    'chip chip-sm flex-none shrink-0 h-8 whitespace-nowrap inline-flex items-center',
+                    'chip chip-sm flex-none shrink-0 whitespace-nowrap inline-flex items-center',
                     showSynced && 'chip-on',
                   )}
                   disabled={!synced || lines.length === 0}
@@ -325,7 +325,7 @@ const Lyrics = () => {
                 </button>
                 <button
                   className={cn(
-                    'chip chip-sm flex-none shrink-0 h-8 whitespace-nowrap inline-flex items-center',
+                    'chip chip-sm flex-none shrink-0 whitespace-nowrap inline-flex items-center',
                     !showSynced && 'chip-on',
                   )}
                   onClick={() => setView('plain')}
@@ -333,7 +333,7 @@ const Lyrics = () => {
                   <span>{t('lyrics.plainText')}</span>
                 </button>
                 {synced && lines.length > 0 && (
-                  <span className="chip chip-sm text-t3 flex-none shrink-0 h-8 whitespace-nowrap inline-flex items-center">
+                  <span className="chip chip-sm text-t3 flex-none shrink-0 whitespace-nowrap inline-flex items-center">
                     <Icon name="clock" size={13} />
                     <span>
                       {t('lyrics.offset')} {offsetText(offsetMs)}

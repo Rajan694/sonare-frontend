@@ -57,7 +57,7 @@ export const AllResults = ({
           {topSong ? (
             <div className="flex flex-col gap-3">
               <span className="text-overline text-t3 uppercase font-semibold">{t('topResult')}</span>
-              <div className="surf flex flex-col gap-4 p-5 rounded-xl" onContextMenu={(e) => openTrackMenu(topSong, e)}>
+              <div className="surf flex flex-col gap-4 p-5" onContextMenu={(e) => openTrackMenu(topSong, e)}>
                 <Artwork
                   src={trackArtwork(topSong)}
                   alt={topSong.title}
@@ -95,7 +95,7 @@ export const AllResults = ({
                   </button>
                   <DownloadButton tracks={[topSong]} offline={!isOnline} />
                   <button
-                    className="ib ib-32 text-t2 hover:text-t1"
+                    className="ib ib-32 text-t2"
                     aria-label={t('moreOptions', { title: topSong.title })}
                     onClick={(e) => openTrackMenu(topSong, e)}
                   >
@@ -108,7 +108,7 @@ export const AllResults = ({
             <div className="flex flex-col gap-3">
               <span className="text-overline text-t3 uppercase font-semibold">{t('topResult')}</span>
               <div
-                className="surf flex flex-col gap-4 p-5 rounded-xl cursor-pointer"
+                className="surf flex flex-col gap-4 p-5 cursor-pointer"
                 onContextMenu={(e) =>
                   (topCollection.kind === 'album'
                     ? albumMenu(topCollection.item as Album)
@@ -163,7 +163,7 @@ export const AllResults = ({
                     <Icon name="play" size={21} />
                   </Link>
                   <button
-                    className="ib ib-32 text-t2 hover:text-t1"
+                    className="ib ib-32 text-t2"
                     aria-label={
                       topCollection.kind === 'album'
                         ? t('moreOptions', { title: (topCollection.item as Album).title })
@@ -280,9 +280,9 @@ export const AllResults = ({
 
       {/* Offline Notice at the bottom (matching D04 Not on this device) */}
       {!isOnline && (
-        <div className="surf flex flex-col @[600px]:flex-row @[600px]:items-center justify-between gap-4 p-5 rounded-xl border border-ln">
+        <div className="surf flex flex-col @[600px]:flex-row @[600px]:items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3.5">
-            <span className="icobox flex-none">
+            <span className="icobox">
               <Icon name="cloud" size={18} />
             </span>
             <div className="flex flex-col gap-0.5">

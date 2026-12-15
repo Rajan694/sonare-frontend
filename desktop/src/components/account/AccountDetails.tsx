@@ -29,7 +29,7 @@ const Status = ({ error, done }: { error: string | null; done?: string | null })
   ) : null;
 
 const Card = ({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) => (
-  <div className="surf flex flex-col gap-3 p-5 rounded-2xl">
+  <div className="surf flex flex-col gap-3 p-5">
     <div className="flex flex-col gap-0.5">
       <span className="text-title-m text-t1">{title}</span>
       {description && <span className="text-body-s text-t3">{description}</span>}

@@ -363,7 +363,7 @@ const Settings = () => {
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        className="ib ib-28 text-t3 hover:text-t1 disabled:opacity-30"
+                        className="ib ib-28 text-t3 disabled:opacity-30"
                         onClick={() => handleMoveClient(idx, 'up')}
                         disabled={idx === 0 || loading || savingInApp}
                         aria-label={`Move ${client} up`}
@@ -372,7 +372,7 @@ const Settings = () => {
                       </button>
                       <button
                         type="button"
-                        className="ib ib-28 text-t3 hover:text-t1 disabled:opacity-30"
+                        className="ib ib-28 text-t3 disabled:opacity-30"
                         onClick={() => handleMoveClient(idx, 'down')}
                         disabled={idx === clientsVal.length - 1 || loading || savingInApp}
                         aria-label={`Move ${client} down`}
@@ -381,7 +381,7 @@ const Settings = () => {
                       </button>
                       <button
                         type="button"
-                        className="ib ib-28 text-t3 hover:text-red disabled:opacity-30"
+                        className="ib ib-28 text-t3 disabled:opacity-30"
                         onClick={() => handleRemoveClient(client)}
                         disabled={clientsVal.length <= 1 || loading || savingInApp}
                         aria-label={`Remove ${client}`}

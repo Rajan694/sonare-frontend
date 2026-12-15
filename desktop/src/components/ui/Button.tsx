@@ -100,7 +100,8 @@ export const IconButton = ({
       aria-pressed={active === undefined ? undefined : active}
       data-tip={tip ?? label}
       data-tip-kbd={kbd}
-      className={cn('ib', dim, active && 'ib-on', bordered && 'ib-bord', className)}
+      // Active colours go last: the old .ib-on rule beat any colour a caller passed.
+      className={cn('ib', dim, bordered && 'ib-bord', className, active && 'text-acc bg-accbg')}
       {...props}
     >
       <Icon name={icon} size={iconSize} />

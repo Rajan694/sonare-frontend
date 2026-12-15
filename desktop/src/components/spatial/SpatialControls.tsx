@@ -51,7 +51,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             type="button"
             disabled={disabled}
             onClick={() => setCardinal(0, 0.5)}
-            className="chip chip-sm h-7 disabled:opacity-40"
+            className="chip chip-sm disabled:opacity-40"
           >
             {t('equalizer.spatial.cardinal.front')}
           </button>
@@ -59,7 +59,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             type="button"
             disabled={disabled}
             onClick={() => setCardinal(-0.5, 0)}
-            className="chip chip-sm h-7 disabled:opacity-40"
+            className="chip chip-sm disabled:opacity-40"
           >
             {t('equalizer.spatial.cardinal.left')}
           </button>
@@ -67,7 +67,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             type="button"
             disabled={disabled}
             onClick={() => setCardinal(0.5, 0)}
-            className="chip chip-sm h-7 disabled:opacity-40"
+            className="chip chip-sm disabled:opacity-40"
           >
             {t('equalizer.spatial.cardinal.right')}
           </button>
@@ -75,7 +75,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             type="button"
             disabled={disabled}
             onClick={() => setCardinal(0, -0.6)}
-            className="chip chip-sm h-7 disabled:opacity-40"
+            className="chip chip-sm disabled:opacity-40"
           >
             {t('equalizer.spatial.cardinal.behind')}
           </button>
@@ -83,7 +83,7 @@ export const SpatialControls = ({ custom, disabled = false, variant = 'acc', onC
             type="button"
             disabled={disabled}
             onClick={() => setCardinal(0, 0.2)}
-            className="chip chip-sm h-7 disabled:opacity-40"
+            className="chip chip-sm disabled:opacity-40"
           >
             {t('equalizer.spatial.cardinal.nearField')}
           </button>

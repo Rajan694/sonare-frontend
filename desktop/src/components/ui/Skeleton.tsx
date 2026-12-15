@@ -60,7 +60,7 @@ export const SkeletonTiles = ({
 }) => (
   <div aria-busy="true" className={cn('flex gap-4 flex-wrap', className)}>
     {range(count).map((i) => (
-      <SkeletonBlock key={i} className={cn('acard w-[160px] h-[210px] rounded-md flex-none', tileClassName)} />
+      <SkeletonBlock key={i} className={cn('acard w-[160px] h-[210px] rounded-md', tileClassName)} />
     ))}
   </div>
 );

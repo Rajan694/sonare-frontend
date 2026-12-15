@@ -106,7 +106,7 @@ export const SpatialAudioSection = ({ variant = 'acc', className }: SpatialAudio
               type="button"
               aria-pressed={bypass}
               onClick={() => setSpatialBypass(!bypass)}
-              className={cn('chip chip-sm h-8 transition-colors', bypass && 'chip-on')}
+              className={cn('chip chip-sm', bypass && 'chip-on')}
               title={t('equalizer.spatial.compareTitle')}
             >
               {bypass ? t('equalizer.spatial.hearingOriginal') : t('equalizer.spatial.compare')}

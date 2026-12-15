@@ -269,7 +269,7 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
                   <SourceGlyph source={playsFrom(currentTrack, local)} />
                 </span>
                 <div className="flex items-center gap-2">
-                  <div className="track grow min-w-0 h-1">
+                  <div className="track grow min-w-0">
                     <i className={isOffline ? 'bg-gold' : 'bg-acc'} style={{ width: `${progressPercent}%` }} />
                     <b style={{ left: `${progressPercent}%` }} />
                   </div>

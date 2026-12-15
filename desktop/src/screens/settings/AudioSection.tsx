@@ -38,7 +38,7 @@ export const AudioSection = () => {
   const devicePrefs = useDevicePrefs();
 
   return (
-    <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
+    <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
       <Link to="/equalizer" className="no-underline block">
         <Row icon="sliders" label={t('audio.equalizerAndAudio')} desc={t('audio.equalizerDescription')}>
           {chevron}

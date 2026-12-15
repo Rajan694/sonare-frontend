@@ -92,26 +92,26 @@ export const MusicFolders = () => {
 
       {/* Scanning status banner */}
       {scanning && (
-        <div className="surf2 flex flex-col gap-2.5 p-4 rounded-xl border border-ln2" role="status">
+        <div className="surf2 flex flex-col gap-2.5 p-4" role="status">
           <div className="flex items-center justify-between">
             <span className="text-body-m text-t1 font-medium">{t('folder.scanning')}</span>
             <span className="text-mono-s text-goldtx">
               {t('folder.scanProgress', { done: scanning.done, total: scanning.total })}
             </span>
           </div>
-          <span className="track track-gold h-2 rounded-full overflow-hidden">
+          <span className="track track-gold overflow-hidden">
             <i style={{ width: `${scanning.total ? (scanning.done / scanning.total) * 100 : 0}%` }} />
           </span>
         </div>
       )}
 
       {!ready ? (
-        <SkeletonRows count={3} className="gap-3" rowClassName="surf2 h-20 rounded-xl" />
+        <SkeletonRows count={3} className="gap-3" rowClassName="surf2 h-20" />
       ) : folders.length > 0 ? (
         <div className="flex flex-col gap-6">
           {/* Storage overview row */}
           <div className="grid grid-cols-1 @[840px]:grid-cols-3 gap-4">
-            <div className="@[840px]:col-span-2 surf flex flex-col p-5 gap-3.5 rounded-2xl">
+            <div className="@[840px]:col-span-2 surf flex flex-col p-5 gap-3.5">
               <div className="flex items-center justify-between">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-title-m text-t1 font-semibold">{t('folder.storage')}</span>
@@ -124,7 +124,7 @@ export const MusicFolders = () => {
                   </span>
                 </div>
               </div>
-              <span className="track track-gold h-2.5 rounded-full overflow-hidden">
+              <span className="track track-gold overflow-hidden">
                 <i style={{ width: `${Math.min(100, Math.max(8, (totalTracks / 2000) * 100))}%` }} />
               </span>
               <div className="flex flex-wrap items-center gap-5 pt-1">
@@ -141,8 +141,8 @@ export const MusicFolders = () => {
               </div>
             </div>
 
-            <div className="empty p-4 @[480px]:p-5 rounded-2xl border-gold/30 bg-goldbg/20 justify-center">
-              <span className="empty-ic w-10 h-10 rounded-full bg-gold/15 text-goldtx flex items-center justify-center mb-1">
+            <div className="empty justify-center">
+              <span className="empty-ic">
                 <Icon name="download" size={20} />
               </span>
               <span className="text-title-m text-goldtx font-semibold">{t('folder.localFormatsTitle')}</span>
@@ -155,7 +155,7 @@ export const MusicFolders = () => {
             <span className="text-title-l text-t1 font-bold">{t('folder.scannedFolders')}</span>
 
             {/* Desktop Table View */}
-            <div className="surf flex flex-col rounded-2xl divide-y divide-ln overflow-hidden">
+            <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
               {/* Header row on wide screens */}
               <div className="hidden @[680px]:grid grid-cols-[36px_minmax(0,1.8fr)_minmax(0,2.2fr)_80px_80px_100px_140px] gap-4 items-center px-5 py-3 text-label-s text-t3 font-semibold uppercase tracking-wider bg-s0/50">
                 <span></span>

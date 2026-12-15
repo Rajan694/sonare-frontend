@@ -88,8 +88,7 @@ const AdminApp = () => {
 export default AdminApp;
 
 const Shell = ({ account }: { account: AdminAccount | null }) => {
-  const link = ({ isActive }: { isActive: boolean }) =>
-    cn('sitem hover:bg-s2 hover:text-t1 flex-none', isActive && 'bg-s3 text-t1');
+  const link = ({ isActive }: { isActive: boolean }) => cn('sitem flex-none', isActive && 'bg-s3 text-t1');
 
   return (
     <div className="lg:flex">

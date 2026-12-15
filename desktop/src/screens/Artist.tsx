@@ -215,7 +215,7 @@ const Artist = () => {
           {CAPS.localLibrary && !!artist.localTrackCount && (
             <div className="flex flex-col gap-3">
               <span className="text-h2 text-t1 font-semibold">{t('library:artist.about')}</span>
-              <div className="surf flex flex-col gap-3 p-5 rounded-xl">
+              <div className="surf flex flex-col gap-3 p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-body-s text-t3">{t('library:artist.onThisDevice')}</span>
                   <span className="text-mono-s text-goldtx">

@@ -34,15 +34,11 @@ export const Card = ({ title, subtitle, artVariant = 'a1', to, thumbnail, width 
   return (
     <div className="relative group flex-none" style={style} onContextMenu={onMore}>
       {to ? (
-        <Link to={to} className="acard no-underline text-inherit" style={style}>
+        <Link to={to} className="acard" style={style}>
           {body}
         </Link>
       ) : (
-        <button
-          className="acard text-left text-inherit bg-transparent border-0 p-0 cursor-pointer"
-          style={style}
-          onClick={onPlay}
-        >
+        <button className="acard text-left bg-transparent border-0 p-0 cursor-pointer" style={style} onClick={onPlay}>
           {body}
         </button>
       )}
@@ -59,7 +55,7 @@ export const Card = ({ title, subtitle, artVariant = 'a1', to, thumbnail, width 
       )}
       {onMore && (
         <button
-          className="ib ib-28 absolute top-2 right-2 bg-scrim text-white opacity-0 hover-reveal group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+          className="ib ib-28 absolute top-2 right-2 bg-scrim text-white opacity-0 hover-reveal group-hover:opacity-100 focus-visible:opacity-100"
           aria-label={t('card.moreOptionsFor', { title })}
           data-tip={t('card.moreOptions')}
           onClick={onMore}

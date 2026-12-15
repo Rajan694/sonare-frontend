@@ -32,11 +32,11 @@ export const Tile = ({ title, subtitle, artVariant = 'a1', to, thumbnail, onPlay
   return (
     <div className="relative group">
       {to ? (
-        <Link to={to} className="tile no-underline text-inherit">
+        <Link to={to} className="tile">
           {body}
         </Link>
       ) : (
-        <button className="tile w-full text-left text-inherit cursor-pointer" onClick={onPlay}>
+        <button className="tile w-full text-left cursor-pointer" onClick={onPlay}>
           {body}
         </button>
       )}

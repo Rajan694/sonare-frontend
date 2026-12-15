@@ -137,22 +137,21 @@ describe('Step 2m tokens', () => {
 
 describe('press and hover feel', () => {
   it('WEB-P2-025 every tappable class has a short transition, a token press and a hover state', () => {
-    const sonareCss = readFileSync(join(rootDir, 'sonare.css'), 'utf-8');
-    const feel = sonareCss.indexOf('press + hover feel');
-    expect(feel).toBeGreaterThan(-1);
-    // Outside any layer, like WEB-PL-003's rules, so they beat Tailwind's layered utilities.
-    expect(sonareCss.lastIndexOf('@layer', feel)).toBe(-1);
-    for (const cls of ['.tile', '.acard', '.sitem', '.ib', '.chip', '.btn']) {
-      expect(sonareCss).toContain(`${cls},`);
-      expect(sonareCss).toContain(`${cls}:active`);
+    // Each tappable class is a Tailwind @utility whose press and hover states are nested in it.
+    const utility = (name: string) => {
+      const start = css.indexOf(`@utility ${name} {`);
+      expect(start, `@utility ${name}`).toBeGreaterThan(-1);
+      return css.slice(start, css.indexOf('\n}\n', start));
+    };
+    for (const cls of ['tile', 'acard', 'sitem', 'ib', 'chip', 'mi']) {
+      const block = utility(cls);
+      expect(block).toMatch(/transition:\s*transform 120ms ease-out/);
+      expect(block).toMatch(/&:active \{\s*transform: scale\(0\.97\)/);
+      expect(block).toContain('&:hover {');
     }
-    expect(sonareCss).toContain('.mi:active');
-    expect(sonareCss).toMatch(/transform 120ms ease-out/);
-    expect(sonareCss).toMatch(/\.tile:active[\s\S]*?transform: scale\(0\.97\)/);
-    expect(sonareCss).toMatch(/\.tile:hover \{\s*background-color: var\(--color-s3\)/);
-    expect(sonareCss).toMatch(/\.acard:hover \{\s*background-color: var\(--color-s2\)/);
+    expect(utility('tile')).toMatch(/&:hover \{\s*background-color: var\(--color-s3\)/);
+    expect(utility('acard')).toMatch(/&:hover \{\s*background-color: var\(--color-s2\)/);
     // Reduced motion: styles.css already zeroes every transition duration (WEB-P2-012).
-    const stylesCss = readFileSync(join(rootDir, 'styles.css'), 'utf-8');
-    expect(stylesCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

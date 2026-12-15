@@ -156,7 +156,7 @@ const Sidebar = () => {
           })}
         </nav>
 
-        <hr className="hr mx-4 my-1" />
+        <hr className="hr" />
 
         <div className="flex flex-col flex-none pt-3 px-2.5 pb-1.5 gap-0.5">
           {!collapsed && <span className="text-overline text-t3 px-3 pb-2">{t('shell.library')}</span>}
@@ -192,7 +192,7 @@ const Sidebar = () => {
           })}
         </div>
 
-        <hr className="hr mx-4 my-1" />
+        <hr className="hr" />
 
         <div className="flex flex-col flex-none py-3 px-2.5 gap-0.5">
           <div className={cn('flex items-center gap-1 pb-1', collapsed ? 'flex-col' : 'pr-1')}>

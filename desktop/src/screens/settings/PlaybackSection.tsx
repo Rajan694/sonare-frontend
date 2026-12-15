@@ -79,7 +79,7 @@ export const PlaybackSection = () => {
   const devicePrefs = useDevicePrefs();
 
   return (
-    <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
+    <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
       <div className="lrow">
         <span className="icobox">
           <Icon name="music" size={18} />

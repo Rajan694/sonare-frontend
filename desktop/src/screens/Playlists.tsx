@@ -42,7 +42,7 @@ const PlaylistCard = ({
   <Link
     to={to}
     className={cn(
-      'surf2 p-3.5 rounded-xl no-underline text-inherit flex flex-col gap-3 group hover:border-ln3 transition-colors w-full',
+      'surf2 p-3.5 no-underline text-inherit flex flex-col gap-3 group transition-colors w-full',
       dimmed && 'opacity-60',
     )}
   >
@@ -179,7 +179,7 @@ const Playlists = () => {
 
       {/* Guest banner if unauthenticated and online */}
       {!user && !isOffline && (
-        <motion.div className="onstrip gap-3" variants={staggerItem} transition={transition.normal}>
+        <motion.div className="onstrip" variants={staggerItem} transition={transition.normal}>
           <Icon name="info" size={16} className="text-acc flex-none" />
           <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-acc">{t('library:account.createAndSync')}</span>
@@ -195,7 +195,7 @@ const Playlists = () => {
       )}
 
       {savedFailed && (
-        <motion.div className="onstrip gap-3" role="alert" variants={staggerItem} transition={transition.normal}>
+        <motion.div className="onstrip" role="alert" variants={staggerItem} transition={transition.normal}>
           <Icon name="info" size={16} className="text-red flex-none" />
           <span className="flex flex-col grow min-w-0 gap-px">
             <span className="text-label-l text-t1">{t('library:error.couldNotLoadSavedPlaylists')}</span>
@@ -244,7 +244,7 @@ const Playlists = () => {
         {/* User / Catalog Playlists */}
         {playlistsLoading
           ? Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} aria-busy="true" className="surf2 p-3.5 rounded-xl flex flex-col gap-3 w-full">
+              <div key={i} aria-busy="true" className="surf2 p-3.5 flex flex-col gap-3 w-full">
                 <SkeletonBlock className="aspect-square w-full rounded-lg" />
                 <SkeletonLine className="h-4 w-3/4" />
                 <SkeletonLine className="h-3 w-1/2" />
@@ -313,7 +313,7 @@ const Playlists = () => {
           <div className="grid grid-cols-2 @[640px]:grid-cols-3 @[960px]:grid-cols-4 @[1200px]:grid-cols-5 gap-4">
             {savedLoading
               ? Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} aria-busy="true" className="surf2 p-3.5 rounded-xl flex flex-col gap-3 w-full">
+                  <div key={i} aria-busy="true" className="surf2 p-3.5 flex flex-col gap-3 w-full">
                     <SkeletonBlock className="aspect-square w-full rounded-lg" />
                     <SkeletonLine className="h-4 w-3/4" />
                     <SkeletonLine className="h-3 w-1/2" />

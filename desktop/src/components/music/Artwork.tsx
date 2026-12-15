@@ -4,8 +4,8 @@ import { API_BASE } from '../../api/auth';
 import { isInAppYoutubeAllowed } from '../../youtube/inApp';
 import { getDownloadCover, localArtUrl } from '../../storage/local';
 import { directImageUrl, sizedImageUrl, trackThumbUrl } from '../../../../shared/catalog/images';
-
-export type ArtVariant = 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7' | 'a8' | 'a9' | 'a10' | 'a11' | 'a12';
+import { coverGradient, type ArtVariant } from '../../lib/coverGradient';
+export type { ArtVariant } from '../../lib/coverGradient';
 
 const ART_VARIANTS: readonly ArtVariant[] = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12'];
 
@@ -142,7 +142,7 @@ const Artwork = ({
     <span
       className={cn(
         'art relative overflow-hidden flex items-center justify-center flex-none select-none',
-        variant,
+        coverGradient[variant],
         radiusClass[radius],
         rings && 'art-rings',
         className,

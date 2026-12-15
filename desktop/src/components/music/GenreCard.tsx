@@ -2,8 +2,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import i18n from '../../i18n';
 import { genreName as sharedGenreName, type Genre, type GenreTranslator } from '../../../../shared/catalog/genres';
-
-type ArtVariant = 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7' | 'a8' | 'a9' | 'a10' | 'a11' | 'a12';
+import { coverGradient, type ArtVariant } from '../../lib/coverGradient';
 
 export { DEFAULT_GENRES, genreQuery, type Genre } from '../../../../shared/catalog/genres';
 
@@ -62,7 +61,7 @@ export const GenreCard = ({
     </>
   );
   // The variant's gradient stays underneath a photo, showing while it loads.
-  const className = cn(photo ? photoCardClass : cardClass, variant);
+  const className = cn(photo ? photoCardClass : cardClass, coverGradient[variant]);
   return to ? (
     <Link to={to} className={className}>
       {content}

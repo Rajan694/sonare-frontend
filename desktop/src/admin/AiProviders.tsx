@@ -192,7 +192,7 @@ const ProviderCard = ({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="ib ib-28 text-t3 hover:text-t1 disabled:opacity-30"
+            className="ib ib-28 text-t3 disabled:opacity-30"
             onClick={() => onMove(-1)}
             disabled={first}
             aria-label={`Move ${p.name} up`}
@@ -201,7 +201,7 @@ const ProviderCard = ({
           </button>
           <button
             type="button"
-            className="ib ib-28 text-t3 hover:text-t1 disabled:opacity-30"
+            className="ib ib-28 text-t3 disabled:opacity-30"
             onClick={() => onMove(1)}
             disabled={last}
             aria-label={`Move ${p.name} down`}

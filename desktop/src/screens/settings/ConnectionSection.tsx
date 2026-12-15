@@ -25,7 +25,7 @@ export const ConnectionSection = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="surf flex flex-col p-6 gap-5 rounded-2xl">
+      <div className="surf flex flex-col p-6 gap-5">
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-title-l text-t1 font-semibold">{t('connection.currentMode')}</span>
@@ -82,7 +82,7 @@ export const ConnectionSection = () => {
         </div>
       </div>
 
-      <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
+      <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
         <label className="cursor-pointer">
           <Row icon="wifi-off" label={t('connection.stayOffline')} desc={t('connection.stayOfflineDescription')}>
             <Switch

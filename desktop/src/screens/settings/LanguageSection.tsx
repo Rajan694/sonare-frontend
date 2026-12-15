@@ -10,7 +10,7 @@ export const LanguageSection = () => {
   const settings = useSettings();
 
   return (
-    <div className="surf flex flex-col divide-y divide-ln rounded-2xl overflow-hidden">
+    <div className="surf flex flex-col divide-y divide-ln overflow-hidden">
       <Row icon="globe" label={t('language.label')} desc={t('language.hint')}>
         <Select
           align="end"

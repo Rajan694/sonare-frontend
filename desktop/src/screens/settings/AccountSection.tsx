@@ -21,7 +21,7 @@ export const AccountSection = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="surf flex flex-wrap items-center gap-4 p-5 rounded-2xl">
+      <div className="surf flex flex-wrap items-center gap-4 p-5">
         {user ? (
           <>
             <span className="flex items-center justify-center flex-none w-12 h-12 rounded-full bg-acc text-accink text-title-l font-semibold">
@@ -56,7 +56,7 @@ export const AccountSection = () => {
         )}
       </div>
       {user?.emailVerified === false && (
-        <div className="surf flex flex-col gap-4 p-5 rounded-2xl">
+        <div className="surf flex flex-col gap-4 p-5">
           <span className="flex flex-col min-w-0 gap-0.5">
             <span className="text-body-m text-t1 font-medium">{t('account.emailNotVerified')}</span>
             <span className="text-body-s text-t3">
