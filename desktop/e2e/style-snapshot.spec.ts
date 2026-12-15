@@ -562,6 +562,26 @@ const blockNetwork = async (context: BrowserContext) => {
         json: { error: { code: 'UPSTREAM_UNAVAILABLE', message: 'Piped is unreachable' } },
       });
     }
+    // The account's saved queue (PUT by earlier shots and runs, newer than the seed) would replace
+    // the seeded player state. Report none and accept saves without storing them.
+    if (/\/api\/v1\/me\/player-state\b/.test(url)) {
+      return req.method() === 'GET'
+        ? route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'No saved player state' } } })
+        : route.fulfill({ json: { ok: true } });
+    }
+    // Lyrics lookups reach LRCLIB and fail at a varying moment, which turns the Lyrics button into
+    // its disabled form in some shots only. Answer "none" at once, as the shots normally show.
+    if (req.method() === 'GET' && /\/api\/v1\/tracks\/[^/]+\/lyrics(\?|$)/.test(url)) {
+      return route.fulfill({ status: 404, json: { error: { code: 'LYRICS_NOT_FOUND', message: 'No lyrics' } } });
+    }
+    // The admin overview shows the backend's uptime and memory, which change between runs.
+    if (/\/api\/v1\/admin\/analytics\/overview\b/.test(url)) {
+      return route.fetch().then(async (res) => {
+        const json = await res.json();
+        if (json?.health) Object.assign(json.health, { uptimeSec: 1860, memoryMb: 140, node: 'v24.21.0' });
+        return route.fulfill({ response: res, json });
+      });
+    }
     return route.continue();
   });
 };
