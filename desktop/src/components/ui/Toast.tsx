@@ -4,6 +4,7 @@ import { cn } from '../../lib/cn';
 import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from './Icon';
 import { pauseToasts, resumeToasts } from '../../store/toasts';
+import { glass } from '../../styles/themes/glass';
 
 interface ToastProps {
   show: boolean;
@@ -77,6 +78,8 @@ export const Toast = ({ show, title, description, icon, variant = 'neutral', onC
           className={cn(
             'flex items-center gap-3 p-3 pl-4 pr-4 rounded-lg shadow-e3 border min-w-[280px]',
             variants[variant],
+            glass.pane,
+            glass.toast,
           )}
         >
           {icon && (

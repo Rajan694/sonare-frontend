@@ -9,4 +9,5 @@ export const glass = {
   mini: 'glass:bg-glass-mini',
   /** The phone track sheet: a lighter frosted pane that keeps its e4 shadow. */
   pane: 'glass:bg-glass-pane glass:[backdrop-filter:blur(18px)_saturate(160%)] glass:[-webkit-backdrop-filter:blur(18px)_saturate(160%)] reduce-transparency:glass:bg-glass-solid-pane reduce-transparency:glass:[backdrop-filter:none] reduce-transparency:glass:[-webkit-backdrop-filter:none] reduce-transparency:glass:[box-shadow:none] no-backdrop:glass:bg-glass-solid-pane',
+  toast: 'glass:bg-glass-toast',
 } as const;

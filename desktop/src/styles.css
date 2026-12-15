@@ -107,6 +107,7 @@
   --color-glass-bar: rgba(22, 24, 40, 0.42);
   --color-glass-mini: rgba(30, 32, 52, 0.52);
   --color-glass-pane: rgba(255, 255, 255, 0.08);
+  --color-glass-toast: rgba(27, 30, 51, 0.02);
   --color-glass-line: rgba(255, 255, 255, 0.1);
   --color-glass-solid-bar: #151829;
   --color-glass-solid-pane: #1b1e33;
