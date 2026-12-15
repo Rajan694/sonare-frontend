@@ -26,6 +26,7 @@ import {
   fetchDownloads,
   releaseLabel,
 } from '../lib/downloads';
+import { cn } from '../lib/cn';
 import { FAQ, FEATURES, SITE_DESCRIPTION, SITE_TITLE, type FeatureIcon } from '../lib/site';
 
 /**
@@ -64,7 +65,11 @@ const Reveal = ({
     <div
       ref={ref}
       style={delay ? { transitionDelay: `${delay}s` } : undefined}
-      className={`landing-reveal ${isVisible ? 'visible' : ''} ${className}`}
+      className={cn(
+        'opacity-0 [transform:translateY(28px)] [transition:opacity_0.6s_cubic-bezier(0,0,0.2,1),transform_0.6s_cubic-bezier(0,0,0.2,1)] will-change-[opacity,transform] motion-reduce:opacity-100 motion-reduce:[transform:none] motion-reduce:[transition:none]',
+        isVisible && 'visible opacity-100 [transform:translateY(0)]',
+        className,
+      )}
     >
       {children}
     </div>
@@ -96,14 +101,27 @@ const SectionHeading = ({
   );
 };
 
-/** The logo's bars, bouncing like a level meter (CSS keyframes). */
-const LevelBars = () => {
+/** Each bar's animation (--animate-landing-bar-N in styles.css) and its resting height. */
+const BAR_CLASSES = [
+  'animate-landing-bar-0 [transform:scaleY(0.35)]',
+  'animate-landing-bar-1 [transform:scaleY(0.7)]',
+  'animate-landing-bar-2 [transform:scaleY(1)]',
+  'animate-landing-bar-3 [transform:scaleY(0.6)]',
+  'animate-landing-bar-4 [transform:scaleY(0.4)]',
+];
+
+/** The logo's bars, bouncing like a level meter (CSS keyframes); `paused` holds them still. */
+const LevelBars = ({ paused }: { paused: boolean }) => {
   return (
     <span className="flex h-[14px] items-end gap-[2px]" aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((i) => (
+      {BAR_CLASSES.map((bar) => (
         <span
-          key={i}
-          className={`landing-bar landing-bar-${i} w-[3px] origin-bottom rounded-full bg-acc`}
+          key={bar}
+          className={cn(
+            'w-[3px] origin-bottom rounded-full bg-acc motion-reduce:animate-none',
+            bar,
+            paused && '[animation-play-state:paused]',
+          )}
           style={{ height: '100%' }}
         />
       ))}
@@ -213,7 +231,7 @@ const Landing = () => {
 
       <main>
         {/* Hero */}
-        <section ref={heroRef} className={`relative isolate ${heroVisible ? '' : 'landing-anim-paused'}`}>
+        <section ref={heroRef} className="relative isolate">
           <div
             className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_50%_0%,rgba(0,226,138,0.20),rgba(0,226,138,0)_70%)]"
             aria-hidden="true"
@@ -225,7 +243,7 @@ const Landing = () => {
 
           <div className="mx-auto max-w-[1180px] px-4 pb-10 pt-16 text-center sm:px-6 sm:pt-24">
             <div className="mx-auto inline-flex items-center gap-2.5 rounded-full border border-ln2 bg-s1/80 px-4 py-1.5 text-label-m text-t2">
-              <LevelBars />
+              <LevelBars paused={!heroVisible} />
               Free on Android, Linux, Windows and the web
             </div>
 
@@ -282,7 +300,12 @@ const Landing = () => {
               priority
               className="mr-[14%] sm:mr-[18%]"
             />
-            <div className="landing-float-device absolute bottom-10 right-4 w-[30%] max-w-[250px] sm:right-10">
+            <div
+              className={cn(
+                'animate-landing-float will-change-transform motion-reduce:animate-none absolute bottom-10 right-4 w-[30%] max-w-[250px] sm:right-10',
+                !heroVisible && '[animation-play-state:paused]',
+              )}
+            >
               <PhoneFrame
                 src="/landing/android-nowplaying.webp"
                 alt="Sonare on Android: Now Playing with the waveform and controls"

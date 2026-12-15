@@ -424,7 +424,7 @@ describe('download helpers', () => {
     const RevealTarget = () => {
       const { ref } = useReveal();
       return (
-        <div ref={ref} data-testid="target" className="landing-reveal">
+        <div ref={ref} data-testid="target" className="opacity-0">
           Reveal me
         </div>
       );
@@ -446,7 +446,7 @@ describe('download helpers', () => {
     const RevealTarget = () => {
       const { ref } = useReveal();
       return (
-        <div ref={ref} data-testid="target" className="landing-reveal">
+        <div ref={ref} data-testid="target" className="opacity-0">
           Reveal me
         </div>
       );
@@ -472,7 +472,7 @@ describe('download helpers', () => {
     const RevealTarget = () => {
       const { ref } = useReveal();
       return (
-        <div ref={ref} data-testid="target" className="landing-reveal">
+        <div ref={ref} data-testid="target" className="opacity-0">
           Reveal me
         </div>
       );
