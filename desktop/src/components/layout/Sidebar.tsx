@@ -110,8 +110,9 @@ const Sidebar = () => {
 
   return (
     <aside
+      // border-*-1, not border-*: Brutal's 2px .border-r/.border-b/.border-t rule must miss the bars (1px).
       className={cn(
-        'flex flex-none flex-col border-r border-r-ln bg-s0 transition-[width] duration-200 ease-out overflow-hidden',
+        'flex flex-none flex-col border-r-1 border-r-ln bg-s0 transition-[width] duration-200 ease-out overflow-hidden',
         collapsed ? 'w-[72px]' : 'w-[260px]',
         glass.bar,
       )}

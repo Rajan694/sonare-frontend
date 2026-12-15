@@ -431,7 +431,7 @@ const OpenMenu = ({ target }: { target: MenuTarget }) => {
       exit={{ opacity: 0, y: 4, scale: 0.98 }}
       transition={transition.normal}
     >
-      <Menu onClose={close} className="min-w-[220px] max-h-[360px] overflow-auto">
+      <Menu onClose={close} className="max-h-[360px] overflow-auto">
         {menuBody}
       </Menu>
     </motion.div>

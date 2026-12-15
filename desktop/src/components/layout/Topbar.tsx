@@ -31,8 +31,9 @@ const Topbar = () => {
 
   return (
     <header
+      // border-*-1, not border-*: Brutal's 2px .border-r/.border-b/.border-t rule must miss the bars (1px).
       className={cn(
-        'relative z-40 flex h-16 flex-none items-center gap-4 border-b border-b-ln bg-[color-mix(in_srgb,var(--color-s0)_86%,transparent)] px-6',
+        'relative z-40 flex h-16 flex-none items-center gap-4 border-b-1 border-b-ln bg-[color-mix(in_srgb,var(--color-s0)_86%,transparent)] px-6',
         glass.bar,
       )}
     >

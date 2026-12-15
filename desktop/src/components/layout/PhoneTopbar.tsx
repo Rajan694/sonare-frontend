@@ -157,7 +157,7 @@ const PhoneTopbar = () => {
           </div>
           <ModeChip />
         </div>
-        <SearchField enableSlashShortcut={false} enableCtrlKShortcut={false} className="h-12 rounded-full" />
+        <SearchField enableSlashShortcut={false} enableCtrlKShortcut={false} className="h-12" />
       </header>
     );
   }

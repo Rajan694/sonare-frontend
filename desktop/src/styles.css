@@ -586,13 +586,14 @@ body {
   & input::placeholder {
     color: var(--color-t3);
   }
-  &:focus-within {
-    border-color: var(--color-acc);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-acc) 16%, transparent);
-  }
+  /* Before :focus-within, so a focused Brutal field still takes the accent border. */
   [data-theme='brutal'] & {
     background: #ffffff;
     border: 2px solid #111111;
+  }
+  &:focus-within {
+    border-color: var(--color-acc);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-acc) 16%, transparent);
   }
 }
 

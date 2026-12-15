@@ -75,8 +75,9 @@ const BottomPlayer = () => {
     // Three columns: the side ones split whatever the transport leaves, so the transport
     // stays centred and the utilities sit against the right edge at any width.
     <footer
+      // border-*-1, not border-*: Brutal's 2px .border-r/.border-b/.border-t rule must miss the bars (1px).
       className={cn(
-        'flex h-[88px] flex-none items-center gap-5 border-t border-t-ln2 bg-s1 px-5 [box-shadow:var(--shadow-eplayer)] min-w-0 overflow-hidden',
+        'flex h-[88px] flex-none items-center gap-5 border-t-1 border-t-ln2 bg-s1 px-5 [box-shadow:var(--shadow-eplayer)] min-w-0 overflow-hidden',
         glass.bar,
         brutal.player,
       )}

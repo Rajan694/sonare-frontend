@@ -298,7 +298,6 @@ const NowPlaying = () => {
                 durationMs={durationMs}
                 offline={isOffline}
                 onSeek={seekRatio}
-                className="h-9 @3xl:h-10"
               />
               <div className="flex items-center justify-between text-mono-s @3xl:text-mono-m">
                 <span className="text-t2">{formatDuration(positionMs)}</span>
