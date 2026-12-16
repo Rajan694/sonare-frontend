@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "app.sonare.desktop",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "applicationName": "Sonare",
   "author": "Rajan Kumar",
   "description": "Sonare",
