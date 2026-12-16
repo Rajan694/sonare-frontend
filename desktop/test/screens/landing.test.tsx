@@ -356,6 +356,30 @@ describe('download helpers', () => {
     expect(within(footer).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
   });
 
+  it('WEB-LAND-028 the home, download and privacy pages carry the code signing policy', () => {
+    const { unmount } = renderWithProviders(<Landing />);
+    const policy = within(document.getElementById('code-signing')!);
+    expect(policy.getByRole('heading', { name: 'Code signing policy' })).toBeInTheDocument();
+    expect(policy.getByText(/Free code signing provided by/)).toHaveTextContent(
+      'Free code signing provided by SignPath.io, certificate by SignPath Foundation.',
+    );
+    expect(policy.getByRole('link', { name: 'SignPath.io' })).toHaveAttribute('href', 'https://about.signpath.io');
+    expect(policy.getByRole('link', { name: 'SignPath Foundation' })).toHaveAttribute('href', 'https://signpath.org');
+    expect(policy.getByText(/Committers and reviewers/)).toHaveTextContent('Committers and reviewers: Rajan Kumar');
+    expect(policy.getByText(/Approvers/)).toHaveTextContent('Approvers: Rajan Kumar');
+    for (const link of policy.getAllByRole('link', { name: 'Rajan Kumar' })) {
+      expect(link).toHaveAttribute('href', 'https://github.com/Rajan694');
+    }
+    expect(policy.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
+    const downloads = within(document.getElementById('download')!);
+    expect(downloads.getByText(/SignPath Foundation/)).toBeInTheDocument();
+    expect(downloads.getByRole('link', { name: 'code signing policy' })).toHaveAttribute('href', '/#code-signing');
+    unmount();
+
+    renderWithProviders(<Privacy />);
+    expect(screen.getByRole('heading', { name: 'Code signing policy' })).toBeInTheDocument();
+  });
+
   it('WEB-LAND-013 the privacy page says what is stored, how to delete it, and whom to ask', () => {
     const previousTitle = document.title;
     const { unmount } = renderWithProviders(<Privacy />);

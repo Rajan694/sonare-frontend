@@ -636,6 +636,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAND-025` | the build writes the landing markup and search tags into index.html                     |
 | `WEB-LAND-026` | the structured data and llms.txt carry the app, its price and the FAQ                   |
 | `WEB-LAND-027` | Windows gets the setup once the release carries one, with the portable .exe beside it   |
+| `WEB-LAND-028` | the home, download and privacy pages carry the code signing policy                      |
 
 ## `test/screens/email-links.test.tsx`
 
