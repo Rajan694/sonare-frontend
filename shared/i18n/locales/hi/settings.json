@@ -244,6 +244,8 @@
     "description": "ऐप की जानकारी और वर्शन।",
     "aboutSonare": "Sonare के बारे में",
     "aboutVersion": "वर्शन {{version}} · ऑफ़लाइन-फ़र्स्ट म्यूज़िक प्लेयर",
+    "errorReports": "एरर रिपोर्ट भेजें",
+    "errorReportsDescription": "कुछ गड़बड़ होने पर Sonare एरर और उसकी तकनीकी जानकारी भेजता है, ताकि उसे ठीक किया जा सके",
     "updates": "अपडेट",
     "checkingForUpdates": "अपडेट देखे जा रहे हैं…",
     "onLatestVersion": "आपके पास सबसे नया वर्शन है",

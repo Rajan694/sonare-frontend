@@ -242,14 +242,33 @@ describe('Lib Layer', () => {
       delete (globalThis as any).HermesInternal;
     });
 
-    // The send budget, the repeat throttle and the "installed" flag are module state.
-    const freshModule = (): typeof import('../src/lib/errorReporting') => {
+    // The send budget, the repeat throttle and the "installed" flag are module state. Reports
+    // are on, as store/devicePrefs.ts says once it has read the saved setting.
+    const freshModule = ({ reportsOn = true } = {}): typeof import('../src/lib/errorReporting') => {
       let mod: any;
       jest.isolateModules(() => {
         mod = require('../src/lib/errorReporting');
       });
+      if (reportsOn) mod.setErrorReportsEnabled(true);
       return mod;
     };
+
+    it('MOB-LIB-051 reports wait until the Send error reports setting is known; while it is off nothing is sent', () => {
+      let mod = freshModule({ reportsOn: false });
+      mod.reportError(new Error('Before the setting'));
+      expect(sent).toHaveLength(0);
+      mod.setErrorReportsEnabled(true);
+      expect(sent.map((r) => r.body.message)).toEqual(['Before the setting']);
+
+      sent = [];
+      mod = freshModule({ reportsOn: false });
+      mod.reportError(new Error('Dropped'));
+      mod.setErrorReportsEnabled(false);
+      mod.reportError(new Error('While off'));
+      mod.setErrorReportsEnabled(true);
+      mod.reportError(new Error('Back on'));
+      expect(sent.map((r) => r.body.message)).toEqual(['Back on']);
+    });
 
     it('MOB-LIB-012 reportError posts the error with its kind, fatality and platform', () => {
       const { reportError: report } = freshModule();

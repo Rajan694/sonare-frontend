@@ -586,6 +586,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-SETTINGS-019` | a tapped chip stays highlighted while the jump scrolls, until the user scrolls                        |
 | `WEB-SETTINGS-020` | language section exists and picking a language updates settings                                       |
 | `WEB-SETTINGS-021` | the web build has no Downloads chip or section                                                        |
+| `WEB-SETTINGS-022` | Send error reports is on until the user turns it off, and the choice is kept                          |
 
 ## `test/screens/signin.test.tsx`
 
@@ -990,6 +991,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LIB-016` | turns GitHub's generated notes into headings and items without links or authors                                    |
 | `WEB-LIB-017` | a wide window shorter than 640 px gets the tablet shell, so its player bar stays on screen                         |
 | `WEB-LIB-018` | a screen whose chunk fails to load is reported with its name                                                       |
+| `WEB-LIB-019` | sends nothing while Send error reports is off, and resumes once it is back on                                      |
 
 ## `test/unit/reducedMotion.test.tsx`
 
@@ -1461,6 +1463,15 @@ request a test did not mock (`test/helpers/server.ts`).
 | `DSK-103` | a long stream comes in bounded 10 MB ranges (open-ended ones get throttled) and is appended whole                     |
 | `DSK-104` | a seek far ahead fetches just the bytes it needs; a server that ignores the range is an error, and no temp files stay |
 | `DSK-105` | opening the Windows setup closes Sonare, so the setup can replace it; other files leave it open                       |
+
+## `test/desktop/setupOptions.test.ts`
+
+| ID        | Use case                                                                                       |
+| :-------- | :--------------------------------------------------------------------------------------------- |
+| `DSK-113` | setup.ini gives the error-report choice; other values and keys are ignored                     |
+| `DSK-114` | a setup that turned reports off turns the setting off once; turning it back on sticks          |
+| `DSK-115` | no setup.ini (a portable copy, or the setup kept the default), or not Windows: nothing changes |
+| `DSK-116` | the Windows app holds error reports until it has read the setup's choice                       |
 
 ## `test/desktop/tray.test.ts`
 

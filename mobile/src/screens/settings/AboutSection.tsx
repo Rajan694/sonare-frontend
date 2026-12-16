@@ -3,9 +3,11 @@ import { View } from 'react-native';
 import { Text } from '../../components/ui/Text';
 import { Pressable } from '../../components/ui/Pressable';
 import { Button } from '../../components/ui/Button';
+import { Switch } from '../../components/ui/Switch';
 import Icon from '../../components/ui/Icon';
 import { useThemeColors, useHardShadows } from '../../theme';
 import { useAppUpdateStore } from '../../store/appUpdate';
+import { useDevicePrefsStore } from '../../store/devicePrefs';
 import { appVersion, isLocalBuild } from '../../native/SonareBuild';
 import { ReleaseNotesSheet, formatSize } from '../../components/ReleaseNotesSheet';
 import { installUpdate } from '../../components/UpdatePrompt';
@@ -16,6 +18,8 @@ export const AboutSection = ({ online }: { online: boolean }) => {
   const { t } = useTranslation(['settings', 'common']);
   const colors = useThemeColors();
   const { status, release, latest, progress, error, check, download } = useAppUpdateStore();
+  const errorReports = useDevicePrefsStore((st) => st.errorReports);
+  const setErrorReports = useDevicePrefsStore((st) => st.setErrorReports);
   const [notesOpen, setNotesOpen] = React.useState(false);
 
   // Look each time Settings opens (a download in progress carries on).
@@ -127,6 +131,17 @@ export const AboutSection = ({ online }: { online: boolean }) => {
                 : t('about.version', { version: appVersion })}
             </Text>
           </View>
+        </View>
+        {/* Off: nothing goes to /client-errors (lib/errorReporting.ts). */}
+        <View className="flex-row items-center gap-3.5 px-4 py-3.5 border-b border-ln">
+          <View className="w-9 h-9 items-center justify-center rounded-sm bg-s3">
+            <Icon name="warning" size={18} color={colors.t2} />
+          </View>
+          <View className="flex-1 gap-0.5 min-w-0">
+            <Text className="text-tm font-medium text-t1">{t('about.errorReports')}</Text>
+            <Text className="text-bs text-t3">{t('about.errorReportsDescription')}</Text>
+          </View>
+          <Switch value={errorReports} onValueChange={setErrorReports} accessibilityLabel={t('about.errorReports')} />
         </View>
         <View className="px-4 py-3.5 gap-2.5" accessibilityLabel={t('about.updates')}>
           <View className="flex-row items-center gap-3.5">

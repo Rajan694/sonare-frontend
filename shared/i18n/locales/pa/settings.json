@@ -244,6 +244,8 @@
     "description": "ਐਪਲੀਕੇਸ਼ਨ ਦੇ ਵੇਰਵੇ ਅਤੇ ਵਰਜਨ ਦੀ ਜਾਣਕਾਰੀ।",
     "aboutSonare": "Sonare ਬਾਰੇ",
     "aboutVersion": "ਵਰਜਨ {{version}} · ਆਫ਼ਲਾਈਨ-ਪਹਿਲਾਂ ਸੰਗੀਤ ਪਲੇਅਰ",
+    "errorReports": "ਐਰਰ ਰਿਪੋਰਟਾਂ ਭੇਜੋ",
+    "errorReportsDescription": "ਕੁਝ ਗੜਬੜ ਹੋਣ 'ਤੇ Sonare ਐਰਰ ਅਤੇ ਉਸਦੀ ਤਕਨੀਕੀ ਜਾਣਕਾਰੀ ਭੇਜਦਾ ਹੈ, ਤਾਂ ਜੋ ਉਸਨੂੰ ਠੀਕ ਕੀਤਾ ਜਾ ਸਕੇ",
     "updates": "ਅੱਪਡੇਟ",
     "checkingForUpdates": "ਅੱਪਡੇਟਾਂ ਲੱਭ ਰਹੇ ਹਾਂ…",
     "onLatestVersion": "ਤੁਸੀਂ ਸਭ ਤੋਂ ਨਵੇਂ ਵਰਜਨ 'ਤੇ ਹੋ",

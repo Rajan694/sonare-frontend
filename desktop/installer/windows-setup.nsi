@@ -9,6 +9,12 @@
 ; Updates: the app downloads the newer setup, opens it and quits (storage/appUpdate.ts). A setup
 ; that finds Sonare already installed skips straight to installing over it, waits for the app to
 ; close, and opens it again at the end.
+;
+; Error reports: a page after the welcome page has a "Send error reports" box, ticked. Unticking
+; it writes setup.ini beside Sonare.exe, which the app reads on its next start and applies to
+; Settings → About → Send error reports (src/lib/setupOptions.ts). A silent install (/S, as
+; winget runs it) keeps the app's default, on, unless it is given /ERRORREPORTS=0 (or =1).
+; Updates skip the page and leave the setting alone.
 
 Unicode true
 ManifestDPIAware true
@@ -18,6 +24,7 @@ SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
+!include "nsDialogs.nsh"
 
 !define NAME "Sonare"
 !define PUBLISHER "Rajan Kumar"
@@ -38,6 +45,9 @@ VIAddVersionKey "CompanyName" "${PUBLISHER}"
 VIAddVersionKey "LegalCopyright" "Copyright © 2026 ${PUBLISHER}"
 
 Var Updating
+; "0" or "1" to write into setup.ini for the app; "" leaves the app's setting as it is.
+Var ErrorReports
+Var ReportsBox
 
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
@@ -48,6 +58,7 @@ Var Updating
 
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
 !insertmacro MUI_PAGE_WELCOME
+Page custom ErrorReportsPage ErrorReportsLeave
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -116,6 +127,16 @@ FunctionEnd
 
 Function .onInit
   StrCpy $Updating 0
+  StrCpy $ErrorReports ""
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/ERRORREPORTS=" $R1
+  ${IfNot} ${Errors}
+    ${If} $R1 == 0
+    ${OrIf} $R1 == 1
+      StrCpy $ErrorReports $R1
+    ${EndIf}
+  ${EndIf}
   ReadRegStr $R0 HKCU "${UNINST_KEY}" "InstallLocation"
   ${If} $R0 != ""
   ${AndIf} ${FileExists} "$R0\${EXE}"
@@ -131,12 +152,61 @@ Function SkipWhenUpdating
   ${EndIf}
 FunctionEnd
 
+; The "Send error reports" page. The privacy policy has the details (its "Logs and crash
+; reports" section); keep this text in step with it.
+Function ErrorReportsPage
+  ${If} $Updating == 1
+    Abort
+  ${EndIf}
+  !insertmacro MUI_HEADER_TEXT "Error reports" "Choose whether Sonare reports problems it runs into."
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == error
+    Abort
+  ${EndIf}
+  ${NSD_CreateLabel} 0 0 100% 52u "When something breaks, Sonare sends an error report to its server: the error, technical details and the app version, so the problem can be fixed. Reports are deleted 90 days after the error last happened.$\r$\n$\r$\nYou can change this later in Sonare, under Settings > About."
+  Pop $0
+  ${NSD_CreateCheckbox} 0 60u 100% 12u "&Send error reports"
+  Pop $ReportsBox
+  ${If} $ErrorReports != 0
+    ${NSD_Check} $ReportsBox
+  ${EndIf}
+  ${NSD_CreateLink} 0 82u 100% 12u "Sonare's privacy policy"
+  Pop $0
+  ${NSD_OnClick} $0 OpenPrivacyPolicy
+  nsDialogs::Show
+FunctionEnd
+
+Function OpenPrivacyPolicy
+  Pop $0
+  ExecShell "open" "https://sonare.vip/privacy"
+FunctionEnd
+
+; Unticked: reports off. Ticked: the app's own setting stands (on in a new install), unless
+; /ERRORREPORTS=1 asked to turn it on.
+Function ErrorReportsLeave
+  ${NSD_GetState} $ReportsBox $0
+  ${If} $0 == ${BST_UNCHECKED}
+    StrCpy $ErrorReports 0
+  ${ElseIf} $ErrorReports != 1
+    StrCpy $ErrorReports ""
+  ${EndIf}
+FunctionEnd
+
 Section
   Call CloseSonare
   SetOutPath "$INSTDIR"
   File "/oname=${EXE}" "${APP_EXE}"
   File "/oname=sonare.ico" "${ICON}"
   WriteUninstaller "$INSTDIR\uninstall.exe"
+
+  ; For the app's next start (src/lib/setupOptions.ts). Written tells this install's choice from
+  ; one the app already applied, so it applies once and a later change in Settings sticks.
+  ${If} $ErrorReports != ""
+    ${GetTime} "" "L" $0 $1 $2 $3 $4 $5 $6
+    WriteINIStr "$INSTDIR\setup.ini" "Sonare" "ErrorReports" "$ErrorReports"
+    WriteINIStr "$INSTDIR\setup.ini" "Sonare" "Written" "$2-$1-$0 $4:$5:$6"
+  ${EndIf}
 
   CreateShortcut "$SMPROGRAMS\Sonare.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\sonare.ico"
   ; The desktop shortcut comes with the first install; an update leaves a deleted one deleted.
@@ -170,6 +240,7 @@ Section "Uninstall"
   Delete "$INSTDIR\${EXE}"
   Delete "$INSTDIR\sonare.ico"
   Delete "$INSTDIR\uninstall.exe"
+  Delete "$INSTDIR\setup.ini"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Sonare.lnk"
   Delete "$DESKTOP\Sonare.lnk"

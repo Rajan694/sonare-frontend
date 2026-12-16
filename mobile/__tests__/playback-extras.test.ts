@@ -288,6 +288,22 @@ describe('device preferences and lyrics', () => {
     expect(prefs.useDevicePrefsStore.getState().seekStep).toBe(10);
   });
 
+  it('MOB-PREFS-006 Send error reports starts on and its choice is kept on the phone', async () => {
+    let { prefs } = fresh();
+    expect(prefs.useDevicePrefsStore.getState().errorReports).toBe(true);
+    prefs.useDevicePrefsStore.getState().setErrorReports(false);
+    await waitFor(async () =>
+      expect(await AsyncStorage.getItem('sonare.devicePrefs')).toContain('"errorReports":false'),
+    );
+    ({ prefs } = fresh());
+    await prefs.useDevicePrefsStore.getState().hydrate();
+    expect(prefs.useDevicePrefsStore.getState().errorReports).toBe(false);
+    await AsyncStorage.setItem('sonare.devicePrefs', JSON.stringify({ errorReports: 'no' }));
+    ({ prefs } = fresh());
+    await prefs.useDevicePrefsStore.getState().hydrate();
+    expect(prefs.useDevicePrefsStore.getState().errorReports).toBe(true);
+  });
+
   it('MOB-PREFS-003 lyrics are asked for in the chosen script; "original" sends none', async () => {
     const { api } = fresh();
     const opened: string[] = [];

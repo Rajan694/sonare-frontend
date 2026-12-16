@@ -1,6 +1,8 @@
 import { app, events, init, os } from '@neutralinojs/lib';
 import type { TrayOptions } from '@neutralinojs/lib';
 import { isNeutralino } from './lib/caps';
+import { setupOptionsChecked } from './lib/errorReporting';
+import { applySetupOptions } from './lib/setupOptions';
 import i18n from './i18n';
 
 export { isNeutralino };
@@ -146,6 +148,9 @@ export const initNeutralino = (): void => {
   if (window.NL_MODE !== 'window') return;
 
   init();
+
+  // What the Windows setup chose for error reports; they wait for this (lib/errorReporting.ts).
+  void applySetupOptions().finally(setupOptionsChecked);
 
   void events.on('trayMenuItemClicked', onTrayMenuItemClicked as (ev: CustomEvent) => void);
   void events.on('windowClose', onWindowClose);

@@ -682,4 +682,18 @@ describe('about', () => {
     const dialog = await screen.findByRole('dialog', { name: "What's new in Sonare 1.2.0" });
     expect(within(dialog).getByText('Faster search')).toBeInTheDocument();
   });
+
+  it('WEB-SETTINGS-022 Send error reports is on until the user turns it off, and the choice is kept', async () => {
+    server.use(http.get(`${API}/releases`, () => HttpResponse.json({ items: [] })));
+    // The section alone: Settings.tsx imports './settings', which a case-insensitive disk reads as itself.
+    const { AboutSection } = await import('../../src/screens/settings/AboutSection');
+    const { getByRole, user } = renderWithProviders(<AboutSection />, { route: '/settings?section=about' });
+    const toggle = getByRole('switch', { name: 'Send error reports' });
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    expect(getDevicePrefs().errorReports).toBe(false);
+    expect(JSON.parse(localStorage.getItem('sonare_device_prefs')!).errorReports).toBe(false);
+    updateDevicePrefs({ errorReports: true });
+  });
 });

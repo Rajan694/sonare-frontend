@@ -1,16 +1,27 @@
 import { Platform } from 'react-native';
 import { apiBase } from '../data/config';
 import { httpRequest } from '../data/http';
+import { createErrorReportGate } from '../../../shared/errorReportGate';
 
 // Sends uncaught JS errors and unhandled promise rejections to the backend, where they show
 // on the web admin page's Errors section. Both are handed on to what React Native would have
 // done without this, so red boxes in dev and crashes in release behave exactly as before.
+//
+// Only while "Send error reports" (Settings → About) is on: store/devicePrefs.ts passes the
+// setting on once it has read it, and reports made before then wait for it.
 
 const MAX_PER_SESSION = 20;
 const REPEAT_MS = 60_000;
 
 let budget = MAX_PER_SESSION;
 const lastSent = new Map<string, number>();
+
+const gate = createErrorReportGate();
+
+/** The "Send error reports" setting (store/devicePrefs.ts). */
+export const setErrorReportsEnabled = (on: boolean): void => {
+  gate.set(on);
+};
 
 const toError = (value: unknown): Error => {
   if (value instanceof Error) return value;
@@ -28,6 +39,10 @@ export const reportError = (value: unknown, fatal = false, kind: ErrorKind = 'un
   const err = toError(value);
   // Network failures are routine here (offline mode), not bugs.
   if (/^Network request (failed|timed out)$/.test(err.message)) return;
+  gate.run(() => send(err, fatal, kind));
+};
+
+const send = (err: Error, fatal: boolean, kind: ErrorKind): void => {
   const now = Date.now();
   if (now - (lastSent.get(err.message) ?? 0) < REPEAT_MS || budget <= 0) return;
   lastSent.set(err.message, now);

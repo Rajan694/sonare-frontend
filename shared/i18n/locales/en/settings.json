@@ -239,6 +239,8 @@
     "description": "Application details and version information.",
     "aboutSonare": "About Sonare",
     "aboutVersion": "Version {{version}} · Offline-first music player",
+    "errorReports": "Send error reports",
+    "errorReportsDescription": "When something breaks, Sonare sends the error and technical details so it can be fixed",
     "updates": "Updates",
     "checkingForUpdates": "Checking for updates…",
     "onLatestVersion": "You're on the latest version",

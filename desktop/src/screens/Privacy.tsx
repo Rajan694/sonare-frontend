@@ -8,7 +8,7 @@ import { CONTACT_EMAIL, SiteFooter } from '../components/landing/SiteFooter';
  * with the backend (sonare-backend/src/db/schema.ts, services/telemetry.ts) when that changes.
  */
 
-const UPDATED = '15 October 2026';
+const UPDATED = '16 December 2026';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => {
   return (
@@ -127,6 +127,11 @@ const Privacy = () => {
             <li>
               When something breaks, the apps send an error report: the error, technical details, and the app or browser
               version. Reports are deleted 90 days after the error last happened.
+            </li>
+            <li>
+              You can turn error reports off in <Strong>Settings → About → Send error reports</Strong>, in the apps and
+              on this website. The Windows setup asks too: untick <Strong>Send error reports</Strong> while installing,
+              or install silently with <code>/ERRORREPORTS=0</code>. While they&apos;re off, nothing is sent.
             </li>
             <li>
               Your IP address is used briefly to limit repeated requests (for example, guessing passwords), and

@@ -147,6 +147,7 @@ navigation mock live in `test-utils/`.
 | `MOB-LIB-013` | offline failures are not reported, repeats wait a minute, and a session sends at most 20        |
 | `MOB-LIB-014` | installErrorReporting reports uncaught errors and unhandled rejections, then hands them on      |
 | `MOB-LIB-044` | without Hermes promise tracking, uncaught errors are still reported                             |
+| `MOB-LIB-051` | reports wait until the Send error reports setting is known; while it is off nothing is sent     |
 | `MOB-LIB-045` | names a saved queue one past the highest "Queue N"; other names are ignored                     |
 
 ## `__tests__/p3-refresh.test.tsx`
@@ -473,6 +474,7 @@ navigation mock live in `test-utils/`.
 | `MOB-PREFS-003`   | lyrics are asked for in the chosen script; "original" sends none                                      |
 | `MOB-PREFS-004`   | the auto-scroll choice is kept on the phone and restored                                              |
 | `MOB-PREFS-005`   | the rewind and fast-forward step is kept on the phone; an unknown one falls back to 10 s              |
+| `MOB-PREFS-006`   | Send error reports starts on and its choice is kept on the phone                                      |
 | `MOB-FROM-001`    | playTrack remembers where the queue came from; moving along keeps it                                  |
 
 ## `__tests__/playing-from.test.tsx`

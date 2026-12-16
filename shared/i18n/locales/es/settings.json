@@ -245,6 +245,8 @@
     "description": "Detalles de la aplicación y versión.",
     "aboutSonare": "Acerca de Sonare",
     "aboutVersion": "Versión {{version}} · Reproductor de música pensado para funcionar sin conexión",
+    "errorReports": "Enviar informes de errores",
+    "errorReportsDescription": "Cuando algo falla, Sonare envía el error y los detalles técnicos para que se pueda corregir",
     "updates": "Actualizaciones",
     "checkingForUpdates": "Buscando actualizaciones…",
     "onLatestVersion": "Tienes la última versión",
