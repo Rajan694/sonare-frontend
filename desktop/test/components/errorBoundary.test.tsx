@@ -108,7 +108,7 @@ describe('ErrorBoundary', () => {
       expect(reload).toHaveBeenCalledTimes(1);
       // A reload long ago no longer guards; WebKit's wording counts as a chunk error.
       sessionStorage.setItem('sonare:reloaded', String(Date.now() - 60_000));
-      instance!.componentDidCatch(new Error('Importing a module script failed'), {} as never);
+      instance!.componentDidCatch(new Error('Importing a module script failed. (Album)'), {} as never);
       expect(reload).toHaveBeenCalledTimes(2);
       // Plain render errors and plain network failures never reload.
       sessionStorage.removeItem('sonare:reloaded');

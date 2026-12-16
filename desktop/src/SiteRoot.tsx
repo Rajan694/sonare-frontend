@@ -1,7 +1,8 @@
 import React, { lazy, Suspense } from 'react';
 import Landing from './screens/Landing';
+import { namedImport } from './lib/namedImport';
 
-const Privacy = lazy(() => import('./screens/Privacy'));
+const Privacy = lazy(namedImport('Privacy', () => import('./screens/Privacy')));
 
 export interface SiteRootProps {
   pathname?: string;

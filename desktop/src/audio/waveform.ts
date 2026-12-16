@@ -27,6 +27,7 @@ const OLD_STORAGE_KEY = 'sonare_heard_peaks';
 /** Songs whose partial waveform is kept (about 1 KB each). */
 const MAX_KEPT = 200;
 const SAMPLE_MS = 100;
+const SAVE_MS = 60_000;
 /** After a failed upload, wait this long before trying again. */
 const RETRY_UPLOAD_MS = 5 * 60_000;
 
@@ -55,20 +56,36 @@ const all = (): Record<string, Heard> => {
   return heardById;
 };
 
+/** Bars keep 3 decimals on disk: full floats made the entry about 1 MB. */
+const compact = (heard: HeardPeaks): HeardPeaks => heard.map((v) => (v === null ? null : Math.round(v * 1000) / 1000));
+
+/** Write the kept waveforms now: the newest MAX_KEPT, but not those the backend now has. */
+const flush = () => {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  if (!heardById) return;
+  const entries = Object.entries(heardById)
+    .sort(([, a], [, b]) => b.at - a.at)
+    .slice(0, MAX_KEPT);
+  heardById = Object.fromEntries(entries);
+  const stored = Object.fromEntries(
+    entries.filter(([id]) => uploadState.get(id) !== 'done').map(([id, e]) => [id, { ...e, heard: compact(e.heard) }]),
+  );
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+  } catch {
+    // Storage full or unavailable: the waveform is still filled in for this session.
+  }
+};
+
+/**
+ * Save soon, not on every sample. Each write replaces the whole entry, and WebKit's
+ * localStorage is SQLite: writing every few seconds of playback grew its write-ahead log past
+ * 500 MB in the Linux app. A pause, a quit or a finished waveform writes at once instead.
+ */
 const save = () => {
   if (saveTimer) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    const entries = Object.entries(all())
-      .sort(([, a], [, b]) => b.at - a.at)
-      .slice(0, MAX_KEPT);
-    heardById = Object.fromEntries(entries);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(heardById));
-    } catch {
-      // Storage full or unavailable: the waveform is still filled in for this session.
-    }
-  }, 3000);
+  saveTimer = setTimeout(flush, SAVE_MS);
 };
 
 const emit = () => {
@@ -97,7 +114,11 @@ const maybeUpload = (id: string) => {
   uploadState.set(id, 'uploading');
   api
     .putTrackPeaks(id, peaks)
-    .then(() => uploadState.set(id, 'done'))
+    .then(() => {
+      uploadState.set(id, 'done');
+      // The backend has it now: no need to keep it on this device.
+      save();
+    })
     .catch(() => uploadState.set(id, Date.now() + RETRY_UPLOAD_MS));
 };
 
@@ -143,7 +164,12 @@ export const startWaveformTap = (): void => {
     else if (!s.playing && timer) {
       clearInterval(timer);
       timer = null;
+      if (saveTimer) flush();
     }
+  });
+  // Closing the window mid-song would lose up to a minute of heard bars.
+  window.addEventListener('pagehide', () => {
+    if (saveTimer) flush();
   });
 };
 
@@ -183,6 +209,9 @@ export const useWaveform = (track: Track | null | undefined): { peaks?: number[]
 
 /** Testing: take one level sample now. */
 export const _sampleWaveform = (): void => sample();
+
+/** Testing: write the pending save now. */
+export const _flushWaveforms = (): void => flush();
 
 /** Testing: forget everything. */
 export const _resetWaveforms = (): void => {

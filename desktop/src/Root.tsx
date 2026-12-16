@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { CAPS } from './lib/caps';
 import SiteRoot from './SiteRoot';
 import ErrorBoundary from './components/ui/ErrorBoundary';
+import { namedImport } from './lib/namedImport';
 import { Skeleton } from './components/ui/Skeleton';
 
 export const isSiteRoute = (pathname: string, caps = CAPS): boolean => {
@@ -19,8 +20,8 @@ export interface RootProps {
   loadAdminApp?: () => Promise<{ default: React.ComponentType }>;
 }
 
-const defaultLoadAdminApp = () => import('./admin/AdminApp');
-const defaultLoadAppRoot = () => import('./AppRoot');
+const defaultLoadAdminApp = namedImport('AdminApp', () => import('./admin/AdminApp'));
+const defaultLoadAppRoot = namedImport('AppRoot', () => import('./AppRoot'));
 
 // The lazy route chunk's fallback stays null for ~200 ms so a fast load never flashes a
 // skeleton, then shows one while the chunk keeps loading.

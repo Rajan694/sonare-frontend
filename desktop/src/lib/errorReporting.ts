@@ -42,6 +42,11 @@ export const reportError = (value: unknown, level: 'error' | 'warning' = 'error'
 
   const context: Record<string, string> = {};
   if (window.NL_OS) context.os = String(window.NL_OS);
+  // Errors can carry their own details, such as the screen whose chunk failed (namedImport).
+  const own = (err as Error & { context?: unknown }).context;
+  if (own && typeof own === 'object') {
+    for (const [key, val] of Object.entries(own)) if (typeof val === 'string') context[key] = val.slice(0, 500);
+  }
   void fetch(`${API_BASE}/client-errors`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Sonare-Client': CLIENT, 'X-Sonare-Install': getInstallId() },

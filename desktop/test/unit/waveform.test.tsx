@@ -5,7 +5,7 @@ import { makeTrack, testUser } from '../helpers/fixtures';
 import { clearSession, setSession } from '../../src/api/auth';
 import { CANONICAL_BARS, placeholderPeaks } from '../../../shared/catalog/peaks';
 import type { PlaybackStatus } from '../../src/audio/player';
-import { useWaveform, _resetWaveforms, _sampleWaveform } from '../../src/audio/waveform';
+import { useWaveform, _flushWaveforms, _resetWaveforms, _sampleWaveform } from '../../src/audio/waveform';
 
 /** What the player reports and what the level meter hears, set per test. */
 const h = vi.hoisted(() => ({
@@ -63,7 +63,16 @@ beforeEach(() => {
   vi.useRealTimers();
 });
 
-afterEach(() => clearSession());
+afterEach(() => {
+  clearSession();
+  vi.useRealTimers();
+});
+
+const stored = () =>
+  JSON.parse(localStorage.getItem('sonare_heard_levels') ?? 'null') as Record<
+    string,
+    { heard: (number | null)[] }
+  > | null;
 
 describe('waveforms heard on this device', () => {
   it('WEB-WAVE-001 a placeholder is drawn dimmed, and bars turn real as the song plays past them', async () => {
@@ -150,5 +159,39 @@ describe('waveforms heard on this device', () => {
     await waitFor(() => expect(result.current.real?.[20]).toBe(true));
     expect(result.current.peaks?.[10]).toBe(1);
     expect(result.current.peaks?.[20]).toBeLessThan(1);
+  });
+
+  it('WEB-WAVE-007 heard bars are saved at most once a minute, with 3 decimals', async () => {
+    peaksEndpoint(true);
+    const { result } = renderHook(() => useWaveform(song));
+    await waitFor(() => expect(result.current.real).toBeDefined());
+    vi.useFakeTimers();
+    hear(10_050, 0.123456);
+    hear(11_050, 0.2);
+    vi.advanceTimersByTime(30_000);
+    expect(stored()).toBeNull();
+    vi.advanceTimersByTime(30_000);
+    const heard = stored()?.[song.id]?.heard;
+    expect(heard?.[10]).toBe(0.123);
+    expect(heard?.[11]).toBe(0.2);
+    expect(heard?.[12]).toBeNull();
+    // A pause or a quit writes at once.
+    hear(12_050, 0.3);
+    _flushWaveforms();
+    expect(stored()?.[song.id]?.heard[12]).toBe(0.3);
+  });
+
+  it('WEB-WAVE-008 a waveform the backend has taken is not kept on the device', async () => {
+    setSession('a', 'r', testUser);
+    const puts = peaksEndpoint(true);
+    const { result } = renderHook(() => useWaveform(song));
+    await waitFor(() => expect(result.current.real).toBeDefined());
+    for (let bar = 0; bar < CANONICAL_BARS; bar++) hear(bar * 1000 + 20);
+    await waitFor(() => expect(puts).toHaveLength(1));
+    await new Promise((r) => setTimeout(r, 10));
+    _flushWaveforms();
+    expect(stored()).toEqual({});
+    // Still drawn in full for the rest of this session.
+    expect(result.current.real).toBeUndefined();
   });
 });

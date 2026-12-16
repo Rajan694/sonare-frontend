@@ -907,6 +907,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-WAVE-004` | a real waveform from the backend is drawn as it is, and nothing is sampled              |
 | `WEB-WAVE-005` | device files keep their own waveform and never ask the backend                          |
 | `WEB-WAVE-006` | a bar is as tall as the music is loud, not as its loudest sample                        |
+| `WEB-WAVE-007` | heard bars are saved at most once a minute, with 3 decimals                             |
+| `WEB-WAVE-008` | a waveform the backend has taken is not kept on the device                              |
 
 ## `test/unit/favourites.test.tsx`
 
@@ -987,6 +989,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LIB-015` | picks web, tablet or phone by width and follows resizes                                                            |
 | `WEB-LIB-016` | turns GitHub's generated notes into headings and items without links or authors                                    |
 | `WEB-LIB-017` | a wide window shorter than 640 px gets the tablet shell, so its player bar stays on screen                         |
+| `WEB-LIB-018` | a screen whose chunk fails to load is reported with its name                                                       |
 
 ## `test/unit/reducedMotion.test.tsx`
 

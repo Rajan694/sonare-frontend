@@ -2,6 +2,7 @@ import { useRef, lazy, Suspense } from 'react';
 import { MotionConfig } from 'motion/react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { CAPS } from './lib/caps';
+import { namedImport } from './lib/namedImport';
 import { ModeContext } from './store/modeContext';
 import { PlayerContext } from './store/playerContext';
 import { ServerWakeNotice } from './components/ui/ServerWakeNotice';
@@ -24,8 +25,8 @@ import { AdaptiveTint } from './hooks/useAdaptiveTint';
 export { inPlayerState };
 
 // The web build's intro page at "/": its own chunk, so the music app doesn't load it.
-const Landing = lazy(() => import('./screens/Landing'));
-const Privacy = lazy(() => import('./screens/Privacy'));
+const Landing = lazy(namedImport('Landing', () => import('./screens/Landing')));
+const Privacy = lazy(namedImport('Privacy', () => import('./screens/Privacy')));
 
 /*
  * Every screen but Home is its own chunk, so a first visit downloads and runs less before Home
@@ -33,22 +34,22 @@ const Privacy = lazy(() => import('./screens/Privacy'));
  * one later doesn't wait on the network, or fail on a connection that has since dropped.
  */
 const screens = {
-  Search: () => import('./screens/Search'),
-  Library: () => import('./screens/Library'),
-  Album: () => import('./screens/Album'),
-  Artist: () => import('./screens/Artist'),
-  PlaylistDetail: () => import('./screens/PlaylistDetail'),
-  Playlists: () => import('./screens/Playlists'),
-  NowPlaying: () => import('./screens/NowPlaying'),
-  Lyrics: () => import('./screens/Lyrics'),
-  Queue: () => import('./screens/Queue'),
-  Equalizer: () => import('./screens/Equalizer'),
-  ModeSwitch: () => import('./screens/ModeSwitch'),
-  Settings: () => import('./screens/Settings'),
-  Downloads: () => import('./screens/Downloads'),
-  SignIn: () => import('./screens/SignIn'),
-  ResetPassword: () => import('./screens/ResetPassword'),
-  VerifyEmail: () => import('./screens/VerifyEmail'),
+  Search: namedImport('Search', () => import('./screens/Search')),
+  Library: namedImport('Library', () => import('./screens/Library')),
+  Album: namedImport('Album', () => import('./screens/Album')),
+  Artist: namedImport('Artist', () => import('./screens/Artist')),
+  PlaylistDetail: namedImport('PlaylistDetail', () => import('./screens/PlaylistDetail')),
+  Playlists: namedImport('Playlists', () => import('./screens/Playlists')),
+  NowPlaying: namedImport('NowPlaying', () => import('./screens/NowPlaying')),
+  Lyrics: namedImport('Lyrics', () => import('./screens/Lyrics')),
+  Queue: namedImport('Queue', () => import('./screens/Queue')),
+  Equalizer: namedImport('Equalizer', () => import('./screens/Equalizer')),
+  ModeSwitch: namedImport('ModeSwitch', () => import('./screens/ModeSwitch')),
+  Settings: namedImport('Settings', () => import('./screens/Settings')),
+  Downloads: namedImport('Downloads', () => import('./screens/Downloads')),
+  SignIn: namedImport('SignIn', () => import('./screens/SignIn')),
+  ResetPassword: namedImport('ResetPassword', () => import('./screens/ResetPassword')),
+  VerifyEmail: namedImport('VerifyEmail', () => import('./screens/VerifyEmail')),
 };
 const Search = lazy(screens.Search);
 const Library = lazy(screens.Library);

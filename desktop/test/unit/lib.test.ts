@@ -193,6 +193,28 @@ describe('error reporting', () => {
     await vi.waitFor(() => expect(bodies).toHaveLength(2));
     expect(bodies.map((b) => b.message).sort()).toEqual(['boom', 'rejected']);
   });
+
+  it('WEB-LIB-018 a screen whose chunk fails to load is reported with its name', async () => {
+    const bodies = reports();
+    const { reportError } = await fresh();
+    const { namedImport } = await import('../../src/lib/namedImport');
+    // WebKit's whole error: no file, no stack.
+    const failed = new TypeError('Importing a module script failed.');
+    failed.stack = '';
+    const load = namedImport('Album', () => Promise.reject(failed));
+    const err = await load().catch((e: unknown) => e as Error);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toBe('Importing a module script failed. (Album)');
+    expect(err.cause).toBe(failed);
+    reportError(err);
+    await vi.waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({
+      message: 'TypeError: Importing a module script failed. (Album)',
+      context: { screen: 'Album' },
+    });
+    // A chunk that loads is passed through untouched.
+    await expect(namedImport('Search', () => Promise.resolve({ default: 1 }))()).resolves.toEqual({ default: 1 });
+  });
 });
 
 describe('layout', () => {

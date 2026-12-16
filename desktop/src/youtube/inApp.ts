@@ -1,6 +1,7 @@
 import { storage } from '@neutralinojs/lib';
 import { isNeutralino } from '../neutralino';
 import { curlFetch } from './curlFetch';
+import { namedImport } from '../lib/namedImport';
 import { createYoutubeiSource, probeRange, type YoutubeiSource } from '../../../shared/youtube/youtubeiSource';
 import { createCatalog } from '../../../shared/catalog/catalog';
 import { memoizeCatalog } from '../../../shared/catalog/memo';
@@ -81,12 +82,20 @@ export const getAppConfig = (): AppConfig => activeConfig;
  * to the backend. Vite's dev server doesn't bundle, so only release builds broke.
  */
 let youtubeiPromise: Promise<typeof import('youtubei.js/web.bundle')> | null = null;
+const importYoutubei = namedImport('youtubei', () => import('youtubei.js/web.bundle'));
 const loadYoutubei = () => {
-  youtubeiPromise ??= import('youtubei.js/web.bundle').then((mod) => {
-    // youtubei.js logs a parser warning for every unknown node; keep only errors.
-    mod.Log.setLevel(mod.Log.Level.ERROR);
-    return mod;
-  });
+  youtubeiPromise ??= importYoutubei().then(
+    (mod) => {
+      // youtubei.js logs a parser warning for every unknown node; keep only errors.
+      mod.Log.setLevel(mod.Log.Level.ERROR);
+      return mod;
+    },
+    (err: unknown) => {
+      // Try again on the next call instead of failing every in-app call until a restart.
+      youtubeiPromise = null;
+      throw err;
+    },
+  );
   return youtubeiPromise;
 };
 
