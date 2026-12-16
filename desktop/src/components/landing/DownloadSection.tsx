@@ -173,6 +173,16 @@ export const DownloadSection = ({ releases, os }: { releases: AppRelease[] | nul
         </a>
         , with its checksum and release notes.
       </p>
+      <p className="mt-2 text-center text-body-s text-t3">
+        Free code signing for Windows provided by SignPath.io, certificate by SignPath Foundation. See the{' '}
+        <a
+          className="focus-visible:focusring rounded-xs text-acc underline-offset-4 hover:underline"
+          href="/#code-signing"
+        >
+          code signing policy
+        </a>
+        .
+      </p>
     </div>
   );
 };
