@@ -330,8 +330,8 @@ const Sidebar = () => {
                         <span className="flex flex-col grow gap-px min-w-0">
                           <span className="text-label-l text-t1 truncate">{pl.name}</span>
                           <span className="text-label-s text-t3 truncate">
-                            {pl.owner || 'YouTube'}
-                            {pl.trackCount !== null ? ` · ${pl.trackCount}` : ''}
+                            {pl.owner}
+                            {pl.trackCount !== null ? `${pl.owner ? ' · ' : ''}${pl.trackCount}` : ''}
                           </span>
                         </span>
                         <span className="flex-none text-acc" title={t('source.savedFromYoutube')}>

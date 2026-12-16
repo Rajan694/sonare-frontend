@@ -146,9 +146,9 @@ const Privacy = () => {
               email address. Sonare sends no newsletters or marketing.
             </li>
             <li>
-              <Strong>YouTube:</Strong> the desktop and Android apps fetch music from YouTube directly, so YouTube sees
-              your IP address as with any visit. The web app, and the apps when that fails, go through Sonare&apos;s own
-              server instead, and YouTube sees that server.
+              <Strong>Music sources:</Strong> the desktop and Android apps fetch songs from the online services they
+              come from directly, so those services see your IP address as with any visit. The web app, and the apps
+              when that fails, go through Sonare&apos;s own server instead, and the services see that server.
             </li>
             <li>
               <Strong>LRCLIB</Strong> provides lyrics. Sonare&apos;s server looks up the song&apos;s title and artist;

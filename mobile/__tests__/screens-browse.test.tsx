@@ -884,7 +884,7 @@ describe('Playlists', () => {
     const savedSpy = stub('savedPlaylists', async () => page([savedYt]));
 
     const { findByText, getByText, getByLabelText } = render(<PlaylistsScreen />);
-    expect(await findByText('Saved from YouTube')).toBeTruthy();
+    expect(await findByText('Saved playlists')).toBeTruthy();
     expect(savedSpy).toHaveBeenCalled();
     expect(getByText('Ambient Chill')).toBeTruthy();
     expect(getByText('Chill Channel · 42 songs')).toBeTruthy();

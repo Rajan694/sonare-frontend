@@ -198,7 +198,7 @@
     "downloadQuality": "Calidad de descarga",
     "appliesNewDownloads": "Se aplica a las descargas nuevas",
     "fileFormat": "Formato de archivo",
-    "fileFormatDescription": "Se guarda tal como lo sirve YouTube, sin recodificar nunca. AAC funciona en más aplicaciones.",
+    "fileFormatDescription": "Se guarda en su formato original, sin recodificar nunca. AAC funciona en más aplicaciones.",
     "downloadLocation": "Ubicación de descarga",
     "browserDownloadsDefault": "La carpeta de Descargas de tu navegador. Elige una carpeta para que Sonare también pueda eliminar archivos.",
     "browserDownloadsOnly": "La carpeta de Descargas de tu navegador (este navegador no puede guardar en otras carpetas)",
@@ -313,8 +313,8 @@
   "getApp": {
     "ariaLabel": "Obtener la aplicación de Sonare",
     "title": "Sonare es mejor en la aplicación",
-    "apkBody": "El reproductor web reproduce cada canción a través de nuestro servidor, por lo que las canciones pueden tardar en empezar. La aplicación para Android reproduce directamente desde YouTube, guarda canciones para escuchar sin conexión y sigue reproduciendo con la pantalla apagada.",
-    "desktopBody": "El reproductor web reproduce cada canción a través de nuestro servidor, por lo que las canciones pueden tardar en empezar. La aplicación de escritorio reproduce directamente desde YouTube, reproduce tus propios archivos de música y funciona sin conexión.",
+    "apkBody": "El reproductor web reproduce cada canción a través de nuestro servidor, por lo que las canciones pueden tardar en empezar. La aplicación para Android reproduce las canciones directamente, guarda canciones para escuchar sin conexión y sigue reproduciendo con la pantalla apagada.",
+    "desktopBody": "El reproductor web reproduce cada canción a través de nuestro servidor, por lo que las canciones pueden tardar en empezar. La aplicación de escritorio reproduce las canciones directamente, reproduce tus propios archivos de música y funciona sin conexión.",
     "downloadApk": "Descargar APK",
     "downloadWindows": "Descargar para Windows",
     "downloadAppImage": "Descargar AppImage"

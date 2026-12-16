@@ -254,7 +254,7 @@ describe('playlists page', () => {
     expect(within(own).getByText('SYNCED')).toBeInTheDocument();
     expect(saved).toHaveAttribute('href', '/playlist/yt:s1');
     expect(within(saved).getByText(/Ana/)).toBeInTheDocument();
-    expect(within(saved).getByText('YOUTUBE')).toBeInTheDocument();
+    expect(within(saved).getByText('ONLINE')).toBeInTheDocument();
   });
 });
 
@@ -539,11 +539,11 @@ describe('playlist page', () => {
     );
     renderWithProviders(<Playlists />);
     expect(await screen.findByRole('link', { name: /Own Playlist/ })).toBeInTheDocument();
-    expect(screen.getByText('Saved from YouTube')).toBeInTheDocument();
+    expect(screen.getByText('Saved playlists')).toBeInTheDocument();
     const savedLink = screen.getByRole('link', { name: /Lo-Fi Beats/ });
     expect(savedLink).toHaveAttribute('href', '/playlist/yt:PL999');
     expect(within(savedLink).getByText('Lofi Girl · 50 songs')).toBeInTheDocument();
-    expect(within(savedLink).getByText('YOUTUBE')).toBeInTheDocument();
+    expect(within(savedLink).getByText('ONLINE')).toBeInTheDocument();
     expect(screen.getByText(/4 playlists in your collection/)).toBeInTheDocument();
   });
 

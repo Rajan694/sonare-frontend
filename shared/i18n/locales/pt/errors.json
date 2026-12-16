@@ -37,7 +37,7 @@
     "UPSTREAM_UNAVAILABLE": "O serviço de músicas do Sonare não está respondendo. Tente de novo daqui a pouco.",
     "UPSTREAM_ERROR": "O serviço de músicas do Sonare teve um problema. Tente de novo daqui a pouco.",
     "NO_AUDIO_STREAM": "Esta música não pode ser tocada agora. Tente outra.",
-    "CONTENT_UNAVAILABLE": "Esta música não está disponível no YouTube. Tente outra.",
+    "CONTENT_UNAVAILABLE": "Esta música não está disponível agora. Tente outra.",
     "LYRICS_UNAVAILABLE": "O serviço de letras não está respondendo. Tente de novo daqui a pouco.",
     "MAIL_UNAVAILABLE": "O Sonare não consegue enviar e-mails agora. Tente mais tarde.",
     "MAIL_FAILED": "O e-mail não foi enviado. Tente de novo daqui a pouco.",

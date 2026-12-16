@@ -204,7 +204,7 @@
     "downloadQuality": "Qualidade do download",
     "appliesNewDownloads": "Vale para os novos downloads",
     "fileFormat": "Formato do arquivo",
-    "fileFormatDescription": "Salvo como o YouTube envia, sem recodificar. O AAC toca em mais apps.",
+    "fileFormatDescription": "Salvo no formato original, sem recodificar. O AAC toca em mais apps.",
     "downloadLocation": "Onde salvar os downloads",
     "browserDownloadsDefault": "A pasta Downloads do seu navegador. Escolha uma pasta para o Sonare também poder excluir arquivos.",
     "browserDownloadsOnly": "A pasta Downloads do seu navegador (este navegador não salva em outras pastas)",
@@ -319,8 +319,8 @@
   "getApp": {
     "ariaLabel": "Baixe o app Sonare",
     "title": "O Sonare é melhor no app",
-    "apkBody": "O player web transmite cada música pelo nosso servidor, então as músicas podem demorar a começar. O app para Android toca direto do YouTube, salva músicas para ouvir offline e continua tocando com a tela desligada.",
-    "desktopBody": "O player web transmite cada música pelo nosso servidor, então as músicas podem demorar a começar. O app para desktop toca direto do YouTube, toca seus próprios arquivos de música e funciona offline.",
+    "apkBody": "O player web transmite cada música pelo nosso servidor, então as músicas podem demorar a começar. O app para Android toca as músicas direto, salva músicas para ouvir offline e continua tocando com a tela desligada.",
+    "desktopBody": "O player web transmite cada música pelo nosso servidor, então as músicas podem demorar a começar. O app para desktop toca as músicas direto, toca seus próprios arquivos de música e funciona offline.",
     "downloadApk": "Baixar APK",
     "downloadWindows": "Baixar para o Windows",
     "downloadAppImage": "Baixar AppImage"

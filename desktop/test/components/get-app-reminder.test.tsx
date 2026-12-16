@@ -120,7 +120,7 @@ describe('get-the-app reminder', () => {
 
     const region = within(await card());
     expect(region.getByRole('heading', { name: 'Sonare is better in the app' })).toBeInTheDocument();
-    expect(region.getByText(/Android app plays straight from YouTube/)).toBeInTheDocument();
+    expect(region.getByText(/Android app streams songs directly/)).toBeInTheDocument();
     await waitFor(() =>
       expect(region.getByRole('link', { name: 'Download APK' })).toHaveAttribute('href', asset('.apk')),
     );
@@ -133,7 +133,7 @@ describe('get-the-app reminder', () => {
     await waitFor(() =>
       expect(winCard.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', asset('.exe')),
     );
-    expect(screen.getByText(/desktop app plays straight from YouTube/)).toBeInTheDocument();
+    expect(screen.getByText(/desktop app streams songs directly/)).toBeInTheDocument();
     win.unmount();
 
     visitAs(UA.linux);

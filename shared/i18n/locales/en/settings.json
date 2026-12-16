@@ -192,7 +192,7 @@
     "downloadQuality": "Download quality",
     "appliesNewDownloads": "Applies to new downloads",
     "fileFormat": "File format",
-    "fileFormatDescription": "Saved as YouTube serves it, never re-encoded. AAC plays in more apps.",
+    "fileFormatDescription": "Saved in its original format, never re-encoded. AAC plays in more apps.",
     "downloadLocation": "Download location",
     "browserDownloadsDefault": "Your browser's Downloads folder. Choose a folder to let Sonare delete files too.",
     "browserDownloadsOnly": "Your browser's Downloads folder (this browser can't save into other folders)",
@@ -307,8 +307,8 @@
   "getApp": {
     "ariaLabel": "Get the Sonare app",
     "title": "Sonare is better in the app",
-    "apkBody": "The web player streams every song through our server, so songs can be slow to start. The Android app plays straight from YouTube, saves songs for offline and keeps playing with the screen off.",
-    "desktopBody": "The web player streams every song through our server, so songs can be slow to start. The desktop app plays straight from YouTube, plays your own music files and works offline.",
+    "apkBody": "The web player streams every song through our server, so songs can be slow to start. The Android app streams songs directly, saves songs for offline and keeps playing with the screen off.",
+    "desktopBody": "The web player streams every song through our server, so songs can be slow to start. The desktop app streams songs directly, plays your own music files and works offline.",
     "downloadApk": "Download APK",
     "downloadWindows": "Download for Windows",
     "downloadAppImage": "Download AppImage"

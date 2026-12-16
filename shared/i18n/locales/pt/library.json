@@ -370,8 +370,8 @@
     "downloadedOf": "{{have, number}} de {{total, number}} baixadas",
     "emptyDevice": "Nenhuma música neste dispositivo",
     "fallback": "Playlist",
-    "youtubePlaylist": "Playlist do YouTube",
-    "savedFromYouTube": "Salva do YouTube",
+    "youtubePlaylist": "Playlist online",
+    "savedFromYouTube": "Playlists salvas",
     "songs_zero": "{{count, number}} músicas",
     "songs_one": "{{count, number}} música",
     "songs_many": "{{count, number}} de músicas",
@@ -507,7 +507,7 @@
     "onDevice": "NO DISPOSITIVO",
     "synced": "SINCRONIZADO",
     "online": "ONLINE",
-    "youtube": "YOUTUBE"
+    "youtube": "ONLINE"
   },
   "filter": {
     "liked": "Curtidas",

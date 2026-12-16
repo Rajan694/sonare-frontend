@@ -382,7 +382,7 @@ describe('download helpers', () => {
     renderWithProviders(<Landing />);
     const h1 = screen.getByRole('heading', { level: 1, name: /All your music/i });
     expect(h1).not.toHaveStyle({ opacity: '0' });
-    const p = screen.getByText(/Sonare plays the YouTube Music catalogue/i);
+    const p = screen.getByText(/Sonare plays millions of songs/i);
     expect(p).not.toHaveStyle({ opacity: '0' });
     const badge = screen.getByText(/Free on Android, Linux, Windows and the web/i);
     expect(badge).not.toHaveStyle({ opacity: '0' });

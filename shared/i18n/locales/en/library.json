@@ -331,8 +331,8 @@
     "downloadedOf": "{{have, number}} of {{total, number}} downloaded",
     "emptyDevice": "No songs on this device",
     "fallback": "Playlist",
-    "youtubePlaylist": "YouTube playlist",
-    "savedFromYouTube": "Saved from YouTube",
+    "youtubePlaylist": "Online playlist",
+    "savedFromYouTube": "Saved playlists",
     "songs_one": "{{count, number}} song",
     "songs_other": "{{count, number}} songs",
     "sectionOnDevice": "PLAYLIST · ON THIS DEVICE",
@@ -455,7 +455,7 @@
     "onDevice": "ON DEVICE",
     "synced": "SYNCED",
     "online": "ONLINE",
-    "youtube": "YOUTUBE"
+    "youtube": "ONLINE"
   },
   "filter": {
     "liked": "Liked",

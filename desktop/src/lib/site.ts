@@ -8,10 +8,10 @@ import { DOWNLOADS, REPO_PAGE } from './downloads';
 
 export const SITE_URL = 'https://sonare.vip';
 
-export const SITE_TITLE = 'Sonare — free YouTube Music player for Android, Linux and Windows';
+export const SITE_TITLE = 'Sonare — free music player for Android, Linux and Windows';
 
 export const SITE_DESCRIPTION =
-  'Free music player for the YouTube Music catalogue: synced lyrics, offline downloads, an 8-band equalizer and your library on Android, Linux, Windows and the web.';
+  'Free music player with no ads and millions of songs: synced lyrics, offline downloads, an 8-band equalizer and your library on Android, Linux, Windows and the web.';
 
 /** The link-preview image (1200x630, cut from the Linux Home screenshot). */
 export const SITE_IMAGE = `${SITE_URL}/og-image.jpg`;
@@ -78,7 +78,7 @@ export const FAQ: readonly { question: string; answer: string }[] = [
   {
     question: 'Where does the music come from?',
     answer:
-      'From the YouTube Music catalogue: search any song, album or artist and Sonare plays it. On Android, Linux and Windows it also plays the music files already on your device.',
+      'From online music catalogues: search any song, album or artist and Sonare plays it. On Android, Linux and Windows it also plays the music files already on your device.',
   },
   {
     question: 'Can I listen offline?',
@@ -173,7 +173,7 @@ export const llmsTxt = (): string =>
     '',
     `> ${SITE_DESCRIPTION}`,
     '',
-    'Sonare is a music player that plays the YouTube Music catalogue with synced lyrics, offline downloads, an 8-band equalizer, gapless playback and crossfade. It is free, has no ads, and needs no account to start; a free account syncs favourites, playlists and history across devices.',
+    'Sonare is a music player for millions of songs, with synced lyrics, offline downloads, an 8-band equalizer, gapless playback and crossfade. It is free, has no ads, and needs no account to start; a free account syncs favourites, playlists and history across devices.',
     '',
     '## Features',
     '',

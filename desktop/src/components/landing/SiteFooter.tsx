@@ -82,7 +82,7 @@ export const SiteFooter = () => {
             </a>
             .
           </p>
-          <p>© {new Date().getFullYear()} Sonare · MIT licence. Not affiliated with YouTube or Google.</p>
+          <p>© {new Date().getFullYear()} Sonare · MIT licence.</p>
         </div>
       </div>
     </footer>

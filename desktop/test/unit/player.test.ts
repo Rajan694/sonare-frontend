@@ -264,7 +264,7 @@ describe('a song that will not play', () => {
     );
     await expect(player.playTrackId('yt:gone')).rejects.toMatchObject({ code: 'CONTENT_UNAVAILABLE' });
     expect(failed).toEqual(['yt:t1', 'yt:gone']);
-    expect(player.getStatus().error).toBe("This song isn't available on YouTube. Try another one.");
+    expect(player.getStatus().error).toBe("This song isn't available right now. Try another one.");
   });
 });
 

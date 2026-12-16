@@ -351,8 +351,8 @@
     "downloadedOf": "{{have, number}} de {{total, number}} descargadas",
     "emptyDevice": "Sin canciones en este dispositivo",
     "fallback": "Playlist",
-    "youtubePlaylist": "Playlist de YouTube",
-    "savedFromYouTube": "Guardada desde YouTube",
+    "youtubePlaylist": "Playlist en línea",
+    "savedFromYouTube": "Playlists guardadas",
     "songs_one": "{{count, number}} canción",
     "songs_many": "{{count, number}} de canciones",
     "songs_other": "{{count, number}} canciones",
@@ -482,7 +482,7 @@
     "onDevice": "EN EL DISPOSITIVO",
     "synced": "SINCRONIZADO",
     "online": "EN LÍNEA",
-    "youtube": "YOUTUBE"
+    "youtube": "EN LÍNEA"
   },
   "filter": {
     "liked": "Te gustan",

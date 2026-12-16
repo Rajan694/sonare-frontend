@@ -348,8 +348,8 @@
     "downloadedOf": "{{total, number}} में से {{have, number}} डाउनलोड हुए",
     "emptyDevice": "इस डिवाइस पर कोई गाना नहीं",
     "fallback": "प्लेलिस्ट",
-    "youtubePlaylist": "YouTube प्लेलिस्ट",
-    "savedFromYouTube": "YouTube से सेव की गई",
+    "youtubePlaylist": "ऑनलाइन प्लेलिस्ट",
+    "savedFromYouTube": "सेव की गई प्लेलिस्ट",
     "songs_zero": "{{count, number}} गाने",
     "songs_one": "{{count, number}} गाना",
     "songs_other": "{{count, number}} गाने",
@@ -475,7 +475,7 @@
     "onDevice": "डिवाइस पर",
     "synced": "सिंक की गई",
     "online": "ऑनलाइन",
-    "youtube": "YouTube"
+    "youtube": "ऑनलाइन"
   },
   "filter": {
     "liked": "पसंद किए",

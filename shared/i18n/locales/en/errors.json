@@ -35,7 +35,7 @@
     "UPSTREAM_UNAVAILABLE": "Sonare's music service isn't responding. Try again in a moment.",
     "UPSTREAM_ERROR": "Sonare's music service had a problem. Try again in a moment.",
     "NO_AUDIO_STREAM": "This song can't be played right now. Try another one.",
-    "CONTENT_UNAVAILABLE": "This song isn't available on YouTube. Try another one.",
+    "CONTENT_UNAVAILABLE": "This song isn't available right now. Try another one.",
     "LYRICS_UNAVAILABLE": "The lyrics service isn't responding. Try again in a moment.",
     "MAIL_UNAVAILABLE": "Sonare can't send email right now. Try again later.",
     "MAIL_FAILED": "The email didn't send. Try again in a moment.",

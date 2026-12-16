@@ -255,8 +255,8 @@ const Landing = () => {
             </h1>
 
             <p className="mx-auto mt-6 max-w-[620px] text-[17px] leading-[27px] text-t2 sm:text-[19px] sm:leading-[30px]">
-              Sonare plays the YouTube Music catalogue with synced lyrics, offline downloads and an equalizer, and keeps
-              your favourites and playlists with you on your phone, your computer and in the browser.
+              Sonare plays millions of songs with synced lyrics, offline downloads and an equalizer, and keeps your
+              favourites and playlists with you on your phone, your computer and in the browser.
             </p>
 
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">

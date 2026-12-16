@@ -493,7 +493,7 @@ describe('sidebar', () => {
     const savedLink = await screen.findByRole('link', { name: /Saved Lofi/ });
     expect(savedLink).toHaveAttribute('href', '/playlist/yt:PLabc');
     expect(within(savedLink).getByText('ChilledCow · 40')).toBeInTheDocument();
-    expect(within(savedLink).getByTitle('Saved from YouTube')).toBeInTheDocument();
+    expect(within(savedLink).getByTitle('Saved online playlist')).toBeInTheDocument();
   });
 
   it('WEB-LAYOUT-017 collapses to an icon rail with tooltips, and counts running downloads', async () => {
