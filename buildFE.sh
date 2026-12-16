@@ -273,12 +273,8 @@ package_windows() {
         echo "      Install NSIS (sudo apt install nsis) to build it."
         return
     fi
-    local work setup="sonare-$version$(suffix)-windows-x64-setup.exe"
-    work="$(mktemp -d)"
-    node "$DESKTOP/installer/png-to-ico.mjs" "$DESKTOP/public/icons/appIcon.png" "$work/sonare.ico"
-    makensis -V2 -DVERSION="$version" -DAPP_EXE="$exe" -DICON="$work/sonare.ico" \
-        -DOUTFILE="$OUT/$setup" "$DESKTOP/installer/windows-setup.nsi"
-    rm -rf "$work"
+    local setup="sonare-$version$(suffix)-windows-x64-setup.exe"
+    "$DESKTOP/installer/make-setup.sh" "$version" "$exe" "$OUT/$setup"
     BUILT+=("$setup")
     UPLOAD+=("$setup:-setup.exe")
 }
@@ -339,7 +335,7 @@ package_linux() {
                 'Architecture: amd64' \
                 'Depends: libgtk-3-0, libwebkit2gtk-4.1-0 | libwebkit2gtk-4.0-37' \
                 'Recommends: gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav' \
-                'Maintainer: Sonare <no-reply@sonare.vip>' \
+                'Maintainer: Rajan Kumar <contact@sonare.vip>' \
                 'Description: Sonare music player' \
                 ' Plays music from YouTube through a Sonare server, and files on this computer.' \
                 > "$root/DEBIAN/control"

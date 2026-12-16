@@ -1,4 +1,5 @@
-; The Windows setup (sonare-vX.Y.Z-setup.exe). ../../buildFE.sh (package_windows) builds it with
+; The Windows setup (sonare-vX.Y.Z-setup.exe). make-setup.sh builds it (from ../../buildFE.sh,
+; package_windows, and again in the release workflow around the signed .exe) with
 ;   makensis -DVERSION=1.7.0 -DAPP_EXE=<the built .exe> -DICON=<sonare.ico> -DOUTFILE=<setup.exe> windows-setup.nsi
 ;
 ; It installs for the current user only, into %LOCALAPPDATA%\Programs\Sonare, so it never asks
@@ -19,6 +20,7 @@ SetCompressor /SOLID lzma
 !include "FileFunc.nsh"
 
 !define NAME "Sonare"
+!define PUBLISHER "Rajan Kumar"
 !define EXE "Sonare.exe"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sonare"
 
@@ -32,7 +34,8 @@ VIAddVersionKey "ProductName" "${NAME}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "FileDescription" "Sonare Setup"
-VIAddVersionKey "LegalCopyright" "Sonare"
+VIAddVersionKey "CompanyName" "${PUBLISHER}"
+VIAddVersionKey "LegalCopyright" "Copyright © 2026 ${PUBLISHER}"
 
 Var Updating
 
@@ -41,6 +44,7 @@ Var Updating
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Open Sonare"
+!define MUI_WELCOMEPAGE_TEXT "This installs Sonare ${VERSION} for your Windows account. It doesn't need administrator rights.$\r$\n$\r$\nSonare's privacy policy: https://sonare.vip/privacy$\r$\n$\r$\nClick Next to continue."
 
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
 !insertmacro MUI_PAGE_WELCOME
@@ -55,7 +59,8 @@ Var Updating
 !insertmacro MUI_LANGUAGE "English"
 
 ; Waits up to 10 s for this user's Sonare to quit (the app closes itself when it opens an
-; update), then offers to close it: a running Sonare.exe can't be replaced.
+; update), then offers to close it: a running Sonare.exe can't be replaced. A silent install
+; (/S, as winget runs it) can't ask, so it closes Sonare and goes on (/SD IDOK).
 !macro CLOSE_SONARE un
 Function ${un}CloseSonare
   StrCpy $R1 0
@@ -75,7 +80,7 @@ Function ${un}CloseSonare
       Sleep 500
       Goto check
     ${EndIf}
-    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Sonare is still running.$\r$\n$\r$\nClick OK to close it and continue, or Cancel to stop." IDOK close
+    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Sonare is still running.$\r$\n$\r$\nClick OK to close it and continue, or Cancel to stop." /SD IDOK IDOK close
     Quit
   close:
     DetailPrint "Closing Sonare..."
@@ -86,6 +91,28 @@ FunctionEnd
 !macroend
 !insertmacro CLOSE_SONARE ""
 !insertmacro CLOSE_SONARE "un."
+
+; Sonare draws its window with Microsoft Edge WebView2. Windows 11 has it; an older Windows 10
+; may not, and then Sonare can't open. Offer its download page (winget installs it itself, as
+; the manifest's dependency, and a silent install doesn't ask). The registry keys are Microsoft's:
+; https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution#detect-if-a-webview2-runtime-is-already-installed
+!define WEBVIEW2_KEY "Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+Function CheckWebView2
+  ; This setup is 32-bit, so HKLM\SOFTWARE reads the WOW6432Node key the runtime writes.
+  ReadRegStr $R0 HKLM "SOFTWARE\${WEBVIEW2_KEY}" "pv"
+  ${If} $R0 == ""
+  ${OrIf} $R0 == "0.0.0.0"
+    ReadRegStr $R0 HKCU "Software\${WEBVIEW2_KEY}" "pv"
+  ${EndIf}
+  ${If} $R0 != ""
+  ${AndIf} $R0 != "0.0.0.0"
+    Return
+  ${EndIf}
+  DetailPrint "Microsoft Edge WebView2 Runtime is missing."
+  MessageBox MB_YESNO|MB_ICONINFORMATION "Sonare needs the Microsoft Edge WebView2 Runtime, which this PC doesn't have yet.$\r$\n$\r$\nClick Yes to open its download page. Install the Evergreen runtime, then open Sonare." /SD IDNO IDNO done
+  ExecShell "open" "https://developer.microsoft.com/microsoft-edge/webview2/"
+  done:
+FunctionEnd
 
 Function .onInit
   StrCpy $Updating 0
@@ -121,8 +148,9 @@ Section
   ; Settings → Apps lists it, with its version and an Uninstall button.
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${NAME}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "Sonare"
+  WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "${PUBLISHER}"
   WriteRegStr HKCU "${UNINST_KEY}" "URLInfoAbout" "https://sonare.vip"
+  WriteRegStr HKCU "${UNINST_KEY}" "HelpLink" "https://github.com/Rajan694/sonare/issues"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\sonare.ico"
   WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
@@ -131,6 +159,8 @@ Section
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" "$0"
+
+  Call CheckWebView2
 SectionEnd
 
 ; Removes the app, its shortcuts and its Settings → Apps entry. The library, settings and
