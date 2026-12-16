@@ -194,6 +194,19 @@ describe('error reporting', () => {
     expect(bodies.map((b) => b.message).sort()).toEqual(['boom', 'rejected']);
   });
 
+  it('WEB-LIB-019 sends nothing while Send error reports is off, and resumes once it is back on', async () => {
+    const bodies = reports();
+    const { reportError } = await fresh();
+    const { updateDevicePrefs } = await import('../../src/storage/devicePrefs');
+    updateDevicePrefs({ errorReports: false });
+    reportError(new Error('while off'));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(bodies).toHaveLength(0);
+    updateDevicePrefs({ errorReports: true });
+    reportError(new Error('back on'));
+    await vi.waitFor(() => expect(bodies.map((b) => b.message)).toEqual(['back on']));
+  });
+
   it('WEB-LIB-018 a screen whose chunk fails to load is reported with its name', async () => {
     const bodies = reports();
     const { reportError } = await fresh();

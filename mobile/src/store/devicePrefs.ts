@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import type { HeadsetAction, HeadsetActions } from '../native/SonarePlayer';
 import i18n from '../i18n';
+import { setErrorReportsEnabled } from '../lib/errorReporting';
 import { DEFAULT_SEEK_STEP, sanitizeSeekStep, type SeekStep } from '../../../shared/player/seek';
 
 /** The script lyrics are shown in; the server picks the LRCLIB version written in it. */
@@ -137,23 +138,33 @@ interface DevicePrefsStore {
   headsetActions: HeadsetActions;
   /** Seconds Now Playing's rewind and fast-forward buttons jump; 0 hides them (shared/player/seek.ts). */
   seekStep: SeekStep;
+  /** Sends a report when something breaks (lib/errorReporting.ts); on unless turned off. */
+  errorReports: boolean;
   hydrate: () => Promise<void>;
   setLyricsScript: (script: LyricsScript) => void;
   setLyricsAutoScroll: (on: boolean) => void;
   setAutoplaySimilar: (on: boolean) => void;
   setHeadsetAction: (slot: keyof HeadsetActions, action: HeadsetAction) => void;
   setSeekStep: (step: SeekStep) => void;
+  setErrorReports: (on: boolean) => void;
 }
 
 type SavedPrefs = Pick<
   DevicePrefsStore,
-  'lyricsScript' | 'lyricsAutoScroll' | 'autoplaySimilar' | 'headsetActions' | 'seekStep'
+  'lyricsScript' | 'lyricsAutoScroll' | 'autoplaySimilar' | 'headsetActions' | 'seekStep' | 'errorReports'
 >;
 
-const persist = ({ lyricsScript, lyricsAutoScroll, autoplaySimilar, headsetActions, seekStep }: SavedPrefs) => {
+const persist = ({
+  lyricsScript,
+  lyricsAutoScroll,
+  autoplaySimilar,
+  headsetActions,
+  seekStep,
+  errorReports,
+}: SavedPrefs) => {
   AsyncStorage.setItem(
     STORAGE_KEY,
-    JSON.stringify({ lyricsScript, lyricsAutoScroll, autoplaySimilar, headsetActions, seekStep }),
+    JSON.stringify({ lyricsScript, lyricsAutoScroll, autoplaySimilar, headsetActions, seekStep, errorReports }),
   ).catch(() => {});
 };
 
@@ -163,6 +174,7 @@ export const useDevicePrefsStore = create<DevicePrefsStore>((set, get) => ({
   autoplaySimilar: true,
   headsetActions: { ...DEFAULT_HEADSET_ACTIONS },
   seekStep: DEFAULT_SEEK_STEP,
+  errorReports: true,
   hydrate: async () => {
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
@@ -177,10 +189,12 @@ export const useDevicePrefsStore = create<DevicePrefsStore>((set, get) => ({
         autoplaySimilar: typeof saved.autoplaySimilar === 'boolean' ? saved.autoplaySimilar : true,
         headsetActions,
         seekStep: sanitizeSeekStep(saved.seekStep),
+        errorReports: typeof saved.errorReports === 'boolean' ? saved.errorReports : true,
       });
     } catch {
       // Defaults apply.
     }
+    setErrorReportsEnabled(get().errorReports);
   },
   setLyricsScript: (lyricsScript) => {
     set({ lyricsScript });
@@ -202,6 +216,11 @@ export const useDevicePrefsStore = create<DevicePrefsStore>((set, get) => ({
   setSeekStep: (seekStep) => {
     set({ seekStep });
     persist(get());
+  },
+  setErrorReports: (errorReports) => {
+    set({ errorReports });
+    persist(get());
+    setErrorReportsEnabled(errorReports);
   },
 }));
 

@@ -3,8 +3,9 @@ import { DEFAULT_SEEK_STEP, sanitizeSeekStep, type SeekStep } from '../../../sha
 
 /**
  * Preferences that belong to this device rather than the account: the script lyrics are
- * shown in, whether similar songs play when the queue ends, and how far the rewind and
- * fast-forward buttons jump. Kept in localStorage. Sonare plays on the system's audio output.
+ * shown in, whether similar songs play when the queue ends, how far the rewind and
+ * fast-forward buttons jump, and whether error reports are sent. Kept in localStorage.
+ * Sonare plays on the system's audio output.
  */
 
 export type LyricsScript =
@@ -32,10 +33,20 @@ export interface DevicePrefs {
   autoplaySimilar: boolean;
   /** Seconds the rewind and fast-forward buttons jump; 0 hides them (shared/player/seek.ts). */
   seekStep: SeekStep;
+  /**
+   * Sends a report when something breaks (lib/errorReporting.ts). On unless turned off in
+   * Settings → About, or in the Windows setup (lib/setupOptions.ts).
+   */
+  errorReports: boolean;
 }
 
 const KEY = 'sonare_device_prefs';
-const DEFAULTS: DevicePrefs = { lyricsScript: 'original', autoplaySimilar: true, seekStep: DEFAULT_SEEK_STEP };
+const DEFAULTS: DevicePrefs = {
+  lyricsScript: 'original',
+  autoplaySimilar: true,
+  seekStep: DEFAULT_SEEK_STEP,
+  errorReports: true,
+};
 
 const read = (): DevicePrefs => {
   try {
@@ -46,8 +57,9 @@ const read = (): DevicePrefs => {
       : DEFAULTS.lyricsScript;
     const autoplaySimilar =
       typeof saved.autoplaySimilar === 'boolean' ? saved.autoplaySimilar : DEFAULTS.autoplaySimilar;
+    const errorReports = typeof saved.errorReports === 'boolean' ? saved.errorReports : DEFAULTS.errorReports;
     // Only known keys: an output device saved by an older version is dropped.
-    return { lyricsScript, autoplaySimilar, seekStep: sanitizeSeekStep(saved.seekStep) };
+    return { lyricsScript, autoplaySimilar, seekStep: sanitizeSeekStep(saved.seekStep), errorReports };
   } catch {
     return DEFAULTS;
   }
@@ -70,12 +82,14 @@ export const updateDevicePrefs = (patch: Partial<DevicePrefs>): void => {
   for (const l of listeners) l();
 };
 
+/** Calls `fn` after each change; returns the unsubscribe. */
+export const subscribeDevicePrefs = (fn: () => void): (() => void) => {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+};
+
 export const useDevicePrefs = (): DevicePrefs => {
-  return useSyncExternalStore(
-    (fn) => {
-      listeners.add(fn);
-      return () => listeners.delete(fn);
-    },
-    () => prefs,
-  );
+  return useSyncExternalStore(subscribeDevicePrefs, () => prefs);
 };

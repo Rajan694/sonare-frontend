@@ -2,16 +2,35 @@ import { API_BASE } from '../api/auth';
 import { CLIENT } from './caps';
 import { APP_VERSION } from './buildInfo';
 import { getInstallId } from './installId';
+import { getDevicePrefs, subscribeDevicePrefs } from '../storage/devicePrefs';
+import { createErrorReportGate } from '../../../shared/errorReportGate';
 
 // Sends uncaught errors and unhandled rejections to the backend, where they show on the admin
 // page's Errors section. React 19 reports uncaught render errors through window.reportError,
 // so the 'error' listener covers those too.
+//
+// Only while "Send error reports" (Settings → About) is on. The Windows app first reads what
+// its setup chose (lib/setupOptions.ts, from neutralino.ts); reports wait for that.
 
 const MAX_PER_PAGE = 20;
 const REPEAT_MS = 60_000;
 
 let budget = MAX_PER_PAGE;
 const lastSent = new Map<string, number>();
+
+const gate = createErrorReportGate();
+let setupChecked = CLIENT !== 'windows';
+const followSetting = (): void => {
+  if (setupChecked) gate.set(getDevicePrefs().errorReports);
+};
+followSetting();
+subscribeDevicePrefs(followSetting);
+
+/** The Windows app has applied its setup's choice (or found none): the setting is known. */
+export const setupOptionsChecked = (): void => {
+  setupChecked = true;
+  followSetting();
+};
 
 /** Browser noise and network failures: not bugs, and offline mode makes the latter routine. */
 const ignored = (err: Error): boolean => {
@@ -35,6 +54,10 @@ const toError = (value: unknown): Error => {
 export const reportError = (value: unknown, level: 'error' | 'warning' = 'error'): void => {
   const err = toError(value);
   if (ignored(err) || !navigator.onLine) return;
+  gate.run(() => send(err, level));
+};
+
+const send = (err: Error, level: 'error' | 'warning'): void => {
   const now = Date.now();
   if (now - (lastSent.get(err.message) ?? 0) < REPEAT_MS || budget <= 0) return;
   lastSent.set(err.message, now);
@@ -71,6 +94,8 @@ let installed = false;
 export const installErrorReporting = (): void => {
   if (installed) return;
   installed = true;
+  // In case neutralino.ts never gets to setup.ini (its connection failed): go by the setting.
+  if (!setupChecked) setTimeout(setupOptionsChecked, 15_000);
   window.addEventListener('error', (e) => {
     // Failed <img>/<audio> loads also fire 'error', but not as an ErrorEvent with a message.
     if (e instanceof ErrorEvent && e.message) reportError(e.error ?? e.message);

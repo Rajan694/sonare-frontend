@@ -239,6 +239,8 @@
     "description": "অ্যাপের বিবরণ ও ভার্সন তথ্য।",
     "aboutSonare": "Sonare সম্পর্কে",
     "aboutVersion": "ভার্সন {{version}} · অফলাইন-ফার্স্ট মিউজিক প্লেয়ার",
+    "errorReports": "এরর রিপোর্ট পাঠান",
+    "errorReportsDescription": "কিছু গোলমাল হলে Sonare এররটি আর তার প্রযুক্তিগত তথ্য পাঠায়, যাতে সেটি ঠিক করা যায়",
     "updates": "আপডেট",
     "checkingForUpdates": "আপডেট খোঁজা হচ্ছে…",
     "onLatestVersion": "আপনি সবচেয়ে নতুন ভার্সনে আছেন",

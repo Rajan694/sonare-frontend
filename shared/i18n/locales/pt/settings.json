@@ -251,6 +251,8 @@
     "description": "Detalhes do app e informações da versão.",
     "aboutSonare": "Sobre o Sonare",
     "aboutVersion": "Versão {{version}} · Player de música que funciona offline",
+    "errorReports": "Enviar relatórios de erros",
+    "errorReportsDescription": "Quando algo dá errado, o Sonare envia o erro e os detalhes técnicos para que possa ser corrigido",
     "updates": "Atualizações",
     "checkingForUpdates": "Procurando atualizações…",
     "onLatestVersion": "Você já está na versão mais recente",
