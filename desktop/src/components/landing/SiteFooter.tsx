@@ -9,9 +9,6 @@ import { CONTACT_EMAIL } from '../../lib/site';
  */
 export { CONTACT_EMAIL };
 export const ISSUES_URL = `${REPO_PAGE}/issues/new`;
-/** The maintainer, named in the code signing policy (SignPath Foundation asks for the team roles). */
-const MAINTAINER_PAGE = 'https://github.com/Rajan694';
-
 /** The open-source projects Sonare is built on, credited in the footer. */
 const CREDITS = [
   { name: 'Piped', href: 'https://github.com/TeamPiped/Piped' },
@@ -66,52 +63,6 @@ export const SiteFooter = () => {
             </a>
           </nav>
         </div>
-
-        <section
-          id="code-signing"
-          aria-labelledby="code-signing-title"
-          className="mt-8 scroll-mt-20 border-t border-ln/40 pt-6 text-body-s text-t3"
-        >
-          <h2 id="code-signing-title" className="text-label-l font-semibold text-t2">
-            Code signing policy
-          </h2>
-          <p className="mt-2">
-            Free code signing provided by{' '}
-            <a className={creditClass} href="https://about.signpath.io" target="_blank" rel="noreferrer">
-              SignPath.io
-            </a>
-            , certificate by{' '}
-            <a className={creditClass} href="https://signpath.org" target="_blank" rel="noreferrer">
-              SignPath Foundation
-            </a>
-            . Windows releases are signed through SignPath (applied for; releases before the approval ship unsigned).
-          </p>
-          <ul className="mt-2 flex flex-col gap-1">
-            <li>
-              Committers and reviewers:{' '}
-              <a className={creditClass} href={MAINTAINER_PAGE} target="_blank" rel="noreferrer">
-                Rajan Kumar
-              </a>
-            </li>
-            <li>
-              Approvers:{' '}
-              <a className={creditClass} href={MAINTAINER_PAGE} target="_blank" rel="noreferrer">
-                Rajan Kumar
-              </a>
-            </li>
-          </ul>
-          <p className="mt-2">
-            Every release is built from the{' '}
-            <a className={creditClass} href={REPO_PAGE} target="_blank" rel="noreferrer">
-              source on GitHub
-            </a>{' '}
-            by its release workflow, and each signing request is approved by hand.{' '}
-            <a className={creditClass} href="/privacy">
-              Privacy policy
-            </a>
-            .
-          </p>
-        </section>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-ln/40 pt-6 text-body-s text-t3">
           <p>
