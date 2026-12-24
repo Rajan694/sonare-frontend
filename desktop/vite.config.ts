@@ -65,8 +65,8 @@ const neutralinoGlobalsLocalOnly = (): Plugin => ({
 
 /**
  * After the build is written, fills index.html with the landing page's markup and its SEO
- * head tags, and writes llms.txt, so crawlers that never run the bundle (most AI agents)
- * read the page. The rendering lives in src/prerender.tsx, loaded through a short-lived
+ * head tags, does the same for /privacy in privacy.html, and writes llms.txt, so crawlers that never run the bundle (most AI agents)
+ * read the pages. The rendering lives in src/prerender.tsx, loaded through a short-lived
  * Vite server so it compiles like the app. A plugin rather than a step after `vite build`
  * in package.json: `npm run build -- --sourcemap false` passes its flags to the last command.
  *
@@ -96,12 +96,15 @@ const prerenderLanding = (): Plugin => {
         server: { middlewareMode: true, hmr: false, watch: null },
       });
       try {
-        const { prerenderIndex, llmsTxt } = (await vite.ssrLoadModule('/src/prerender.tsx')) as {
+        const { prerenderIndex, prerenderPrivacy, llmsTxt } = (await vite.ssrLoadModule('/src/prerender.tsx')) as {
           prerenderIndex: (template: string) => string;
+          prerenderPrivacy: (template: string) => string;
           llmsTxt: () => string;
         };
         const indexPath = path.join(outDir, 'index.html');
-        await writeFile(indexPath, prerenderIndex(await readFile(indexPath, 'utf8')));
+        const template = await readFile(indexPath, 'utf8');
+        await writeFile(indexPath, prerenderIndex(template));
+        await writeFile(path.join(outDir, 'privacy.html'), prerenderPrivacy(template));
         await writeFile(path.join(outDir, 'llms.txt'), llmsTxt());
       } finally {
         await vite.close();

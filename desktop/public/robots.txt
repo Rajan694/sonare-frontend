@@ -1,8 +1,9 @@
 # sonare.vip: the landing page and privacy policy are for search engines and AI agents.
 # Everything else is the web app (one HTML shell for every path), so it stays out of the index.
+# /home isn't listed: the landing page links to it, so Google indexed it without reading it. It is
+# kept out by an X-Robots-Tag: noindex header (render.yaml), which a crawler must be able to fetch.
 User-agent: *
 Allow: /
-Disallow: /home
 Disallow: /search
 Disallow: /library
 Disallow: /playlist

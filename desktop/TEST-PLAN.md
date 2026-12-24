@@ -637,6 +637,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LAND-025` | the build writes the landing markup and search tags into index.html                     |
 | `WEB-LAND-026` | the structured data and llms.txt carry the app, its price and the FAQ                   |
 | `WEB-LAND-027` | Windows gets the setup once the release carries one, with the portable .exe beside it   |
+| `WEB-LAND-028` | the build writes the privacy page with its own title and canonical url                  |
+| `WEB-LAND-029` | robots.txt lets crawlers read /home, whose noindex header keeps it out of search        |
 
 ## `test/screens/email-links.test.tsx`
 

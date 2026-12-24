@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { BrandMark } from '../components/ui/BrandMark';
 import { CONTACT_EMAIL, SiteFooter } from '../components/landing/SiteFooter';
+import { PRIVACY_TITLE } from '../lib/site';
 
 /**
  * sonare.vip/privacy in the web build: what Sonare stores and who else sees it. Keep it in step
@@ -43,7 +44,7 @@ const ExternalLink = ({ href, children }: { href: string; children: React.ReactN
 const Privacy = () => {
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'Privacy policy — Sonare';
+    document.title = PRIVACY_TITLE;
     window.scrollTo(0, 0);
     return () => {
       document.title = previousTitle;

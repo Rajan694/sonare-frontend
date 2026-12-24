@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy } from 'react';
 import Landing from './screens/Landing';
 import { namedImport } from './lib/namedImport';
 
@@ -13,11 +13,9 @@ export default function SiteRoot({
 }: SiteRootProps = {}) {
   const isPrivacy = pathname.replace(/\/$/, '') === '/privacy';
   if (isPrivacy) {
-    return (
-      <Suspense fallback={<div className="min-h-[100dvh] bg-bg" />}>
-        <Privacy />
-      </Suspense>
-    );
+    // No Suspense: while the chunk loads React leaves #root alone, so the markup privacy.html
+    // came with stays on screen. A fallback would blank the page for a moment.
+    return <Privacy />;
   }
   return <Landing />;
 }

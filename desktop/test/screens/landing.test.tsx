@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
@@ -5,8 +6,8 @@ import Landing from '../../src/screens/Landing';
 import Privacy from '../../src/screens/Privacy';
 import { Root } from '../../src/Root';
 import SiteRoot from '../../src/SiteRoot';
-import { prerenderIndex } from '../../src/prerender';
-import { FAQ, SITE_TITLE, llmsTxt, structuredData } from '../../src/lib/site';
+import { prerenderIndex, prerenderPrivacy } from '../../src/prerender';
+import { FAQ, PRIVACY_TITLE, SITE_TITLE, llmsTxt, structuredData } from '../../src/lib/site';
 import { useReveal } from '../../src/components/landing/useReveal';
 import { CAPS } from '../../src/lib/caps';
 import {
@@ -524,6 +525,26 @@ describe('download helpers', () => {
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]);
     expect(ld).toEqual(structuredData());
     expect(() => prerenderIndex('<html><body><div id="root">x</div></body></html>')).toThrow(/prerender/);
+  });
+
+  it('WEB-LAND-028 the build writes the privacy page with its own title and canonical url', () => {
+    const template = '<html><head><title>Sonare</title></head><body><div id="root"></div></body></html>';
+    const html = prerenderPrivacy(template);
+    expect(html).toContain(`<title>${PRIVACY_TITLE}</title>`);
+    expect(html.match(/<link rel="canonical"[^>]*>/g)).toEqual([
+      '<link rel="canonical" href="https://sonare.vip/privacy" />',
+    ]);
+    expect(html).toContain('property="og:url" content="https://sonare.vip/privacy"');
+    expect(html).toMatch(/<div id="root">.*Privacy policy.*delete your account.*<\/div>/is);
+    // The app and FAQ data belong to the landing page, and nothing here may empty #root.
+    expect(html).not.toContain('application/ld+json');
+    expect(html).not.toContain('textContent');
+  });
+
+  it('WEB-LAND-029 robots.txt lets crawlers read /home, whose noindex header keeps it out of search', () => {
+    const rules = readFileSync('public/robots.txt', 'utf8').split('\n');
+    expect(rules).not.toContain('Disallow: /home');
+    expect(rules).toContain('Disallow: /library');
   });
 
   it('WEB-LAND-026 the structured data and llms.txt carry the app, its price and the FAQ', () => {

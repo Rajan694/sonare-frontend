@@ -2,7 +2,7 @@ import { DOWNLOADS, REPO_PAGE } from './downloads';
 
 /**
  * What sonare.vip says about Sonare, in one place: the landing page renders it, and the build
- * (scripts/prerender.mjs) writes it into index.html's head, the JSON-LD and /llms.txt, so
+ * (src/prerender.tsx) writes it into index.html's head, the JSON-LD and /llms.txt, so
  * search engines and AI crawlers that never run the bundle read the same words visitors see.
  */
 
@@ -12,6 +12,11 @@ export const SITE_TITLE = 'Sonare — free music player for Android, Linux and W
 
 export const SITE_DESCRIPTION =
   'Free music player with no ads and millions of songs: synced lyrics, offline downloads, an 8-band equalizer and your library on Android, Linux, Windows and the web.';
+
+export const PRIVACY_TITLE = 'Privacy policy — Sonare';
+
+export const PRIVACY_DESCRIPTION =
+  'What the Sonare music player stores about you, who else sees it, and how to delete your account and data.';
 
 /** The link-preview image (1200x630, cut from the Linux Home screenshot). */
 export const SITE_IMAGE = `${SITE_URL}/og-image.jpg`;
@@ -140,30 +145,44 @@ export const structuredData = () => ({
 
 const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-/** The tags the built index.html carries in place of its bare <title>. */
-export const headTags = (): string =>
+export interface SitePage {
+  title: string;
+  description: string;
+  /** Path on sonare.vip. The canonical url comes from it, so each page must have its own. */
+  path: string;
+}
+
+export const LANDING_PAGE: SitePage = { title: SITE_TITLE, description: SITE_DESCRIPTION, path: '/' };
+
+export const PRIVACY_PAGE: SitePage = { title: PRIVACY_TITLE, description: PRIVACY_DESCRIPTION, path: '/privacy' };
+
+/** The tags a prerendered page carries in place of the template's bare <title>. */
+export const headTags = ({ title, description, path }: SitePage): string =>
   [
-    `<title>${escapeAttr(SITE_TITLE)}</title>`,
-    `<meta name="description" content="${escapeAttr(SITE_DESCRIPTION)}" />`,
-    `<link rel="canonical" href="${SITE_URL}/" />`,
+    `<title>${escapeAttr(title)}</title>`,
+    `<meta name="description" content="${escapeAttr(description)}" />`,
+    `<link rel="canonical" href="${SITE_URL}${path}" />`,
     '<meta name="robots" content="index, follow, max-image-preview:large" />',
     '<meta name="theme-color" content="#000000" />',
     '<meta property="og:type" content="website" />',
     '<meta property="og:site_name" content="Sonare" />',
-    `<meta property="og:url" content="${SITE_URL}/" />`,
-    `<meta property="og:title" content="${escapeAttr(SITE_TITLE)}" />`,
-    `<meta property="og:description" content="${escapeAttr(SITE_DESCRIPTION)}" />`,
+    `<meta property="og:url" content="${SITE_URL}${path}" />`,
+    `<meta property="og:title" content="${escapeAttr(title)}" />`,
+    `<meta property="og:description" content="${escapeAttr(description)}" />`,
     `<meta property="og:image" content="${SITE_IMAGE}" />`,
     '<meta property="og:image:width" content="1200" />',
     '<meta property="og:image:height" content="630" />',
     '<meta property="og:image:alt" content="Sonare on Linux: Home with the sidebar, search and trending songs" />',
     '<meta name="twitter:card" content="summary_large_image" />',
-    `<meta name="twitter:title" content="${escapeAttr(SITE_TITLE)}" />`,
-    `<meta name="twitter:description" content="${escapeAttr(SITE_DESCRIPTION)}" />`,
+    `<meta name="twitter:title" content="${escapeAttr(title)}" />`,
+    `<meta name="twitter:description" content="${escapeAttr(description)}" />`,
     `<meta name="twitter:image" content="${SITE_IMAGE}" />`,
     '<link rel="alternate" type="text/plain" title="Sonare for AI agents" href="/llms.txt" />',
-    // `<` escaped so no string in the data can close the script tag.
-    `<script type="application/ld+json">${JSON.stringify(structuredData()).replace(/</g, '\\u003c')}</script>`,
+    // The app and its FAQ are described on the landing page only. `<` is escaped so no string in
+    // the data can close the script tag.
+    ...(path === '/'
+      ? [`<script type="application/ld+json">${JSON.stringify(structuredData()).replace(/</g, '\\u003c')}</script>`]
+      : []),
   ].join('\n    ');
 
 /** /llms.txt (llmstxt.org): a plain summary for AI agents that read sites on a user's behalf. */
