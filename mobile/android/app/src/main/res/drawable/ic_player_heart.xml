@@ -1,0 +1,22 @@
+<!--
+  The heart in the media notification and on the lock screen: the design's heart, sized and
+  weighted to match the system's skip buttons beside it (Media3's stock one is much larger).
+  Its declared size depends on the Android version: see player_heart_size.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/player_heart_size"
+    android:height="@dimen/player_heart_size"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+    <group
+        android:translateX="2"
+        android:translateY="1">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2.33"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M12,20.2S4.2,15.4 4.2,10.3A4.3,4.3 0 0,1 12,7.7a4.3,4.3 0 0,1 7.8,2.6c0,5.1 -7.8,9.9 -7.8,9.9z" />
+    </group>
+</vector>

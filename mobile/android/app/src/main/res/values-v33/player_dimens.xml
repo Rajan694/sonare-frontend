@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      From Android 13 the player fits the icon to its button, so this only sets how finely it is
+      drawn: some phones' lock screens seem to enlarge a bitmap of this size, which leaves
+      jagged edges when it is small.
+    -->
+    <dimen name="player_heart_size">72dp</dimen>
+</resources>

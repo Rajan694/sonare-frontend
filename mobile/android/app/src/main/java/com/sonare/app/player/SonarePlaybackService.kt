@@ -33,6 +33,7 @@ import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.sonare.app.MainActivity
+import com.sonare.app.R
 import com.sonare.app.i18n.NativeLabels
 import com.sonare.app.widget.SonareWidgetUpdater
 import com.sonare.app.widget.WidgetState
@@ -320,6 +321,8 @@ class SonarePlaybackService : MediaSessionService() {
 
     fun heartButton(context: Context, liked: Boolean): CommandButton =
       CommandButton.Builder(if (liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
+        // Our own drawing; the ICON_ constant still tells cars and watches it's a heart.
+        .setCustomIconResId(if (liked) R.drawable.ic_player_heart_filled else R.drawable.ic_player_heart)
         .setDisplayName(NativeLabels.text(if (liked) "unlike" else "like", context))
         .setSessionCommand(LIKE_COMMAND)
         .setSlots(CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW)
