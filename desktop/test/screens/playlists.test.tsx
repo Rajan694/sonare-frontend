@@ -334,7 +334,7 @@ describe('playlist page', () => {
     const player = makePlayer();
     const { user } = openPlaylist('sonare:gym', player);
     await screen.findAllByRole('row');
-    const from = { kind: 'Playlist', name: 'Gym' };
+    const from = { kind: 'Playlist', name: 'Gym', id: 'sonare:gym' };
     await user.click(screen.getByRole('button', { name: 'Play playlist' }));
     expect(player.playTrack).toHaveBeenCalledWith(songs[0], songs, from);
     await user.click(screen.getByRole('button', { name: 'Shuffle' }));

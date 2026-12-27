@@ -13,7 +13,15 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 let stop: () => void;
 
 beforeEach(() => {
-  usePlayerStore.setState({ currentTrack: null, queue: [], index: 0, shuffle: false, repeat: 'off', isPlaying: false });
+  usePlayerStore.setState({
+    currentTrack: null,
+    queue: [],
+    index: 0,
+    shuffle: false,
+    repeat: 'off',
+    isPlaying: false,
+    loadingList: null,
+  });
   useDevicePrefsStore.setState({ autoplaySimilar: true });
   useModeStore.setState({ mode: 'online' });
   autoplay.reset();
@@ -74,5 +82,15 @@ describe('autoplay', () => {
     expect(related).toHaveBeenCalledTimes(1);
     expect(related).toHaveBeenCalledWith('yt:u9');
     expect(ids()).toContain('yt:e');
+  });
+
+  it('MOB-AUTO-004 while the rest of a recent queue’s list loads, nothing is asked for', async () => {
+    const related = jest.spyOn(api, 'relatedTracks').mockResolvedValue([e]);
+    usePlayerStore.setState({ queue: [a, b], currentTrack: a, isPlaying: true, loadingList: 'q1' });
+    await settle();
+    expect(related).not.toHaveBeenCalled();
+    usePlayerStore.setState({ loadingList: null });
+    await settle();
+    expect(related).toHaveBeenCalled();
   });
 });

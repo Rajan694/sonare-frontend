@@ -7,7 +7,15 @@ import { getInAppCatalog, type InAppCatalog } from '../youtube/inApp';
 import { useLibraryStore } from '../store/library';
 import { artistMeta, trackMeta, trackMetas } from '../../../shared/catalog/meta';
 import { ApiError, apiErrorFrom, createCatalogFallback, isYouTubeId, ytId } from '../../../shared/api/client';
-import type { AiPlaylistDraft, AiSearchPlan, AiTitleFixes, AiYouMayLike, RemovedCount } from '../../../shared/apiTypes';
+import type {
+  AiPlaylistDraft,
+  AiSearchPlan,
+  AiTitleFixes,
+  AiYouMayLike,
+  RecentQueue,
+  RecentQueueSave,
+  RemovedCount,
+} from '../../../shared/apiTypes';
 import type { PendingTitle } from '../../../shared/catalog/titleFixes';
 import type {
   Album,
@@ -233,6 +241,10 @@ export const api = {
   genres: () => request<{ id: string; name: string; query?: string }[]>('/genres'),
   /** Followed artists, then the artists of liked and playlisted songs. */
   libraryArtists: () => request<Page<Artist>>('/me/library/artists'),
+  recentQueues: () => request<{ items: RecentQueue[] }>('/me/queues'),
+  saveRecentQueue: (id: string, body: RecentQueueSave) =>
+    request<RecentQueue>(`/me/queues/${enc(id)}`, { method: 'PUT', body }),
+  deleteRecentQueue: (id: string) => request<unknown>(`/me/queues/${enc(id)}`, { method: 'DELETE' }),
   playerState: () =>
     request<{
       trackRef: { kind: 'server'; id: string } | { kind: 'local'; fingerprint: string } | null;

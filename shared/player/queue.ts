@@ -26,6 +26,11 @@ export interface PlayingFrom {
   nameKey?: string;
   /** What `nameKey`'s {{placeholders}} are filled with, e.g. { query: 'lofi' }. */
   nameArgs?: Record<string, string | number>;
+  /**
+   * The list's own id (a playlist, album or artist, or a group in the library), so Recent
+   * queues can open it again and two lists with the same name stay apart. Search has none.
+   */
+  id?: string;
 }
 
 /** The name to show for `from`, in today's app language when the app wrote it. */
@@ -38,11 +43,12 @@ const sameArgs = (a: PlayingFrom['nameArgs'] = {}, b: PlayingFrom['nameArgs'] = 
 };
 
 /**
- * The same "Playing from": the same kind and name. Names the app wrote compare by key, so
+ * The same "Playing from": the same kind and list, or name when either has no id. Names the app wrote compare by key, so
  * Liked started in Hindi and again after a switch to English is still the same list.
  */
 export const samePlayingFrom = (a: PlayingFrom, b: PlayingFrom): boolean => {
   if (a.kind !== b.kind) return false;
+  if (a.id && b.id) return a.id === b.id;
   if (a.nameKey && b.nameKey) return a.nameKey === b.nameKey && sameArgs(a.nameArgs, b.nameArgs);
   return a.name === b.name;
 };

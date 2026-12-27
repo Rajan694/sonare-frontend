@@ -9,10 +9,17 @@ import { resetPlay } from '../api/plays';
 import { showToast } from '../store/toasts';
 import { t } from './commonT';
 import { inPlayerState } from './inPlayerState';
-import { stepOnce, type StepQueue } from './queueSteps';
+import { networkUp } from '../lib/network';
+import { canPlayHere, stepOnce, type StepQueue } from './queueSteps';
+import { keepQueue, replaceQueue } from '../api/recentQueues';
+import { hasList, loadList } from './queueList';
+import { joinRest, type DeviceQueue } from '../../../shared/player/recentQueues';
 import type { PlayerActions } from './playerActionsTypes';
 import type { PlayerStore } from '../store/playerContext';
 import type { Playback } from './playbackTypes';
+
+/** Songs added to an empty player start a queue of their own. */
+const freshQueue = { playingFrom: null, recentId: null };
 
 export const usePlayerActions = ({
   playerState,
@@ -24,11 +31,13 @@ export const usePlayerActions = ({
   resume,
   playedThisLaunch,
   replaced,
+  loadingList,
   startAt,
   playStartedAt,
   playback,
   stepQueue,
   actionsRef,
+  positionNow,
 }: {
   playerState: PlayerState;
   setPlayerState: React.Dispatch<React.SetStateAction<PlayerState>>;
@@ -39,11 +48,13 @@ export const usePlayerActions = ({
   resume: MutableRefObject<{ playId: number; id: string; positionMs: number } | null>;
   playedThisLaunch: MutableRefObject<boolean>;
   replaced: MutableRefObject<{ state: PlayerState; positionMs: number; playId: number } | null>;
+  loadingList: MutableRefObject<string | null>;
   startAt: MutableRefObject<{ playId: number; positionMs: number } | null>;
   playStartedAt: MutableRefObject<number>;
   playback: Playback;
   stepQueue: StepQueue;
   actionsRef: MutableRefObject<PlayerActions>;
+  positionNow: () => number;
 }) => {
   const patchPlayerState = (patch: Partial<PlayerState>) => {
     setPlayerState((prev) => ({ ...prev, ...patch }));
@@ -128,7 +139,7 @@ export const usePlayerActions = ({
     }
     setPlayerState((prev) => {
       const next = queueOps.insertNext(prev, [track]);
-      return prev.queue.length ? next : { ...next, playId: prev.playId + 1 };
+      return prev.queue.length ? next : { ...next, ...freshQueue, playId: prev.playId + 1 };
     });
     showToast({ title: t('toast.playingNext'), description: track.title, icon: 'list' });
   };
@@ -139,7 +150,7 @@ export const usePlayerActions = ({
     const added = queueOps.append(prevState, tracks).queue.slice(prevState.queue.length);
     setPlayerState((prev) => {
       const next = queueOps.append(prev, tracks);
-      return prev.queue.length ? next : { ...next, playId: prev.playId + 1 };
+      return prev.queue.length ? next : { ...next, ...freshQueue, playId: prev.playId + 1 };
     });
     showToast(
       added.length === 0
@@ -192,6 +203,7 @@ export const usePlayerActions = ({
     const before = playerStateRef.current;
     const dropped = before.queue.slice(before.index + 1);
     if (!dropped.length) return;
+    loadingList.current = null;
     setPlayerState((prev) => queueOps.clearUpcoming(prev));
     showToast({
       title: t('toast.queueCleared'),
@@ -220,15 +232,18 @@ export const usePlayerActions = ({
 
   /**
    * Starting `list` drops the songs still lined up in the queue: keep that queue and offer it
-   * back with Undo (shared/player/queue.ts dropsQueue).
+   * back with Undo (shared/player/queue.ts dropsQueue). It goes to Recent queues either way;
+   * returns the new queue's own entry there, if it has one already.
    */
-  const offerUndo = (list: Track[], title: string, from: PlayingFrom | null) => {
+  const leaveQueue = (list: Track[], title: string, from: PlayingFrom | null): string | null => {
     const prev = playerStateRef.current;
+    loadingList.current = null;
+    const positionMs = positionNow();
+    const recentId = replaceQueue(prev, positionMs, list, from);
     if (!queueOps.dropsQueue(prev, list, prev.playingFrom, from)) {
       replaced.current = null;
-      return;
+      return recentId;
     }
-    const positionMs = resume.current?.positionMs ?? player.getStatus().positionMs;
     replaced.current = { state: prev, positionMs, playId: prev.playId + 1 };
     showToast({
       title,
@@ -236,6 +251,7 @@ export const usePlayerActions = ({
       icon: 'list',
       action: { label: t('actions.undo'), onClick: () => actionsRef.current.undoReplace() },
     });
+    return recentId;
   };
 
   /** Put back the queue the last new list replaced, at its song and position. */
@@ -244,16 +260,25 @@ export const usePlayerActions = ({
     replaced.current = null;
     // Only straight after the switch: once another song started, the old queue is history.
     if (!back || playerStateRef.current.playId !== back.playId) return;
+    keepQueue(playerStateRef.current, positionNow());
+    loadingList.current = null;
     const playId = back.playId + 1;
     startAt.current = { playId, positionMs: back.positionMs };
-    setPlayerState((prev) => ({ ...back.state, repeat: prev.repeat, playId }));
+    setPlayerState({ ...back.state, playId });
   };
 
   const playTrack = (track: Track, newQueue?: Track[], from?: PlayingFrom) => {
-    if (newQueue) offerUndo(newQueue, t('toast.playingFrom', { name: from?.name ?? track.title }), from ?? null);
+    const recentId = newQueue
+      ? leaveQueue(newQueue, t('toast.playingFrom', { name: from?.name ?? track.title }), from ?? null)
+      : null;
     setPlayerState((prev) => {
       if (newQueue) {
-        return { ...queueOps.startQueue(prev, newQueue, track), playId: prev.playId + 1, playingFrom: from ?? null };
+        return {
+          ...queueOps.startQueue(prev, newQueue, track),
+          playId: prev.playId + 1,
+          playingFrom: from ?? null,
+          recentId,
+        };
       }
       const at = queueOps.positionOf(prev.queue, track, prev.index);
       if (at >= 0) return { ...prev, index: at, playId: prev.playId + 1 };
@@ -265,7 +290,7 @@ export const usePlayerActions = ({
   const playShuffled = (tracks: Track[], from?: PlayingFrom) => {
     if (!tracks.length) return;
     const first = tracks[Math.floor(Math.random() * tracks.length)];
-    offerUndo(
+    const recentId = leaveQueue(
       tracks,
       from?.name ? t('toast.playingFrom', { name: from.name }) : t('toast.playingShuffled'),
       from ?? null,
@@ -274,7 +299,47 @@ export const usePlayerActions = ({
       ...queueOps.startQueue({ ...prev, shuffle: true }, tracks, first),
       playId: prev.playId + 1,
       playingFrom: from ?? null,
+      recentId,
     }));
+  };
+
+  /**
+   * Carry on an earlier queue at its song and second. Its 10 songs start at once; a playlist's,
+   * album's or library list's others follow when they have loaded, or never if the list is gone.
+   */
+  const playRecentQueue = (entry: DeviceQueue) => {
+    const { tracks, position, playingFrom } = entry;
+    const here = (track: Track) => canPlayHere(track, networkUp() ? modeRef.current : 'offline');
+    // The saved song may be one this device can't play: the next one it can, then.
+    let index = tracks.findIndex((track, i) => i >= position && here(track));
+    if (index < 0) index = tracks.findIndex(here);
+    if (index < 0) return;
+    leaveQueue(tracks, t('toast.playingFrom', { name: entry.name }), playingFrom);
+    const playId = playerStateRef.current.playId + 1;
+    startAt.current = { playId, positionMs: index === position ? entry.positionMs : 0 };
+    setPlayerState((prev) => ({
+      ...prev,
+      queue: tracks,
+      index,
+      shuffle: entry.shuffle,
+      repeat: entry.repeat,
+      playId,
+      playingFrom,
+      recentId: entry.id,
+    }));
+    if (!hasList(playingFrom)) return;
+    loadingList.current = entry.id;
+    void loadList(playingFrom, modeRef.current)
+      .catch(() => [])
+      .then((list) => {
+        if (loadingList.current !== entry.id) return;
+        loadingList.current = null;
+        // A new array even when nothing was found: autoplay looks again, now that it may.
+        setPlayerState((prev) => {
+          const next = joinRest(prev, list);
+          return { ...next, queue: [...next.queue] };
+        });
+      });
   };
 
   // The handlers above are recreated on every render; consumers get stable wrappers that
@@ -285,6 +350,7 @@ export const usePlayerActions = ({
     seek,
     playTrack,
     playShuffled,
+    playRecentQueue,
     playAt,
     seekRatio,
     next,
@@ -310,6 +376,7 @@ export const usePlayerActions = ({
       playTrack: (track: Track, newQueue?: Track[], from?: PlayingFrom) =>
         actionsRef.current.playTrack(track, newQueue, from),
       playShuffled: (tracks: Track[], from?: PlayingFrom) => actionsRef.current.playShuffled(tracks, from),
+      playRecentQueue: (entry: DeviceQueue) => actionsRef.current.playRecentQueue(entry),
       playAt: (index: number) => actionsRef.current.playAt(index),
       seekRatio: (ratio: number) => actionsRef.current.seekRatio(ratio),
       next: () => actionsRef.current.next(),

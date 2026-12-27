@@ -11,6 +11,11 @@ export interface SavedQueue<T> {
   shuffle: boolean;
   repeat: Repeat;
   playingFrom: PlayingFrom | null;
+  /**
+   * Its entry in Recent queues (recentQueues.ts), so it is updated rather than added twice
+   * after a restart or on another device. None until one of its songs counted as a play.
+   */
+  recentId?: string | null;
   /** When it was saved (epoch ms): the newer of the device's and the account's copy wins. */
   savedAt: number;
 }
@@ -48,6 +53,7 @@ export const readPlayingFrom = (p: unknown): PlayingFrom | null => {
   const from = p as Partial<PlayingFrom> | null | undefined;
   if (!from || typeof from !== 'object' || typeof from.kind !== 'string' || typeof from.name !== 'string') return null;
   const read: PlayingFrom = { kind: from.kind, name: from.name };
+  if (typeof from.id === 'string' && from.id) read.id = from.id;
   const argsOk = from.nameArgs === undefined || isArgs(from.nameArgs);
   if (typeof from.nameKey === 'string' && from.nameKey && argsOk) {
     read.nameKey = from.nameKey;
@@ -70,6 +76,7 @@ export const readSavedQueue = <T extends Item>(raw: unknown): SavedQueue<T> | nu
     shuffle: s.shuffle === true,
     repeat: repeatOf(s.repeat),
     playingFrom: readPlayingFrom(s.playingFrom),
+    recentId: typeof s.recentId === 'string' && s.recentId ? s.recentId : null,
     savedAt: typeof s.savedAt === 'number' ? s.savedAt : 0,
   };
 };
@@ -80,7 +87,7 @@ export const toAccountState = <T extends Item>(s: SavedQueue<T>) => {
   return {
     trackRef: current?.source === 'server' ? { kind: 'server' as const, id: current.id } : null,
     positionMs: Math.round(s.positionMs),
-    queue: [{ v: 1, playingFrom: s.playingFrom }, ...s.queue] as unknown[],
+    queue: [{ v: 1, playingFrom: s.playingFrom, recentId: s.recentId ?? null }, ...s.queue] as unknown[],
     index: s.index,
     shuffle: s.shuffle,
     repeat: s.repeat,
@@ -98,13 +105,15 @@ export const fromAccountState = <T extends Item>(state: {
 }): SavedQueue<T> | null => {
   const [head, ...rest] = Array.isArray(state.queue) ? state.queue : [];
   const headIsTrack = isSavedTrack(head);
+  const header = headIsTrack ? undefined : (head as { playingFrom?: unknown; recentId?: string } | undefined);
   return readSavedQueue<T>({
     queue: headIsTrack ? [head, ...rest] : rest,
     index: state.index,
     positionMs: state.positionMs,
     shuffle: state.shuffle,
     repeat: state.repeat,
-    playingFrom: headIsTrack ? null : (head as { playingFrom?: unknown } | undefined)?.playingFrom,
+    playingFrom: header?.playingFrom as PlayingFrom | null | undefined,
+    recentId: header?.recentId,
     savedAt: state.updatedAt ?? 0,
   });
 };

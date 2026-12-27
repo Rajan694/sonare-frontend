@@ -9,6 +9,7 @@ import search from '../../src/store/searchSlice';
 import ui from '../../src/store/uiSlice';
 import update from '../../src/store/updateSlice';
 import ai, { initialAiState, type AiState } from '../../src/store/aiSlice';
+import recentQueues from '../../src/store/recentQueuesSlice';
 import { ModeContext } from '../../src/store/modeContext';
 import { PlayerContext, defaultPlayerState, type PlayerStore } from '../../src/store/playerContext';
 import { setPlaybackPosition } from '../../src/store/playbackPosition';
@@ -17,7 +18,10 @@ import type { Mode, PlayerState, Track } from '../../src/types';
 
 /** `ai`: the AI slice to start from (AI is off unless a test turns it on). */
 export const makeStore = (ai0: Partial<AiState> = {}) => {
-  return configureStore({ reducer: { search, ui, update, ai }, preloadedState: { ai: { ...initialAiState, ...ai0 } } });
+  return configureStore({
+    reducer: { search, ui, update, ai, recentQueues },
+    preloadedState: { ai: { ...initialAiState, ...ai0 } },
+  });
 };
 
 /**
@@ -41,6 +45,7 @@ export const makePlayer = (
     currentTrack: s.queue[s.index] ?? null,
     playTrack: vi.fn(),
     playShuffled: vi.fn(),
+    playRecentQueue: vi.fn(),
     playAt: vi.fn(),
     isPlaying: false,
     isLoading: false,

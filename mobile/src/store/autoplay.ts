@@ -21,7 +21,11 @@ export const autoplay = createAutoplay<Track>({
     for (const t of tracks) added.add(t);
     usePlayerStore.setState(append(usePlayerStore.getState(), tracks));
   },
-  enabled: () => useDevicePrefsStore.getState().autoplaySimilar && useModeStore.getState().mode === 'online',
+  enabled: () =>
+    useDevicePrefsStore.getState().autoplaySimilar &&
+    useModeStore.getState().mode === 'online' &&
+    // A reopened playlist has more songs of its own on the way.
+    usePlayerStore.getState().loadingList === null,
 });
 
 /** Watches the queue and track changes to top up when fewer than 10 songs remain; returns the stop. */
@@ -32,6 +36,7 @@ export const startAutoplay = (): (() => void) => {
       state.index !== prev.index ||
       state.queue !== prev.queue ||
       state.repeat !== prev.repeat ||
+      state.loadingList !== prev.loadingList ||
       state.currentTrack?.id !== prev.currentTrack?.id
     ) {
       autoplay.check().catch(() => {});

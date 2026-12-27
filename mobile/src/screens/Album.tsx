@@ -43,7 +43,7 @@ export const AlbumScreen = () => {
   const toggleShuffle = usePlayerStore((state) => state.toggleShuffle);
 
   const album = useAsync(() => api.album(id), [id]);
-  const from = album.data ? { kind: 'Album', name: album.data.title } : undefined;
+  const from = album.data ? { kind: 'Album', name: album.data.title, id } : undefined;
   const tracksQuery = usePagedList<Track>((cursor) => api.albumTracks(id, cursor), [id]);
   const tracks = tracksQuery.items;
   const info = album.data;

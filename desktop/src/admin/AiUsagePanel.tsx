@@ -12,6 +12,7 @@ const FEATURE_NAMES: Record<AiFeature, string> = {
   search: 'AI search',
   playlist: 'AI playlists',
   titles: 'Title cleanup',
+  'queue-names': 'Queue names',
   health: 'Health checks',
 };
 

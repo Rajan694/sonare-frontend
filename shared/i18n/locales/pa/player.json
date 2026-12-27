@@ -318,6 +318,15 @@
     "removeTrack": "ਕਤਾਰ ਤੋਂ \"{{title}}\" ਹਟਾਓ",
     "reorder": "\"{{title}}\" ਨੂੰ ਮੁੜ ਕਤਾਰ ਵਿੱਚ ਲਿਆਓ"
   },
+  "recentQueues": {
+    "title": "ਹਾਲੀਆ ਕਤਾਰਾਂ",
+    "empty": "ਹਾਲੇ ਕੋਈ ਹਾਲੀਆ ਕਤਾਰ ਨਹੀਂ",
+    "emptyDesc": "ਜਦੋਂ ਤੁਸੀਂ ਕੁਝ ਹੋਰ ਚਲਾਉਂਦੇ ਹੋ, ਤਾਂ ਪਹਿਲਾਂ ਚੱਲ ਰਹੀ ਕਤਾਰ ਇੱਥੇ ਰੱਖੀ ਜਾਂਦੀ ਹੈ।",
+    "requireAccount": "ਆਪਣੀਆਂ ਹਾਲੀਆ ਕਤਾਰਾਂ ਰੱਖਣ ਲਈ ਇੱਕ ਮੁਫ਼ਤ ਖਾਤਾ ਬਣਾਓ।",
+    "onDevice": "{{total, number}} ਵਿੱਚੋਂ {{here, number}} ਇਸ ਡਿਵਾਈਸ 'ਤੇ",
+    "canPlay": "{{total, number}} ਵਿੱਚੋਂ {{here, number}} ਇੱਥੇ ਚੱਲ ਸਕਦੇ ਹਨ",
+    "notOnDevice": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਨਹੀਂ ਹੈ"
+  },
   "seekButton": {
     "back": "{{seekStep}} ਸਕਿੰਟ ਪਿੱਛੇ",
     "forward": "{{seekStep}} ਸਕਿੰਟ ਅੱਗੇ"

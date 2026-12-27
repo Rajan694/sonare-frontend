@@ -1080,6 +1080,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PLAY-007` | removing uploaded plays keeps ones recorded meanwhile                               |
 | `WEB-PLAY-008` | unreadable stored plays are treated as none                                         |
 | `WEB-PLAY-009` | a play carries what the app knows about the song, for one the backend never saw     |
+| `WEB-PLAY-030` | says once per listen that a song was heard, for guests too                          |
 | `WEB-SYNC-001` | a counted play uploads straight away in Online Mode and leaves the queue            |
 | `WEB-SYNC-002` | Offline Mode holds plays, and switching to Online uploads them and refreshes lists  |
 | `WEB-SYNC-003` | with the network down nothing is sent; the online event sends it                    |
@@ -1696,3 +1697,77 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-ADAPT-004` | switching away from adaptive leaves no adaptive colours behind, and back re-tints   |
 | `WEB-ADAPT-005` | adaptive + colourless cover keeps resting colours                                   |
 | `WEB-ADAPT-006` | applyTheme keeps the non-colour tokens (radius, display font) for every theme       |
+
+## `test/unit/recentQueues.test.ts`
+
+| ID           | Use case                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `WEB-RQ-001` | keeps the current song and the next 9; near the end, the songs before fill the gap        |
+| `WEB-RQ-002` | a queue no song of which was heard is not kept; a heard one keeps its place and settings  |
+| `WEB-RQ-003` | a queue played to its end starts from the first song again                                |
+| `WEB-RQ-004` | lists keep their own name; other queues get the search or their main artists at once      |
+| `WEB-RQ-005` | a list has one key on every device; online queues have none                               |
+| `WEB-RQ-006` | another song of the same list or search carries the queue on; a different one replaces it |
+| `WEB-RQ-007` | a list played again updates its entry and moves to the top                                |
+| `WEB-RQ-008` | an online queue sharing 8 of 10 songs replaces the older one and keeps its AI name        |
+| `WEB-RQ-009` | the 11th queue drops the one played longest ago; an older copy changes nothing            |
+| `WEB-RQ-010` | the queue playing now is left out of the earlier ones, by id or by list                   |
+| `WEB-RQ-011` | the account list replaces the device one, except what is still waiting or removed here    |
+| `WEB-RQ-012` | a removal waits for the account, unless the account never took the queue                  |
+| `WEB-RQ-013` | a queue saved again while its upload ran still waits                                      |
+| `WEB-RQ-014` | the saved list reads back for its own account only, without damaged entries               |
+| `WEB-RQ-015` | the other songs go around the 10 in the list order, and the same song keeps playing       |
+| `WEB-RQ-016` | shuffled, the 10 keep their order and the others follow, each once                        |
+| `WEB-RQ-017` | a list that is gone changes nothing                                                       |
+| `WEB-RQ-018` | only a queue with a list to load from counts more songs than it keeps                     |
+
+## `test/unit/recentQueuesSync.test.ts`
+
+| ID               | Use case                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| `WEB-RQSYNC-001` | removals go first, then waiting queues oldest first; sent ones no longer wait               |
+| `WEB-RQSYNC-002` | offline nothing is sent; back online it is                                                  |
+| `WEB-RQSYNC-003` | a server error is tried again; a queue the server refuses stays on the device               |
+| `WEB-RQSYNC-004` | refresh takes over the account list, with its AI names and without queues removed elsewhere |
+| `WEB-RQSYNC-005` | a list read while a queue was being sent is read again, so the queue is not lost            |
+| `WEB-RQSYNC-006` | answers that arrive after another account signed in are dropped                             |
+| `WEB-RQSYNC-007` | a queue removed while it was being sent is removed from the account too                     |
+
+## `test/app/recent-queues.test.tsx`
+
+| ID              | Use case                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| `WEB-RQAPP-001` | a queue that was heard is kept when another list starts, on the device and in the account |
+| `WEB-RQAPP-002` | a queue nobody listened to, and a guest queue, are not kept                               |
+| `WEB-RQAPP-003` | a recent queue plays from its song and second, and the replaced one takes its place       |
+| `WEB-RQAPP-004` | a playlist starts with its 10 songs and gets the others when they load                    |
+| `WEB-RQAPP-005` | a deleted playlist still plays its 10 songs                                               |
+| `WEB-RQAPP-006` | another song of the same list keeps one queue; Undo brings the old queue back once        |
+| `WEB-RQAPP-007` | a removed queue is gone from the device and the account                                   |
+| `WEB-RQAPP-008` | signing out deletes the device copy; the list comes back only for the same account        |
+| `WEB-RQAPP-009` | a queue is kept at its second when the shown or the engine position is briefly 0          |
+| `WEB-RQAPP-010` | a reopened queue left again before its song has loaded keeps its second                   |
+| `WEB-RQAPP-011` | a reopened queue whose song cannot play keeps its second                                  |
+| `WEB-RQAPP-012` | with no internet, a recent queue with nothing on this device does not replace the song    |
+
+## `test/components/recent-queues.test.tsx`
+
+| ID             | Use case                                                                          |
+| -------------- | --------------------------------------------------------------------------------- |
+| `WEB-RQUI-001` | the clock button opens the list in the panel, and Back returns to the queue       |
+| `WEB-RQUI-002` | a guest is asked to sign in instead                                               |
+| `WEB-RQUI-003` | shows the queue playing now, then the earlier ones without it                     |
+| `WEB-RQUI-004` | a click plays the queue and goes back to the panel                                |
+| `WEB-RQUI-005` | offline says how many songs are on the device; a queue with none cannot be played |
+| `WEB-RQUI-006` | Remove takes a queue out; the menu closes with Escape or a click outside          |
+| `WEB-RQUI-007` | an online queue can be saved as a playlist under its name; a playlist cannot      |
+| `WEB-RQUI-008` | while a name is still coming, the list asks once more after 15 seconds            |
+
+## `test/unit/queueList.test.ts`
+
+| ID               | Use case                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| `WEB-RQLIST-001` | a playlist, album or library list can be loaded again; an artist or a search cannot |
+| `WEB-RQLIST-002` | reads every page of an album, and the user’s own playlist                           |
+| `WEB-RQLIST-003` | the device’s own songs and albums are read from the device                          |
+| `WEB-RQLIST-004` | the queue saved on the device and in the account keeps its Recent queues entry      |

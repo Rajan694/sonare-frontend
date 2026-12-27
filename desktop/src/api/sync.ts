@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import { api } from './api';
 import { createPlaySync } from '../../../shared/sync/playSync';
+import { createRecentQueuesSync } from '../../../shared/sync/recentQueuesSync';
 import { getCurrentUser, onAuthChange } from './auth';
 import { notifyPlaylistsChanged } from './hooks';
 import { pendingPlaysFor, removePendingPlays, type PendingPlay } from './plays';
+import { getRecentQueues, saveRecentQueues, startRecentQueues } from '../storage/recentQueues';
 
 /**
  * Background sync. There is no "Sync now": plays queue on the device (plays.ts) and go up
@@ -39,9 +41,11 @@ const networkDown = (): boolean => {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
 };
 
+const canSync = () => onlineMode && !!getCurrentUser() && !networkDown();
+
 // Batches, retries and backoff are shared with the Android app (shared/sync/playSync.ts).
 const sync = createPlaySync<PendingPlay>({
-  canSync: () => onlineMode && !!getCurrentUser() && !networkDown(),
+  canSync,
   networkDown,
   pending: () => pendingPlaysFor(getCurrentUser()!.id),
   upload: (plays) => api.sync({ since: 0, plays, favourites: [], playlists: [] }).then(() => undefined),
@@ -58,17 +62,48 @@ const sync = createPlaySync<PendingPlay>({
   },
 });
 
+// Recent queues saved or removed here go up, and the account's list comes back.
+const queueSync = createRecentQueuesSync({
+  canSync,
+  networkDown,
+  userId: () => getCurrentUser()?.id ?? null,
+  get: getRecentQueues,
+  set: saveRecentQueues,
+  api: {
+    list: () => api.getRecentQueues(),
+    save: (id, queue) => api.saveRecentQueue(id, queue),
+    remove: (id) => api.deleteRecentQueue(id),
+  },
+});
+
+export const requestQueueSync = (): void => queueSync.requestSync();
+
+/** Also asks for the account's list: what other devices played, and the names the AI found. */
+export const refreshRecentQueues = (): void => queueSync.refresh();
+
 /** Upload whatever is waiting, if we can. Safe to call often: runs are serialised. */
 export const requestSync = (): void => sync.requestSync();
+
+const cancelRetries = () => {
+  sync.cancelRetry();
+  queueSync.cancelRetry();
+};
+
+/** Back online: everything held, now. */
+const syncAll = () => {
+  refreshAfter = true;
+  sync.resetBackoff();
+  requestSync();
+  queueSync.resetBackoff();
+  refreshRecentQueues();
+};
 
 /** App.tsx reports the effective mode; switching to Online pushes what Offline held. */
 export const setSyncOnline = (online: boolean): void => {
   if (online === onlineMode) return;
   onlineMode = online;
-  if (!online) return sync.cancelRetry();
-  refreshAfter = true;
-  sync.resetBackoff();
-  requestSync();
+  if (!online) return cancelRetries();
+  syncAll();
 };
 
 let started = false;
@@ -76,17 +111,19 @@ let started = false;
 export const startBackgroundSync = (): void => {
   if (started) return;
   started = true;
-  window.addEventListener('online', () => {
-    refreshAfter = true;
-    sync.resetBackoff();
-    requestSync();
-  });
-  window.addEventListener('offline', () => sync.cancelRetry());
+  startRecentQueues();
+  window.addEventListener('online', syncAll);
+  window.addEventListener('offline', cancelRetries);
+  let userId = getCurrentUser()?.id;
   onAuthChange((user) => {
+    // Also called when the same account's details change.
+    if (user && user.id !== userId) refreshRecentQueues();
+    userId = user?.id;
     if (user) requestSync();
     else setStatus({});
   });
   requestSync();
+  refreshRecentQueues();
 };
 
 export const updateSyncStatus = (): void => {

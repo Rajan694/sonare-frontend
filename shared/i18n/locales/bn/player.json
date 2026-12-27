@@ -318,6 +318,15 @@
     "removeTrack": "{{title}} কিউ থেকে সরান",
     "reorder": "{{title}} পুনর্বিন্যাস করুন"
   },
+  "recentQueues": {
+    "title": "সাম্প্রতিক কিউ",
+    "empty": "এখনও কোনো সাম্প্রতিক কিউ নেই",
+    "emptyDesc": "আপনি অন্য কিছু চালালে আগের কিউটি এখানে রাখা হয়।",
+    "requireAccount": "আপনার সাম্প্রতিক কিউগুলি রাখতে একটি বিনামূল্যে অ্যাকাউন্ট তৈরি করুন।",
+    "onDevice": "{{total, number}}টির মধ্যে {{here, number}}টি এই ডিভাইসে",
+    "canPlay": "{{total, number}}টির মধ্যে {{here, number}}টি এখানে চলতে পারে",
+    "notOnDevice": "এই ডিভাইসে নেই"
+  },
   "seekButton": {
     "back": "{{seekStep}} সেকেন্ড পেছনে",
     "forward": "{{seekStep}} সেকেন্ড এগিয়ে"

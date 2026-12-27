@@ -20,6 +20,7 @@ import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated
 import { PlayerSheetsHost } from '../components/music/PlayerSheets';
 import { useDevicePrefsStore } from '../store/devicePrefs';
 import { useRecentSearchesStore } from '../store/recentSearches';
+import { loadRecentQueues } from '../store/recentQueues';
 import { useOfflinePlaylistsStore } from '../store/offlinePlaylists';
 import { cn } from '../lib/cn';
 import { ServerWakeNotice } from '../components/ui/ServerWakeNotice';
@@ -161,6 +162,7 @@ export const RootNavigator = () => {
     useDevicePrefsStore.getState().hydrate();
     useRecentSearchesStore.getState().hydrate();
     useOfflinePlaylistsStore.getState().hydrate();
+    void loadRecentQueues();
     hydrate();
     // Picks up downloads that were running when the app last closed; then the phone's music,
     // whose scan also finds downloads the list lost (a reinstall).
@@ -207,6 +209,10 @@ export const RootNavigator = () => {
           />
           <Stack.Screen name="Lyrics" getComponent={() => require('../screens/Lyrics').LyricsScreen} />
           <Stack.Screen name="Queue" getComponent={() => require('../screens/Queue').QueueScreen} />
+          <Stack.Screen
+            name="RecentQueues"
+            getComponent={() => require('../screens/RecentQueues').RecentQueuesScreen}
+          />
           {/* Opened from Now Playing, over it; from Settings it opens inside the tab. */}
           <Stack.Screen name="Equalizer" getComponent={() => require('../screens/Equalizer').EqualizerScreen} />
           {/* A sheet over the screen it was opened from, which stays visible (dimmed) behind it. */}

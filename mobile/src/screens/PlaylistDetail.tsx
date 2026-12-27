@@ -90,7 +90,7 @@ export const PlaylistDetailScreen = () => {
     info && !own ? playlistMeta(info) : undefined,
   );
   const bottom = useBottomOverlayHeight();
-  const from = info ? { kind: 'Playlist', name: info.name } : undefined;
+  const from = info ? { kind: 'Playlist', name: info.name, id } : undefined;
   const tracksQuery = useAsync(() => api.myPlaylistTracks(id), [id], { enabled: own && online, refetchOnFocus: true });
   const pagedTracks = usePagedList<Track>((cursor) => api.playlistTracks(id, cursor), [id], { enabled: !own });
   const playlistItems = tracksQuery.data?.items;

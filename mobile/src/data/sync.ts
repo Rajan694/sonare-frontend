@@ -4,8 +4,10 @@ import { AppState } from 'react-native';
 import { create } from 'zustand';
 import { api } from './api';
 import { createPlaySync } from '../../../shared/sync/playSync';
+import { createRecentQueuesSync } from '../../../shared/sync/recentQueuesSync';
 import { useAuthStore } from './auth';
 import { useModeStore } from '../store/mode';
+import { loadRecentQueues, saveRecentQueues, setQueueSender, useRecentQueuesStore } from '../store/recentQueues';
 import { trackMeta } from '../../../shared/catalog/meta';
 import type { Track, TrackMeta } from './types';
 
@@ -102,11 +104,13 @@ const drop = (done: PendingPlay[]) => {
   save();
 };
 
+const canSync = () =>
+  useModeStore.getState().mode === 'online' && useAuthStore.getState().status === 'signedIn' && networkUp;
+
 // Batches, retries and backoff are shared with the desktop app (shared/sync/playSync.ts).
 const sync = createPlaySync<PendingPlay>({
   prepare: load,
-  canSync: () =>
-    useModeStore.getState().mode === 'online' && useAuthStore.getState().status === 'signedIn' && networkUp,
+  canSync,
   networkDown: () => !networkUp,
   pending: () => pendingFor(useAuthStore.getState().user?.id),
   upload: (batch) => api.reportPlays(batch).then(() => undefined),
@@ -116,6 +120,25 @@ const sync = createPlaySync<PendingPlay>({
 
 /** Upload whatever is waiting, if we can. Safe to call often: runs are serialised. */
 export const requestSync = (): void => sync.requestSync();
+
+// Recent queues go the same way (shared/sync/recentQueuesSync.ts).
+const queueSync = createRecentQueuesSync({
+  prepare: loadRecentQueues,
+  canSync,
+  networkDown: () => !networkUp,
+  userId: () => useAuthStore.getState().user?.id ?? null,
+  get: () => useRecentQueuesStore.getState(),
+  set: saveRecentQueues,
+  api: {
+    list: () => api.recentQueues(),
+    save: (id, entry) => api.saveRecentQueue(id, entry),
+    remove: (id) => api.deleteRecentQueue(id),
+  },
+});
+setQueueSender(queueSync.requestSync);
+
+/** Also asks for the account's list: what other devices played, and the names the AI found. */
+export const refreshRecentQueues = (): void => queueSync.refresh();
 
 /** Drop plays waiting to sync for the signed-in user (e.g. after clearing history). */
 export const dropPendingPlays = async (userId?: string): Promise<void> => {
@@ -144,6 +167,14 @@ export const queuePlay = (track: Track, at: number, ms: number): void => {
   });
 };
 
+/** The connection or Online Mode is back: no waiting out an old retry delay. */
+const syncAgain = () => {
+  sync.resetBackoff();
+  queueSync.resetBackoff();
+  requestSync();
+  refreshRecentQueues();
+};
+
 let started = false;
 /** Wire the triggers once, at launch. */
 export const startBackgroundSync = (): void => {
@@ -155,23 +186,34 @@ export const startBackgroundSync = (): void => {
     const up = !!state.isConnected && state.isInternetReachable !== false;
     const cameBack = up && !networkUp;
     networkUp = up;
-    if (!up) return sync.cancelRetry();
-    if (cameBack) sync.resetBackoff();
-    requestSync();
+    if (!up) {
+      sync.cancelRetry();
+      queueSync.cancelRetry();
+      return;
+    }
+    if (cameBack) syncAgain();
+    else requestSync();
   });
   useModeStore.subscribe((s, prev) => {
     if (s.mode === 'online' && prev.mode !== 'online') {
-      sync.resetBackoff();
-      requestSync();
+      syncAgain();
     }
-    if (s.mode !== 'online') sync.cancelRetry();
+    if (s.mode !== 'online') {
+      sync.cancelRetry();
+      queueSync.cancelRetry();
+    }
   });
   useAuthStore.subscribe((s, prev) => {
-    if (s.user?.id !== prev.user?.id) requestSync();
+    if (s.user?.id === prev.user?.id) return;
+    requestSync();
+    refreshRecentQueues();
   });
   // JS timers stop while backgrounded, so a pending retry may have been missed.
   AppState.addEventListener('change', (state) => {
-    if (state === 'active') requestSync();
+    if (state !== 'active') return;
+    requestSync();
+    queueSync.requestSync();
   });
   requestSync();
+  refreshRecentQueues();
 };

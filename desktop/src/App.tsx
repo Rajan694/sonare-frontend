@@ -103,12 +103,14 @@ const App = () => {
     awaitingSound,
     adopted,
     replaced,
+    loadingList,
     startAt,
     wasPlaying,
     mutedHintAt,
     playback,
     setPlayback,
     playStartedAt,
+    positionNow,
   } = useQueueRestore({ prefetchScreens });
   const actionsRef = useRef<PlayerActions>(null as unknown as PlayerActions);
   const stepQueue = makeStepQueue(modeRef);
@@ -135,7 +137,7 @@ const App = () => {
     stepQueue,
   });
   useNextTrack({ playerState, currentTrack, stepQueue });
-  useAutoplay({ playerState, playerStateRef, setPlayerState, modeRef });
+  useAutoplay({ playerState, playerStateRef, setPlayerState, modeRef, loadingList });
   const { playerValue } = usePlayerActions({
     playerState,
     setPlayerState,
@@ -146,11 +148,13 @@ const App = () => {
     resume,
     playedThisLaunch,
     replaced,
+    loadingList,
     startAt,
     playStartedAt,
     playback,
     stepQueue,
     actionsRef,
+    positionNow,
   });
 
   return (

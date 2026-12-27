@@ -172,7 +172,8 @@ export const DownloadsView = ({ embedded = false }: DownloadsViewProps) => {
   const play = (d: DownloadItem) => {
     const queue = done.filter(playable).map(downloads.toTrack);
     const track = queue.find((t) => t.id === d.id);
-    if (track) playTrack(track, queue);
+    if (track)
+      playTrack(track, queue, { kind: 'Library', name: t('library:tab.downloads'), nameKey: 'library:tab.downloads' });
   };
 
   const where = location.kind === 'browser' ? t('library:download.browserFolder') : location.label;

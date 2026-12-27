@@ -937,7 +937,7 @@ describe('album', () => {
     const player = makePlayer();
     const { user } = openAlbum(player);
     await screen.findAllByRole('row');
-    const from = { kind: 'Album', name: 'In Rainbows' };
+    const from = { kind: 'Album', name: 'In Rainbows', id: album.id };
     await user.click(screen.getByRole('button', { name: 'Play album' }));
     expect(player.playTrack).toHaveBeenCalledWith(albumTracks[0], albumTracks, from);
     await user.click(screen.getByRole('button', { name: 'Shuffle' }));
@@ -1081,9 +1081,9 @@ describe('artist', () => {
     const { user } = openArtist(player);
     const rows = await screen.findAllByRole('row');
     await user.click(within(rows[1]).getByRole('button', { name: 'Play Top 1' }));
-    expect(player.playTrack).toHaveBeenCalledWith(top[1], top, { kind: 'Artist', name: 'Radiohead' });
+    expect(player.playTrack).toHaveBeenCalledWith(top[1], top, { kind: 'Artist', name: 'Radiohead', id: 'yt:rh' });
     await user.click(screen.getByRole('button', { name: 'Play artist' }));
-    expect(player.playTrack).toHaveBeenLastCalledWith(top[0], top, { kind: 'Artist', name: 'Radiohead' });
+    expect(player.playTrack).toHaveBeenLastCalledWith(top[0], top, { kind: 'Artist', name: 'Radiohead', id: 'yt:rh' });
   });
 
   it('WEB-ARTIST-003 follow and unfollow, with the button following the saved state', async () => {

@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card';
 import { artVariantAt } from '../../components/music/Artwork';
 import { EmptyState } from '../../components/ui/EmptyState';
 import type { PlayingFrom, Track } from '../../types';
+import { localGroupId } from '../../app/queueList';
 
 type LibT = TFunction<['library', 'common']>;
 
@@ -12,10 +13,10 @@ export interface LocalGroupsTabProps {
   hasLocalTracks: boolean;
   groups: [string, Track[]][];
   playTrack: (track: Track, newQueue?: Track[], from?: PlayingFrom) => void;
-  from: PlayingFrom;
+  kind: 'album' | 'artist';
 }
 
-export const LocalGroupsTab = ({ t, hasLocalTracks, groups, playTrack, from }: LocalGroupsTabProps) => {
+export const LocalGroupsTab = ({ t, hasLocalTracks, groups, playTrack, kind }: LocalGroupsTabProps) => {
   if (!hasLocalTracks) {
     return <EmptyState icon="folder" title={t('library:empty.device')} description={t('library:empty.deviceDesc')} />;
   }
@@ -28,7 +29,13 @@ export const LocalGroupsTab = ({ t, hasLocalTracks, groups, playTrack, from }: L
           subtitle={t('library:library.songs', { count: group.length })}
           artVariant={artVariantAt(i)}
           thumbnail={group.find((track) => track.thumbnail)?.thumbnail}
-          onPlay={() => playTrack(group[0], group, from)}
+          onPlay={() =>
+            playTrack(group[0], group, {
+              kind: 'Library',
+              name,
+              id: localGroupId(kind, (kind === 'album' ? group[0].album : group[0].artist) ?? ''),
+            })
+          }
         />
       ))}
     </div>

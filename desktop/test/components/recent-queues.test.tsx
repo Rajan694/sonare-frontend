@@ -1,0 +1,157 @@
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import QueuePanel from '../../src/components/layout/QueuePanel';
+import * as local from '../../src/storage/local';
+import { clearSession, setSession } from '../../src/api/auth';
+import * as recentApi from '../../src/api/recentQueues';
+import { setRecentQueues } from '../../src/store/recentQueuesSlice';
+import { openRecentQueues } from '../../src/store/uiSlice';
+import type { DeviceQueue } from '../../../shared/player/recentQueues';
+import { makePlayer, makeStore, renderWithProviders, type ProviderOptions } from '../helpers/render';
+import { makeTrack, testUser } from '../helpers/fixtures';
+import { API, http, HttpResponse, server, useMockServer } from '../helpers/server';
+
+const h = vi.hoisted(() => ({ refresh: vi.fn(), kept: { items: [] as { nameState: string }[], removed: [] } }));
+vi.mock('../../src/api/sync', () => ({
+  refreshRecentQueues: h.refresh,
+  requestQueueSync: vi.fn(),
+  requestSync: vi.fn(),
+  updateSyncStatus: vi.fn(),
+}));
+vi.mock('../../src/storage/recentQueues', () => ({ getRecentQueues: () => h.kept, saveRecentQueues: vi.fn() }));
+
+useMockServer();
+
+const queue = (id: string, over: Partial<DeviceQueue> = {}): DeviceQueue => ({
+  id,
+  sourceKey: null,
+  playingFrom: null,
+  tracks: Array.from({ length: 3 }, (_, i) => makeTrack({ id: `yt:${id}${i}`, title: `${id} song ${i}` })),
+  trackCount: 3,
+  position: 1,
+  positionMs: 42_000,
+  shuffle: false,
+  repeat: 'off',
+  name: `Queue ${id}`,
+  nameState: 'ai',
+  lastPlayedAt: Date.now() - 3_600_000,
+  ...over,
+});
+
+const open = (items: DeviceQueue[], over: ProviderOptions = {}) => {
+  const store = makeStore();
+  store.dispatch(setRecentQueues({ items, removed: [] }));
+  store.dispatch(openRecentQueues());
+  const onClose = vi.fn();
+  return { onClose, ...renderWithProviders(<QueuePanel onClose={onClose} />, { store, ...over }) };
+};
+const names = () => screen.getAllByRole('button', { name: /^Play Queue/ }).map((b) => b.getAttribute('aria-label'));
+
+beforeEach(() => {
+  h.refresh.mockClear();
+  h.kept.items = [];
+  setSession('acc', 'ref', testUser);
+});
+afterEach(() => {
+  act(() => clearSession());
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('Recent queues list', () => {
+  it('WEB-RQUI-001 the clock button opens the list in the panel, and Back returns to the queue', async () => {
+    const { user, store } = renderWithProviders(<QueuePanel onClose={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: 'Recent queues' }));
+    expect(screen.getByText('No recent queues yet')).toBeInTheDocument();
+    expect(h.refresh).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(store.getState().ui.recentQueuesOpen).toBe(false);
+    expect(screen.getByRole('button', { name: 'Recent queues' })).toBeInTheDocument();
+  });
+
+  it('WEB-RQUI-002 a guest is asked to sign in instead', async () => {
+    act(() => clearSession());
+    const { user, store } = renderWithProviders(<QueuePanel onClose={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: 'Recent queues' }));
+    expect(store.getState().ui.recentQueuesOpen).toBe(false);
+    expect(await screen.findByText(/Create a free account to keep your recent queues/)).toBeInTheDocument();
+  });
+
+  it('WEB-RQUI-003 shows the queue playing now, then the earlier ones without it', () => {
+    const playing = queue('now', { name: 'Night drive' });
+    const player = makePlayer({ queue: playing.tracks, index: 0 });
+    player.state.recentId = 'now';
+    open([playing, queue('a'), queue('b')], { player });
+    expect(screen.getByText('Night drive')).toBeInTheDocument();
+    expect(names()).toEqual(['Play Queue a', 'Play Queue b']);
+    expect(screen.getAllByText('3 songs · 1 hour ago')).toHaveLength(2);
+  });
+
+  it('WEB-RQUI-004 a click plays the queue and goes back to the panel', async () => {
+    const entry = queue('a');
+    const { user, player, store } = open([entry]);
+    await user.click(screen.getByRole('button', { name: 'Play Queue a' }));
+    expect(player.playRecentQueue).toHaveBeenCalledWith(entry);
+    expect(store.getState().ui.recentQueuesOpen).toBe(false);
+  });
+
+  it('WEB-RQUI-005 offline says how many songs are on the device; a queue with none cannot be played', () => {
+    vi.spyOn(local, 'isAvailableOffline').mockImplementation((id) => id === 'yt:a0');
+    open([queue('a'), queue('b')], { mode: 'offline' });
+    expect(screen.getByText('1 of 3 on this device')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play Queue a' })).toBeEnabled();
+    expect(screen.getByText('0 of 3 on this device')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play Queue b' })).toBeDisabled();
+  });
+
+  it('WEB-RQUI-006 Remove takes a queue out; the menu closes with Escape or a click outside', async () => {
+    const forget = vi.spyOn(recentApi, 'forgetQueue').mockImplementation(() => {});
+    const { user } = open([queue('a')]);
+    const more = screen.getByRole('button', { name: 'More options for Queue a' });
+    await user.click(more);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    await user.click(more);
+    await user.click(screen.getByText('Recent queues'));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    await user.click(more);
+    await user.click(screen.getByRole('menuitem', { name: 'Remove' }));
+    expect(forget).toHaveBeenCalledWith('a');
+  });
+
+  it('WEB-RQUI-007 an online queue can be saved as a playlist under its name; a playlist cannot', async () => {
+    let created: unknown;
+    let added: unknown;
+    server.use(
+      http.get(`${API}/me/playlists`, () => HttpResponse.json({ items: [], nextCursor: null })),
+      http.post(`${API}/me/playlists`, async ({ request }) => {
+        created = await request.json();
+        return HttpResponse.json({ id: 'sonare:new', name: 'Queue a' }, { status: 201 });
+      }),
+      http.post(`${API}/me/playlists/:id/tracks`, async ({ request }) => {
+        added = await request.json();
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+    const { user, location, onClose } = open([queue('a'), queue('p', { sourceKey: 'playlist:x', nameState: 'given' })]);
+    await user.click(screen.getByRole('button', { name: 'More options for Queue p' }));
+    expect(within(screen.getByRole('menu')).getAllByRole('menuitem')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'More options for Queue a' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Save as playlist' }));
+    await waitFor(() => expect(location()).toBe('/playlist/sonare:new'));
+    expect(created).toMatchObject({ name: 'Queue a' });
+    expect(JSON.stringify(added)).toContain('a2');
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('WEB-RQUI-008 while a name is still coming, the list asks once more after 15 seconds', () => {
+    vi.useFakeTimers();
+    h.kept.items = [{ nameState: 'pending' }];
+    open([queue('a', { nameState: 'pending' })]);
+    act(() => void vi.advanceTimersByTime(15_000));
+    expect(h.refresh).toHaveBeenCalledTimes(2);
+    act(() => void vi.advanceTimersByTime(60_000));
+    expect(h.refresh).toHaveBeenCalledTimes(2);
+  });
+});

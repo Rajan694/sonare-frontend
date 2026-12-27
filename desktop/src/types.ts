@@ -39,4 +39,6 @@ export interface PlayerState {
   /** Bumped whenever an entry becomes the current one (the same song again too); the player loads on it. */
   playId: number;
   playingFrom: PlayingFrom | null;
+  /** The queue's entry in Recent queues; none until one of its songs has counted as a play. */
+  recentId?: string | null;
 }

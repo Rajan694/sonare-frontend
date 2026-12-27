@@ -43,7 +43,7 @@ const Artist = () => {
   const isFollowing = followingOverride ?? (artist?.following || false);
 
   const tracks: Track[] = tracksData?.items || [];
-  const from = { kind: 'Artist', name: artist?.name ?? t('library:artist.fallback') };
+  const from = { kind: 'Artist', name: artist?.name ?? t('library:artist.fallback'), id };
 
   const handlePlayAll = () => {
     if (tracks.length > 0) {

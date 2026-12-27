@@ -319,6 +319,15 @@
     "removeTrack": "Remover {{title}} da fila",
     "reorder": "Reordenar {{title}}"
   },
+  "recentQueues": {
+    "title": "Filas recentes",
+    "empty": "Ainda não há filas recentes",
+    "emptyDesc": "Quando você toca outra coisa, a fila que estava tocando fica guardada aqui.",
+    "requireAccount": "Crie uma conta grátis para guardar suas filas recentes.",
+    "onDevice": "{{here, number}} de {{total, number}} neste dispositivo",
+    "canPlay": "{{here, number}} de {{total, number}} podem tocar aqui",
+    "notOnDevice": "Não está neste dispositivo"
+  },
   "seekButton": {
     "back": "Voltar {{seekStep}} segundos",
     "forward": "Avançar {{seekStep}} segundos"

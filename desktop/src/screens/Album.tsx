@@ -47,7 +47,7 @@ const Album = () => {
   const [favouriteOverride, setFavourite] = useState<boolean | null>(null);
   const favourite = favouriteOverride ?? !!savedAlbums?.items.some((a) => a.id === id);
 
-  const from = { kind: 'Album', name: album?.title ?? t('library:album.fallback') };
+  const from = { kind: 'Album', name: album?.title ?? t('library:album.fallback'), id };
 
   const handlePlayAll = () => {
     if (tracks.length > 0) {

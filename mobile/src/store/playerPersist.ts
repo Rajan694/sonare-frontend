@@ -3,7 +3,9 @@ import { api } from '../data/api';
 import { useAuthStore } from '../data/auth';
 import type { Track } from '../data/types';
 import { readPlayingFrom } from '../../../shared/player/savedQueue';
-import { usePlayerStore, type PlayingFrom, type RestoredPlayer } from './player';
+import { continuesQueue } from '../../../shared/player/recentQueues';
+import { playedQueue, usePlayerStore, type PlayingFrom, type RestoredPlayer } from './player';
+import { keepQueue } from './recentQueues';
 
 /**
  * Brings the queue back after the app process was killed: the queue, the current track,
@@ -29,6 +31,8 @@ interface Saved {
   shuffle: boolean;
   repeat: 'off' | 'all' | 'one';
   playingFrom: PlayingFrom | null;
+  /** The queue's entry in Recent queues. */
+  recentId?: string | null;
   /** When it was saved (epoch ms); older saves have none. */
   savedAt?: number;
 }
@@ -50,6 +54,7 @@ const toRestored = (saved: Partial<Saved>): RestoredPlayer | null => {
     shuffle: saved.shuffle === true,
     repeat: saved.repeat === 'all' || saved.repeat === 'one' ? saved.repeat : 'off',
     playingFrom: readPlayingFrom(saved.playingFrom),
+    recentId: typeof saved.recentId === 'string' ? saved.recentId : null,
   };
 };
 
@@ -68,6 +73,7 @@ const snapshot = (): Saved | null => {
     shuffle: s.shuffle,
     repeat: s.repeat,
     playingFrom: s.playingFrom,
+    recentId: s.recentId,
     savedAt: Date.now(),
   };
 };
@@ -111,7 +117,7 @@ const saveToAccountSoon = () => {
         trackRef: current?.source === 'server' ? { kind: 'server', id: current.id } : null,
         positionMs: saved.positionMs,
         // The account keeps the tracks themselves, so another install can rebuild the queue.
-        queue: [{ v: 1, playingFrom: saved.playingFrom }, ...saved.queue],
+        queue: [{ v: 1, playingFrom: saved.playingFrom, recentId: saved.recentId }, ...saved.queue],
         index: Math.max(0, index),
         shuffle: saved.shuffle,
         repeat: saved.repeat,
@@ -144,7 +150,7 @@ const restoreFromAccount = async () => {
     const queue = (isTrack(meta) ? [meta, ...rest] : rest).filter(isTrack);
     const index = queue[state.index] ? state.index : 0;
     const current = queue[index];
-    const playingFrom = !isTrack(meta) ? ((meta as { playingFrom?: PlayingFrom })?.playingFrom ?? null) : null;
+    const head = isTrack(meta) ? null : (meta as { playingFrom?: PlayingFrom; recentId?: string } | undefined);
     const restored = current
       ? toRestored({
           queue,
@@ -153,11 +159,16 @@ const restoreFromAccount = async () => {
           positionMs: state.positionMs,
           shuffle: state.shuffle,
           repeat: state.repeat,
-          playingFrom,
+          playingFrom: head?.playingFrom ?? null,
+          recentId: head?.recentId,
         })
       : null;
     // Something started playing while this was loading: that wins.
     if (!restored || playedSinceLaunch) return;
+    // The queue this phone was on isn't lost to the one another device played since.
+    const shown = playedQueue();
+    const same = shown.recentId ? shown.recentId === restored.recentId : false;
+    if (!same && !continuesQueue(shown, restored.queue, restored.playingFrom)) keepQueue(shown, shownSavedAt);
     shownSavedAt = state.updatedAt ?? 0;
     usePlayerStore.getState().restore(restored);
   } catch {
@@ -206,6 +217,7 @@ export const watchPlayerPersistence = (): void => {
       state.shuffle !== prev.shuffle ||
       state.repeat !== prev.repeat ||
       state.playingFrom !== prev.playingFrom ||
+      state.recentId !== prev.recentId ||
       state.isPlaying !== prev.isPlaying;
     const positionDue = state.positionMs !== prev.positionMs && Date.now() - lastPositionSave >= POSITION_EVERY_MS;
     if (changed || positionDue) saveSoon();

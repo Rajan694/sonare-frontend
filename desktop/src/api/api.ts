@@ -15,7 +15,14 @@ import type {
   StreamInfo,
   RemovedCount,
 } from '../types';
-import type { AiPlaylistDraft, AiSearchPlan, AiTitleFixes, AiYouMayLike } from '../../../shared/apiTypes';
+import type {
+  AiPlaylistDraft,
+  AiSearchPlan,
+  AiTitleFixes,
+  AiYouMayLike,
+  RecentQueue,
+  RecentQueueSave,
+} from '../../../shared/apiTypes';
 import type { PendingTitle } from '../../../shared/catalog/titleFixes';
 import type { LyricsScript } from '../storage/devicePrefs';
 import { inAppYoutube, isInAppYoutubeAllowed, loadCachedConfig, setAppConfig, type AppConfig } from '../youtube/inApp';
@@ -597,6 +604,18 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(body),
     });
+  },
+
+  getRecentQueues() {
+    return request<{ items: RecentQueue[] }>('/me/queues');
+  },
+
+  saveRecentQueue(id: string, queue: RecentQueueSave) {
+    return request<unknown>(`/me/queues/${id}`, { method: 'PUT', body: JSON.stringify(queue) });
+  },
+
+  deleteRecentQueue(id: string) {
+    return request<unknown>(`/me/queues/${id}`, { method: 'DELETE' });
   },
 
   getSettings() {

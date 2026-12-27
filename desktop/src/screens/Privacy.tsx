@@ -9,7 +9,7 @@ import { PRIVACY_TITLE } from '../lib/site';
  * with the backend (sonare-backend/src/db/schema.ts, services/telemetry.ts) when that changes.
  */
 
-const UPDATED = '16 December 2026';
+const UPDATED = '27 December 2026';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => {
   return (
@@ -102,7 +102,8 @@ const Privacy = () => {
             </li>
             <li>
               <Strong>Your listening:</Strong> play history (what you played, when, and for how long), your settings,
-              and the player&apos;s queue and position, so you can carry on from another device.
+              the player&apos;s queue and position, and up to 10 recent queues (their names and up to 10 songs each), so
+              you can carry on from another device. You can remove a recent queue from the list at any time.
             </li>
           </List>
           <p>
@@ -159,6 +160,11 @@ const Privacy = () => {
             <li>
               <Strong>LRCLIB</Strong> provides lyrics. Sonare&apos;s server looks up the song&apos;s title and artist;
               nothing about you is sent.
+            </li>
+            <li>
+              <Strong>AI services:</Strong> to suggest a name for a recent queue you started from a search or from Home,
+              Sonare&apos;s server sends its songs&apos; titles and artists to an AI provider. Nothing about you is
+              sent. A playlist, album or library list keeps its own name.
             </li>
             <li>
               <Strong>GitHub</Strong> hosts the app downloads and the release list the apps check for updates.

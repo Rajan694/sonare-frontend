@@ -674,7 +674,7 @@ const Library = () => {
                 hasLocalTracks={local.tracks.length > 0}
                 groups={groupLocal(activeTab === 'Albums' ? 'album' : 'artist')}
                 playTrack={playTrack}
-                from={from}
+                kind={activeTab === 'Albums' ? 'album' : 'artist'}
               />
             ) : albumsError || activeTab === 'Albums' ? (
               <AlbumsTab

@@ -1,4 +1,5 @@
 import type { PlayerState, PlayingFrom, Track } from '../types';
+import type { DeviceQueue } from '../../../shared/player/recentQueues';
 
 export interface PlayerActions {
   patchPlayerState: (patch: Partial<PlayerState>) => void;
@@ -6,6 +7,7 @@ export interface PlayerActions {
   seek: (positionMs: number) => void;
   playTrack: (track: Track, newQueue?: Track[], from?: PlayingFrom) => void;
   playShuffled: (tracks: Track[], from?: PlayingFrom) => void;
+  playRecentQueue: (entry: DeviceQueue) => void;
   playAt: (index: number) => void;
   seekRatio: (ratio: number) => void;
   next: () => void;

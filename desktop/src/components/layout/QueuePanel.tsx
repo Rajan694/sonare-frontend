@@ -4,18 +4,21 @@ import { useTranslation } from 'react-i18next';
 import { useModeStore } from '../../store/modeContext';
 import { usePlayerStore } from '../../store/playerContext';
 import { usePlaybackPosition } from '../../store/playbackPosition';
-import { showToast } from '../../store/toasts';
-import { api } from '../../api/api';
+import { useAppDispatch, useAppSelector } from '../../store';
+import { closeRecentQueues, openRecentQueues } from '../../store/uiSlice';
 import { requireAccount } from '../../api/accountGate';
 import { nextQueuePlaylistName } from '../../../../shared/player/playlistNames';
 import { listMs } from '../../../../shared/player/queueTime';
-import { notifyPlaylistsChanged } from '../../api/hooks';
+import { useAuth } from '../../api/hooks';
+import { saveQueueAsPlaylist } from '../../api/newPlaylist';
+import { canPlayHere } from '../../app/queueSteps';
 import { isAvailableOffline, playsFrom, useLocalLibrary } from '../../storage/local';
 import Button, { IconButton } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import Icon from '../ui/Icon';
 import { SourceGlyph } from '../ui/SourceGlyph';
 import Artwork, { trackArtwork } from '../music/Artwork';
+import RecentQueues from './RecentQueues';
 import { cn } from '../../lib/cn';
 import { formatDuration, roughDuration } from '../../lib/format';
 import { glass } from '../../styles/themes/glass';
@@ -49,6 +52,10 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
   const positionMs = usePlaybackPosition();
   const isOffline = mode === 'offline';
   const local = useLocalLibrary();
+  const dispatch = useAppDispatch();
+  const { user } = useAuth();
+  // Signing out while it's open goes back to the queue: guests have no recent queues.
+  const showRecent = useAppSelector((s) => s.ui.recentQueuesOpen) && !!user;
 
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
@@ -81,26 +88,14 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
 
   const saveQueue = async () => {
     setSaving(true);
-    try {
-      const existing = await api.getMyPlaylists();
-      const name = nextQueuePlaylistName(
-        existing.items.map((p) => p.name),
-        (n) => t('queuePanel.playlistName', { n }),
-      );
-      const playlist = await api.createPlaylist({ name, kind: 'synced' });
-      await api.addTracksToPlaylist(
-        playlist.id,
-        rows.map((r) => r.track),
-      );
-      notifyPlaylistsChanged();
-      showToast({ title: t('toasts.playlistSaved'), description: name, icon: 'playlist', variant: 'acc' });
-      onClose();
-      navigate(`/playlist/${playlist.id}`);
-    } catch {
-      showToast({ title: t('toasts.couldNotSavePlaylist'), icon: 'info' });
-    } finally {
-      setSaving(false);
-    }
+    const playlist = await saveQueueAsPlaylist(
+      rows.map((r) => r.track),
+      (taken) => nextQueuePlaylistName(taken, (n) => t('queuePanel.playlistName', { n })),
+    );
+    setSaving(false);
+    if (!playlist) return;
+    onClose();
+    navigate(`/playlist/${playlist.id}`);
   };
 
   /** The queue index of the upcoming row under a pointer Y (gaps count as the row above). */
@@ -166,18 +161,30 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
     });
   };
 
+  const panel = isMobileSheet
+    ? 'flex flex-col h-full w-full bg-bg text-t1 overflow-hidden'
+    : cn('w-[320px] flex-none h-full bg-s0 border-l border-ln flex flex-col z-30', glass.bar);
+
+  if (showRecent) {
+    return (
+      <div className={panel}>
+        <RecentQueues onBack={() => dispatch(closeRecentQueues())} onClose={onClose} />
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={cn(
-        isMobileSheet
-          ? 'flex flex-col h-full w-full bg-bg text-t1 overflow-hidden'
-          : cn('w-[320px] flex-none h-full bg-s0 border-l border-ln flex flex-col z-30', glass.bar),
-      )}
-    >
+    <div className={panel}>
       {/* Header */}
       <div className="flex items-center justify-between flex-none h-[60px] px-4 sm:px-5 border-b border-ln">
         <span className="text-title-l text-t1">{t('queuePanel.title')}</span>
         <div className="flex items-center gap-1">
+          <IconButton
+            icon="clock"
+            label={t('recentQueues.title')}
+            size={32}
+            onClick={() => requireAccount(t('recentQueues.requireAccount'), () => dispatch(openRecentQueues()))}
+          />
           <IconButton
             icon="shuffle"
             label={state.shuffle ? t('queuePanel.shuffleOn') : t('queuePanel.shuffleQueue')}
@@ -369,7 +376,10 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
                     data-queue-play={index}
                     aria-label={t('queuePanel.trackBy', { title: track.title, artist: track.artist })}
                     onKeyDown={(e) => reorderKeys(e, index)}
-                    className="flex items-center gap-2 grow min-w-0 text-left bg-transparent border-0 cursor-pointer p-0 font-inherit text-inherit"
+                    className={cn(
+                      'flex items-center gap-2 grow min-w-0 text-left bg-transparent border-0 cursor-pointer p-0 font-inherit text-inherit',
+                      !canPlayHere(track, mode) && 'opacity-50',
+                    )}
                     onClick={() => playAt(index)}
                   >
                     <Artwork src={trackArtwork(track, 64)} alt={track.title} variant="a2" size={36} radius="sm" />
@@ -378,7 +388,9 @@ const QueuePanel = ({ onClose, isMobileSheet = false }: QueuePanelProps) => {
                         <span className="text-label-l text-t1 truncate">{track.title}</span>
                         <SourceGlyph source={playsFrom(track, local)} />
                       </span>
-                      <span className="text-label-s text-t3 truncate">{track.artist}</span>
+                      <span className="text-label-s text-t3 truncate">
+                        {canPlayHere(track, mode) ? track.artist : t('recentQueues.notOnDevice')}
+                      </span>
                     </span>
                     <span className="text-mono-s text-t3 flex-none">{formatDuration(track.durationMs)}</span>
                   </button>

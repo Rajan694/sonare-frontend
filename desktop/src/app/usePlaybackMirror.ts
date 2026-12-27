@@ -10,6 +10,7 @@ import { showPositionInMediaSession } from '../audio/mediaSession';
 import { showPositionInMpris } from '../audio/mpris';
 import { noteResume, resumeAt } from '../storage/resumePoints';
 import { maybeRecordPlay, resetPlay } from '../api/plays';
+import { newRecentId } from '../../../shared/player/recentQueues';
 import { rememberSavedStream } from '../storage/savedStreams';
 import { formatDuration } from '../lib/format';
 import { showToast } from '../store/toasts';
@@ -88,7 +89,9 @@ export const usePlaybackMirror = ({
       // position isn't the new song's, so it isn't shown, saved or counted as a listen.
       const ownPosition = !s.loading;
       // A restored queue shows its saved position until it plays.
-      if (!resume.current && ownPosition) setPlaybackPosition(s.positionMs);
+      // So does a queue brought back at its second until its song is heard, or if it can't play.
+      const waiting = s.positionMs === 0 && awaitingSound.current === playerStateRef.current.playId;
+      if (!resume.current && ownPosition && !waiting) setPlaybackPosition(s.positionMs);
       if (ownPosition) {
         showPositionInMediaSession(s.positionMs, s.durationMs);
         showPositionInMpris(s.positionMs, s.durationMs);
@@ -121,7 +124,14 @@ export const usePlaybackMirror = ({
       // Count the play once enough of the track has actually been heard.
       const track = currentTrackRef.current;
       if (track && s.playing && ownPosition) {
-        maybeRecordPlay(track, playStartedAt.current, s.positionMs, s.durationMs || track.durationMs || 0);
+        const heard = maybeRecordPlay(
+          track,
+          playStartedAt.current,
+          s.positionMs,
+          s.durationMs || track.durationMs || 0,
+        );
+        // A queue with a song heard is one to keep in Recent queues.
+        if (heard) setPlayerState((p) => (p.recentId ? p : { ...p, recentId: newRecentId() }));
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and setters from App never change; subscribe once
@@ -150,6 +160,8 @@ export const usePlaybackMirror = ({
     const asked = startAt.current?.playId === playerState.playId ? startAt.current.positionMs : null;
     startAt.current = null;
     const at = asked ?? resumeAt(currentTrack.id);
+    // Shown (and kept, if this queue is left again) while the song still loads.
+    if (at > 0) setPlaybackPosition(at);
     if (asked === null && at > 0) {
       const id = currentTrack.id;
       showToast({

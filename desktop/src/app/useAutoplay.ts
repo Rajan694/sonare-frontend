@@ -12,11 +12,14 @@ export const useAutoplay = ({
   playerStateRef,
   setPlayerState,
   modeRef,
+  loadingList,
 }: {
   playerState: PlayerState;
   playerStateRef: MutableRefObject<PlayerState>;
   setPlayerState: React.Dispatch<React.SetStateAction<PlayerState>>;
   modeRef: MutableRefObject<Mode>;
+  /** A reopened queue's own list is still loading: similar songs would land in front of it. */
+  loadingList: MutableRefObject<string | null>;
 }) => {
   // When the queue is about to run out, similar songs are added (audit I11).
   const [autoplay] = useState(() =>
@@ -24,7 +27,7 @@ export const useAutoplay = ({
       fetchRelated: (id) => api.getRelatedTracks(id),
       getState: () => playerStateRef.current,
       append: (tracks) => setPlayerState((prev) => queueOps.append(prev, tracks)),
-      enabled: () => getDevicePrefs().autoplaySimilar && modeRef.current === 'online',
+      enabled: () => getDevicePrefs().autoplaySimilar && modeRef.current === 'online' && !loadingList.current,
     }),
   );
   useEffect(() => {

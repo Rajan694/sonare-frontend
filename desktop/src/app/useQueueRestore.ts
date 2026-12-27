@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { Track } from '../types';
 import type { PlayerState } from '../types';
 import { defaultPlayerState } from '../store/playerContext';
-import { setPlaybackPosition } from '../store/playbackPosition';
+import { getPlaybackPosition, setPlaybackPosition } from '../store/playbackPosition';
 import { getCurrentUser, initDevAuth, onAuthChange } from '../api/auth';
 import { accountQueue, savedQueue, setQueueSource } from '../storage/playerPersist';
 import type { SavedQueue } from '../../../shared/player/savedQueue';
+import { continuesQueue } from '../../../shared/player/recentQueues';
+import { keepQueue } from '../api/recentQueues';
 import * as player from '../audio/player';
 import { startBackgroundSync } from '../api/sync';
 import { loadSettings } from '../storage/settings';
@@ -42,6 +44,8 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
   const adopted = useRef<number | null>(null);
   /** The queue a new list just replaced, for Undo; playId is the new queue's, so Undo ends when it moves on. */
   const replaced = useRef<{ state: PlayerState; positionMs: number; playId: number } | null>(null);
+  /** The Recent queues entry just reopened whose list is still loading (see playRecentQueue). */
+  const loadingList = useRef<string | null>(null);
   /** Where the entry with this playId starts (Undo puts the old queue back mid-song). */
   const startAt = useRef<{ playId: number; positionMs: number } | null>(null);
   /** For the muted hint: whether it was playing at the last update, and when the hint last showed. */
@@ -64,6 +68,17 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
     void downloads.init();
   }, []);
 
+  /**
+   * Where the current song is: the engine's own position, or the last one shown while the engine
+   * can't say (the song is reloading). A restored queue waits at its saved position.
+   */
+  const positionNow = (): number => {
+    if (resume.current?.playId === playerStateRef.current.playId) return resume.current.positionMs;
+    const s = player.getStatus();
+    const own = !s.loading && s.trackId === currentTrackRef.current?.id;
+    return (own && s.positionMs) || getPlaybackPosition();
+  };
+
   /** Put back a saved queue, paused at its position. */
   const restoreQueue = (saved: SavedQueue<Track>) => {
     const playId = playerStateRef.current.playId + 1;
@@ -77,6 +92,7 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
       shuffle: saved.shuffle,
       repeat: saved.repeat,
       playingFrom: saved.playingFrom,
+      recentId: saved.recentId ?? null,
       playId,
     }));
   };
@@ -90,10 +106,11 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
       return {
         queue: s.queue,
         index: s.index,
-        positionMs: resume.current?.positionMs ?? player.getStatus().positionMs,
+        positionMs: positionNow(),
         shuffle: s.shuffle,
         repeat: s.repeat,
         playingFrom: s.playingFrom,
+        recentId: s.recentId ?? null,
         savedAt: Date.now(),
       };
     });
@@ -101,7 +118,13 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
     if (local) restoreQueue(local);
     const fromAccount = () =>
       void accountQueue().then((saved) => {
-        if (saved && !playedThisLaunch.current && saved.savedAt > queueSavedAt.current) restoreQueue(saved);
+        if (!saved || playedThisLaunch.current || saved.savedAt <= queueSavedAt.current) return;
+        const shown = playerStateRef.current;
+        const same = !!shown.recentId && shown.recentId === saved.recentId;
+        if (!same && !continuesQueue(shown, saved.queue, saved.playingFrom)) {
+          keepQueue(shown, resume.current?.positionMs ?? 0, queueSavedAt.current);
+        }
+        restoreQueue(saved);
       });
     if (getCurrentUser()) fromAccount();
     return onAuthChange((user) => {
@@ -123,6 +146,7 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
     awaitingSound,
     adopted,
     replaced,
+    loadingList,
     startAt,
     wasPlaying,
     mutedHintAt,
@@ -130,5 +154,6 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
     setPlayback,
     playStartedAt,
     restoreQueue,
+    positionNow,
   };
 };

@@ -12,6 +12,8 @@ import {
   stepIndex,
   upcomingIndex,
 } from '../../../shared/player/queue';
+import type { DeviceQueue, PlayedQueue } from '../../../shared/player/recentQueues';
+import { keepQueue, replaceQueue } from './recentQueues';
 import { showSnackbar } from './snackbar';
 import i18n from '../i18n';
 
@@ -23,6 +25,9 @@ let playable: (track: Track) => boolean = () => true;
 export const setPlayableCheck = (check: (track: Track) => boolean): void => {
   playable = check;
 };
+
+/** For the screens: whether `track` can play right now. */
+export const canPlay = (track: Track): boolean => playable(track);
 
 type Stepping = QueueState<Track>;
 
@@ -61,6 +66,7 @@ export interface RestoredPlayer {
   shuffle: boolean;
   repeat: 'off' | 'all' | 'one';
   playingFrom: PlayingFrom | null;
+  recentId?: string | null;
 }
 
 interface PlayerStore {
@@ -83,6 +89,12 @@ interface PlayerStore {
   /** A seek the audio engine hasn't applied yet; the nonce makes repeat seeks distinct. */
   seekRequest: { ms: number; nonce: number } | null;
   playingFrom: PlayingFrom | null;
+  /** The queue's entry in Recent queues, made when one of its songs first counted as a play. */
+  recentId: string | null;
+  /** The reopened recent queue whose list is still loading; Autoplay waits for the rest of it. */
+  loadingList: string | null;
+  /** The playId the queue ran out on, so reopening it later starts from its first song. */
+  endedPlayId: number | null;
   /** Where the next load starts (a restored queue resumes mid-track); the engine clears it. */
   startAtMs: number | null;
 
@@ -92,6 +104,11 @@ interface PlayerStore {
    * songs lined up offers Undo (undoReplace).
    */
   playTrack: (track: Track, queue?: Track[], from?: PlayingFrom, shuffle?: boolean) => void;
+  /**
+   * Play a recent queue from where it was left, or the next song of it that can play here; false
+   * when none can. `listToCome`: the rest of its list is being loaded (lib/playRecentQueue.ts).
+   */
+  playSaved: (entry: DeviceQueue, listToCome: boolean) => boolean;
   /** Bring back the queue the last playTrack replaced, at the song and position it was on. */
   undoReplace: () => void;
   /** Put back a saved queue, paused where it was left. */
@@ -138,7 +155,10 @@ interface Replaced {
   index: number;
   positionMs: number;
   playingFrom: PlayingFrom | null;
+  recentId: string | null;
   shuffle: boolean;
+  /** A recent queue comes with its own. */
+  repeat: PlayerStore['repeat'];
   isPlaying: boolean;
   /** The playId of the new queue: once anything else plays, Undo is gone. */
   playId: number;
@@ -147,6 +167,37 @@ let replaced: Replaced | null = null;
 
 /** The snackbar offering Undo belongs to the queue playing now (other snackbars mustn't push it away). */
 export const canUndoReplace = (): boolean => replaced !== null && replaced.playId === usePlayerStore.getState().playId;
+
+/** The queue in the player, as Recent queues keeps it. */
+export const playedQueue = (state: PlayerStore = usePlayerStore.getState()): PlayedQueue<Track> => {
+  const { queue, index, shuffle, repeat, positionMs, playingFrom, recentId } = state;
+  const ended = state.endedPlayId === state.playId && !state.isPlaying && positionMs === 0;
+  return { queue, index: ended ? 0 : index, shuffle, repeat, positionMs, playingFrom, recentId };
+};
+
+/** Another list takes over: keeps the songs that were still lined up for Undo, and offers it. */
+const offerUndo = (before: PlayerStore, list: Track[], from: PlayingFrom | null, name: string) => {
+  replaced = dropsQueue(before, list, before.playingFrom, from)
+    ? {
+        queue: before.queue,
+        index: before.index,
+        positionMs: before.positionMs,
+        playingFrom: before.playingFrom,
+        recentId: before.recentId,
+        shuffle: before.shuffle,
+        repeat: before.repeat,
+        isPlaying: before.isPlaying,
+        playId: before.playId + 1,
+      }
+    : null;
+  if (!replaced) return;
+  showSnackbar({
+    title: i18n.t('common:toast.playingFrom', { name }),
+    subtitle: i18n.t('common:toast.queueReplaced'),
+    icon: 'queue',
+    action: { label: i18n.t('common:actions.undo'), onPress: () => before.undoReplace() },
+  });
+};
 
 export const usePlayerStore = create<PlayerStore>((set, get) => ({
   currentTrack: null,
@@ -162,6 +213,9 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   repeat: 'off',
   seekRequest: null,
   playingFrom: null,
+  recentId: null,
+  loadingList: null,
+  endedPlayId: null,
   startAtMs: null,
 
   playTrack: (track, queue, from, shuffleIt) => {
@@ -174,28 +228,13 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     const before = get();
     const shuffle = shuffleIt ?? before.shuffle;
     // Starting another list drops the songs that were still lined up: offer them back.
-    replaced = dropsQueue(before, list, before.playingFrom, from ?? null)
-      ? {
-          queue: before.queue,
-          index: before.index,
-          positionMs: before.positionMs,
-          playingFrom: before.playingFrom,
-          shuffle: before.shuffle,
-          isPlaying: before.isPlaying,
-          playId: before.playId + 1,
-        }
-      : null;
-    if (replaced) {
-      showSnackbar({
-        title: i18n.t('common:toast.playingFrom', { name: from?.name || track.title }),
-        subtitle: i18n.t('common:toast.queueReplaced'),
-        icon: 'queue',
-        action: { label: i18n.t('common:actions.undo'), onPress: () => get().undoReplace() },
-      });
-    }
+    offerUndo(before, list, from ?? null, from?.name || track.title);
+    const recentId = replaceQueue(playedQueue(before), list, from ?? null);
     set({
       shuffle,
       playingFrom: from ?? null,
+      recentId,
+      loadingList: null,
       startAtMs: null,
       currentTrack: track,
       queue: shuffle ? shuffledFrom(list, at) : list,
@@ -210,6 +249,37 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     });
   },
 
+  playSaved: (entry, listToCome) => {
+    const { tracks, position, playingFrom } = entry;
+    // The saved song may be one this phone can't play: the next one it can, then.
+    let index = tracks.findIndex((track, i) => i >= position && playable(track));
+    if (index < 0) index = tracks.findIndex(playable);
+    if (index < 0) return false;
+    const before = get();
+    offerUndo(before, tracks, playingFrom, entry.name);
+    replaceQueue(playedQueue(before), tracks, playingFrom);
+    const positionMs = index === position ? entry.positionMs : 0;
+    set({
+      queue: tracks,
+      index,
+      currentTrack: tracks[index],
+      shuffle: entry.shuffle,
+      repeat: entry.repeat,
+      playingFrom,
+      recentId: entry.id,
+      loadingList: listToCome ? entry.id : null,
+      playId: before.playId + 1,
+      isPlaying: true,
+      positionMs,
+      durationMs: tracks[index].durationMs ?? 0,
+      // Set even at 0, so a long track isn't "resumed" from an older point instead.
+      startAtMs: positionMs,
+      error: null,
+      seekRequest: null,
+    });
+    return true;
+  },
+
   undoReplace: () => {
     const back = replaced;
     replaced = null;
@@ -217,12 +287,16 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     if (!back || get().playId !== back.playId) return;
     const track = back.queue[back.index];
     if (!track) return;
+    keepQueue(playedQueue(get()));
     set({
       queue: back.queue,
       index: back.index,
       currentTrack: track,
       playingFrom: back.playingFrom,
+      recentId: back.recentId,
+      loadingList: null,
       shuffle: back.shuffle,
+      repeat: back.repeat,
       playId: back.playId + 1,
       isPlaying: back.isPlaying,
       positionMs: back.positionMs,
@@ -248,6 +322,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       shuffle: saved.shuffle,
       repeat: saved.repeat,
       playingFrom: saved.playingFrom,
+      recentId: saved.recentId ?? null,
+      loadingList: null,
       startAtMs: saved.positionMs,
       isPlaying: false,
       error: null,
@@ -388,7 +464,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     const stuck = !!currentTrack && nothingPlayableAhead(get());
     if ((isLast && repeat === 'off') || stuck) {
       if (stuck) sayNothingPlayable();
-      set({ isPlaying: false });
+      set({ isPlaying: false, endedPlayId: stuck ? null : get().playId });
       get().seekTo(0);
       return;
     }

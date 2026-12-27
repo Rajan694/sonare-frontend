@@ -78,6 +78,25 @@ export const createPlaylistNamed = async (name: string): Promise<Playlist | null
   }
 };
 
+/** Saves a queue as a new playlist and says so in a toast; null when it failed. */
+export const saveQueueAsPlaylist = async (
+  tracks: Track[],
+  nameFor: (taken: string[]) => string,
+): Promise<Playlist | null> => {
+  try {
+    const existing = await api.getMyPlaylists();
+    const name = nameFor(existing.items.map((p) => p.name));
+    const playlist = await api.createPlaylist({ name, kind: 'synced' });
+    await api.addTracksToPlaylist(playlist.id, tracks);
+    notifyPlaylistsChanged();
+    showToast({ title: i18n.t('player:toasts.playlistSaved'), description: name, icon: 'playlist', variant: 'acc' });
+    return playlist;
+  } catch {
+    showToast({ title: i18n.t('player:toasts.couldNotSavePlaylist'), icon: 'info' });
+    return null;
+  }
+};
+
 /** Adds the tracks and says so in a toast; false when it failed. */
 export const addTracksWithToast = async (playlist: { id: string; name: string }, tracks: Track[]): Promise<boolean> => {
   try {

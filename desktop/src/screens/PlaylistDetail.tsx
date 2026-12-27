@@ -122,7 +122,7 @@ const PlaylistDetail = () => {
 
   const tracks = localTracks ?? (isYouTube ? pagedTracks : offlineOwn ? playableSongs : (tracksData?.items ?? []));
   const tracksLoading = isYouTube ? pagedLoading : offlineOwn ? false : ownTracksLoading;
-  const from = { kind: 'Playlist', name: info?.name ?? t('library:playlist.fallback') };
+  const from = { kind: 'Playlist', name: info?.name ?? t('library:playlist.fallback'), id };
 
   const handlePlayAll = () => {
     if (tracks.length > 0) {

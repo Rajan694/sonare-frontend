@@ -4,6 +4,7 @@ import search, { initialSearchState, type SearchState, type SearchType } from '.
 import ui from './uiSlice';
 import update from './updateSlice';
 import ai, { initialAiState } from './aiSlice';
+import recentQueues from './recentQueuesSlice';
 import { sanitizeRecentSearches } from '../../../shared/search/recentSearches';
 
 const SAVED_SEARCH_KEY = 'sonare_search';
@@ -44,10 +45,10 @@ const savedSidebarCollapsed = (): boolean => {
 };
 
 export const store = configureStore({
-  reducer: { search, ui, update, ai },
+  reducer: { search, ui, update, ai, recentQueues },
   preloadedState: {
     search: { ...savedSearch(), recent: savedRecentSearches() },
-    ui: { queueOpen: false, sidebarCollapsed: savedSidebarCollapsed() },
+    ui: { queueOpen: false, recentQueuesOpen: false, sidebarCollapsed: savedSidebarCollapsed() },
     ai: initialAiState,
   },
 });

@@ -467,6 +467,7 @@ navigation mock live in `test-utils/`.
 | `MOB-RESTORE-005` | signed in, the queue is also saved to the account, once its song is heard                             |
 | `MOB-RESTORE-006` | signed in, a newer queue from another device replaces the phone's; an older one doesn't               |
 | `MOB-RESTORE-007` | a “playing from” saved in Hindi keeps its key and shows in today’s language; a damaged key is dropped |
+| `MOB-RESTORE-008` | a queue another device replaced is kept in Recent queues, from when it was last played                |
 | `MOB-SERVER-001`  | debug builds talk to localhost (adb reverse); there is no other address                               |
 | `MOB-SERVER-002`  | an address saved by an older build is ignored                                                         |
 | `MOB-PREFS-001`   | the lyrics language is kept on the phone and restored                                                 |
@@ -661,6 +662,7 @@ navigation mock live in `test-utils/`.
 | `MOB-AUTO-001` | fewer than 10 upcoming songs asks for similar songs and adds the new ones, which play next |
 | `MOB-AUTO-002` | nothing is asked for with Autoplay off, in Offline Mode, or on repeat all                  |
 | `MOB-AUTO-003` | 10 or more upcoming songs does not ask for similar songs until queue drops below 10        |
+| `MOB-AUTO-004` | while the rest of a recent queue’s list loads, nothing is asked for                        |
 
 ## `__tests__/library.test.tsx`
 
@@ -1125,3 +1127,28 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 | `MOB-GLASS-003` | Tab bar is clear over a native blur under it, only under glass     |
 | `MOB-GLASS-004` | Mini player is a native blur with a top highlight only under glass |
 | `MOB-GLASS-005` | The notifications get the active theme accent                      |
+
+## `__tests__/recent-queues.test.tsx`
+
+| ID           | Use case                                                                                 |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `MOB-RQ-001` | a queue that was heard is kept when another list starts, on the phone and in the account |
+| `MOB-RQ-002` | a queue nobody listened to, and a guest’s, are not kept                                  |
+| `MOB-RQ-003` | a song played for 30 seconds makes its queue one to keep                                 |
+| `MOB-RQ-004` | a queue played to its end is kept from its first song                                    |
+| `MOB-RQ-005` | another song of the same list keeps one queue; Undo brings the old queue back once       |
+| `MOB-RQ-006` | a removed queue is gone from the phone and the account                                   |
+| `MOB-RQ-007` | signing out deletes the phone’s copy                                                     |
+| `MOB-RQ-008` | it plays from its song and second, and the replaced queue takes its place                |
+| `MOB-RQ-009` | a playlist starts with its 10 songs and gets the others when they load                   |
+| `MOB-RQ-010` | a deleted playlist still plays its 10; a list that loads too late is left out            |
+| `MOB-RQ-011` | offline it starts at the next song on the phone, or not at all                           |
+| `MOB-RQ-012` | each kind of list loads its songs; a search has none                                     |
+| `MOB-RQ-013` | offline, a saved playlist comes from the phone and an album has nothing to load          |
+| `MOB-RQ-014` | the clock button opens it, also with nothing playing; a guest is asked to sign in        |
+| `MOB-RQ-015` | shows the queue playing now, then the earlier ones without it                            |
+| `MOB-RQ-016` | with none it says what will be here                                                      |
+| `MOB-RQ-017` | a tap plays the queue and goes back                                                      |
+| `MOB-RQ-018` | offline it says how many songs are on the phone; a queue with none can’t be played       |
+| `MOB-RQ-019` | the menu removes a queue, and saves an online one as a playlist under its name           |
+| `MOB-RQ-020` | while a name is still coming, it asks once more after 15 seconds                         |

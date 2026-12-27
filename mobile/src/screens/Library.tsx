@@ -15,6 +15,7 @@ import { useModeStore } from '../store/mode';
 import { usePlayerStore } from '../store/player';
 import { useLibraryStore } from '../store/library';
 import { api } from '../data/api';
+import { localGroupId } from '../data/queueList';
 import { useAsync } from '../data/hooks';
 import { useAuthStore } from '../data/auth';
 import { GuestPrompt } from '../components/ui/GuestPrompt';
@@ -289,7 +290,13 @@ export const LibraryScreen = () => {
                         style={grid.cell}
                       >
                         <Pressable
-                          onPress={() => playTrack(item.tracks[0], item.tracks, { kind: 'Library', name: item.title })}
+                          onPress={() =>
+                            playTrack(item.tracks[0], item.tracks, {
+                              kind: 'Library',
+                              name: item.title,
+                              id: localGroupId('album', item.tracks[0].album ?? ''),
+                            })
+                          }
                           className="p-1 mb-3"
                           style={grid.cell}
                           accessibilityRole="button"
@@ -332,7 +339,13 @@ export const LibraryScreen = () => {
                       style={artistGrid.cell}
                     >
                       <Pressable
-                        onPress={() => playTrack(item.tracks[0], item.tracks, { kind: 'Library', name: item.name })}
+                        onPress={() =>
+                          playTrack(item.tracks[0], item.tracks, {
+                            kind: 'Library',
+                            name: item.name,
+                            id: localGroupId('artist', item.name),
+                          })
+                        }
                         className="items-center gap-1.5 mb-4"
                         style={artistGrid.cell}
                         accessibilityRole="button"

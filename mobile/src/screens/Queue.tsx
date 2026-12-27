@@ -96,6 +96,14 @@ export const QueueScreen = () => {
       }
     });
 
+  const recentButton = (
+    <IconButton
+      icon={<Icon name="clock" size={20} color={colors.t1} />}
+      onPress={() => requireAccount(t('recentQueues.requireAccount'), () => navigation.navigate('RecentQueues'))}
+      accessibilityLabel={t('recentQueues.title')}
+    />
+  );
+
   if (!currentTrack) {
     return (
       <Screen>
@@ -108,6 +116,7 @@ export const QueueScreen = () => {
               accessibilityLabel={t('queuePanel.closeQueue')}
             />
           }
+          right={recentButton}
         />
         <View className="flex-1 items-center justify-center">
           <Text className="text-t3 text-bm">{t('queuePanel.empty')}</Text>
@@ -151,11 +160,14 @@ export const QueueScreen = () => {
           />
         }
         right={
-          <IconButton
-            icon={<Icon name="more" size={20} color={colors.t1} />}
-            onPress={saveAsPlaylist}
-            accessibilityLabel={t('queuePanel.saveQueueAria')}
-          />
+          <View className="flex-row">
+            {recentButton}
+            <IconButton
+              icon={<Icon name="more" size={20} color={colors.t1} />}
+              onPress={saveAsPlaylist}
+              accessibilityLabel={t('queuePanel.saveQueueAria')}
+            />
+          </View>
         }
       />
 

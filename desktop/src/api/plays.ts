@@ -97,23 +97,23 @@ export const dropPendingPlays = (userId?: string): void => {
 
 /**
  * Call on each position update. Records the play the first time the threshold is met
- * for this listen; repeated calls afterwards are no-ops.
+ * for this listen, and only then returns true (for guests too); repeated calls are no-ops.
  */
-export const maybeRecordPlay = (track: Track, startedAt: number, positionMs: number, durationMs: number): void => {
+export const maybeRecordPlay = (track: Track, startedAt: number, positionMs: number, durationMs: number): boolean => {
   const trackId = track.id;
-  if (!trackId || positionMs <= 0) return;
+  if (!trackId || positionMs <= 0) return false;
 
   const threshold = durationMs > 0 ? Math.min(PLAY_THRESHOLD_MS, durationMs / 2) : PLAY_THRESHOLD_MS;
-  if (positionMs < threshold) return;
+  if (positionMs < threshold) return false;
 
   const k = key(trackId, startedAt);
-  if (counted.has(k)) return;
+  if (counted.has(k)) return false;
   counted.add(k);
 
   // This device's own list (Offline Mode's "Jump back in"), for guests too.
   rememberRecentPlay(track);
   // History belongs to an account; guests just listen.
-  if (!isAuthenticated()) return;
+  if (!isAuthenticated()) return true;
 
   const play: PendingPlay = {
     trackRef: trackRef(trackId),
@@ -125,4 +125,5 @@ export const maybeRecordPlay = (track: Track, startedAt: number, positionMs: num
   writePending([...readPending(), play]);
   // Uploads straight away when online; in Offline Mode it waits for the switch back.
   requestSync();
+  return true;
 };

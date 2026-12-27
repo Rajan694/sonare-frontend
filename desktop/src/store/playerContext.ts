@@ -1,3 +1,4 @@
+import type { DeviceQueue } from '../../../shared/player/recentQueues';
 import { createContext, useContext } from 'react';
 import type { PlayerState, PlayingFrom, Track } from '../types';
 
@@ -22,6 +23,8 @@ export interface PlayerStore {
   /** Shuffle on, and play `tracks` in random order (an album's or playlist's Shuffle button). */
   playShuffled: (tracks: Track[], from?: PlayingFrom) => void;
   /** Make the queue entry at `index` the current one. */
+  /** Carry on a queue from Recent queues where it stopped. */
+  playRecentQueue: (entry: DeviceQueue) => void;
   playAt: (index: number) => void;
   /** Live audio state, driven by the HTMLAudioElement in audio/player.ts. */
   isPlaying: boolean;
@@ -59,6 +62,7 @@ export const PlayerContext = createContext<PlayerStore>({
   currentTrack: null,
   playTrack: () => void 0,
   playShuffled: () => void 0,
+  playRecentQueue: () => void 0,
   playAt: () => void 0,
   isPlaying: false,
   isLoading: false,

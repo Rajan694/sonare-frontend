@@ -262,7 +262,7 @@ export interface AiCheckResult {
   provider: AdminAiProvider;
 }
 
-export type AiFeature = 'you-may-like' | 'search' | 'playlist' | 'titles' | 'health';
+export type AiFeature = 'you-may-like' | 'search' | 'playlist' | 'titles' | 'queue-names' | 'health';
 
 export interface AiUsageTotals {
   calls: number;

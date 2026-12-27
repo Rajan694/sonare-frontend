@@ -319,6 +319,15 @@
     "removeTrack": "Quitar {{title}} de la cola",
     "reorder": "Reordenar {{title}}"
   },
+  "recentQueues": {
+    "title": "Colas recientes",
+    "empty": "Aún no hay colas recientes",
+    "emptyDesc": "Cuando pones otra cosa, la cola que estabas escuchando se guarda aquí.",
+    "requireAccount": "Crea una cuenta gratuita para conservar tus colas recientes.",
+    "onDevice": "{{here, number}} de {{total, number}} en este dispositivo",
+    "canPlay": "{{here, number}} de {{total, number}} se pueden reproducir aquí",
+    "notOnDevice": "No está en este dispositivo"
+  },
   "seekButton": {
     "back": "Retroceder {{seekStep}} segundos",
     "forward": "Avanzar {{seekStep}} segundos"

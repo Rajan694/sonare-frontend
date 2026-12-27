@@ -318,6 +318,15 @@
     "removeTrack": "Remove {{title}} from the queue",
     "reorder": "Reorder {{title}}"
   },
+  "recentQueues": {
+    "title": "Recent queues",
+    "empty": "No recent queues yet",
+    "emptyDesc": "When you start something else, the queue you were playing is kept here.",
+    "requireAccount": "Create a free account to keep your recent queues.",
+    "onDevice": "{{here, number}} of {{total, number}} on this device",
+    "canPlay": "{{here, number}} of {{total, number}} can play here",
+    "notOnDevice": "Not on this device"
+  },
   "seekButton": {
     "back": "Back {{seekStep}} seconds",
     "forward": "Forward {{seekStep}} seconds"

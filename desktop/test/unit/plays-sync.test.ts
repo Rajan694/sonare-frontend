@@ -39,6 +39,13 @@ afterEach(() => {
 });
 
 describe('play counting', () => {
+  it('WEB-PLAY-030 says once per listen that a song was heard, for guests too', async () => {
+    const { maybeRecordPlay } = await fresh(false);
+    expect(maybeRecordPlay(song('yt:t1'), 1, 5_000, 200_000)).toBe(false);
+    expect(maybeRecordPlay(song('yt:t1'), 1, 30_000, 200_000)).toBe(true);
+    expect(maybeRecordPlay(song('yt:t1'), 1, 31_000, 200_000)).toBe(false);
+  });
+
   it('WEB-PLAY-001 a guest listening records nothing', async () => {
     const { maybeRecordPlay } = await fresh(false);
     maybeRecordPlay(song('yt:t1'), 1000, 60_000, 200_000);

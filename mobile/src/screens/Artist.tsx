@@ -37,7 +37,7 @@ export const ArtistScreen = () => {
   // Following is per account, so re-read it when someone signs in or out.
   const userId = useAuthStore((state) => state.user?.id);
   const artist = useAsync(() => api.artist(id), [id, userId]);
-  const from = artist.data ? { kind: 'Artist', name: artist.data.name } : undefined;
+  const from = artist.data ? { kind: 'Artist', name: artist.data.name, id } : undefined;
   const top = useAsync(() => api.artistTopTracks(id, 5), [id]);
   const albums = useAsync(() => api.artistAlbums(id), [id]);
   const tracks = top.data?.items ?? [];

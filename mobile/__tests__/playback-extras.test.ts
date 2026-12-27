@@ -187,6 +187,41 @@ describe('bringing the queue back', () => {
     expect(player.usePlayerStore.getState()).toMatchObject({ positionMs: 7000, playingFrom: { name: 'desktop' } });
   });
 
+  it('MOB-RESTORE-008 a queue another device replaced is kept in Recent queues, from when it was last played', async () => {
+    await AsyncStorage.setItem(
+      'sonare.playerState',
+      JSON.stringify({
+        queue: [a, b],
+        currentId: b.id,
+        index: 1,
+        positionMs: 1000,
+        savedAt: 5_000,
+        recentId: 'q-phone',
+      }),
+    );
+    const { player, persist, api, auth } = fresh();
+    const recent = require('../src/store/recentQueues') as typeof import('../src/store/recentQueues');
+    jest.spyOn(api.api, 'playerState').mockResolvedValue({
+      trackRef: { kind: 'server', id: c.id },
+      positionMs: 7000,
+      queue: [{ v: 1, playingFrom: null, recentId: 'q-desktop' }, c],
+      index: 0,
+      shuffle: false,
+      repeat: 'off',
+      updatedAt: 9_000,
+    });
+    act(() => auth.useAuthStore.setState({ status: 'signedIn', user: { id: 'u1' } } as never));
+    persist.watchPlayerPersistence();
+    await waitFor(() => expect(player.usePlayerStore.getState().recentId).toBe('q-desktop'));
+    await waitFor(() => expect(recent.useRecentQueuesStore.getState().items).toHaveLength(1));
+    expect(recent.useRecentQueuesStore.getState().items[0]).toMatchObject({
+      id: 'q-phone',
+      position: 1,
+      positionMs: 1000,
+      lastPlayedAt: 5_000,
+    });
+  });
+
   it('MOB-RESTORE-005 signed in, the queue is also saved to the account, once its song is heard', async () => {
     const { player, persist, api, auth } = fresh();
     const save = jest.spyOn(api.api, 'savePlayerState').mockResolvedValue({ ok: true });
@@ -211,7 +246,7 @@ describe('bringing the queue back', () => {
     expect(save).toHaveBeenCalledWith({
       trackRef: { kind: 'server', id: a.id },
       positionMs: 2,
-      queue: [{ v: 1, playingFrom: { kind: 'Search', name: '“a”' } }, a, b],
+      queue: [{ v: 1, playingFrom: { kind: 'Search', name: '“a”' }, recentId: null }, a, b],
       index: 0,
       shuffle: false,
       repeat: 'off',

@@ -318,6 +318,15 @@
     "removeTrack": "{{title}} को क़तार से हटाएँ",
     "reorder": "{{title}} को फिर से क्रमित करें"
   },
+  "recentQueues": {
+    "title": "हाल की क़तारें",
+    "empty": "अभी कोई हाल की क़तार नहीं",
+    "emptyDesc": "जब आप कुछ और चलाते हैं, तो पहले चल रही क़तार यहाँ रखी जाती है।",
+    "requireAccount": "अपनी हाल की क़तारें रखने के लिए मुफ़्त खाता बनाएँ।",
+    "onDevice": "{{total, number}} में से {{here, number}} इस डिवाइस पर",
+    "canPlay": "{{total, number}} में से {{here, number}} यहाँ चल सकते हैं",
+    "notOnDevice": "इस डिवाइस पर नहीं है"
+  },
   "seekButton": {
     "back": "{{seekStep}} सेकंड पीछे",
     "forward": "{{seekStep}} सेकंड आगे"

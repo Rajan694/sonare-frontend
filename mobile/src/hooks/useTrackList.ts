@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, BackHandler } from 'react-native';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { api } from '../data/api';
+import { localGroupId } from '../data/queueList';
 import { useAsync, usePagedTracks, type LibrarySort } from '../data/hooks';
 import { useAuthStore } from '../data/auth';
 import { useModeStore } from '../store/mode';
@@ -25,18 +26,19 @@ export interface UseTrackListOptions {
   enabled?: boolean;
 }
 
-// Where the queue came from; the catalog key lets Now Playing show it in today's language.
+// Where the queue came from; the catalog key lets Now Playing show it in today's language, and
+// tells a reopened queue which list the rest of its songs are in (data/queueList.ts).
 const fromOf = (kind: TrackListKind, folder: string | undefined): PlayingFrom => {
   switch (kind) {
     case 'all':
-      return { kind: 'Library', name: i18n.t('library:trackList.yourSongs'), nameKey: 'library:trackList.yourSongs' };
+      return { kind: 'Library', name: i18n.t('library:tab.songs'), nameKey: 'library:tab.songs' };
     case 'liked':
       return { kind: 'Library', name: i18n.t('library:library.liked'), nameKey: 'library:library.liked' };
     case 'mostPlayed':
       return { kind: 'Library', name: i18n.t('library:library.mostPlayed'), nameKey: 'library:library.mostPlayed' };
     default:
       return folder
-        ? { kind: 'Folder', name: folder }
+        ? { kind: 'Folder', name: folder, id: localGroupId('folder', folder) }
         : { kind: 'Folder', name: i18n.t('library:folder.colFolder'), nameKey: 'library:folder.colFolder' };
   }
 };

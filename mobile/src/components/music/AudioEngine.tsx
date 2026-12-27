@@ -33,6 +33,7 @@ import { widgetQueue, widgetRowIndex } from '../../lib/widgetQueue';
 import { startNativeLabels } from '../../lib/nativeLabels';
 import { isNetworkError } from '../../../../shared/i18n/errorText';
 import { createAutoSkip } from '../../../../shared/player/autoSkip';
+import { newRecentId } from '../../../../shared/player/recentQueues';
 
 // A play counts once the listener has heard 30s, or half of anything shorter. Asking for
 // a stream url doesn't count, or skipping through a queue would inflate every count.
@@ -542,6 +543,8 @@ const startAudio = () => {
       prepareNext();
     }
     const threshold = Math.min(PLAY_THRESHOLD_MS, player.durationMs / 2 || PLAY_THRESHOLD_MS);
+    // Heard: from now on the queue is kept in Recent queues when another one replaces it.
+    if (!player.recentId && e.positionMs >= threshold) usePlayerStore.setState({ recentId: newRecentId() });
     // History belongs to an account; guests just listen.
     if (!listen.counted && e.positionMs >= threshold && useAuthStore.getState().status === 'signedIn') {
       listen.counted = true;
