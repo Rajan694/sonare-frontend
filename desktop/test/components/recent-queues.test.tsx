@@ -2,6 +2,8 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import QueuePanel from '../../src/components/layout/QueuePanel';
+import Sidebar from '../../src/components/layout/Sidebar';
+import Library from '../../src/screens/Library';
 import * as local from '../../src/storage/local';
 import { clearSession, setSession } from '../../src/api/auth';
 import * as recentApi from '../../src/api/recentQueues';
@@ -18,6 +20,7 @@ vi.mock('../../src/api/sync', () => ({
   requestQueueSync: vi.fn(),
   requestSync: vi.fn(),
   updateSyncStatus: vi.fn(),
+  useSyncStatus: () => ({ syncing: false, pending: false }),
 }));
 vi.mock('../../src/storage/recentQueues', () => ({ getRecentQueues: () => h.kept, saveRecentQueues: vi.fn() }));
 
@@ -153,5 +156,45 @@ describe('Recent queues list', () => {
     expect(h.refresh).toHaveBeenCalledTimes(2);
     act(() => void vi.advanceTimersByTime(60_000));
     expect(h.refresh).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Recent Queues in the Library', () => {
+  const VIEW = '/library?view=recent-queues';
+  const library = (items: DeviceQueue[], over: ProviderOptions = {}) => {
+    const store = makeStore();
+    store.dispatch(setRecentQueues({ items, removed: [] }));
+    return renderWithProviders(<Library />, { store, route: VIEW, ...over });
+  };
+
+  it('WEB-RQLIB-001 the sidebar has Recent Queues in its Library section', async () => {
+    const { user, location } = renderWithProviders(<Sidebar />, { route: '/library' });
+    const link = screen.getByRole('link', { name: 'Recent Queues' });
+    expect(link).not.toHaveClass('on');
+    await user.click(link);
+    expect(location()).toBe(VIEW);
+    expect(screen.getByRole('link', { name: 'Recent Queues' })).toHaveClass('on');
+  });
+
+  it('WEB-RQLIB-002 the page lists the queues without the song tools, and playing one stays there', async () => {
+    const entry = queue('a');
+    const { user, player, location } = library([entry, queue('b')]);
+    expect(screen.getByRole('heading', { name: 'Recent Queues' })).toBeInTheDocument();
+    expect(names()).toEqual(['Play Queue a', 'Play Queue b']);
+    expect(h.refresh).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Play all' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Play Queue a' }));
+    expect(player.playRecentQueue).toHaveBeenCalledWith(entry);
+    expect(location()).toBe(VIEW);
+  });
+
+  it('WEB-RQLIB-003 a guest is asked to sign in, offline too', () => {
+    act(() => clearSession());
+    for (const mode of ['online', 'offline'] as const) {
+      const view = library([queue('a')], { mode });
+      expect(screen.getByText('Create a free account to keep your recent queues.')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Play Queue a' })).not.toBeInTheDocument();
+      view.unmount();
+    }
   });
 });

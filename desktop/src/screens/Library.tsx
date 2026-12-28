@@ -8,6 +8,7 @@ import { usePlayerStore } from '../store/playerContext';
 import { useLibrarySongs, useMostPlayed, useLibraryAlbums, useLibraryArtists, useAuth } from '../api/hooks';
 import { setFavourite, useFavouriteLookup, unlikeMany } from '../api/favourites';
 import { SongTableHeader } from '../components/music/SongRow';
+import { RecentQueuesList } from '../components/music/RecentQueuesList';
 import Button, { IconButton } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SkeletonRows } from '../components/ui/Skeleton';
@@ -34,10 +35,11 @@ const TAB_KEYS = {
   Albums: 'tab.albums',
   Artists: 'tab.artists',
   Downloads: 'tab.downloads',
+  'Recent Queues': 'tab.recentQueues',
 } as const satisfies Record<Tab, string>;
 
 const Library = () => {
-  const { t } = useTranslation(['library', 'common']);
+  const { t } = useTranslation(['library', 'common', 'player']);
   const { mode } = useModeStore();
   const { currentTrack, playTrack, playShuffled, enqueue } = usePlayerStore();
   const navigate = useNavigate();
@@ -100,7 +102,9 @@ const Library = () => {
 
   // Whether the current view is account-only and the user is a guest
   const isAccountOnly = isFavouritesView || isMostPlayedView || activeTab === 'Albums' || activeTab === 'Artists';
-  const guestTab = !isOffline && !user && isAccountOnly;
+  // Recent queues are kept for accounts only, offline too.
+  const isQueuesTab = !isPinnedPage && activeTab === 'Recent Queues';
+  const guestTab = !user && (isQueuesTab || (!isOffline && isAccountOnly));
 
   // Liked chip / view toggles filter=liked
   const isLikedView = isFavouritesView;
@@ -442,6 +446,7 @@ const Library = () => {
     Albums: t('library:library.albums'),
     Artists: t('library:library.artists'),
     Downloads: t('library:library.downloads'),
+    'Recent Queues': t('library:library.recentQueues'),
   };
 
   const heading = isLikedView
@@ -654,9 +659,11 @@ const Library = () => {
               <SkeletonRows count={6} />
             ) : guestTab ? (
               <EmptyState
-                icon="heart"
+                icon={isQueuesTab ? 'clock' : 'heart'}
                 title={t('library:account.livesInAccount')}
-                description={t('library:account.livesInAccountDesc')}
+                description={
+                  isQueuesTab ? t('player:recentQueues.requireAccount') : t('library:account.livesInAccountDesc')
+                }
                 action={
                   <span className="flex gap-2">
                     <Button variant="acc" to="/signin" state={{ mode: 'signup' }}>
@@ -668,6 +675,10 @@ const Library = () => {
                   </span>
                 }
               />
+            ) : isQueuesTab ? (
+              <div className="flex flex-col gap-3.5 flex-none">
+                <RecentQueuesList />
+              </div>
             ) : isOffline && (activeTab === 'Albums' || activeTab === 'Artists') ? (
               <LocalGroupsTab
                 t={t}

@@ -270,6 +270,7 @@
     "likedSongs_one": "{{count, number}} liked song",
     "likedSongs_other": "{{count, number}} liked songs",
     "mostPlayed": "Most played",
+    "recentQueues": "The queues you played last",
     "songs_one": "{{count, number}} song",
     "songs_other": "{{count, number}} songs",
     "songsInLibrary_one": "{{count, number}} song in your library",
@@ -423,6 +424,7 @@
     "albums": "Albums",
     "artists": "Artists",
     "downloads": "Downloads",
+    "recentQueues": "Recent Queues",
     "songs": "Songs"
   },
   "toast": {

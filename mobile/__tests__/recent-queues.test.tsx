@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, NativeModules } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AudioEngine } from '../src/components/music/AudioEngine';
+import { LibraryScreen } from '../src/screens/Library';
 import { QueueScreen } from '../src/screens/Queue';
 import { RecentQueuesScreen } from '../src/screens/RecentQueues';
 import { api } from '../src/data/api';
@@ -395,5 +396,33 @@ describe('the Recent queues screen', () => {
     await act(async () => jest.advanceTimersByTime(60_000));
     expect(list.mock.calls.length).toBe(asked + 1);
     screen.unmount();
+  });
+});
+
+describe('Recent Queues in the Library', () => {
+  const openTab = (items: DeviceQueue[]) => {
+    act(() => saveRecentQueues({ items, removed: [] }));
+    const view = render(<LibraryScreen />);
+    fireEvent.press(view.getByText('Recent Queues'));
+    return view;
+  };
+
+  it('MOB-RQ-021 the Library tab lists the queues, and playing one stays there', async () => {
+    jest.spyOn(api, 'libraryTracks').mockResolvedValue(page([]) as never);
+    const saved = entry();
+    list.mockResolvedValue({ items: [saved] });
+    const view = openTab([saved]);
+    await act(async () => fireEvent.press(view.getByLabelText('Play Late night lofi')));
+    expect(player().currentTrack!.id).toBe(saved.tracks[0].id);
+    expect(nav.goBack).not.toHaveBeenCalled();
+    expect(view.getByText('NOW PLAYING', { exact: false })).toBeTruthy();
+  });
+
+  it('MOB-RQ-022 an offline guest is asked to sign in', () => {
+    signIn(null);
+    useModeStore.setState({ mode: 'offline' } as never);
+    const view = openTab([entry()]);
+    expect(view.getByText('Create a free account to keep your recent queues.')).toBeTruthy();
+    expect(view.queryByLabelText('Play Late night lofi')).toBeNull();
   });
 });

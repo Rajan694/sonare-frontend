@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import { View, FlatList, RefreshControl, ScrollView } from 'react-native';
@@ -26,6 +26,7 @@ import { useBottomOverlayHeight } from '../hooks/useBottomOverlayHeight';
 import { useThemeColors } from '../theme';
 import { useNavigation } from '@react-navigation/native';
 import { usePhoneTracks } from '../store/localMusic';
+import { RecentQueuesList } from '../components/music/RecentQueuesList';
 import { TrackListView } from '../components/music/TrackListView';
 import Animated, {
   FadeIn,
@@ -40,13 +41,14 @@ import { DownloadsView } from '../components/music/DownloadsView';
 import { useTrackList } from '../hooks/useTrackList';
 import type { Track } from '../data/types';
 
-type Tab = 'songs' | 'albums' | 'artists' | 'downloads';
+type Tab = 'songs' | 'albums' | 'artists' | 'downloads' | 'queues';
 
 const TABS = [
   { id: 'songs', label: 'tab.songs' },
   { id: 'albums', label: 'tab.albums' },
   { id: 'artists', label: 'tab.artists' },
   { id: 'downloads', label: 'tab.downloads' },
+  { id: 'queues', label: 'tab.recentQueues' },
 ] as const satisfies readonly { id: Tab; label: string }[];
 
 // ---- Offline album/artist grouping ----
@@ -110,6 +112,12 @@ export const LibraryScreen = () => {
   useEffect(() => {
     tabIndex.value = reduceMotion ? activeIndex : withSpring(activeIndex, springs.slide);
   }, [activeIndex, reduceMotion, tabIndex]);
+  // The tabs are wider than a phone: bring the chosen one into sight, with a part of the one before it.
+  const tabsRow = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const activeOffset = tabOffsets[activeIndex] ?? 0;
+  useEffect(() => {
+    tabsRow.current?.scrollTo({ x: Math.max(0, activeOffset - 80), animated: !reduceMotion });
+  }, [activeOffset, reduceMotion]);
   const indicatorStyle = useAnimatedStyle(() => {
     const at = Math.max(0, Math.min(tabIndex.value, TABS.length - 1));
     const lo = Math.floor(at);
@@ -217,6 +225,7 @@ export const LibraryScreen = () => {
         <View className="flex-1">
           {/* Sub-tabs row */}
           <ScrollView
+            ref={tabsRow}
             horizontal
             showsHorizontalScrollIndicator={false}
             className="border-b border-ln flex-grow-0"
@@ -267,6 +276,16 @@ export const LibraryScreen = () => {
               <TrackListView state={songsState} />
             ) : activeTab === 'downloads' ? (
               <DownloadsView />
+            ) : activeTab === 'queues' ? (
+              userId ? (
+                <RecentQueuesList paddingBottom={bottom} />
+              ) : (
+                <GuestPrompt
+                  icon="clock"
+                  title={t('tab.recentQueues')}
+                  body={t('player:recentQueues.requireAccount')}
+                />
+              )
             ) : !online ? (
               activeTab === 'albums' ? (
                 offlineAlbums.length === 0 ? (

@@ -823,7 +823,7 @@ describe('library', () => {
     expect(cancelBtn.querySelector('span')?.className).toContain('hidden @[720px]:inline');
   });
 
-  it('WEB-LIBRARY-033 in the window, phone and tablet show Songs, Albums, Artists, Downloads tabs; Downloads renders downloads', async () => {
+  it('WEB-LIBRARY-033 in the window, phone and tablet show all five Library tabs in order; Downloads renders downloads', async () => {
     setSession('a', 'r', testUser);
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 400 });
     window.dispatchEvent(new Event('resize'));
@@ -831,9 +831,9 @@ describe('library', () => {
     const { user, location } = renderWithProviders(<Library />, { route: '/library' });
     await screen.findByText('3 songs in your library');
 
-    // Verify tabs are Songs, Albums, Artists, Downloads (no Favourites, no Most played)
-    const tabs = screen.getAllByRole('button', { name: /^(Songs|Albums|Artists|Downloads)$/ });
-    expect(tabs.map((t) => t.textContent)).toEqual(['Songs', 'Albums', 'Artists', 'Downloads']);
+    // Verify tabs are Songs, Albums, Artists, Downloads, Recent Queues (no Favourites, no Most played)
+    const tabs = screen.getAllByRole('button', { name: /^(Songs|Albums|Artists|Downloads|Recent Queues)$/ });
+    expect(tabs.map((t) => t.textContent)).toEqual(['Songs', 'Albums', 'Artists', 'Downloads', 'Recent Queues']);
     expect(screen.queryByRole('button', { name: 'Favourites' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Most played' })).not.toBeInTheDocument();
 

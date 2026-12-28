@@ -131,6 +131,6 @@ describe('motion and load more (Phase 4h)', () => {
     await act(async () => fireEvent.press(getByText('Albums')));
     const tabs = UNSAFE_getAllByType('Pressable' as never) as unknown as { props: Record<string, any> }[];
     const tabNodes = tabs.filter((n) => n.props.accessibilityRole === 'tab');
-    expect(tabNodes.map((n) => n.props.accessibilityState?.selected)).toEqual([false, true, false, false]);
+    expect(tabNodes.map((n) => n.props.accessibilityState?.selected)).toEqual([false, true, false, false, false]);
   });
 });

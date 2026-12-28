@@ -301,6 +301,7 @@
     "likedSongs_many": "{{count, number}} de músicas curtidas",
     "likedSongs_other": "{{count, number}} músicas curtidas",
     "mostPlayed": "Mais tocadas",
+    "recentQueues": "As últimas filas que você ouviu",
     "songs_zero": "{{count, number}} músicas",
     "songs_one": "{{count, number}} música",
     "songs_many": "{{count, number}} de músicas",
@@ -473,6 +474,7 @@
     "albums": "Álbuns",
     "artists": "Artistas",
     "downloads": "Downloads",
+    "recentQueues": "Filas recentes",
     "songs": "Músicas"
   },
   "toast": {

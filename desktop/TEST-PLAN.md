@@ -405,7 +405,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-LIBRARY-030` | batch remove from liked removes immediately without dialog when 1 liked track selected    |
 | `WEB-LIBRARY-031` | selection resets on tab change and sort change                                            |
 | `WEB-LIBRARY-032` | floating action bar renders icon-only buttons with aria-labels and tooltips in narrow     |
-| `WEB-LIBRARY-033` | phone and tablet show Songs, Albums, Artists, Downloads tabs; Downloads renders downloads |
+| `WEB-LIBRARY-033` | phone and tablet show each of the five Library tabs in order; Downloads renders downloads |
 | `WEB-LIBRARY-034` | pinned views render without tabs and with phone back button navigating back or playlists  |
 | `WEB-LIBRARY-035` | Most played view displays plays count in track subtitle below 720px                       |
 | `WEB-LIBRARY-036` | albums tab failure shows "Couldn't load your library" with Retry that refetches           |
@@ -1752,16 +1752,19 @@ request a test did not mock (`test/helpers/server.ts`).
 
 ## `test/components/recent-queues.test.tsx`
 
-| ID             | Use case                                                                          |
-| -------------- | --------------------------------------------------------------------------------- |
-| `WEB-RQUI-001` | the clock button opens the list in the panel, and Back returns to the queue       |
-| `WEB-RQUI-002` | a guest is asked to sign in instead                                               |
-| `WEB-RQUI-003` | shows the queue playing now, then the earlier ones without it                     |
-| `WEB-RQUI-004` | a click plays the queue and goes back to the panel                                |
-| `WEB-RQUI-005` | offline says how many songs are on the device; a queue with none cannot be played |
-| `WEB-RQUI-006` | Remove takes a queue out; the menu closes with Escape or a click outside          |
-| `WEB-RQUI-007` | an online queue can be saved as a playlist under its name; a playlist cannot      |
-| `WEB-RQUI-008` | while a name is still coming, the list asks once more after 15 seconds            |
+| ID              | Use case                                                                          |
+| --------------- | --------------------------------------------------------------------------------- |
+| `WEB-RQUI-001`  | the clock button opens the list in the panel, and Back returns to the queue       |
+| `WEB-RQUI-002`  | a guest is asked to sign in instead                                               |
+| `WEB-RQUI-003`  | shows the queue playing now, then the earlier ones without it                     |
+| `WEB-RQUI-004`  | a click plays the queue and goes back to the panel                                |
+| `WEB-RQUI-005`  | offline says how many songs are on the device; a queue with none cannot be played |
+| `WEB-RQUI-006`  | Remove takes a queue out; the menu closes with Escape or a click outside          |
+| `WEB-RQUI-007`  | an online queue can be saved as a playlist under its name; a playlist cannot      |
+| `WEB-RQUI-008`  | while a name is still coming, the list asks once more after 15 seconds            |
+| `WEB-RQLIB-001` | the sidebar has Recent Queues in its Library section                              |
+| `WEB-RQLIB-002` | the page lists the queues without the song tools, and playing one stays there     |
+| `WEB-RQLIB-003` | a guest is asked to sign in, offline too                                          |
 
 ## `test/unit/queueList.test.ts`
 

@@ -3,9 +3,9 @@ import type { Track } from '../../types';
 
 // Folders live in Settings > Connection mode (/settings?section=connection), opened from the Songs tab's Folders button.
 // Genres live in Search ("Browse categories"); the Library no longer has a Genres tab.
-// Phone and tablet tabs: Songs, Albums, Artists, Downloads (when CAPS.downloads is enabled).
-const TABS_WITH_DOWNLOADS = ['Songs', 'Albums', 'Artists', 'Downloads'] as const;
-const TABS_WITHOUT_DOWNLOADS = ['Songs', 'Albums', 'Artists'] as const;
+// Phone and tablet tabs: Songs, Albums, Artists, Downloads (when CAPS.downloads is enabled), Recent Queues.
+const TABS_WITH_DOWNLOADS = ['Songs', 'Albums', 'Artists', 'Downloads', 'Recent Queues'] as const;
+const TABS_WITHOUT_DOWNLOADS = ['Songs', 'Albums', 'Artists', 'Recent Queues'] as const;
 export const TABS = CAPS.downloads ? TABS_WITH_DOWNLOADS : TABS_WITHOUT_DOWNLOADS;
 export type Tab = (typeof TABS)[number];
 

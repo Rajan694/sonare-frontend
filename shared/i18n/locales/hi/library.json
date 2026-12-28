@@ -283,6 +283,7 @@
     "likedSongs_one": "{{count, number}} पसंद किया गाना",
     "likedSongs_other": "{{count, number}} पसंद किए गाने",
     "mostPlayed": "सबसे ज़्यादा सुने गए",
+    "recentQueues": "आपकी पिछली चलाई हुई क़तारें",
     "songs_zero": "{{count, number}} गाने",
     "songs_one": "{{count, number}} गाना",
     "songs_other": "{{count, number}} गाने",
@@ -442,6 +443,7 @@
     "albums": "एल्बम",
     "artists": "कलाकार",
     "downloads": "डाउनलोड",
+    "recentQueues": "हाल की क़तारें",
     "songs": "गाने"
   },
   "toast": {

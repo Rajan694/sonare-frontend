@@ -270,6 +270,7 @@
     "likedSongs_one": "{{count, number}} পছন্দের গান",
     "likedSongs_other": "{{count, number}} পছন্দের গান",
     "mostPlayed": "সবচেয়ে বেশি বাজানো",
+    "recentQueues": "আপনি শেষ যে কিউগুলি চালিয়েছেন",
     "songs_one": "{{count, number}} গান",
     "songs_other": "{{count, number}} গান",
     "songsInLibrary_one": "আপনার লাইব্রেরিতে {{count, number}} গান",
@@ -423,6 +424,7 @@
     "albums": "অ্যালবাম",
     "artists": "শিল্পী",
     "downloads": "ডাউনলোড",
+    "recentQueues": "সাম্প্রতিক কিউ",
     "songs": "গান"
   },
   "toast": {

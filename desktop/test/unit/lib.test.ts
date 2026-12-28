@@ -34,7 +34,7 @@ describe('capabilities and formatting', () => {
     });
     expect(CLIENT).toBe('web');
     // So the phone Library has no Downloads tab.
-    expect(TABS).toEqual(['Songs', 'Albums', 'Artists']);
+    expect(TABS).toEqual(['Songs', 'Albums', 'Artists', 'Recent Queues']);
   });
 
   it('WEB-LIB-002 cn merges Tailwind classes and knows the custom type scale is a size, not a colour', () => {

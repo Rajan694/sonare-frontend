@@ -33,6 +33,7 @@ const LIBRARY_ITEMS = [
   { to: '/library?view=albums', icon: 'disc' as const, label: 'nav.albums' as const },
   { to: '/library?view=artists', icon: 'mic' as const, label: 'nav.artists' as const },
   { to: '/downloads', icon: 'download' as const, label: 'nav.downloads' as const },
+  { to: '/library?view=recent-queues', icon: 'clock' as const, label: 'nav.recentQueues' as const },
 ] as const;
 
 const playlistIcon = (kind: Playlist['kind']) => {

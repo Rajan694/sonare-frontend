@@ -1152,3 +1152,5 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 | `MOB-RQ-018` | offline it says how many songs are on the phone; a queue with none can’t be played       |
 | `MOB-RQ-019` | the menu removes a queue, and saves an online one as a playlist under its name           |
 | `MOB-RQ-020` | while a name is still coming, it asks once more after 15 seconds                         |
+| `MOB-RQ-021` | the Library tab lists the queues, and playing one stays there                            |
+| `MOB-RQ-022` | an offline guest is asked to sign in                                                     |

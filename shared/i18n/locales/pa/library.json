@@ -284,6 +284,7 @@
     "likedSongs_one": "{{count, number}} ਪਸੰਦੀਦਾ ਗਾਣਾ",
     "likedSongs_other": "{{count, number}} ਪਸੰਦੀਦਾ ਗਾਣੇ",
     "mostPlayed": "ਸਭ ਤੋਂ ਵੱਧ ਚਲਾਏ ਗਏ",
+    "recentQueues": "ਤੁਹਾਡੀਆਂ ਪਿਛਲੀਆਂ ਚਲਾਈਆਂ ਕਤਾਰਾਂ",
     "songs_zero": "{{count, number}} ਗਾਣੇ",
     "songs_one": "{{count, number}} ਗਾਣਾ",
     "songs_other": "{{count, number}} ਗਾਣੇ",
@@ -446,6 +447,7 @@
     "albums": "ਐਲਬਮ",
     "artists": "ਕਲਾਕਾਰ",
     "downloads": "ਡਾਊਨਲੋਡ",
+    "recentQueues": "ਹਾਲੀਆ ਕਤਾਰਾਂ",
     "songs": "ਗਾਣੇ"
   },
   "toast": {
