@@ -57,6 +57,8 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-QUEUE-036` | starting playback with Sonare muted says so; Unmute turns it back up; not again for a while                    |
 | `WEB-QUEUE-037` | Clear says how many songs went, and Undo puts them back after the playing song                                 |
 | `WEB-QUEUE-038` | a song that fails is skipped by itself, three in a row at most; one that plays resets the count                |
+| `WEB-QUEUE-039` | songs that fail before their part-way start is heard still count as failures in a row                          |
+| `WEB-QUEUE-040` | a song that fails before its part-way start is heard is no listen; one that was heard still is                 |
 | `WEB-P2-001`    | removing a queued song offers Undo, which puts it back where it was                                            |
 
 ## `test/components/layout.test.tsx`
@@ -302,6 +304,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `DSK-037` | pause, play, seek and volume act on the decoded track                                     |
 | `DSK-038` | the end of a decoded track tells the queue to move on                                     |
 | `DSK-039` | a file too long to decode whole is streamed; a stream failure is reported                 |
+| `DSK-117` | Retry after a streamed file fails carries on from the second it had reached               |
 | `DSK-040` | a format neither path can read plays through the audio element from a blob url            |
 | `DSK-041` | choosing another song stops and releases the previous decoded one                         |
 | `DSK-042` | a downloaded song plays from disk, never from the server                                  |
@@ -1056,6 +1059,17 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PLAYER-025` | a saved song plays from the song cache without a stream lookup; others are tagged to be saved       |
 | `WEB-PLAYER-026` | a song that can't load stops the one being left and says why in plain words                         |
 | `WEB-PLAYER-027` | tells failure listeners once a song is given up on, not for a recovered error or a blocked autoplay |
+| `WEB-PLAYER-028` | a stream error mid-song carries on from the same second, still playing                              |
+| `WEB-PLAYER-029` | a paused song stays paused at its second after a stream error, ready to play                        |
+| `WEB-PLAYER-030` | a seek during the retry wins, before and after the fresh stream is found                            |
+| `WEB-PLAYER-031` | pause and play during the retry decide whether the song plays when it is back                       |
+| `WEB-PLAYER-032` | another song chosen during the retry plays from its start; the old one stays gone                   |
+| `WEB-PLAYER-033` | an error before a resumed song could seek still starts it where it was asked to                     |
+| `WEB-PLAYER-034` | a retry that finds no stream says why, stopped, and tells failure listeners once                    |
+| `WEB-PLAYER-035` | Retry carries on from the second the song failed at, playing                                        |
+| `WEB-PLAYER-036` | Retry keeps the second when the fresh stream dies at once or none is found                          |
+| `WEB-PLAYER-037` | a seek, a pause or another song during Retry wins                                                   |
+| `WEB-PLAYER-038` | a song asked for part-way that found no stream starts there on Retry                                |
 
 ## `test/unit/streamPlayback.test.ts`
 

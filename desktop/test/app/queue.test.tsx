@@ -615,4 +615,32 @@ describe('what the app does by itself, and the way back', () => {
     trackFails();
     expect(current()).toBe('yt:e');
   });
+
+  it('WEB-QUEUE-039 songs that fail before their part-way start is heard still count as failures in a row', () => {
+    const e = makeTrack({ id: 'yt:e', title: 'E', durationMs: 200_000 });
+    run(() => store().playTrack(a, [a, b, c, d, e]));
+    for (let i = 0; i < 4; i++) {
+      playback({ trackId: current(), playing: true, positionMs: 42_000, error: 'Playback failed' });
+      trackFails();
+    }
+    expect(current()).toBe('yt:d');
+  });
+
+  it('WEB-QUEUE-040 a song that fails before its part-way start is heard is no listen; one that was heard still is', () => {
+    run(() => store().playTrack(a, [a, b]));
+    playback({ trackId: 'yt:a', playing: true, positionMs: 42_000, error: 'Playback failed' });
+    expect(plays.maybeRecordPlay).not.toHaveBeenCalled();
+
+    // Heard, then its download broke off: what had arrived plays on, and counts.
+    playback({ trackId: 'yt:a', playing: true, positionMs: 5_000, error: null });
+    vi.mocked(plays.maybeRecordPlay).mockClear();
+    playback({ trackId: 'yt:a', playing: true, positionMs: 31_000, error: 'Stopped downloading' });
+    expect(plays.maybeRecordPlay).toHaveBeenCalledTimes(1);
+
+    // The next song starts over.
+    run(() => store().next());
+    vi.mocked(plays.maybeRecordPlay).mockClear();
+    playback({ trackId: 'yt:b', playing: true, positionMs: 42_000, error: 'Playback failed' });
+    expect(plays.maybeRecordPlay).not.toHaveBeenCalled();
+  });
 });

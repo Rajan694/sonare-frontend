@@ -85,6 +85,8 @@ export const usePlaybackMirror = ({
   // Mirror the audio element's state: the position into its own store, the rest into React
   // only when something other than the position changed.
   useEffect(() => {
+    /** The play (its playId) whose song has been heard, if only for a moment. */
+    let heardPlay: number | null = null;
     return player.onPlaybackChange((s) => {
       // While the next song loads, the element can still be playing the one being left: its
       // position isn't the new song's, so it isn't shown, saved or counted as a listen.
@@ -125,11 +127,15 @@ export const usePlaybackMirror = ({
         });
       }
       wasPlaying.current = s.playing;
-      if (s.playing && ownPosition && s.positionMs > 0) autoSkip.played();
+      // A song that failed still reports the second it was to play from: nothing was heard.
+      if (s.playing && !s.error && ownPosition && s.positionMs > 0) {
+        heardPlay = playerStateRef.current.playId;
+        autoSkip.played();
+      }
       setPlayback((prev) => (samePlayback(prev, s) ? prev : withoutPosition(s)));
       // Count the play once enough of the track has actually been heard.
       const track = currentTrackRef.current;
-      if (track && s.playing && ownPosition) {
+      if (track && s.playing && ownPosition && heardPlay === playerStateRef.current.playId) {
         const heard = maybeRecordPlay(
           track,
           playStartedAt.current,

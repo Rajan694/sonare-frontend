@@ -186,6 +186,22 @@ describe('local files on Linux', () => {
     expect(player.getStatus().error).toBe('Playback failed');
   });
 
+  it('DSK-117 Retry after a streamed file fails carries on from the second it had reached', async () => {
+    writeFile(`${MUSIC}/mix.mp3`, mp3Frames(20));
+    h.ctx.decodedSeconds = 16 * 60;
+    const { player, byTitle } = await launch();
+    await player.playTrackId(byTitle('mix').id);
+    const failed = h.FakePlayback.made.find((p) => p.kind === 'stream')!;
+    failed.currentTime = 85;
+    failed.paused = true;
+    failed.onFail!();
+    await player.retry();
+    const again = h.FakePlayback.made.filter((p) => p.kind === 'stream').at(-1)!;
+    expect(again).not.toBe(failed);
+    expect(again).toMatchObject({ currentTime: 85, paused: false });
+    expect(player.getStatus()).toMatchObject({ playing: true, positionMs: 85_000, error: null });
+  });
+
   it('DSK-040 a format neither path can read plays through the audio element from a blob url', async () => {
     writeFile(`${MUSIC}/aac.m4a`, new Uint8Array(64));
     h.ctx.decodeFails = true;

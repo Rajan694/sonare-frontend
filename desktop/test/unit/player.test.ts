@@ -36,7 +36,12 @@ function scriptedAudio(): ScriptedAudio {
     paused = true;
     el.dispatchEvent(new Event('pause'));
   });
-  el.load = vi.fn();
+  // As in a browser, loading a source drops the old one's position, length and playing state.
+  el.load = vi.fn(() => {
+    paused = true;
+    duration = NaN;
+    time = 0;
+  });
   el.fire = (type) => el.dispatchEvent(new Event(type));
   created.push(el);
   return el;
@@ -219,9 +224,10 @@ describe('recovering from errors', () => {
     audio().fire('error');
     await vi.waitFor(() => expect(audio().src).toMatch(/-2$/));
     audio().fire('error');
+    vi.mocked(audio().play).mockClear();
     await player.retry();
     expect(audio().src).toMatch(/-3$/);
-    expect(audio().play).toHaveBeenCalledTimes(2);
+    expect(audio().play).toHaveBeenCalledTimes(1);
   });
 
   it('WEB-PLAYER-011 a blocked autoplay asks the user to press play instead of reporting a failure', async () => {
@@ -234,6 +240,244 @@ describe('recovering from errors', () => {
     audio().playError = new Error('decode');
     await player.play();
     expect(player.getStatus().error).toBe('Playback failed');
+  });
+});
+
+/** Plays yt:t1 to 1:25 of 3:20; the lookup for its retry waits for `release()`. */
+const playingAt85 = async () => {
+  const lookups = new Map<string, number>();
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  server.use(
+    http.get(`${API}/tracks/:id/stream`, async ({ params }) => {
+      const id = String(params.id);
+      lookups.set(id, (lookups.get(id) ?? 0) + 1);
+      const url = `/s/${id}-${lookups.get(id)}`;
+      if (url.endsWith('yt:t1-2')) await gate;
+      return HttpResponse.json({ url, expiresAt: Date.now() + 3_600_000 });
+    }),
+  );
+  const player = await freshPlayer();
+  await player.playTrackId('yt:t1');
+  const el = audio();
+  el.duration = 200;
+  el.fire('playing');
+  el.currentTime = 85;
+  return { player, el, release };
+};
+
+/** The fresh stream is in the element: its length is known, and it plays if it was asked to. */
+const streamBack = async (el: ScriptedAudio) => {
+  await vi.waitFor(() => expect(el.src).toMatch(/yt:t1-2$/));
+  await new Promise((r) => setTimeout(r));
+  el.duration = 200;
+  el.fire('loadedmetadata');
+  if (!el.paused) el.fire('playing');
+};
+
+describe('carrying on after a stream error', () => {
+  it('WEB-PLAYER-028 a stream error mid-song carries on from the same second, still playing', async () => {
+    const { player, el, release } = await playingAt85();
+    el.fire('error');
+    expect(player.getStatus()).toMatchObject({ playing: true, loading: true, error: null });
+    release();
+    await streamBack(el);
+    expect(player.getStatus()).toMatchObject({ playing: true, loading: false, positionMs: 85_000, error: null });
+
+    // The one automatic retry is used up.
+    el.fire('error');
+    expect(player.getStatus()).toMatchObject({ error: 'Playback failed', loading: false });
+  });
+
+  it('WEB-PLAYER-029 a paused song stays paused at its second after a stream error, ready to play', async () => {
+    const { player, el, release } = await playingAt85();
+    player.pause();
+    vi.mocked(el.play).mockClear();
+    el.fire('error');
+    release();
+    await vi.waitFor(() => expect(el.src).toMatch(/yt:t1-2$/));
+    // Not stuck on loading, nor back at 0:00, even before the browser fetches anything.
+    await vi.waitFor(() => expect(player.getStatus()).toMatchObject({ loading: false, positionMs: 85_000 }));
+    await streamBack(el);
+    expect(el.play).not.toHaveBeenCalled();
+    expect(player.getStatus()).toMatchObject({ playing: false, loading: false, positionMs: 85_000, error: null });
+    expect(el.currentTime).toBe(85);
+    player.toggle();
+    expect(player.getStatus().playing).toBe(true);
+  });
+
+  it('WEB-PLAYER-030 a seek during the retry wins, before and after the fresh stream is found', async () => {
+    const first = await playingAt85();
+    first.el.fire('error');
+    first.player.seek(30_000);
+    first.release();
+    await streamBack(first.el);
+    expect(first.el.currentTime).toBe(30);
+    expect(first.player.getStatus().playing).toBe(true);
+
+    const second = await playingAt85();
+    second.el.fire('error');
+    second.release();
+    await vi.waitFor(() => expect(second.el.src).toMatch(/yt:t1-2$/));
+    second.player.seek(120_000);
+    await streamBack(second.el);
+    expect(second.el.currentTime).toBe(120);
+    // Later loads of the element don't seek again.
+    second.el.currentTime = 150;
+    second.el.fire('loadedmetadata');
+    expect(second.el.currentTime).toBe(150);
+  });
+
+  it('WEB-PLAYER-031 pause and play during the retry decide whether the song plays when it is back', async () => {
+    const first = await playingAt85();
+    first.el.fire('error');
+    first.player.toggle();
+    expect(first.player.getStatus().playing).toBe(false);
+    vi.mocked(first.el.play).mockClear();
+    first.release();
+    await streamBack(first.el);
+    expect(first.el.play).not.toHaveBeenCalled();
+    expect(first.player.getStatus()).toMatchObject({ playing: false, loading: false, positionMs: 85_000 });
+
+    const second = await playingAt85();
+    second.player.pause();
+    second.el.fire('error');
+    second.player.toggle();
+    expect(second.player.getStatus().playing).toBe(true);
+    second.release();
+    await streamBack(second.el);
+    expect(second.player.getStatus()).toMatchObject({ playing: true, positionMs: 85_000 });
+  });
+
+  it('WEB-PLAYER-032 another song chosen during the retry plays from its start; the old one stays gone', async () => {
+    const { player, el, release } = await playingAt85();
+    el.fire('error');
+    await player.playTrackId('yt:t2');
+    release();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(el.src).toMatch(/yt:t2-1$/);
+    el.duration = 180;
+    el.fire('loadedmetadata');
+    el.fire('playing');
+    expect(player.getStatus()).toMatchObject({ trackId: 'yt:t2', playing: true, positionMs: 0, durationMs: 180_000 });
+  });
+
+  it('WEB-PLAYER-033 an error before a resumed song could seek still starts it where it was asked to', async () => {
+    streamEndpoint();
+    const player = await freshPlayer();
+    await player.playTrackId('yt:t1', false, 42_000);
+    const el = audio();
+    el.fire('error');
+    await streamBack(el);
+    expect(player.getStatus()).toMatchObject({ playing: true, positionMs: 42_000 });
+  });
+
+  it('WEB-PLAYER-034 a retry that finds no stream says why, stopped, and tells failure listeners once', async () => {
+    const { player, el } = await playingAt85();
+    const failed = vi.fn();
+    player.onFailed(failed);
+    server.use(http.get(`${API}/tracks/:id/stream`, () => apiError(503, 'NO_AUDIO_STREAM')));
+    el.fire('error');
+    await vi.waitFor(() => expect(failed).toHaveBeenCalledTimes(1));
+    expect(player.getStatus()).toMatchObject({
+      playing: false,
+      loading: false,
+      error: "This song can't be played right now. Try another one.",
+    });
+  });
+});
+
+describe('the Retry button', () => {
+  it('WEB-PLAYER-035 carries on from the second the song failed at, playing', async () => {
+    const { player, el, release } = await playingAt85();
+    release();
+    el.fire('error');
+    await streamBack(el);
+    el.currentTime = 90;
+    el.fire('error');
+    expect(player.getStatus()).toMatchObject({ error: 'Playback failed', positionMs: 90_000 });
+
+    const retried = player.retry();
+    expect(player.getStatus()).toMatchObject({ playing: true, loading: true, positionMs: 90_000, error: null });
+    await retried;
+    expect(el.src).toMatch(/yt:t1-3$/);
+    el.duration = 200;
+    el.fire('loadedmetadata');
+    el.fire('playing');
+    expect(player.getStatus()).toMatchObject({ playing: true, loading: false, positionMs: 90_000, error: null });
+    expect(el.currentTime).toBe(90);
+  });
+
+  it('WEB-PLAYER-036 keeps the second when the fresh stream dies at once or none is found', async () => {
+    const { player, el, release } = await playingAt85();
+    release();
+    el.fire('error');
+    await vi.waitFor(() => expect(el.src).toMatch(/yt:t1-2$/));
+    await new Promise((r) => setTimeout(r));
+    // Dead before its length was known.
+    el.fire('error');
+    expect(player.getStatus()).toMatchObject({ error: 'Playback failed', positionMs: 85_000 });
+
+    // Then no stream at all, twice.
+    server.use(http.get(`${API}/tracks/:id/stream`, () => apiError(503, 'NO_AUDIO_STREAM')));
+    await expect(player.retry()).rejects.toThrow();
+    await expect(player.retry()).rejects.toThrow();
+    expect(player.getStatus()).toMatchObject({ playing: false, loading: false, positionMs: 85_000 });
+    expect(player.getStatus().error).not.toBeNull();
+
+    streamEndpoint();
+    const seen: unknown[] = [];
+    player.onPlaybackChange((s) => seen.push(s));
+    const retried = player.retry();
+    // What the screen was last told, while the stream is looked up.
+    expect(seen.at(-1)).toMatchObject({ playing: true, loading: true, positionMs: 85_000 });
+    await retried;
+    el.duration = 200;
+    el.fire('loadedmetadata');
+    expect(player.getStatus()).toMatchObject({ playing: true, positionMs: 85_000, error: null });
+    expect(el.currentTime).toBe(85);
+  });
+
+  it('WEB-PLAYER-037 a seek or pause while it looks for the stream wins, and so does another song', async () => {
+    const { player, el, release } = await playingAt85();
+    release();
+    el.fire('error');
+    await streamBack(el);
+    el.fire('error');
+    const retried = player.retry();
+    player.seek(30_000);
+    player.pause();
+    await retried;
+    el.duration = 200;
+    el.fire('loadedmetadata');
+    expect(player.getStatus()).toMatchObject({ playing: false, loading: false, positionMs: 30_000 });
+    expect(el.currentTime).toBe(30);
+
+    el.fire('error');
+    const again = player.retry();
+    await player.playTrackId('yt:t2');
+    await again;
+    expect(el.src).toMatch(/yt:t2-1$/);
+    expect(player.getStatus()).toMatchObject({ trackId: 'yt:t2', playing: true, positionMs: 0 });
+  });
+
+  it('WEB-PLAYER-038 a song asked for part-way that found no stream starts there on Retry', async () => {
+    server.use(http.get(`${API}/tracks/:id/stream`, () => apiError(503, 'NO_AUDIO_STREAM')));
+    const player = await freshPlayer();
+    await expect(player.playTrackId('yt:t1', false, 42_000)).rejects.toThrow();
+    expect(player.getStatus()).toMatchObject({ playing: false, positionMs: 42_000 });
+    streamEndpoint();
+    await player.retry();
+    const el = audio();
+    el.duration = 200;
+    el.fire('loadedmetadata');
+    expect(el.currentTime).toBe(42);
+
+    // Chosen again from its start, the old second is forgotten.
+    await player.playTrackId('yt:t2');
+    server.use(http.get(`${API}/tracks/:id/stream`, () => apiError(503, 'NO_AUDIO_STREAM')));
+    await expect(player.playTrackId('yt:t3')).rejects.toThrow();
+    expect(player.getStatus()).toMatchObject({ trackId: 'yt:t3', positionMs: 0 });
   });
 });
 

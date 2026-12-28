@@ -122,6 +122,31 @@ let loading = false;
 let error: string | null = null;
 /** Guards against a retry loop when the refreshed url fails too. */
 let retriedForTrack: string | null = null;
+/**
+ * Where the active song goes once it can seek: the start it was asked for, or the second a stream
+ * error cut it off at (kept for Retry if no stream is found). A seek meanwhile moves it; another
+ * load (a new token) leaves it behind.
+ */
+interface PendingStart {
+  slot: Slot;
+  token: number;
+  positionMs: number;
+  /** Its failed stream is being looked up again, and the element still holds the dead one. */
+  reloading: boolean;
+  /** While reloading: whether it plays once it's back. Pause and play change it. */
+  playing: boolean;
+}
+let pendingStart: PendingStart | null = null;
+
+/** The pending start, if it is still for what the active slot is loading. */
+const startOfActive = (): PendingStart | null =>
+  pendingStart?.slot === active && pendingStart.token === active.token ? pendingStart : null;
+
+/** The song being looked up again after a stream error; null when none is. */
+const reloadOfActive = (): PendingStart | null => {
+  const start = startOfActive();
+  return start?.reloading ? start : null;
+};
 /** The element emits timeupdate on its own; a decoded track needs a clock for it. */
 let ticker: ReturnType<typeof setInterval> | null = null;
 
@@ -133,11 +158,12 @@ const media = (slot: Slot) => slot.decoded ?? slot.audio;
 
 const status = (): PlaybackStatus => {
   const m = media(active);
+  const start = startOfActive();
   return {
     trackId: active.trackId,
-    playing: !!m && !m.paused && !m.ended,
+    playing: start?.reloading ? start.playing && !error : !!m && !m.paused && !m.ended,
     loading: loading || (active.decoded instanceof StreamPlayback && active.decoded.waiting),
-    positionMs: m ? Math.floor(m.currentTime * 1000) : 0,
+    positionMs: Math.floor(start ? start.positionMs : m ? m.currentTime * 1000 : 0),
     // Not the length of a song still playing out while the next one loads.
     durationMs: !loading && m && Number.isFinite(m.duration) ? Math.floor(m.duration * 1000) : 0,
     muxed: active.muxed,
@@ -204,6 +230,12 @@ const el = (slot: Slot): HTMLAudioElement => {
     }
     emit();
   });
+  a.addEventListener('loadedmetadata', () => {
+    const start = slot === active ? startOfActive() : null;
+    if (!start || start.reloading) return;
+    pendingStart = null;
+    seek(start.positionMs);
+  });
   a.addEventListener('play', () => slot === active && emit());
   a.addEventListener('pause', () => slot === active && emit());
   a.addEventListener('ended', () => {
@@ -236,10 +268,8 @@ const el = (slot: Slot): HTMLAudioElement => {
     // A dead stream url is the usual cause: it expired, or YouTube rejected the IP.
     // Re-resolve once before surfacing anything to the user.
     if (slot.trackId && retriedForTrack !== slot.trackId) {
-      const id = slot.trackId;
-      retriedForTrack = id;
-      slot.expiresAt = 0;
-      void load(id, true);
+      retriedForTrack = slot.trackId;
+      reloadAfterError(a, slot.trackId);
       return;
     }
     loading = false;
@@ -866,9 +896,47 @@ const seekWhenReady = (positionMs: number) => {
     emit();
     return;
   }
-  const a = el(active);
-  if (a.readyState >= HTMLMediaElement.HAVE_METADATA) seek(positionMs);
-  else a.addEventListener('loadedmetadata', () => seek(positionMs), { once: true });
+  if (el(active).readyState >= HTMLMediaElement.HAVE_METADATA) seek(positionMs);
+  else pendingStart = { slot: active, token: active.token, positionMs, reloading: false, playing: false };
+};
+
+/** The second the active song is at, or was to start at if it never got that far. */
+const placeOfActive = (): number => startOfActive()?.positionMs ?? (media(active)?.currentTime ?? 0) * 1000;
+
+/**
+ * Looks the active song's stream up again and carries on from `positionMs`. What the user does
+ * meanwhile wins: a seek and play / pause change `start`, and another load takes the slot (or its
+ * token). Rejects when there is no stream, keeping the place for the Retry button.
+ */
+const reload = async (id: string, positionMs: number, playing: boolean): Promise<void> => {
+  active.expiresAt = 0;
+  const loaded = load(id, true);
+  const start: PendingStart = { slot: active, token: active.token, positionMs, reloading: true, playing };
+  pendingStart = start;
+  emit();
+  try {
+    await loaded;
+  } catch (e) {
+    start.reloading = false;
+    emit();
+    throw e;
+  }
+  if (startOfActive() !== start) return;
+  pendingStart = null;
+  seekWhenReady(start.positionMs);
+  if (start.playing) return play();
+  // Paused: nothing will play to end the loading state.
+  loading = false;
+  emit();
+};
+
+/** The one automatic retry after a stream error, playing or paused as the song was. */
+const reloadAfterError = (a: HTMLAudioElement, id: string): void => {
+  // A pause still fading out counts as paused.
+  finishPendingFade();
+  reload(id, placeOfActive(), !a.paused).catch(() => {
+    // No stream for it: load() has said why.
+  });
 };
 
 /**
@@ -880,25 +948,37 @@ export const playTrackId = async (trackId: string, fromStart = false, startMs = 
   if (!same) retriedForTrack = null;
 
   const m = media(active);
-  const isAudible = !!m && !m.paused && !m.ended;
+  const isAudible = !!m && !m.paused && !m.ended && !reloadOfActive();
   if (!same && isAudible && dsp.getDsp().fades && canFade(active)) {
     await new Promise<void>((resolve) => fadeOutThen(resolve));
   }
 
-  await load(trackId);
+  try {
+    await load(trackId);
+  } catch (e) {
+    // Retry starts it where it was asked to.
+    if (startMs > 0 && active.trackId === trackId) {
+      seekWhenReady(startMs);
+      emit();
+    }
+    throw e;
+  }
   if (active.trackId !== trackId) return;
   if (startMs > 0) seekWhenReady(startMs);
   else if (same && fromStart) seek(0);
   await play();
 };
 
-/** Re-resolve the current track's source (fresh stream url / re-read file) and play. */
+/**
+ * Re-resolve the current track's source (fresh stream url / re-read file) and play on from the
+ * second it had reached.
+ */
 export const retry = async (): Promise<void> => {
   const id = active.trackId;
   if (!id) return;
   retriedForTrack = null;
-  await load(id, true);
-  await play();
+  finishPendingFade();
+  await reload(id, placeOfActive(), true);
 };
 
 const playSlot = async (slot: Slot): Promise<void> => {
@@ -918,10 +998,12 @@ const playSlot = async (slot: Slot): Promise<void> => {
   const a = el(slot);
   if (!a.src) return;
   void dsp.ensureGraph();
+  const { token } = slot;
   try {
     await a.play();
   } catch (e) {
-    if (slot !== active) return;
+    // Another load (the retry after a stream error, say) replaced what this was to play.
+    if (slot !== active || slot.token !== token) return;
     // Autoplay rejection is not a stream failure — report it plainly.
     loading = false;
     error = playFailure(e);
@@ -963,6 +1045,12 @@ const reallyPauseSlot = (slot: Slot) => {
 
 export const play = async (): Promise<void> => {
   finishPendingFade();
+  const reload = reloadOfActive();
+  if (reload) {
+    reload.playing = true;
+    emit();
+    return;
+  }
   // Ensure active level is restored to 1 if a previous pause-fade had ramped it down
   const m = media(active);
   const wasPaused = !m || m.paused;
@@ -993,6 +1081,13 @@ const settle = () => {
 };
 
 export const pause = (): void => {
+  const reload = reloadOfActive();
+  if (reload) {
+    reload.playing = false;
+    finishPendingFade();
+    emit();
+    return;
+  }
   const m = media(active);
   if (!m || m.paused) {
     finishPendingFade();
@@ -1019,12 +1114,19 @@ export const pause = (): void => {
 export const toggle = (): void => {
   const m = active.decoded ?? el(active);
   if (!active.decoded && !el(active).src) return;
-  if (m.paused) void play();
+  const reload = reloadOfActive();
+  if (reload ? !reload.playing : m.paused) void play();
   else pause();
 };
 
 export const seek = (positionMs: number): void => {
   settle();
+  const start = startOfActive();
+  if (start) {
+    start.positionMs = Math.max(0, positionMs);
+    emit();
+    return;
+  }
   if (active.decoded) {
     active.decoded.seek(positionMs / 1000);
     emit();
