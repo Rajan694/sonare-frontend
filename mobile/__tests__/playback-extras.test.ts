@@ -252,6 +252,80 @@ describe('bringing the queue back', () => {
       repeat: 'off',
     });
   });
+
+  /** Signed in as u1, with `a` playing and heard. */
+  const listening = async () => {
+    const mods = fresh();
+    const save = jest.spyOn(mods.api.api, 'savePlayerState').mockResolvedValue({ ok: true });
+    jest.spyOn(mods.api.api, 'playerState').mockRejectedValue(new Error('none'));
+    act(() => mods.auth.useAuthStore.setState({ status: 'signedIn', user: { id: 'u1' } } as never));
+    mods.persist.watchPlayerPersistence();
+    await act(async () => {});
+    const store = mods.player.usePlayerStore;
+    act(() => store.getState().playTrack(a, [a, b], { kind: 'Album', name: 'A', id: 'yt:a' }));
+    act(() => store.setState({ isPlaying: true, buffering: false, positionMs: 1 }));
+    return { ...mods, store, save };
+  };
+  const playOn = async (store: Modules['player']['usePlayerStore'], seconds: number) => {
+    for (let i = 0; i < seconds; i++) {
+      act(() => store.setState((s) => ({ positionMs: s.positionMs + 1_000 })));
+      await act(async () => {
+        jest.advanceTimersByTime(1_000);
+      });
+    }
+  };
+
+  it('MOB-RESTORE-009 while music plays on, the account gets the position about once a minute', async () => {
+    const { store, save } = await listening();
+    await playOn(store, 12);
+    expect(save).toHaveBeenCalledTimes(1);
+    await playOn(store, 50);
+    expect(save).toHaveBeenCalledTimes(1);
+    await playOn(store, 20);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save.mock.calls[1][0].positionMs).toBeGreaterThan(60_000);
+    // Another song doesn't wait for that minute.
+    act(() => store.getState().playAt(1));
+    act(() => store.setState({ isPlaying: true, buffering: false, positionMs: 1 }));
+    await playOn(store, 12);
+    expect(save).toHaveBeenCalledTimes(3);
+  });
+
+  it('MOB-RESTORE-010 with the screen off, where no timer runs, it is saved from the song’s progress, and on pause', async () => {
+    const { store, save } = await listening();
+    const { AppState } = require('react-native');
+    const before = AppState.currentState;
+    AppState.currentState = 'background';
+    try {
+      let now = Date.now();
+      const clock = jest.spyOn(Date, 'now').mockImplementation(() => now);
+      const progress = (ms: number) => {
+        now += ms;
+        act(() => store.setState((s) => ({ positionMs: s.positionMs + ms })));
+      };
+      progress(10_000);
+      progress(10_000);
+      expect(save).toHaveBeenCalledTimes(1);
+      progress(5_000);
+      act(() => store.getState().setIsPlaying(false));
+      expect(save).toHaveBeenCalledTimes(2);
+      expect(save.mock.calls[1][0].positionMs).toBe(25_001);
+      clock.mockRestore();
+    } finally {
+      AppState.currentState = before;
+    }
+  });
+
+  it('MOB-RESTORE-011 the queue’s entry stays with its account: the next one, or a guest, starts without it', async () => {
+    const { store, auth } = await listening();
+    act(() => store.setState({ recentId: 'q-u1', listTotal: 27 }));
+    act(() => auth.useAuthStore.setState({ status: 'guest', user: null } as never));
+    expect(store.getState()).toMatchObject({ recentId: null, listTotal: 27 });
+    act(() => auth.useAuthStore.setState({ status: 'signedIn', user: { id: 'u1' } } as never));
+    act(() => store.setState({ recentId: 'q-u1' }));
+    act(() => auth.useAuthStore.setState({ status: 'signedIn', user: { id: 'u2' } } as never));
+    expect(store.getState().recentId).toBeNull();
+  });
 });
 
 describe('server address', () => {

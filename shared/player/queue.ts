@@ -60,7 +60,18 @@ export interface QueueState<T> {
   repeat: Repeat;
 }
 
-type Item = { id: string };
+type Item = { id: string; autoplay?: true };
+
+/** Whether Autoplay added this queue entry; the mark is saved along with the queue. */
+export const isAutoplayAdded = (track: { autoplay?: true }): boolean => track.autoplay === true;
+
+/** `track` as a song the user chose: without Autoplay's mark. */
+export const asChosen = <T extends Item>(track: T): T => {
+  if (!track.autoplay) return track;
+  const chosen = { ...track };
+  delete chosen.autoplay;
+  return chosen;
+};
 
 /** Fisher–Yates: every order equally likely. */
 export const shuffleItems = <T>(items: readonly T[]): T[] => {
@@ -97,6 +108,7 @@ export const startQueue = <T extends Item, S extends QueueState<T>>(state: S, li
     queue = [item, ...queue];
     at = 0;
   }
+  queue = queue.map(asChosen);
   return state.shuffle ? { ...state, queue: shuffledFrom(queue, at), index: 0 } : { ...state, queue, index: at };
 };
 
@@ -149,9 +161,9 @@ export const upcomingIndex = <T>(state: QueueState<T>): number => {
  * than added twice; the playing song itself is left where it is.
  */
 export const insertNext = <T extends Item, S extends QueueState<T>>(state: S, items: readonly T[]): S => {
-  if (!state.queue.length) return { ...state, queue: [...items], index: 0 };
+  if (!state.queue.length) return { ...state, queue: items.map(asChosen), index: 0 };
   const playing = state.queue[state.index];
-  const adding = items.filter((t) => t.id !== playing.id);
+  const adding = items.filter((t) => t.id !== playing.id).map(asChosen);
   const moved = new Set(adding.map((t) => t.id));
   const kept = state.queue.filter((t, i) => i === state.index || !moved.has(t.id));
   const index = state.queue.slice(0, state.index).filter((t) => !moved.has(t.id)).length;
@@ -165,8 +177,15 @@ export const insertNext = <T extends Item, S extends QueueState<T>>(state: S, it
 /** Adds `items` at the end, skipping songs the queue already has. */
 export const append = <T extends Item, S extends QueueState<T>>(state: S, items: readonly T[]): S => {
   const known = new Set(state.queue.map((t) => t.id));
-  const adding = items.filter((t) => !known.has(t.id) && known.add(t.id));
+  const adding = items.filter((t) => !known.has(t.id) && known.add(t.id)).map(asChosen);
   return { ...state, queue: [...state.queue, ...adding] };
+};
+
+/** What Autoplay adds at the end: marked, so the queue's own songs can still be told apart. */
+export const appendSimilar = <T extends Item, S extends QueueState<T>>(state: S, items: readonly T[]): S => {
+  const next = append<T, S>(state, items);
+  const from = state.queue.length;
+  return { ...next, queue: next.queue.map((t, i) => (i < from ? t : { ...t, autoplay: true as const })) };
 };
 
 /** Removing the playing entry hands over to whatever now sits at its position. */

@@ -19,3 +19,11 @@ export const nextQueuePlaylistName = (
   }
   return format(String(highest + 1));
 };
+
+/** `name`, or with a number behind it when a playlist already has it: "KGF", then "KGF (2)". */
+export const freePlaylistName = (name: string, existingNames: readonly string[]): string => {
+  const taken = new Set(existingNames.map((n) => n.trim().toLowerCase()));
+  let free = name;
+  for (let n = 2; taken.has(free.trim().toLowerCase()); n++) free = `${name} (${n})`;
+  return free;
+};

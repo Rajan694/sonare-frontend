@@ -17,7 +17,7 @@ import { useLibraryStore } from '../../store/library';
 import { useDevicePrefsStore } from '../../store/devicePrefs';
 import { showSnackbar } from '../../store/snackbar';
 import { localUriFor } from '../../store/downloads';
-import { deviceUriFor, recheckOnDevice } from '../../store/localMusic';
+import { deviceUriFor, phoneSongsKnown, recheckOnDevice } from '../../store/localMusic';
 import { cachedStreamKey, cachedStreamUrl, keyOfCachedStreamUrl, useStreamCacheStore } from '../../store/streamCache';
 import { refreshInAppSession } from '../../youtube/inApp';
 import { noteLevel, saveWaveforms, watchWaveform } from '../../store/waveforms';
@@ -57,6 +57,11 @@ let nextSent: string | null | undefined;
 let nextToken = 0;
 /** The track whose last 15 s already asked for the next one (once per track). */
 let nextDueFor: string | null = null;
+/**
+ * The store is taking over a play or pause the native player reported. Sent back, it would undo
+ * a newer one: a quick pause and play from the lock screen then went on switching forever.
+ */
+let fromNative = false;
 
 /**
  * How long before the end of a song the next one is looked up and handed to the player, which
@@ -129,9 +134,13 @@ const fromCache = (trackId: string): string | null => {
   return key ? cachedStreamUrl(key) : null;
 };
 
-// Offline (by choice or for want of a connection), Next and the end of a song skip what isn't on
-// the phone or whole in the stream cache.
-setPlayableCheck((track) => !offline() || !!onPhone(track.id) || !!cachedStreamKey(track.id));
+// Next and the end of a song skip what can't play here: another device's files and, offline (by
+// choice or for want of a connection), what isn't on the phone or whole in the stream cache.
+setPlayableCheck((track) => {
+  if (onPhone(track.id)) return true;
+  if (track.source !== 'server') return !phoneSongsKnown();
+  return !offline() || !!cachedStreamKey(track.id);
+});
 
 const streamUrl = async (track: Track): Promise<string> => {
   const local = onPhone(track.id) ?? fromCache(track.id);
@@ -520,7 +529,13 @@ const startAudio = () => {
     }
     endedHandled = false;
     // Paused or resumed from the lock screen, a headset, or an audio-focus loss.
-    if (player.isPlaying !== e.playWhenReady) player.setIsPlaying(e.playWhenReady);
+    if (player.isPlaying === e.playWhenReady) return;
+    fromNative = true;
+    try {
+      player.setIsPlaying(e.playWhenReady);
+    } finally {
+      fromNative = false;
+    }
   });
 
   SonarePlayer.onProgress((e) => {
@@ -543,10 +558,11 @@ const startAudio = () => {
       prepareNext();
     }
     const threshold = Math.min(PLAY_THRESHOLD_MS, player.durationMs / 2 || PLAY_THRESHOLD_MS);
+    // History and Recent queues belong to an account; guests just listen.
+    if (e.positionMs < threshold || useAuthStore.getState().status !== 'signedIn') return;
     // Heard: from now on the queue is kept in Recent queues when another one replaces it.
-    if (!player.recentId && e.positionMs >= threshold) usePlayerStore.setState({ recentId: newRecentId() });
-    // History belongs to an account; guests just listen.
-    if (!listen.counted && e.positionMs >= threshold && useAuthStore.getState().status === 'signedIn') {
+    if (!player.recentId) usePlayerStore.setState({ recentId: newRecentId() });
+    if (!listen.counted) {
       listen.counted = true;
       queuePlay(player.currentTrack!, listen.startedAt, e.positionMs);
     }
@@ -761,7 +777,7 @@ const startAudio = () => {
     }
     if (state.queue !== prev.queue || state.repeat !== prev.repeat) prepareNext();
     const ready = loadedId !== null && loadedId === state.currentTrack?.id;
-    if (ready && state.isPlaying !== prev.isPlaying) {
+    if (ready && !fromNative && state.isPlaying !== prev.isPlaying) {
       if (state.isPlaying) SonarePlayer.play();
       else SonarePlayer.pause();
     }

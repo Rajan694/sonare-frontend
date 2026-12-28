@@ -242,6 +242,16 @@ describe('playing local files', () => {
   });
 });
 
+describe('files of another device', () => {
+  it('DSK-118 a file of another device is not available here, one of this device is', async () => {
+    writeFile(`${MUSIC}/x.mp3`, new Uint8Array(8));
+    const { localLibrary, getLocalSnapshot, isAvailableOffline } = await launch();
+    await localLibrary.addFolder(MUSIC);
+    expect(isAvailableOffline(getLocalSnapshot().tracks[0].id)).toBe(true);
+    expect(isAvailableOffline('local:elsewhere')).toBe(false);
+  });
+});
+
 describe('lyrics for local files', () => {
   it('DSK-017 reads a sidecar .lrc next to the file, synced or plain', async () => {
     writeFile(`${MUSIC}/song.mp3`, new Uint8Array(8));

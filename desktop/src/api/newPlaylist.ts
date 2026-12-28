@@ -87,7 +87,13 @@ export const saveQueueAsPlaylist = async (
     const existing = await api.getMyPlaylists();
     const name = nameFor(existing.items.map((p) => p.name));
     const playlist = await api.createPlaylist({ name, kind: 'synced' });
-    await api.addTracksToPlaylist(playlist.id, tracks);
+    try {
+      await api.addTracksToPlaylist(playlist.id, tracks);
+    } catch (e) {
+      // Without its songs it would only be an empty playlist in the way of the next try.
+      await api.deleteMyPlaylist(playlist.id).catch(() => {});
+      throw e;
+    }
     notifyPlaylistsChanged();
     showToast({ title: i18n.t('player:toasts.playlistSaved'), description: name, icon: 'playlist', variant: 'acc' });
     return playlist;

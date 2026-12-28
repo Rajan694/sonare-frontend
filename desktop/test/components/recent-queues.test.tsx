@@ -65,18 +65,18 @@ afterEach(() => {
 describe('Recent queues list', () => {
   it('WEB-RQUI-001 the clock button opens the list in the panel, and Back returns to the queue', async () => {
     const { user, store } = renderWithProviders(<QueuePanel onClose={vi.fn()} />);
-    await user.click(screen.getByRole('button', { name: 'Recent queues' }));
+    await user.click(screen.getByRole('button', { name: 'Recent Queues' }));
     expect(screen.getByText('No recent queues yet')).toBeInTheDocument();
     expect(h.refresh).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(store.getState().ui.recentQueuesOpen).toBe(false);
-    expect(screen.getByRole('button', { name: 'Recent queues' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Recent Queues' })).toBeInTheDocument();
   });
 
   it('WEB-RQUI-002 a guest is asked to sign in instead', async () => {
     act(() => clearSession());
     const { user, store } = renderWithProviders(<QueuePanel onClose={vi.fn()} />);
-    await user.click(screen.getByRole('button', { name: 'Recent queues' }));
+    await user.click(screen.getByRole('button', { name: 'Recent Queues' }));
     expect(store.getState().ui.recentQueuesOpen).toBe(false);
     expect(await screen.findByText(/Create a free account to keep your recent queues/)).toBeInTheDocument();
   });
@@ -115,12 +115,13 @@ describe('Recent queues list', () => {
     await user.click(more);
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(more).toHaveFocus();
     await user.click(more);
-    await user.click(screen.getByText('Recent queues'));
+    await user.click(screen.getByText('Recent Queues'));
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     await user.click(more);
     await user.click(screen.getByRole('menuitem', { name: 'Remove' }));
-    expect(forget).toHaveBeenCalledWith('a');
+    expect(forget).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
   });
 
   it('WEB-RQUI-007 an online queue can be saved as a playlist under its name; a playlist cannot', async () => {
@@ -148,14 +149,77 @@ describe('Recent queues list', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('WEB-RQUI-008 while a name is still coming, the list asks once more after 15 seconds', () => {
+  it('WEB-RQUI-008 while a name is still coming, the list asks again every 15 seconds, four times at most', () => {
     vi.useFakeTimers();
     h.kept.items = [{ nameState: 'pending' }];
     open([queue('a', { nameState: 'pending' })]);
     act(() => void vi.advanceTimersByTime(15_000));
     expect(h.refresh).toHaveBeenCalledTimes(2);
+    act(() => void vi.advanceTimersByTime(300_000));
+    expect(h.refresh).toHaveBeenCalledTimes(5);
+  });
+
+  it('WEB-RQUI-009 the row menu is not inside the scrolling list, and stays within the window', async () => {
+    const { user, container } = open([queue('a')]);
+    const more = screen.getByRole('button', { name: 'More options for Queue a' });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      // The button at the bottom right of the window, and a menu of 180 × 90.
+      const { innerWidth: w, innerHeight: ht } = window;
+      return this === more ? new DOMRect(w - 40, ht - 40, 28, 28) : new DOMRect(0, 0, 180, 90);
+    });
+    await user.click(more);
+    const menu = screen.getByRole('menu');
+    expect(container).not.toContainElement(menu);
+    const { top, left } = menu.parentElement!.style;
+    expect(parseFloat(top) + 90).toBeLessThanOrEqual(window.innerHeight - 40);
+    expect(parseFloat(left) + 180).toBeLessThanOrEqual(window.innerWidth - 8);
+    act(() => void window.dispatchEvent(new Event('resize')));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('WEB-RQUI-010 "minutes ago" moves on while the list is open', () => {
+    vi.useFakeTimers();
+    open([queue('a', { lastPlayedAt: Date.now() - 60_000 })]);
+    expect(screen.getByText('3 songs · 1 minute ago')).toBeInTheDocument();
     act(() => void vi.advanceTimersByTime(60_000));
-    expect(h.refresh).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('3 songs · 2 minutes ago')).toBeInTheDocument();
+  });
+
+  it('WEB-RQUI-011 songs that are files of another device count as not playable here', () => {
+    const files = [1, 2].map((n) => makeTrack({ id: `local:elsewhere${n}`, source: 'local' }));
+    open([
+      queue('a', { tracks: files, trackCount: 2 }),
+      queue('b', { tracks: [files[0], makeTrack()], trackCount: 2 }),
+    ]);
+    expect(screen.getByRole('button', { name: 'Play Queue a' })).toBeDisabled();
+    expect(screen.getByText('0 of 2 can play here')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play Queue b' })).toBeEnabled();
+  });
+
+  it('WEB-RQUI-012 saving a queue again numbers the playlist; one that got no songs is deleted', async () => {
+    const created: unknown[] = [];
+    const deleted: string[] = [];
+    server.use(
+      http.get(`${API}/me/playlists`, () =>
+        HttpResponse.json({ items: [{ id: 'sonare:1', name: 'Queue a' }], nextCursor: null }),
+      ),
+      http.post(`${API}/me/playlists`, async ({ request }) => {
+        created.push(await request.json());
+        return HttpResponse.json({ id: 'sonare:new', name: 'Queue a (2)' }, { status: 201 });
+      }),
+      http.post(`${API}/me/playlists/:id/tracks`, () => HttpResponse.json({}, { status: 400 })),
+      http.delete(`${API}/me/playlists/:id`, ({ params }) => {
+        deleted.push(String(params.id));
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user, location } = open([queue('a')]);
+    const before = location();
+    await user.click(screen.getByRole('button', { name: 'More options for Queue a' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Save as playlist' }));
+    await waitFor(() => expect(deleted).toEqual(['sonare:new']));
+    expect(created).toEqual([expect.objectContaining({ name: 'Queue a (2)' })]);
+    expect(location()).toBe(before);
   });
 });
 

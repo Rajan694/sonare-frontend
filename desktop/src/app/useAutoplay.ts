@@ -26,7 +26,7 @@ export const useAutoplay = ({
     createAutoplay<Track>({
       fetchRelated: (id) => api.getRelatedTracks(id),
       getState: () => playerStateRef.current,
-      append: (tracks) => setPlayerState((prev) => queueOps.append(prev, tracks)),
+      append: (tracks) => setPlayerState((prev) => queueOps.appendSimilar(prev, tracks)),
       enabled: () => getDevicePrefs().autoplaySimilar && modeRef.current === 'online' && !loadingList.current,
     }),
   );

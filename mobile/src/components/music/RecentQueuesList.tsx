@@ -8,27 +8,28 @@ import { IconButton } from '../ui/IconButton';
 import Icon from '../ui/Icon';
 import { Sheet } from '../ui/Sheet';
 import { Text } from '../ui/Text';
-import { api } from '../../data/api';
 import { refreshRecentQueues } from '../../data/sync';
-import { errorText } from '../../i18n';
+import { playingQueueName, queueName } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { formatRelativeTime } from '../../lib/format';
 import { playRecentQueue } from '../../lib/playRecentQueue';
+import { saveQueueAsPlaylist } from '../../lib/saveQueueAsPlaylist';
 import { useTrackArtwork } from '../../store/deviceArt';
 import { useDownloadsStore } from '../../store/downloads';
-import { useLibraryStore } from '../../store/library';
 import { useLocalMusicStore } from '../../store/localMusic';
 import { useModeStore } from '../../store/mode';
 import { useNetworkStore } from '../../store/network';
 import { canPlay, usePlayerStore } from '../../store/player';
 import { forgetQueue, useRecentQueuesStore } from '../../store/recentQueues';
-import { showSnackbar } from '../../store/snackbar';
 import { useStreamCacheStore } from '../../store/streamCache';
 import { useThemeColors } from '../../theme';
-import { earlierQueues, instantName, pickSongs, type DeviceQueue } from '../../../../shared/player/recentQueues';
+import { freePlaylistName } from '../../../../shared/player/playlistNames';
+import { earlierQueues, ownSongCount, type DeviceQueue } from '../../../../shared/player/recentQueues';
 
-/** The AI needs a few seconds for a name; the list asks for it once more after this. */
-const NAME_WAIT_MS = 15_000;
+/** The open list looks at the clock this often ("5 minutes ago"), and for names the AI still owes. */
+const TICK_MS = 15_000;
+/** The AI needs a few seconds for a name; after this many looks it isn't coming soon. */
+const NAME_LOOKS = 4;
 
 interface RecentQueuesListProps {
   paddingBottom: number;
@@ -46,6 +47,7 @@ export const RecentQueuesList = ({ paddingBottom, onPlayed }: RecentQueuesListPr
   const currentTrack = usePlayerStore((state) => state.currentTrack);
   const queue = usePlayerStore((state) => state.queue);
   const index = usePlayerStore((state) => state.index);
+  const listTotal = usePlayerStore((state) => state.listTotal);
   const playingFrom = usePlayerStore((state) => state.playingFrom);
   const recentId = usePlayerStore((state) => state.recentId);
   // What can play here changes with the files on the phone.
@@ -54,29 +56,26 @@ export const RecentQueuesList = ({ paddingBottom, onPlayed }: RecentQueuesListPr
   useStreamCacheStore((state) => state.complete);
   const [menu, setMenu] = useState<DeviceQueue | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [, setTick] = useState(0);
 
-  const queues = earlierQueues(saved, { playingFrom, recentId });
-  const playingName =
-    saved.find((q) => q.id === recentId)?.name ?? instantName(playingFrom, pickSongs(queue, index).tracks);
+  const playing = { queue, index, playingFrom, recentId, listTotal };
+  const queues = earlierQueues(saved, playing);
 
   useEffect(() => {
     refreshRecentQueues();
-    const timer = setTimeout(() => {
-      if (useRecentQueuesStore.getState().items.some((q) => q.nameState === 'pending')) refreshRecentQueues();
-    }, NAME_WAIT_MS);
-    return () => clearTimeout(timer);
+    let looks = 0;
+    const timer = setInterval(() => {
+      setTick((n) => n + 1);
+      if (looks >= NAME_LOOKS || !useRecentQueuesStore.getState().items.some((q) => q.nameState === 'pending')) return;
+      looks += 1;
+      refreshRecentQueues();
+    }, TICK_MS);
+    return () => clearInterval(timer);
   }, []);
 
-  const saveAsPlaylist = async ({ name, tracks }: DeviceQueue) => {
+  const saveAsPlaylist = (entry: DeviceQueue) => {
     setMenuOpen(false);
-    try {
-      const playlist = await useLibraryStore.getState().createPlaylist(name);
-      await api.addToPlaylist(playlist.id, tracks);
-      showSnackbar({ title: t('queuePanel.savedAs', { name }), icon: 'playlist' });
-      await useLibraryStore.getState().reloadPlaylists();
-    } catch (e: unknown) {
-      showSnackbar({ title: errorText(e, t('queuePanel.couldNotSave')) });
-    }
+    void saveQueueAsPlaylist(entry.tracks, (taken) => freePlaylistName(queueName(entry), taken));
   };
 
   const detail = (entry: DeviceQueue, here: number): string => {
@@ -88,7 +87,7 @@ export const RecentQueuesList = ({ paddingBottom, onPlayed }: RecentQueuesListPr
 
   return (
     <>
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom }}>
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 16, paddingBottom }}>
         {currentTrack && (
           <View className="mb-6">
             <Text className="text-t3 text-ov uppercase mb-2 px-2">{t('queuePanel.nowPlaying')}</Text>
@@ -96,10 +95,10 @@ export const RecentQueuesList = ({ paddingBottom, onPlayed }: RecentQueuesListPr
               <Cover track={currentTrack} />
               <View className="flex-1 gap-0.5 min-w-0">
                 <Text className={cn('text-tm', online ? 'text-acc' : 'text-goldtx')} numberOfLines={1}>
-                  {playingName}
+                  {playingQueueName(playing, saved)}
                 </Text>
                 <Text className="text-bs text-t2" numberOfLines={1}>
-                  {t('songs', { count: queue.length })}
+                  {t('songs', { count: ownSongCount(playing) })}
                 </Text>
               </View>
             </View>
@@ -118,7 +117,7 @@ export const RecentQueuesList = ({ paddingBottom, onPlayed }: RecentQueuesListPr
                   disabled={here === 0}
                   accessibilityRole="button"
                   accessibilityState={{ disabled: here === 0 }}
-                  accessibilityLabel={t('common:card.play', { title: entry.name })}
+                  accessibilityLabel={t('common:card.play', { title: queueName(entry) })}
                   onPress={() => {
                     void playRecentQueue(entry);
                     onPlayed?.();
@@ -127,7 +126,7 @@ export const RecentQueuesList = ({ paddingBottom, onPlayed }: RecentQueuesListPr
                   <Cover track={entry.tracks[entry.position] ?? entry.tracks[0]} />
                   <View className="flex-1 gap-0.5 min-w-0">
                     <Text className="text-tm text-t1" numberOfLines={1}>
-                      {entry.name}
+                      {queueName(entry)}
                     </Text>
                     <Text className="text-bs text-t2" numberOfLines={1}>
                       {detail(entry, here)}
@@ -140,7 +139,7 @@ export const RecentQueuesList = ({ paddingBottom, onPlayed }: RecentQueuesListPr
                     setMenu(entry);
                     setMenuOpen(true);
                   }}
-                  accessibilityLabel={t('common:card.moreOptionsFor', { title: entry.name })}
+                  accessibilityLabel={t('common:card.moreOptionsFor', { title: queueName(entry) })}
                 />
               </View>
             );
@@ -153,14 +152,14 @@ export const RecentQueuesList = ({ paddingBottom, onPlayed }: RecentQueuesListPr
         {menu && (
           <View className="px-6 pb-6 gap-2">
             <Text className="text-t1 text-h2 font-medium" numberOfLines={1}>
-              {menu.name}
+              {queueName(menu)}
             </Text>
             {menu.sourceKey === null && online && connected && (
               <Button
                 variant="ghost"
                 className="justify-start px-2 py-3"
                 icon={<Icon name="playlist" size={18} color={colors.t1} />}
-                onPress={() => void saveAsPlaylist(menu)}
+                onPress={() => saveAsPlaylist(menu)}
               >
                 {t('queuePanel.saveAsPlaylist')}
               </Button>
@@ -171,7 +170,7 @@ export const RecentQueuesList = ({ paddingBottom, onPlayed }: RecentQueuesListPr
               icon={<Icon name="trash" size={18} color={colors.t1} />}
               onPress={() => {
                 setMenuOpen(false);
-                forgetQueue(menu.id);
+                forgetQueue(menu);
               }}
             >
               {t('common:actions.remove')}

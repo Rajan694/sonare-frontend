@@ -247,6 +247,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `DSK-015` | the player's real duration is remembered for files the scan could not measure                                 |
 | `DSK-016` | server lists swap in this device's copy of a local song and drop ones it lacks                                |
 | `DSK-017` | reads a sidecar .lrc next to the file, synced or plain                                                        |
+| `DSK-118` | a file of another device is not available here, one of this device is                                         |
 | `DSK-018` | the timing fix the user sets applies to the sidecar lyrics                                                    |
 | `DSK-019` | a finished download joins the library under "Sonare downloads" and replaces the stream                        |
 | `DSK-020` | downloading the same song again keeps one copy; forgetting it unlinks the stream                              |
@@ -1720,6 +1721,16 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-RQ-016` | shuffled, the 10 keep their order and the others follow, each once                        |
 | `WEB-RQ-017` | a list that is gone changes nothing                                                       |
 | `WEB-RQ-018` | only a queue with a list to load from counts more songs than it keeps                     |
+| `WEB-RQ-019` | a playlist keeps its own songs, not the ones Autoplay added behind them                   |
+| `WEB-RQ-020` | a queue with no list keeps the added songs already reached, and none are marked           |
+| `WEB-RQ-021` | a song the user picks is no longer an added one                                           |
+| `WEB-RQ-022` | the count shown is the songs of the queue itself, or of its whole list while that loads   |
+| `WEB-RQ-023` | a name the app wrote shows in today’s language; the AI’s and a playlist’s stay            |
+| `WEB-RQ-024` | a playlist saved from a queue gets a number when the name is taken                        |
+| `WEB-RQ-025` | a removal undone puts the queue back in its place, to be sent again                       |
+| `WEB-RQ-026` | only what the account has not been told outlasts signing out                              |
+| `WEB-RQ-027` | the account copy of the player keeps the list’s count                                     |
+| `WEB-RQ-028` | a song removed while the list loaded does not come back                                   |
 
 ## `test/unit/recentQueuesSync.test.ts`
 
@@ -1749,28 +1760,39 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-RQAPP-010` | a reopened queue left again before its song has loaded keeps its second                   |
 | `WEB-RQAPP-011` | a reopened queue whose song cannot play keeps its second                                  |
 | `WEB-RQAPP-012` | with no internet, a recent queue with nothing on this device does not replace the song    |
+| `WEB-RQAPP-013` | Undo brings a removed queue back, in the account too                                      |
+| `WEB-RQAPP-014` | a queue not sent before signing out waits for the same account, and no other sees it      |
+| `WEB-RQAPP-015` | what a guest or another account was playing does not become this account’s queue          |
+| `WEB-RQAPP-016` | a reopened playlist left before its songs loaded keeps its count                          |
+| `WEB-RQAPP-017` | the songs Autoplay adds are not kept with an album                                        |
+| `WEB-RQAPP-018` | while music plays on, the account gets the position once a minute                         |
 
 ## `test/components/recent-queues.test.tsx`
 
-| ID              | Use case                                                                          |
-| --------------- | --------------------------------------------------------------------------------- |
-| `WEB-RQUI-001`  | the clock button opens the list in the panel, and Back returns to the queue       |
-| `WEB-RQUI-002`  | a guest is asked to sign in instead                                               |
-| `WEB-RQUI-003`  | shows the queue playing now, then the earlier ones without it                     |
-| `WEB-RQUI-004`  | a click plays the queue and goes back to the panel                                |
-| `WEB-RQUI-005`  | offline says how many songs are on the device; a queue with none cannot be played |
-| `WEB-RQUI-006`  | Remove takes a queue out; the menu closes with Escape or a click outside          |
-| `WEB-RQUI-007`  | an online queue can be saved as a playlist under its name; a playlist cannot      |
-| `WEB-RQUI-008`  | while a name is still coming, the list asks once more after 15 seconds            |
-| `WEB-RQLIB-001` | the sidebar has Recent Queues in its Library section                              |
-| `WEB-RQLIB-002` | the page lists the queues without the song tools, and playing one stays there     |
-| `WEB-RQLIB-003` | a guest is asked to sign in, offline too                                          |
+| ID              | Use case                                                                               |
+| --------------- | -------------------------------------------------------------------------------------- |
+| `WEB-RQUI-001`  | the clock button opens the list in the panel, and Back returns to the queue            |
+| `WEB-RQUI-002`  | a guest is asked to sign in instead                                                    |
+| `WEB-RQUI-003`  | shows the queue playing now, then the earlier ones without it                          |
+| `WEB-RQUI-004`  | a click plays the queue and goes back to the panel                                     |
+| `WEB-RQUI-005`  | offline says how many songs are on the device; a queue with none cannot be played      |
+| `WEB-RQUI-006`  | Remove takes a queue out; the menu closes with Escape or a click outside               |
+| `WEB-RQUI-007`  | an online queue can be saved as a playlist under its name; a playlist cannot           |
+| `WEB-RQUI-008`  | while a name is still coming, the list asks again every 15 seconds, four times at most |
+| `WEB-RQUI-009`  | the row menu is not inside the scrolling list, and stays within the window             |
+| `WEB-RQUI-010`  | "minutes ago" moves on while the list is open                                          |
+| `WEB-RQUI-011`  | songs that are files of another device count as not playable here                      |
+| `WEB-RQUI-012`  | saving a queue again numbers the playlist; one that got no songs is deleted            |
+| `WEB-RQLIB-001` | the sidebar has Recent Queues in its Library section                                   |
+| `WEB-RQLIB-002` | the page lists the queues without the song tools, and playing one stays there          |
+| `WEB-RQLIB-003` | a guest is asked to sign in, offline too                                               |
 
 ## `test/unit/queueList.test.ts`
 
-| ID               | Use case                                                                            |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| `WEB-RQLIST-001` | a playlist, album or library list can be loaded again; an artist or a search cannot |
-| `WEB-RQLIST-002` | reads every page of an album, and the user’s own playlist                           |
-| `WEB-RQLIST-003` | the device’s own songs and albums are read from the device                          |
-| `WEB-RQLIST-004` | the queue saved on the device and in the account keeps its Recent queues entry      |
+| ID               | Use case                                                                       |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `WEB-RQLIST-001` | a playlist, album, artist or library list can be loaded again; a search cannot |
+| `WEB-RQLIST-002` | reads every page of an album, and the user’s own playlist                      |
+| `WEB-RQLIST-003` | the device’s own songs and albums are read from the device                     |
+| `WEB-RQLIST-004` | the queue saved on the device and in the account keeps its Recent queues entry |
+| `WEB-RQLIST-005` | an artist queue loads the artist’s top songs again                             |

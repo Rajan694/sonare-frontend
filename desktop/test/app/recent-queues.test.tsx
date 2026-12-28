@@ -270,18 +270,130 @@ describe('recent queues in the player', () => {
     hear();
     act(() => store().playTrack(songs('b', 3)[0], songs('b', 3)));
     const { id } = recent()[0];
-    act(() => forgetQueue(id));
+    await vi.waitFor(() => expect(saves).toHaveLength(1));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    act(() => forgetQueue(recent()[0]));
     expect(recent()).toEqual([]);
+    // The account hears of it once Undo is gone.
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(removed).toEqual([]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    vi.useRealTimers();
     await vi.waitFor(() => expect(removed).toEqual([id]));
   });
 
-  it('WEB-RQAPP-008 signing out deletes the device copy; the list comes back only for the same account', () => {
+  it('WEB-RQAPP-013 Undo brings a removed queue back, in the account too', async () => {
+    act(() => store().playTrack(songs('a', 3)[0], songs('a', 3)));
+    hear();
+    act(() => store().playTrack(songs('b', 3)[0], songs('b', 3)));
+    await vi.waitFor(() => expect(recent()[0].sync).toBeUndefined());
+    const [entry] = recent();
+    act(() => forgetQueue(entry));
+    const toast = lastToast()!;
+    expect(toast.action?.label).toBe('Undo');
+    act(() => toast.action!.onClick());
+    expect(recent().map((q) => q.id)).toEqual([entry.id]);
+    await vi.waitFor(() => expect(saves.map((s) => s.id)).toEqual([entry.id, entry.id]));
+    expect(removed).toEqual([]);
+  });
+
+  it('WEB-RQAPP-008 signing out deletes the device copy; the list comes back only for the same account', async () => {
     act(() => store().playTrack(songs('a', 3)[0], songs('a', 3)));
     hear();
     act(() => store().playTrack(songs('b', 3)[0], songs('b', 3)));
     expect(JSON.parse(localStorage.getItem('sonare_recent_queues')!)).toMatchObject({ userId: testUser.id });
+    await vi.waitFor(() => expect(recent()[0].sync).toBeUndefined());
     act(() => clearSession());
     expect(localStorage.getItem('sonare_recent_queues')).toBeNull();
     expect(recent()).toEqual([]);
+  });
+
+  it('WEB-RQAPP-014 a queue not sent before signing out waits for the same account, and no other sees it', async () => {
+    const offline = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    server.use(http.put(`${API}/me/queues/:id`, () => HttpResponse.error()));
+    act(() => store().playTrack(songs('a', 3)[0], songs('a', 3)));
+    hear();
+    act(() => store().playTrack(songs('b', 3)[0], songs('b', 3)));
+    const [{ id }] = recent();
+    act(() => clearSession());
+    expect(recent()).toEqual([]);
+    act(() => setSession('acc', 'ref', testUser));
+    expect(recent().map((q) => q.id)).toEqual([id]);
+    act(() => clearSession());
+    act(() => setSession('acc2', 'ref2', { ...testUser, id: 'u-other' }));
+    expect(recent()).toEqual([]);
+    offline.mockRestore();
+  });
+
+  it('WEB-RQAPP-015 what a guest or another account was playing does not become this account’s queue', () => {
+    act(() => clearSession());
+    act(() => store().playTrack(songs('a', 3)[0], songs('a', 3)));
+    hear();
+    expect(store().state.recentId ?? null).toBeNull();
+    act(() => setSession('acc', 'ref', testUser));
+    act(() => store().playTrack(songs('b', 3)[0], songs('b', 3)));
+    expect(recent()).toEqual([]);
+    hear();
+    expect(store().state.recentId).toBeTruthy();
+    act(() => clearSession());
+    expect(store().state.recentId).toBeNull();
+    act(() => setSession('acc2', 'ref2', { ...testUser, id: 'u-other' }));
+    act(() => store().playTrack(songs('c', 3)[0], songs('c', 3)));
+    expect(recent()).toEqual([]);
+  });
+
+  it('WEB-RQAPP-016 a reopened playlist left before its songs loaded keeps its count', async () => {
+    let answer = () => {};
+    const waiting = new Promise<void>((r) => (answer = r));
+    const list = songs('p', 27);
+    server.use(
+      http.get(`${API}/me/playlists/:id/tracks`, async () => {
+        await waiting;
+        return HttpResponse.json({ items: list, nextCursor: null });
+      }),
+    );
+    act(() => store().playTrack(list[0], list, { kind: 'Playlist', name: 'Gym', id: 'sonare:gym' }));
+    hear();
+    act(() => store().playTrack(songs('b', 3)[0], songs('b', 3)));
+    expect(recent()[0].trackCount).toBe(27);
+    act(() => store().playRecentQueue(recent()[0]));
+    act(() => store().playTrack(songs('c', 3)[0], songs('c', 3)));
+    expect(recent()[0]).toMatchObject({ name: 'Gym', trackCount: 27 });
+    answer();
+  });
+
+  it('WEB-RQAPP-017 the songs Autoplay adds are not kept with an album', async () => {
+    server.use(http.get(`${API}/tracks/:id/related`, () => HttpResponse.json({ items: songs('sim', 12) })));
+    const album = songs('al', 3);
+    act(() => store().playTrack(album[0], album, { kind: 'Album', name: 'Kid A', id: 'yt:kida' }));
+    hear();
+    await vi.waitFor(() => expect(store().state.queue.length).toBeGreaterThan(3));
+    act(() => store().playTrack(songs('b', 3)[0], songs('b', 3)));
+    expect(recent()[0]).toMatchObject({ name: 'Kid A', trackCount: 3 });
+    expect(ids(recent()[0].tracks)).toEqual(['al0', 'al1', 'al2']);
+  });
+
+  it('WEB-RQAPP-018 while music plays on, the account gets the position once a minute', async () => {
+    const states: { positionMs: number }[] = [];
+    server.use(
+      http.put(`${API}/me/player-state`, async ({ request }) => {
+        states.push((await request.json()) as { positionMs: number });
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    try {
+      act(() => store().playTrack(songs('a', 3)[0], songs('a', 3)));
+      for (let s = 1; s <= 140; s++) {
+        playTo(s * 1000);
+        await act(() => vi.advanceTimersByTimeAsync(1000));
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    // The new queue at once, then its position about every minute: not never, and not every 5 seconds.
+    await vi.waitFor(() => expect(states.length).toBeGreaterThanOrEqual(3));
+    expect(states.length).toBeLessThanOrEqual(5);
+    expect(states.at(-1)!.positionMs).toBeGreaterThan(100_000);
   });
 });

@@ -41,4 +41,6 @@ export interface PlayerState {
   playingFrom: PlayingFrom | null;
   /** The queue's entry in Recent queues; none until one of its songs has counted as a play. */
   recentId?: string | null;
+  /** How many songs its list has, when it was reopened and the rest of them hasn't loaded. */
+  listTotal?: number | null;
 }

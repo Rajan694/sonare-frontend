@@ -92,7 +92,9 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
       shuffle: saved.shuffle,
       repeat: saved.repeat,
       playingFrom: saved.playingFrom,
-      recentId: saved.recentId ?? null,
+      // A guest has no recent queues: what an account left behind stays that account's.
+      recentId: getCurrentUser() ? (saved.recentId ?? null) : null,
+      listTotal: saved.listTotal ?? null,
       playId,
     }));
   };
@@ -111,6 +113,7 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
         repeat: s.repeat,
         playingFrom: s.playingFrom,
         recentId: s.recentId ?? null,
+        listTotal: s.listTotal ?? null,
         savedAt: Date.now(),
       };
     });
@@ -127,7 +130,11 @@ export const useQueueRestore = ({ prefetchScreens }: { prefetchScreens: () => ()
         restoreQueue(saved);
       });
     if (getCurrentUser()) fromAccount();
+    let userId = getCurrentUser()?.id ?? null;
     return onAuthChange((user) => {
+      // Its entry belongs to the account that just left; the next one starts without it.
+      if (userId && user?.id !== userId) setPlayerState((prev) => ({ ...prev, recentId: null }));
+      userId = user?.id ?? null;
       if (user) fromAccount();
     });
   }, []);

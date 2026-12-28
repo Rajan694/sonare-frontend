@@ -283,6 +283,8 @@ describe('Queue', () => {
     expect(usePlayerStore.getState().queue.map((t) => t.id)).toEqual([song.id, next2.id, next1.id]);
   });
 
+  const said = (title: string) => waitFor(() => expect(useSnackbarStore.getState().current?.title).toBe(title));
+
   it('MOB-Q-004 saving the queue creates a playlist with every queued song', async () => {
     signIn();
     const create = jest
@@ -290,9 +292,9 @@ describe('Queue', () => {
       .mockResolvedValue(makePlaylist({ id: 'sonare:q' }));
     jest.spyOn(useLibraryStore.getState(), 'reloadPlaylists').mockResolvedValue();
     const add = jest.spyOn(api, 'addToPlaylist').mockResolvedValue({ ok: true } as never);
-    const { getByText, findByText } = render(<QueueScreen />);
+    const { getByText } = render(<QueueScreen />);
     fireEvent.press(getByText('Save as playlist'));
-    expect(await findByText(/Saved as "Queue 1"/)).toBeTruthy();
+    await said('Saved as "Queue 1"');
     expect(create).toHaveBeenCalledWith('Queue 1');
     expect(add).toHaveBeenCalledWith('sonare:q', [song, next1, next2]);
   });
@@ -307,9 +309,9 @@ describe('Queue', () => {
       .mockResolvedValue(makePlaylist({ id: 'sonare:q2', name: 'Queue 5' }));
     jest.spyOn(useLibraryStore.getState(), 'reloadPlaylists').mockResolvedValue();
     jest.spyOn(api, 'addToPlaylist').mockResolvedValue({ ok: true } as never);
-    const { getByText, findByText } = render(<QueueScreen />);
+    const { getByText } = render(<QueueScreen />);
     fireEvent.press(getByText('Save as playlist'));
-    expect(await findByText(/Saved as "Queue 5"/)).toBeTruthy();
+    await said('Saved as "Queue 5"');
     expect(create).toHaveBeenCalledWith('Queue 5');
   });
 
@@ -325,9 +327,9 @@ describe('Queue', () => {
     jest.spyOn(api, 'addToPlaylist').mockResolvedValue({ ok: true } as never);
     await act(() => i18n.changeLanguage('hi'));
     try {
-      const { getByText, findByText } = render(<QueueScreen />);
+      const { getByText } = render(<QueueScreen />);
       fireEvent.press(getByText('प्लेलिस्ट के रूप में सेव करें'));
-      expect(await findByText(/"क़तार 2" नाम से सेव किया गया/)).toBeTruthy();
+      await said('"क़तार 2" नाम से सेव किया गया');
       expect(create).toHaveBeenCalledWith('क़तार 2');
     } finally {
       await act(() => i18n.changeLanguage('en'));
@@ -336,10 +338,11 @@ describe('Queue', () => {
 
   it('MOB-Q-005 a failed save says why; shuffle and repeat work from here', async () => {
     signIn();
+    jest.spyOn(useLibraryStore.getState(), 'reloadPlaylists').mockResolvedValue();
     jest.spyOn(useLibraryStore.getState(), 'createPlaylist').mockRejectedValue(new Error('Server is busy'));
-    const { getByText, findByText, getByLabelText } = render(<QueueScreen />);
+    const { getByText, getByLabelText } = render(<QueueScreen />);
     fireEvent.press(getByText('Save as playlist'));
-    expect(await findByText(/Server is busy/)).toBeTruthy();
+    await said('Server is busy');
     fireEvent.press(getByLabelText('Shuffle queue'));
     fireEvent.press(getByLabelText('Repeat: off'));
     expect(usePlayerStore.getState()).toMatchObject({

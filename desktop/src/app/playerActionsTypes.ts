@@ -21,6 +21,6 @@ export interface PlayerActions {
   undoRemove: (track: Track, at: number) => void;
   moveInQueue: (from: number, to: number) => void;
   clearUpcoming: () => void;
-  undoClear: (playId: number, dropped: Track[]) => void;
+  undoClear: (playId: number, dropped: Track[], listTotal: number | null) => void;
   undoReplace: () => void;
 }

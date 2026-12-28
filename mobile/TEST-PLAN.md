@@ -468,6 +468,9 @@ navigation mock live in `test-utils/`.
 | `MOB-RESTORE-006` | signed in, a newer queue from another device replaces the phone's; an older one doesn't               |
 | `MOB-RESTORE-007` | a “playing from” saved in Hindi keeps its key and shows in today’s language; a damaged key is dropped |
 | `MOB-RESTORE-008` | a queue another device replaced is kept in Recent queues, from when it was last played                |
+| `MOB-RESTORE-009` | while music plays on, the account gets the position about once a minute                               |
+| `MOB-RESTORE-010` | with the screen off, where no timer runs, it is saved from the song’s progress, and on pause          |
+| `MOB-RESTORE-011` | the queue’s entry stays with its account: the next one, or a guest, starts without it                 |
 | `MOB-SERVER-001`  | debug builds talk to localhost (adb reverse); there is no other address                               |
 | `MOB-SERVER-002`  | an address saved by an older build is ignored                                                         |
 | `MOB-PREFS-001`   | the lyrics language is kept on the phone and restored                                                 |
@@ -663,6 +666,7 @@ navigation mock live in `test-utils/`.
 | `MOB-AUTO-002` | nothing is asked for with Autoplay off, in Offline Mode, or on repeat all                  |
 | `MOB-AUTO-003` | 10 or more upcoming songs does not ask for similar songs until queue drops below 10        |
 | `MOB-AUTO-004` | while the rest of a recent queue’s list loads, nothing is asked for                        |
+| `MOB-AUTO-005` | the added songs are marked, also after a restart, until the listener picks one             |
 
 ## `__tests__/library.test.tsx`
 
@@ -905,14 +909,15 @@ navigation mock live in `test-utils/`.
 
 ## `__tests__/queue-history.test.tsx`
 
-| ID           | Use case                                                         |
-| :----------- | :--------------------------------------------------------------- |
-| `MOB-QH-001` | up next shows 10 of a 15-entry queue and the right ones          |
-| `MOB-QH-002` | up next shows 3 when only 3 follow                               |
-| `MOB-QH-003` | Queue screen shows exactly the 2 before the current one in order |
-| `MOB-QH-004` | Queue screen shows 1 played song at index 1 and none at index 0  |
-| `MOB-QH-005` | tapping a played row plays that queue index                      |
-| `MOB-QH-006` | up-next rows use device cover for a local: song                  |
+| ID           | Use case                                                                           |
+| :----------- | :--------------------------------------------------------------------------------- |
+| `MOB-QH-001` | up next shows 10 of a 15-entry queue and the right ones                            |
+| `MOB-QH-002` | up next shows 3 when only 3 follow                                                 |
+| `MOB-QH-003` | Queue screen shows exactly the 2 before the current one in order                   |
+| `MOB-QH-004` | Queue screen shows 1 played song at index 1 and none at index 0                    |
+| `MOB-QH-005` | tapping a played row plays that queue index                                        |
+| `MOB-QH-006` | up-next rows use device cover for a local: song                                    |
+| `MOB-QH-007` | songs that join in front of the playing one add no played rows until the next song |
 
 ## `__tests__/download-art.test.tsx`
 
@@ -1137,8 +1142,8 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 | `MOB-RQ-003` | a song played for 30 seconds makes its queue one to keep                                 |
 | `MOB-RQ-004` | a queue played to its end is kept from its first song                                    |
 | `MOB-RQ-005` | another song of the same list keeps one queue; Undo brings the old queue back once       |
-| `MOB-RQ-006` | a removed queue is gone from the phone and the account                                   |
-| `MOB-RQ-007` | signing out deletes the phone’s copy                                                     |
+| `MOB-RQ-006` | a removed queue is gone from the phone, and from the account once Undo is gone           |
+| `MOB-RQ-007` | signing out deletes the phone’s copy, except what the account has not been told          |
 | `MOB-RQ-008` | it plays from its song and second, and the replaced queue takes its place                |
 | `MOB-RQ-009` | a playlist starts with its 10 songs and gets the others when they load                   |
 | `MOB-RQ-010` | a deleted playlist still plays its 10; a list that loads too late is left out            |
@@ -1151,6 +1156,15 @@ Texts the Android side draws itself (widgets, the player notification's heart, t
 | `MOB-RQ-017` | a tap plays the queue and goes back                                                      |
 | `MOB-RQ-018` | offline it says how many songs are on the phone; a queue with none can’t be played       |
 | `MOB-RQ-019` | the menu removes a queue, and saves an online one as a playlist under its name           |
-| `MOB-RQ-020` | while a name is still coming, it asks once more after 15 seconds                         |
+| `MOB-RQ-020` | while a name is still coming, it asks again every 15 seconds, four times at most         |
 | `MOB-RQ-021` | the Library tab lists the queues, and playing one stays there                            |
 | `MOB-RQ-022` | an offline guest is asked to sign in                                                     |
+| `MOB-RQ-023` | Undo brings a removed queue back, in the account too                                     |
+| `MOB-RQ-024` | what a guest heard gets no entry                                                         |
+| `MOB-RQ-025` | songs Autoplay added are not kept with a playlist                                        |
+| `MOB-RQ-026` | left before its list loaded, a playlist keeps its number of songs                        |
+| `MOB-RQ-027` | a song removed while the list loads does not come back                                   |
+| `MOB-RQ-028` | another device’s files can’t play here, online or not, once this phone’s songs are known |
+| `MOB-RQ-029` | a pause and play reported by the phone’s media controls is not sent back to the player   |
+| `MOB-RQ-030` | saving a queue again numbers the playlist; one that got no songs is deleted              |
+| `MOB-RQ-031` | "Liked Songs" is in the app language, and "minutes ago" moves on while the list is open  |

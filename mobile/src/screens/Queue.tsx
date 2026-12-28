@@ -16,22 +16,21 @@ import { Button } from '../components/ui/Button';
 import { useModeStore } from '../store/mode';
 import { localUriFor, useDownloadsStore } from '../store/downloads';
 import { useStreamCacheStore } from '../store/streamCache';
-import { isAutoplayAdded } from '../store/autoplay';
 import { useDevicePrefsStore } from '../store/devicePrefs';
 import { showSnackbar } from '../store/snackbar';
 import { Switch } from '../components/ui/Switch';
 import { usePlayerStore } from '../store/player';
-import { useLibraryStore } from '../store/library';
-import { api } from '../data/api';
 import { requireAccount } from '../data/accountGate';
 import { AnimatedView } from '../lib/motion';
+import { saveQueueAsPlaylist } from '../lib/saveQueueAsPlaylist';
 import { formatDuration, roughDuration, songCount } from '../lib/format';
 import { useTranslation } from 'react-i18next';
-import i18n, { errorText } from '../i18n';
+import i18n from '../i18n';
 import { useTrackArtwork } from '../store/deviceArt';
 import { useArtColor } from '../hooks/useArtColor';
 import { cn } from '../lib/cn';
 import { nextQueuePlaylistName } from '../../../shared/player/playlistNames';
+import { isAutoplayAdded } from '../../../shared/player/queue';
 import { upcomingMs } from '../../../shared/player/queueTime';
 import type { Track } from '../data/types';
 import Icon from '../components/ui/Icon';
@@ -47,6 +46,7 @@ export const QueueScreen = () => {
   const queue = usePlayerStore((state) => state.queue);
   // The playing entry's position: the same song can be in the queue twice.
   const currentIndex = usePlayerStore((state) => state.index);
+  const playId = usePlayerStore((state) => state.playId);
   const playAt = usePlayerStore((state) => state.playAt);
   const setQueue = usePlayerStore((state) => state.setQueue);
   const shuffle = usePlayerStore((state) => state.shuffle);
@@ -60,7 +60,6 @@ export const QueueScreen = () => {
   const insets = useSafeAreaInsets();
   const autoplayOn = useDevicePrefsStore((st) => st.autoplaySimilar);
   const setAutoplayOn = useDevicePrefsStore((st) => st.setAutoplaySimilar);
-  const [saved, setSaved] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const onRefresh = () => {
     setRefreshing(true);
@@ -78,23 +77,19 @@ export const QueueScreen = () => {
   const artUri = useTrackArtwork(currentTrack, 140);
   const artColor = useArtColor(artUri);
 
+  // How many played songs are shown stays the same while a song plays: when the rest of a
+  // reopened list joins in front of it, rows appearing there would push the buttons down.
+  const playedNow = Math.min(PLAYED_COUNT, currentIndex);
+  const [played, setPlayed] = useState({ playId, count: playedNow });
+  if (played.playId !== playId) setPlayed({ playId, count: playedNow });
+
   const saveAsPlaylist = () =>
-    requireAccount(t('queuePanel.requireAccount'), async () => {
-      // Read the queue at run time: after a sign-in detour this runs later than the tap.
-      const tracks = usePlayerStore.getState().queue;
-      const name = nextQueuePlaylistName(
-        useLibraryStore.getState().playlists.map((p) => p.name),
-        (n) => t('queuePanel.playlistName', { n }),
-      );
-      try {
-        const playlist = await useLibraryStore.getState().createPlaylist(name);
-        await api.addToPlaylist(playlist.id, tracks);
-        await useLibraryStore.getState().reloadPlaylists();
-        setSaved(t('queuePanel.savedAs', { name }));
-      } catch (e: unknown) {
-        setSaved(errorText(e, t('queuePanel.couldNotSave')));
-      }
-    });
+    // Read the queue at run time: after a sign-in detour this runs later than the tap.
+    requireAccount(t('queuePanel.requireAccount'), () =>
+      saveQueueAsPlaylist(usePlayerStore.getState().queue, (taken) =>
+        nextQueuePlaylistName(taken, (n) => t('queuePanel.playlistName', { n })),
+      ),
+    );
 
   const recentButton = (
     <IconButton
@@ -126,7 +121,7 @@ export const QueueScreen = () => {
   }
 
   const isGold = mode === 'offline' || currentTrack.source === 'local';
-  const playedStart = Math.max(0, currentIndex - PLAYED_COUNT);
+  const playedStart = Math.max(0, currentIndex - played.count);
   const playedQueue = queue.slice(playedStart, currentIndex);
   const upcomingQueue = queue.slice(currentIndex + 1);
   const upcomingTime = upcomingMs(queue, currentIndex);
@@ -204,7 +199,6 @@ export const QueueScreen = () => {
               <Text className="text-t3 text-bs flex-1 ml-2.5" numberOfLines={1}>
                 {songCount(queue.length)}
                 {onPhoneCount > 0 ? ` · ${t('queuePanel.onPhoneCount', { count: onPhoneCount })}` : ''}
-                {saved ? ` · ${saved}` : ''}
               </Text>
               <View className="flex-row items-center gap-1">
                 <IconButton
@@ -302,7 +296,7 @@ export const QueueScreen = () => {
               </View>
               {upcomingQueue.length > 0 && (
                 <Pressable
-                  onPress={() => changeQueueWithUndo([currentTrack], t('common:toast.queueCleared'))}
+                  onPress={() => changeQueueWithUndo([currentTrack], t('common:toast.queueCleared'), true)}
                   accessibilityRole="button"
                   hitSlop={12}
                 >
@@ -397,12 +391,14 @@ const sourceOf = (track: Track): 'local' | 'server' =>
 
 /**
  * Changes the queue with an Undo, which only applies while the same entry is still playing
- * (once another song started, the old queue is history).
+ * (once another song started, the old queue is history). `cleared`: what is still to come of a
+ * reopened list stays away too.
  */
-const changeQueueWithUndo = (next: Track[], title: string) => {
+const changeQueueWithUndo = (next: Track[], title: string, cleared = false) => {
   const before = usePlayerStore.getState();
-  const { queue, index, playId } = before;
+  const { queue, index, playId, listTotal } = before;
   before.setQueue(next, index);
+  if (cleared) usePlayerStore.setState({ loadingList: null, listTotal: null });
   showSnackbar({
     title,
     icon: 'queue',
@@ -410,7 +406,9 @@ const changeQueueWithUndo = (next: Track[], title: string) => {
       label: i18n.t('common:actions.undo'),
       onPress: () => {
         const now = usePlayerStore.getState();
-        if (now.playId === playId) now.setQueue(queue, index);
+        if (now.playId !== playId) return;
+        now.setQueue(queue, index);
+        if (cleared) usePlayerStore.setState({ listTotal });
       },
     },
   });

@@ -16,6 +16,8 @@ export interface SavedQueue<T> {
    * after a restart or on another device. None until one of its songs counted as a play.
    */
   recentId?: string | null;
+  /** How many songs its list has, while only part of them is in the queue (recentQueues.ts). */
+  listTotal?: number | null;
   /** When it was saved (epoch ms): the newer of the device's and the account's copy wins. */
   savedAt: number;
 }
@@ -62,6 +64,16 @@ export const readPlayingFrom = (p: unknown): PlayingFrom | null => {
   return read;
 };
 
+export const readListTotal = (n: unknown): number | null => (typeof n === 'number' && n > 0 ? n : null);
+
+/** What the account's copy of a queue starts with, ahead of its songs. */
+export const accountHeader = (s: Pick<SavedQueue<unknown>, 'playingFrom' | 'recentId' | 'listTotal'>) => ({
+  v: 1,
+  playingFrom: s.playingFrom,
+  recentId: s.recentId ?? null,
+  ...(s.listTotal ? { listTotal: s.listTotal } : {}),
+});
+
 /** A saved queue read back from storage, or null when it's damaged or empty. */
 export const readSavedQueue = <T extends Item>(raw: unknown): SavedQueue<T> | null => {
   const s = raw as Partial<SavedQueue<unknown>> | null;
@@ -77,6 +89,7 @@ export const readSavedQueue = <T extends Item>(raw: unknown): SavedQueue<T> | nu
     repeat: repeatOf(s.repeat),
     playingFrom: readPlayingFrom(s.playingFrom),
     recentId: typeof s.recentId === 'string' && s.recentId ? s.recentId : null,
+    listTotal: readListTotal(s.listTotal),
     savedAt: typeof s.savedAt === 'number' ? s.savedAt : 0,
   };
 };
@@ -87,7 +100,7 @@ export const toAccountState = <T extends Item>(s: SavedQueue<T>) => {
   return {
     trackRef: current?.source === 'server' ? { kind: 'server' as const, id: current.id } : null,
     positionMs: Math.round(s.positionMs),
-    queue: [{ v: 1, playingFrom: s.playingFrom, recentId: s.recentId ?? null }, ...s.queue] as unknown[],
+    queue: [accountHeader(s), ...s.queue] as unknown[],
     index: s.index,
     shuffle: s.shuffle,
     repeat: s.repeat,
@@ -105,7 +118,9 @@ export const fromAccountState = <T extends Item>(state: {
 }): SavedQueue<T> | null => {
   const [head, ...rest] = Array.isArray(state.queue) ? state.queue : [];
   const headIsTrack = isSavedTrack(head);
-  const header = headIsTrack ? undefined : (head as { playingFrom?: unknown; recentId?: string } | undefined);
+  const header = headIsTrack
+    ? undefined
+    : (head as { playingFrom?: unknown; recentId?: string; listTotal?: number } | undefined);
   return readSavedQueue<T>({
     queue: headIsTrack ? [head, ...rest] : rest,
     index: state.index,
@@ -114,6 +129,7 @@ export const fromAccountState = <T extends Item>(state: {
     repeat: state.repeat,
     playingFrom: header?.playingFrom as PlayingFrom | null | undefined,
     recentId: header?.recentId,
+    listTotal: header?.listTotal,
     savedAt: state.updatedAt ?? 0,
   });
 };

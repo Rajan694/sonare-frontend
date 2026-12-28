@@ -12,6 +12,7 @@ import { useAuthStore } from '../data/auth';
 import { api } from '../data/api';
 import { dropPendingPlays } from '../data/sync';
 import { useAiStore } from '../store/ai';
+import { eraseRecentQueues } from '../store/recentQueues';
 import { showSnackbar } from '../store/snackbar';
 import { useTranslation } from 'react-i18next';
 import { i18n, errorText } from '../i18n';
@@ -188,6 +189,7 @@ const DeleteSection = () => {
     setError(null);
     try {
       await deleteAccount(password);
+      eraseRecentQueues();
     } catch (e) {
       setError(messageOf(e, t('account.delete.couldNotDelete')));
       setBusy(false);

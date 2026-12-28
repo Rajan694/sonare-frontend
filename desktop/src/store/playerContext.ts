@@ -22,9 +22,9 @@ export interface PlayerStore {
   playTrack: (track: Track, newQueue?: Track[], from?: PlayingFrom) => void;
   /** Shuffle on, and play `tracks` in random order (an album's or playlist's Shuffle button). */
   playShuffled: (tracks: Track[], from?: PlayingFrom) => void;
-  /** Make the queue entry at `index` the current one. */
   /** Carry on a queue from Recent queues where it stopped. */
   playRecentQueue: (entry: DeviceQueue) => void;
+  /** Make the queue entry at `index` the current one. */
   playAt: (index: number) => void;
   /** Live audio state, driven by the HTMLAudioElement in audio/player.ts. */
   isPlaying: boolean;

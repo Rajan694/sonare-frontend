@@ -319,7 +319,7 @@
     "reorder": "Reorder {{title}}"
   },
   "recentQueues": {
-    "title": "Recent queues",
+    "title": "Recent Queues",
     "empty": "No recent queues yet",
     "emptyDesc": "When you start something else, the queue you were playing is kept here.",
     "requireAccount": "Create a free account to keep your recent queues.",

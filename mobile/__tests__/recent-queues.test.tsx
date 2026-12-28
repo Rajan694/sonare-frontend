@@ -12,17 +12,28 @@ import { hasList, loadList, localGroupId } from '../src/data/queueList';
 import { playRecentQueue } from '../src/lib/playRecentQueue';
 import { useDownloadsStore } from '../src/store/downloads';
 import { useLibraryStore } from '../src/store/library';
+import { useLocalMusicStore } from '../src/store/localMusic';
 import { useModeStore } from '../src/store/mode';
 import { useOfflinePlaylistsStore } from '../src/store/offlinePlaylists';
 import { canPlay, usePlayerStore, type PlayingFrom } from '../src/store/player';
-import { forgetQueue, loadRecentQueues, saveRecentQueues, useRecentQueuesStore } from '../src/store/recentQueues';
+import {
+  eraseRecentQueues,
+  forgetQueue,
+  loadRecentQueues,
+  saveRecentQueues,
+  useRecentQueuesStore,
+} from '../src/store/recentQueues';
 import { useSnackbarStore } from '../src/store/snackbar';
+import i18n from '../src/i18n';
 import { ApiError } from '../../shared/api/client';
+import { appendSimilar } from '../../shared/player/queue';
 import { newRecentId, noRecentQueues, type DeviceQueue } from '../../shared/player/recentQueues';
 import { alice, makeDownload, makePlaylist, makeTrack, nav, page } from '../test-utils';
+import { openInCurrentTab } from '../src/navigation/openInCurrentTab';
 import type { Track } from '../src/data/types';
 
 jest.mock('@react-navigation/native', () => require('../test-utils').navigationMock());
+jest.mock('../src/navigation/openInCurrentTab', () => ({ openInCurrentTab: jest.fn() }));
 
 const { mockEventEmitter } = require('../jest.setup');
 const native = NativeModules.SonarePlayer as Record<string, jest.Mock>;
@@ -97,6 +108,7 @@ beforeEach(async () => {
       playingFrom: null,
       recentId: null,
       loadingList: null,
+      listTotal: null,
       endedPlayId: null,
     });
   });
@@ -170,26 +182,79 @@ describe('keeping queues', () => {
     expect(ids(recent())).toEqual([recentId]);
   });
 
-  it('MOB-RQ-006 a removed queue is gone from the phone and the account', async () => {
-    play(songs('a', 3));
-    hear();
-    play(songs('b', 3));
-    const { id } = recent()[0];
-    act(() => forgetQueue(id));
+  it('MOB-RQ-006 a removed queue is gone from the phone, and from the account once Undo is gone', async () => {
+    jest.useFakeTimers();
+    const saved = entry();
+    act(() => saveRecentQueues({ items: [saved], removed: [] }));
+    act(() => forgetQueue(saved));
     expect(recent()).toEqual([]);
-    await waitFor(() => expect(remove).toHaveBeenCalledWith(id));
+    await act(async () => jest.advanceTimersByTimeAsync(5_000));
+    expect(remove).not.toHaveBeenCalled();
+    await act(async () => jest.advanceTimersByTimeAsync(2_000));
+    expect(remove).toHaveBeenCalledWith(saved.id);
   });
 
-  it('MOB-RQ-007 signing out deletes the phone’s copy', async () => {
-    play(songs('a', 3));
-    hear();
-    play(songs('b', 3));
-    await waitFor(async () => expect(await AsyncStorage.getItem('sonare.recentQueues')).not.toBeNull());
+  it('MOB-RQ-007 signing out deletes the phone’s copy, except what the account has not been told', async () => {
+    const [sent, unsent] = [entry({ name: 'Sent' }), entry({ name: 'Unsent', tracks: songs('u', 3), sync: 'waiting' })];
+    save.mockRejectedValue(new ApiError('offline', 0, 'NETWORK'));
+    act(() => saveRecentQueues({ items: [sent], removed: [] }));
     signIn(null);
     expect(recent()).toEqual([]);
     await waitFor(async () => expect(await AsyncStorage.getItem('sonare.recentQueues')).toBeNull());
+
+    signIn();
+    act(() => saveRecentQueues({ items: [unsent, sent], removed: [] }));
+    signIn(null);
+    expect(recent()).toEqual([]);
+    // Nobody else gets to see it.
+    signIn({ ...alice, id: 'someone-else' });
+    expect(recent()).toEqual([]);
+    signIn();
+    expect(recent().map((q) => q.name)).toEqual(['Unsent']);
+
+    // A deleted account leaves nothing behind.
+    signIn(null);
+    act(() => eraseRecentQueues());
     signIn();
     expect(recent()).toEqual([]);
+  });
+
+  it('MOB-RQ-023 Undo brings a removed queue back, in the account too', async () => {
+    const saved = entry();
+    act(() => saveRecentQueues({ items: [saved], removed: [] }));
+    act(() => forgetQueue(saved));
+    expect(useSnackbarStore.getState().current).toMatchObject({ title: 'Removed "Late night lofi"' });
+    act(() => useSnackbarStore.getState().current!.action!.onPress());
+    expect(ids(recent())).toEqual([saved.id]);
+    expect(useRecentQueuesStore.getState().removed).toEqual([]);
+    await waitFor(() => expect(save).toHaveBeenCalledWith(saved.id, expect.anything()));
+
+    // Signed out in between, there is nothing to bring back.
+    act(() => forgetQueue(saved));
+    signIn(null);
+    act(() => useSnackbarStore.getState().current!.action!.onPress());
+    expect(recent()).toEqual([]);
+  });
+
+  it('MOB-RQ-024 what a guest heard gets no entry', async () => {
+    signIn(null);
+    const [track] = songs('g', 1);
+    play([{ ...track, durationMs: 200_000 }]);
+    await loaded(track);
+    await act(async () => {});
+    act(() => mockEventEmitter.emit('SonarePlayer.progress', { positionMs: 45_000, durationMs: 200_000 }));
+    expect(player().recentId).toBeNull();
+  });
+
+  it('MOB-RQ-025 songs Autoplay added are not kept with a playlist', () => {
+    const own = songs('p', 3);
+    play(own, { kind: 'Playlist', name: 'Gym', id: 'sonare:gym' }, 2);
+    act(() => usePlayerStore.setState(appendSimilar(player(), songs('auto', 8))));
+    hear();
+    act(() => player().playAt(4));
+    play(songs('b', 3));
+    expect(ids(recent()[0].tracks)).toEqual(ids(own));
+    expect(recent()[0].trackCount).toBe(3);
   });
 });
 
@@ -266,6 +331,71 @@ describe('playing a recent queue', () => {
     await act(() => playRecentQueue(entry({ tracks, positionMs: 9_000 })));
     expect(player()).toMatchObject({ index: 2, positionMs: 0 });
   });
+
+  it('MOB-RQ-026 left before its list loaded, a playlist keeps its number of songs', async () => {
+    jest.spyOn(api, 'myPlaylistTracks').mockReturnValue(new Promise(() => {}) as never);
+    const from = { kind: 'Playlist', name: 'Gym', id: 'sonare:gym' };
+    const saved = entry({
+      playingFrom: from,
+      sourceKey: 'playlist:sonare:gym',
+      tracks: songs('p', 10),
+      trackCount: 27,
+      name: 'Gym',
+      nameState: 'given',
+    });
+    act(() => void playRecentQueue(saved));
+    expect(player().listTotal).toBe(27);
+    play(songs('b', 3));
+    expect(recent()[0]).toMatchObject({ id: saved.id, trackCount: 27 });
+    expect(player().listTotal).toBeNull();
+  });
+
+  it('MOB-RQ-027 a song removed while the list loads does not come back', async () => {
+    const all = songs('p', 12);
+    let arrive: (value: unknown) => void = () => {};
+    jest.spyOn(api, 'myPlaylistTracks').mockReturnValue(new Promise((resolve) => (arrive = resolve)) as never);
+    let done: Promise<void>;
+    act(() => {
+      done = playRecentQueue(
+        entry({ playingFrom: { kind: 'Playlist', name: 'Gym', id: 'sonare:gym' }, tracks: all.slice(0, 10) }),
+      );
+    });
+    act(() => player().setQueue(player().queue.filter((track) => track.id !== all[3].id)));
+    await act(async () => {
+      arrive({ items: all });
+      await done;
+    });
+    expect(ids(player().queue)).toEqual(ids(all.filter((track) => track.id !== all[3].id)));
+  });
+
+  it('MOB-RQ-028 another device’s files can’t play here, online or not, once this phone’s songs are known', () => {
+    const file = makeTrack({ id: 'local:elsewhere', source: 'local' });
+    act(() => useLocalMusicStore.setState({ songs: [], scannedAt: null, error: null, permission: 'granted' } as never));
+    expect(canPlay(file)).toBe(true);
+    act(() => useLocalMusicStore.setState({ scannedAt: 1 } as never));
+    expect(canPlay(file)).toBe(false);
+    act(() => useModeStore.setState({ mode: 'offline' } as never));
+    expect(canPlay(file)).toBe(false);
+  });
+
+  it('MOB-RQ-029 a pause and play reported by the phone’s media controls is not sent back to the player', async () => {
+    const [track] = songs('m', 1);
+    play([track]);
+    await loaded(track);
+    await act(async () => {});
+    native.play.mockClear();
+    native.pause.mockClear();
+    const state = (playWhenReady: boolean) =>
+      act(() => mockEventEmitter.emit('SonarePlayer.state', { mediaId: track.id, buffering: false, playWhenReady }));
+    state(false);
+    expect(player().isPlaying).toBe(false);
+    state(true);
+    expect(player().isPlaying).toBe(true);
+    expect(native.play).not.toHaveBeenCalled();
+    expect(native.pause).not.toHaveBeenCalled();
+    act(() => player().setIsPlaying(false));
+    expect(native.pause).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('the list behind a queue', () => {
@@ -273,7 +403,9 @@ describe('the list behind a queue', () => {
     const all = songs('p', 3);
     expect(hasList(null)).toBe(false);
     expect(hasList({ kind: 'Search', name: 'a' })).toBe(false);
-    expect(hasList({ kind: 'Artist', name: 'a', id: 'yt:a' })).toBe(false);
+    expect(hasList({ kind: 'Artist', name: 'a', id: 'yt:a' })).toBe(true);
+    jest.spyOn(api, 'artistTopTracks').mockResolvedValue({ items: all } as never);
+    expect(ids(await loadList({ kind: 'Artist', name: 'a', id: 'yt:a' }))).toEqual(ids(all));
     expect(hasList({ kind: 'Folder', name: 'Music', id: localGroupId('folder', 'Music') })).toBe(true);
 
     const albumPages = jest
@@ -318,13 +450,13 @@ describe('the Recent queues screen', () => {
 
   it('MOB-RQ-014 the clock button opens it, also with nothing playing; a guest is asked to sign in', () => {
     const view = render(<QueueScreen />);
-    fireEvent.press(view.getByLabelText('Recent queues'));
+    fireEvent.press(view.getByLabelText('Recent Queues'));
     expect(nav.navigate).toHaveBeenCalledWith('RecentQueues');
     play(songs('a', 2));
-    expect(view.getByLabelText('Recent queues')).toBeTruthy();
+    expect(view.getByLabelText('Recent Queues')).toBeTruthy();
     nav.navigate.mockClear();
     signIn(null);
-    fireEvent.press(view.getByLabelText('Recent queues'));
+    fireEvent.press(view.getByLabelText('Recent Queues'));
     expect(Alert.alert).toHaveBeenCalled();
     expect(nav.navigate).not.toHaveBeenCalled();
   });
@@ -371,7 +503,8 @@ describe('the Recent queues screen', () => {
       playingFrom: { kind: 'Playlist', name: 'Gym', id: 'x' },
     });
     const create = jest.fn().mockResolvedValue(makePlaylist({ id: 'sonare:new' }));
-    useLibraryStore.setState({ createPlaylist: create, reloadPlaylists: jest.fn() } as never);
+    const reload = jest.fn().mockResolvedValue(undefined);
+    useLibraryStore.setState({ createPlaylist: create, reloadPlaylists: reload, playlists: [] } as never);
     const add = jest.spyOn(api, 'addToPlaylist').mockResolvedValue({} as never);
     const view = show([online, linked]);
     fireEvent.press(view.getByLabelText('More options for Gym'));
@@ -384,17 +517,62 @@ describe('the Recent queues screen', () => {
     expect(create).toHaveBeenCalledWith('Late night lofi');
     expect(add).toHaveBeenCalledWith('sonare:new', online.tracks);
     expect(useSnackbarStore.getState().current!.title).toContain('Late night lofi');
+    expect(useSnackbarStore.getState().current!.action!.label).toBe('Open');
+    act(() => useSnackbarStore.getState().current!.action!.onPress());
+    expect(openInCurrentTab).toHaveBeenCalledWith('Playlist', { id: 'sonare:new' });
   });
 
-  it('MOB-RQ-020 while a name is still coming, it asks once more after 15 seconds', async () => {
+  it('MOB-RQ-030 saving a queue again numbers the playlist; one that got no songs is deleted', async () => {
+    const create = jest.fn().mockResolvedValue(makePlaylist({ id: 'sonare:new' }));
+    const drop = jest.fn().mockResolvedValue(undefined);
+    useLibraryStore.setState({
+      createPlaylist: create,
+      deletePlaylist: drop,
+      reloadPlaylists: jest.fn().mockResolvedValue(undefined),
+      playlists: [makePlaylist({ name: 'Late night lofi' })],
+    } as never);
+    jest.spyOn(api, 'addToPlaylist').mockRejectedValue(new Error('Server is busy'));
+    const view = show([entry()]);
+    fireEvent.press(view.getByLabelText('More options for Late night lofi'));
+    await act(async () => fireEvent.press(view.getByText('Save as playlist')));
+    expect(create).toHaveBeenCalledWith('Late night lofi (2)');
+    expect(drop).toHaveBeenCalledWith('sonare:new');
+    expect(useSnackbarStore.getState().current).toEqual({ title: 'Server is busy' });
+  });
+
+  it('MOB-RQ-031 "Liked Songs" is in the app language, and "minutes ago" moves on while the list is open', async () => {
+    jest.useFakeTimers();
+    const liked = { kind: 'Library', name: 'Liked Songs', nameKey: 'library:library.liked' };
+    const saved = entry({
+      name: 'Liked Songs',
+      nameState: 'given',
+      playingFrom: liked,
+      sourceKey: 'library:library:library.liked',
+      lastPlayedAt: Date.now() - 5 * 60_000,
+    });
+    const view = show([saved]);
+    expect(view.getByText('3 songs · 5 minutes ago')).toBeTruthy();
+    await act(async () => jest.advanceTimersByTimeAsync(76_000));
+    expect(view.getByText('3 songs · 6 minutes ago')).toBeTruthy();
+    await act(() => i18n.changeLanguage('hi'));
+    try {
+      expect(view.queryByText('Liked Songs')).toBeNull();
+      expect(view.getByText(i18n.t('library:library.liked'))).toBeTruthy();
+    } finally {
+      await act(() => i18n.changeLanguage('en'));
+    }
+    view.unmount();
+  });
+
+  it('MOB-RQ-020 while a name is still coming, it asks again every 15 seconds, four times at most', async () => {
     jest.useFakeTimers();
     show([entry({ nameState: 'pending' })]);
     await act(async () => jest.advanceTimersByTime(5_000));
     const asked = list.mock.calls.length;
     await act(async () => jest.advanceTimersByTime(11_000));
     expect(list.mock.calls.length).toBe(asked + 1);
-    await act(async () => jest.advanceTimersByTime(60_000));
-    expect(list.mock.calls.length).toBe(asked + 1);
+    await act(async () => jest.advanceTimersByTimeAsync(120_000));
+    expect(list.mock.calls.length).toBe(asked + 4);
     screen.unmount();
   });
 });

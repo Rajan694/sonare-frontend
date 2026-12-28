@@ -15,12 +15,12 @@ const b = makeTrack({ id: 'yt:b' });
 const ids = (tracks: Track[]) => tracks.map((t) => t.id);
 
 describe('the list a reopened queue came from', () => {
-  it('WEB-RQLIST-001 a playlist, album or library list can be loaded again; an artist or a search cannot', () => {
+  it('WEB-RQLIST-001 a playlist, album, artist or library list can be loaded again; a search cannot', () => {
     expect(hasList({ kind: 'Playlist', name: 'Gym', id: 'sonare:gym' })).toBe(true);
     expect(hasList({ kind: 'Album', name: 'Kid A', id: 'yt:kida' })).toBe(true);
     expect(hasList({ kind: 'Library', name: 'Liked', nameKey: 'library:library.liked' })).toBe(true);
     expect(hasList({ kind: 'Playlist', name: 'Gym' })).toBe(false);
-    expect(hasList({ kind: 'Artist', name: 'Radiohead', id: 'yt:rh' })).toBe(false);
+    expect(hasList({ kind: 'Artist', name: 'Radiohead', id: 'yt:rh' })).toBe(true);
     expect(hasList({ kind: 'Search', name: '“lofi”' })).toBe(false);
     expect(hasList(null)).toBe(false);
   });
@@ -37,6 +37,13 @@ describe('the list a reopened queue came from', () => {
     expect(ids(await loadList(gym, 'online'))).toEqual(['yt:b', 'yt:a']);
     // Offline, only a playlist kept on the device could be read.
     expect(await loadList(gym, 'offline')).toEqual([]);
+  });
+
+  it('WEB-RQLIST-005 an artist queue loads the artist’s top songs again', async () => {
+    server.use(http.get(`${API}/artists/:id/top-tracks`, () => page([b, a])));
+    const artist = { kind: 'Artist', name: 'Radiohead', id: 'yt:rh' };
+    expect(ids(await loadList(artist, 'online'))).toEqual(['yt:b', 'yt:a']);
+    expect(await loadList(artist, 'offline')).toEqual([]);
   });
 
   it('WEB-RQLIST-003 the device’s own songs and albums are read from the device', async () => {

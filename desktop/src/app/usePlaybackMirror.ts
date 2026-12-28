@@ -4,6 +4,7 @@ import type { MutableRefObject } from 'react';
 import { samePlayback, withoutPosition, type Playback } from './playbackTypes';
 import * as player from '../audio/player';
 import { queueChanged } from '../storage/playerPersist';
+import { isAuthenticated } from '../api/auth';
 import { setSyncOnline } from '../api/sync';
 import { setPlaybackPosition } from '../store/playbackPosition';
 import { showPositionInMediaSession } from '../audio/mediaSession';
@@ -101,6 +102,11 @@ export const usePlaybackMirror = ({
       if (firstSound) awaitingSound.current = null;
       if (s.playing && ownPosition && (firstSound || Date.now() - lastPositionSave.current >= 5000)) {
         lastPositionSave.current = Date.now();
+        queueChanged(!firstSound);
+      }
+      // Paused: the second it stopped at is what another device carries on from. Not for a new
+      // song that hasn't been heard yet.
+      if (wasPlaying.current && !s.playing && ownPosition && awaitingSound.current !== playerStateRef.current.playId) {
         queueChanged();
       }
       // A long track carries on from here next time it's played.
@@ -130,8 +136,8 @@ export const usePlaybackMirror = ({
           s.positionMs,
           s.durationMs || track.durationMs || 0,
         );
-        // A queue with a song heard is one to keep in Recent queues.
-        if (heard) setPlayerState((p) => (p.recentId ? p : { ...p, recentId: newRecentId() }));
+        // A queue with a song heard is one to keep in Recent queues (an account's; guests have none).
+        if (heard && isAuthenticated()) setPlayerState((p) => (p.recentId ? p : { ...p, recentId: newRecentId() }));
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and setters from App never change; subscribe once

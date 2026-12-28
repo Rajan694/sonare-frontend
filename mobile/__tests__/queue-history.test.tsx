@@ -134,6 +134,19 @@ describe('queue history and up next', () => {
     expect(queryByText('Played')).toBeNull();
   });
 
+  it('MOB-QH-007 songs that join in front of the playing one add no played rows until the next song', () => {
+    const queue = Array.from({ length: 6 }, (_, i) =>
+      makeTrack({ id: `track-${i}`, title: `Joined ${i}`, artist: `Artist ${i}` }),
+    );
+    usePlayerStore.setState({ currentTrack: queue[3], queue: queue.slice(3), index: 0, isPlaying: true });
+    const { getByText, queryByText } = render(<QueueScreen />);
+    act(() => usePlayerStore.setState({ queue, index: 3 }));
+    expect(queryByText('Played')).toBeNull();
+    act(() => usePlayerStore.getState().playAt(4));
+    expect(getByText('Joined 2')).toBeTruthy();
+    expect(getByText('Joined 3')).toBeTruthy();
+  });
+
   it('MOB-QH-005 tapping a played row plays that queue index', () => {
     const queue = Array.from({ length: 4 }, (_, i) =>
       makeTrack({ id: `track-${i}`, title: `Entry ${i}`, artist: `Artist ${i}` }),

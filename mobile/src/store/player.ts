@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { Track } from '../data/types';
 import {
   append,
+  asChosen,
   dropsQueue,
   insertNext,
   type PlayingFrom,
@@ -15,7 +16,7 @@ import {
 import type { DeviceQueue, PlayedQueue } from '../../../shared/player/recentQueues';
 import { keepQueue, replaceQueue } from './recentQueues';
 import { showSnackbar } from './snackbar';
-import i18n from '../i18n';
+import i18n, { queueName } from '../i18n';
 
 /**
  * Whether a song can play right now. AudioEngine sets it: offline, only songs on the phone
@@ -67,6 +68,7 @@ export interface RestoredPlayer {
   repeat: 'off' | 'all' | 'one';
   playingFrom: PlayingFrom | null;
   recentId?: string | null;
+  listTotal?: number | null;
 }
 
 interface PlayerStore {
@@ -93,6 +95,8 @@ interface PlayerStore {
   recentId: string | null;
   /** The reopened recent queue whose list is still loading; Autoplay waits for the rest of it. */
   loadingList: string | null;
+  /** How many songs that list has, until they have loaded: the count Recent queues keeps. */
+  listTotal: number | null;
   /** The playId the queue ran out on, so reopening it later starts from its first song. */
   endedPlayId: number | null;
   /** Where the next load starts (a restored queue resumes mid-track); the engine clears it. */
@@ -156,6 +160,7 @@ interface Replaced {
   positionMs: number;
   playingFrom: PlayingFrom | null;
   recentId: string | null;
+  listTotal: number | null;
   shuffle: boolean;
   /** A recent queue comes with its own. */
   repeat: PlayerStore['repeat'];
@@ -170,9 +175,9 @@ export const canUndoReplace = (): boolean => replaced !== null && replaced.playI
 
 /** The queue in the player, as Recent queues keeps it. */
 export const playedQueue = (state: PlayerStore = usePlayerStore.getState()): PlayedQueue<Track> => {
-  const { queue, index, shuffle, repeat, positionMs, playingFrom, recentId } = state;
+  const { queue, index, shuffle, repeat, positionMs, playingFrom, recentId, listTotal } = state;
   const ended = state.endedPlayId === state.playId && !state.isPlaying && positionMs === 0;
-  return { queue, index: ended ? 0 : index, shuffle, repeat, positionMs, playingFrom, recentId };
+  return { queue, index: ended ? 0 : index, shuffle, repeat, positionMs, playingFrom, recentId, listTotal };
 };
 
 /** Another list takes over: keeps the songs that were still lined up for Undo, and offers it. */
@@ -184,6 +189,7 @@ const offerUndo = (before: PlayerStore, list: Track[], from: PlayingFrom | null,
         positionMs: before.positionMs,
         playingFrom: before.playingFrom,
         recentId: before.recentId,
+        listTotal: before.listTotal,
         shuffle: before.shuffle,
         repeat: before.repeat,
         isPlaying: before.isPlaying,
@@ -215,6 +221,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   playingFrom: null,
   recentId: null,
   loadingList: null,
+  listTotal: null,
   endedPlayId: null,
   startAtMs: null,
 
@@ -225,6 +232,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       list = [track, ...list];
       at = 0;
     }
+    // Picked by the listener: songs from an old queue are no longer Autoplay's.
+    list = list.map(asChosen);
     const before = get();
     const shuffle = shuffleIt ?? before.shuffle;
     // Starting another list drops the songs that were still lined up: offer them back.
@@ -235,8 +244,9 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       playingFrom: from ?? null,
       recentId,
       loadingList: null,
+      listTotal: null,
       startAtMs: null,
-      currentTrack: track,
+      currentTrack: list[at],
       queue: shuffle ? shuffledFrom(list, at) : list,
       index: shuffle ? 0 : at,
       playId: get().playId + 1,
@@ -256,7 +266,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     if (index < 0) index = tracks.findIndex(playable);
     if (index < 0) return false;
     const before = get();
-    offerUndo(before, tracks, playingFrom, entry.name);
+    offerUndo(before, tracks, playingFrom, queueName(entry));
     replaceQueue(playedQueue(before), tracks, playingFrom);
     const positionMs = index === position ? entry.positionMs : 0;
     set({
@@ -268,6 +278,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       playingFrom,
       recentId: entry.id,
       loadingList: listToCome ? entry.id : null,
+      listTotal: entry.trackCount > tracks.length ? entry.trackCount : null,
       playId: before.playId + 1,
       isPlaying: true,
       positionMs,
@@ -295,6 +306,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       playingFrom: back.playingFrom,
       recentId: back.recentId,
       loadingList: null,
+      listTotal: back.listTotal,
       shuffle: back.shuffle,
       repeat: back.repeat,
       playId: back.playId + 1,
@@ -324,6 +336,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
       playingFrom: saved.playingFrom,
       recentId: saved.recentId ?? null,
       loadingList: null,
+      listTotal: saved.listTotal ?? null,
       startAtMs: saved.positionMs,
       isPlaying: false,
       error: null,

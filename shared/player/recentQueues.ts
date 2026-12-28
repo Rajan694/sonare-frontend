@@ -1,5 +1,14 @@
 import type { RecentQueue, RecentQueueSave, Track } from '../apiTypes';
-import { samePlayingFrom, shuffleItems, type PlayingFrom, type QueueState } from './queue';
+import type { Translator } from '../i18n/errorText';
+import {
+  asChosen,
+  isAutoplayAdded,
+  playingFromName,
+  samePlayingFrom,
+  shuffleItems,
+  type PlayingFrom,
+  type QueueState,
+} from './queue';
 import { readPlayingFrom, isSavedTrack } from './savedQueue';
 
 /**
@@ -43,6 +52,8 @@ export interface PlayedQueue<T> extends QueueState<T> {
   playingFrom: PlayingFrom | null;
   /** Its entry's id, made when one of its songs first counted as a play. */
   recentId?: string | null;
+  /** How many songs its list has, when it was reopened and the rest of them hasn't loaded. */
+  listTotal?: number | null;
 }
 
 /** The apps make the ids. A v4 UUID; Math.random is enough for one user's 10 queues. */
@@ -65,7 +76,10 @@ export const queueSourceKey = (from: PlayingFrom | null | undefined): string | n
 };
 
 /** Lists the rest of a reopened queue loads from; every other queue is only the songs kept. */
-const LINKED = ['playlist', 'album', 'library', 'folder'];
+const LINKED = ['playlist', 'album', 'artist', 'library', 'folder'];
+
+const isLinked = (from: PlayingFrom | null): boolean =>
+  !!from && queueSourceKey(from) !== null && LINKED.includes(from.kind.toLowerCase());
 
 /** How much of the longer list the two have in common, 0 to 1. */
 const overlap = (a: readonly { id: string }[], b: readonly { id: string }[]): number => {
@@ -81,11 +95,36 @@ export const pickSongs = <T>(queue: readonly T[], index: number): { tracks: T[];
   return { tracks: queue.slice(start, start + MAX_RECENT_SONGS), position: index - start };
 };
 
+type QueuePart<T> = Pick<PlayedQueue<T>, 'queue' | 'index' | 'playingFrom' | 'listTotal'>;
+
+/** The queue playing now, as far as its row in the list needs it. */
+export type PlayingQueue = QueuePart<Track> & { recentId?: string | null };
+
+/**
+ * The songs that belong to a queue, and where it is in them. Autoplay's songs aren't part of a
+ * playlist or album; in a queue with no list to go back to, those already reached are. `index` is
+ * -1 when only Autoplay's songs were left to play: the queue itself was over.
+ */
+const ownSongs = <T extends { autoplay?: true }>({ queue, index, playingFrom }: QueuePart<T>) => {
+  const linked = isLinked(playingFrom);
+  const own = (t: T, i: number) => !isAutoplayAdded(t) || (!linked && i <= index);
+  const at = queue.findIndex((t, i) => i >= index && own(t, i));
+  return { songs: queue.filter(own), index: at < 0 ? -1 : queue.slice(0, at).filter(own).length };
+};
+
+/** How many songs the queue is shown with: its own, or its list's while the rest isn't loaded. */
+export const ownSongCount = (played: QueuePart<Track>): number => {
+  const { length } = ownSongs(played).songs;
+  // Nothing but Autoplay's songs left (its own were removed): those are the queue now.
+  if (!length) return played.queue.length;
+  return isLinked(played.playingFrom) ? Math.max(length, played.listTotal ?? 0) : length;
+};
+
 /**
  * Starting `list` carries on the queue already playing: another song of the same playlist, or of
  * the same search results. It then keeps its entry instead of becoming a new one.
  */
-export const continuesQueue = <T extends { id: string }>(
+export const continuesQueue = <T extends { id: string; autoplay?: true }>(
   playing: { queue: readonly T[]; playingFrom: PlayingFrom | null },
   list: readonly T[],
   from: PlayingFrom | null,
@@ -99,7 +138,8 @@ export const continuesQueue = <T extends { id: string }>(
     const ids = new Set(playing.queue.map((t) => t.id));
     return list.filter((t) => ids.has(t.id)).length >= list.length * SAME_QUEUE;
   }
-  return overlap(playing.queue, list) >= SAME_QUEUE;
+  const chosen = (songs: readonly T[]) => songs.filter((t) => !isAutoplayAdded(t));
+  return overlap(chosen(playing.queue), chosen(list)) >= SAME_QUEUE;
 };
 
 /** The two artists heard most in `tracks`, the earlier one first on a tie. */
@@ -125,6 +165,29 @@ export const instantName = (from: PlayingFrom | null, tracks: readonly Track[]):
   return name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).trimEnd()}…` : name;
 };
 
+/** A queue's name to show: in today's app language when the app itself wrote it ("Liked Songs"). */
+export const queueName = (
+  i18n: Pick<Translator, 't' | 'exists'>,
+  q: Pick<RecentQueue, 'name' | 'nameState' | 'playingFrom'>,
+): string => (q.nameState === 'given' && q.playingFrom?.nameKey ? playingFromName(i18n, q.playingFrom) : q.name);
+
+/** The same for the queue playing now: its entry's name when it has one already. */
+export const playingQueueName = (
+  i18n: Pick<Translator, 't' | 'exists'>,
+  played: PlayingQueue,
+  items: readonly DeviceQueue[],
+): string => {
+  const { playingFrom, recentId } = played;
+  const entry = items.find((q) => q.id === recentId);
+  if (entry) return queueName(i18n, entry);
+  const { songs, index } = ownSongs(played);
+  return queueName(i18n, {
+    name: instantName(playingFrom, pickSongs(songs, Math.max(0, index)).tracks),
+    nameState: queueSourceKey(playingFrom) ? 'given' : 'pending',
+    playingFrom,
+  });
+};
+
 /**
  * The entry for a queue something else is taking over from, or null when there's nothing to
  * keep: no song of it counted as a play.
@@ -133,23 +196,28 @@ export const toRecentQueue = (played: PlayedQueue<Track>, lastPlayedAt: number):
   const { queue, index, playingFrom, recentId } = played;
   const current = queue[index];
   if (!current || !recentId) return null;
-  // Played to its end: opened again, it starts from the first song.
+  const own = ownSongs(played);
+  if (!own.songs.length) return null;
+  // Played to its end: opened again, it starts from the first song. Autoplay moving on is the
+  // end too, unless songs of the queue's own still follow.
   const ended =
-    index === queue.length - 1 &&
-    played.repeat === 'off' &&
-    !!current.durationMs &&
-    played.positionMs >= current.durationMs - ENDED_MS;
-  const { tracks, position } = pickSongs(queue, ended ? 0 : index);
+    own.index < 0 ||
+    (index === queue.length - 1 &&
+      played.repeat === 'off' &&
+      !!current.durationMs &&
+      played.positionMs >= current.durationMs - ENDED_MS);
+  const { tracks, position } = pickSongs(own.songs, ended ? 0 : own.index);
+  // A song of its own that comes later starts from the beginning.
+  const stopped = !ended && own.songs[own.index] === current;
   const sourceKey = queueSourceKey(playingFrom);
-  const linked = sourceKey !== null && LINKED.includes(playingFrom!.kind.toLowerCase());
   return {
     id: recentId,
     sourceKey,
     playingFrom,
-    tracks,
-    trackCount: linked ? queue.length : tracks.length,
+    tracks: tracks.map(asChosen),
+    trackCount: isLinked(playingFrom) ? ownSongCount(played) : tracks.length,
     position,
-    positionMs: ended ? 0 : Math.max(0, Math.round(played.positionMs)),
+    positionMs: stopped ? Math.max(0, Math.round(played.positionMs)) : 0,
     shuffle: played.shuffle,
     repeat: played.repeat,
     name: instantName(playingFrom, tracks),
@@ -192,6 +260,19 @@ export const removeRecentQueue = (state: RecentQueues, id: string): RecentQueues
     removed: inAccount ? [...state.removed, id] : state.removed,
   };
 };
+
+/**
+ * Undo of a removal. Sent again in any case: the account may have dropped it by now. Nothing
+ * changes when the same list was played since, which has an entry of its own.
+ */
+export const putBackQueue = (state: RecentQueues, entry: DeviceQueue): RecentQueues =>
+  addRecentQueue(state, { ...entry, sync: entry.sync === 'refused' ? 'refused' : 'waiting' });
+
+/** What must outlast signing out: queues and removals the account hasn't been told about. */
+export const unsentQueues = (state: RecentQueues): RecentQueues => ({
+  items: state.items.filter((q) => q.sync === 'waiting'),
+  removed: state.removed,
+});
 
 /** What the account said to one save; a newer save of the same queue still waits. */
 export const markSent = (state: RecentQueues, sent: DeviceQueue, refused = false): RecentQueues => ({
@@ -249,12 +330,17 @@ export const toQueueSave = (q: DeviceQueue): RecentQueueSave => ({
 /**
  * Puts the rest of a reopened list around the 10 songs it started with: the songs before them in
  * front, the others behind. Shuffled, the others follow in a random order. The songs already in
- * the queue stay where they are, so whatever was changed meanwhile survives.
+ * the queue stay where they are, so whatever was changed meanwhile survives; `started` is what it
+ * started with, so a song removed since doesn't come back.
  */
-export const joinRest = <T extends { id: string }, S extends QueueState<T>>(state: S, list: readonly T[]): S => {
+export const joinRest = <T extends { id: string }, S extends QueueState<T>>(
+  state: S,
+  list: readonly T[],
+  started: readonly { id: string }[] = [],
+): S => {
   const playing = state.queue[state.index];
   if (!playing) return state;
-  const known = new Set(state.queue.map((t) => t.id));
+  const known = new Set([...started, ...state.queue].map((t) => t.id));
   const missing = (songs: readonly T[]) => songs.filter((t) => !known.has(t.id));
   if (state.shuffle) return { ...state, queue: [...state.queue, ...shuffleItems(missing(list))] };
   const at = list.findIndex((t) => t.id === playing.id);

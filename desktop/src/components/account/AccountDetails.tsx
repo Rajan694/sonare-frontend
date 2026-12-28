@@ -7,6 +7,7 @@ import { api } from '../../api/api';
 import { dropPendingPlays } from '../../api/plays';
 import { updateSyncStatus } from '../../api/sync';
 import { clearRecentPlays } from '../../storage/recentPlays';
+import { eraseRecentQueues } from '../../storage/recentQueues';
 import { notifyHistoryCleared } from '../../api/hooks';
 import { useAppDispatch } from '../../store';
 import { setYouMayLike } from '../../store/aiSlice';
@@ -229,6 +230,7 @@ const DeleteCard = () => {
     setError(null);
     try {
       await deleteAccount(password);
+      eraseRecentQueues();
       showToast({ title: t('account.delete.deleted'), description: t('signOut.toastDescription'), icon: 'logout' });
     } catch (err) {
       setError(messageOf(err, t('account.delete.couldNotDelete')));

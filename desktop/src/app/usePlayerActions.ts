@@ -7,6 +7,7 @@ import { queueChanged } from '../storage/playerPersist';
 import { getPlaybackPosition, setPlaybackPosition } from '../store/playbackPosition';
 import { resetPlay } from '../api/plays';
 import { showToast } from '../store/toasts';
+import { queueName } from '../i18n';
 import { t } from './commonT';
 import { inPlayerState } from './inPlayerState';
 import { networkUp } from '../lib/network';
@@ -19,7 +20,7 @@ import type { PlayerStore } from '../store/playerContext';
 import type { Playback } from './playbackTypes';
 
 /** Songs added to an empty player start a queue of their own. */
-const freshQueue = { playingFrom: null, recentId: null };
+const freshQueue = { playingFrom: null, recentId: null, listTotal: null };
 
 export const usePlayerActions = ({
   playerState,
@@ -204,23 +205,27 @@ export const usePlayerActions = ({
     const dropped = before.queue.slice(before.index + 1);
     if (!dropped.length) return;
     loadingList.current = null;
-    setPlayerState((prev) => queueOps.clearUpcoming(prev));
+    // What is left is the queue now, not its list with songs still to load.
+    setPlayerState((prev) => ({ ...queueOps.clearUpcoming(prev), listTotal: null }));
     showToast({
       title: t('toast.queueCleared'),
       description: t('toast.songsRemoved', { count: dropped.length }),
       icon: 'list',
-      action: { label: t('actions.undo'), onClick: () => actionsRef.current.undoClear(before.playId, dropped) },
+      action: {
+        label: t('actions.undo'),
+        onClick: () => actionsRef.current.undoClear(before.playId, dropped, before.listTotal ?? null),
+      },
     });
   };
 
   /** Puts the cleared songs back after the playing one, ahead of anything queued since. */
-  const undoClear = (playId: number, dropped: Track[]) => {
+  const undoClear = (playId: number, dropped: Track[], listTotal: number | null) => {
     setPlayerState((prev) => {
       // Another song started since: the old queue is history.
       if (prev.playId !== playId) return prev;
       const back = new Set(dropped.map((t) => t.id));
       const added = prev.queue.slice(prev.index + 1).filter((t) => !back.has(t.id));
-      return { ...prev, queue: [...prev.queue.slice(0, prev.index + 1), ...dropped, ...added] };
+      return { ...prev, queue: [...prev.queue.slice(0, prev.index + 1), ...dropped, ...added], listTotal };
     });
   };
 
@@ -278,6 +283,7 @@ export const usePlayerActions = ({
           playId: prev.playId + 1,
           playingFrom: from ?? null,
           recentId,
+          listTotal: null,
         };
       }
       const at = queueOps.positionOf(prev.queue, track, prev.index);
@@ -300,6 +306,7 @@ export const usePlayerActions = ({
       playId: prev.playId + 1,
       playingFrom: from ?? null,
       recentId,
+      listTotal: null,
     }));
   };
 
@@ -309,12 +316,13 @@ export const usePlayerActions = ({
    */
   const playRecentQueue = (entry: DeviceQueue) => {
     const { tracks, position, playingFrom } = entry;
-    const here = (track: Track) => canPlayHere(track, networkUp() ? modeRef.current : 'offline');
+    const mode = networkUp() ? modeRef.current : 'offline';
+    const here = (track: Track) => canPlayHere(track, mode);
     // The saved song may be one this device can't play: the next one it can, then.
     let index = tracks.findIndex((track, i) => i >= position && here(track));
     if (index < 0) index = tracks.findIndex(here);
     if (index < 0) return;
-    leaveQueue(tracks, t('toast.playingFrom', { name: entry.name }), playingFrom);
+    leaveQueue(tracks, t('toast.playingFrom', { name: queueName(entry) }), playingFrom);
     const playId = playerStateRef.current.playId + 1;
     startAt.current = { playId, positionMs: index === position ? entry.positionMs : 0 };
     setPlayerState((prev) => ({
@@ -326,18 +334,22 @@ export const usePlayerActions = ({
       playId,
       playingFrom,
       recentId: entry.id,
+      // The count to keep if the queue is left again before the rest has loaded.
+      listTotal: entry.trackCount > tracks.length ? entry.trackCount : null,
     }));
     if (!hasList(playingFrom)) return;
+    // An artist's queue is the top songs it was started with: only what was cut off is loaded.
+    if (playingFrom.kind.toLowerCase() === 'artist' && entry.trackCount <= tracks.length) return;
     loadingList.current = entry.id;
-    void loadList(playingFrom, modeRef.current)
+    void loadList(playingFrom, mode)
       .catch(() => [])
       .then((list) => {
         if (loadingList.current !== entry.id) return;
         loadingList.current = null;
         // A new array even when nothing was found: autoplay looks again, now that it may.
         setPlayerState((prev) => {
-          const next = joinRest(prev, list);
-          return { ...next, queue: [...next.queue] };
+          const next = joinRest(prev, list, tracks);
+          return { ...next, queue: [...next.queue], listTotal: list.length ? null : prev.listTotal };
         });
       });
   };

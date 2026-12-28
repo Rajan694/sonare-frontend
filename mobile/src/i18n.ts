@@ -3,6 +3,12 @@ import { initReactI18next } from 'react-i18next';
 import { DEFAULT_LANGUAGE, isLanguageCode, type LanguageCode } from '../../shared/i18n/languages';
 import { I18N_OPTIONS, resources } from '../../shared/i18n/resources';
 import { errorText as translateError, type Translator } from '../../shared/i18n/errorText';
+import {
+  playingQueueName as resolvePlayingQueueName,
+  queueName as resolveQueueName,
+  type DeviceQueue,
+  type PlayingQueue,
+} from '../../shared/player/recentQueues';
 import { playingFromName as resolvePlayingFrom, type PlayingFrom } from '../../shared/player/queue';
 import { PSEUDO_LANGUAGE, pseudoResources } from '../../shared/i18n/pseudo';
 import { addLatinNumberFormat, withLatinDigits } from '../../shared/i18n/latinDigits';
@@ -63,6 +69,13 @@ export const errorText = (err: unknown, fallback?: string): string =>
 
 /** Now Playing's "Playing from" name: in the app language when the app wrote it (shared/player/queue). */
 export const playingFromName = (from: PlayingFrom): string => resolvePlayingFrom(i18n as unknown as Translator, from);
+
+/** A recent queue's name, in the app language when the app wrote it ("Liked Songs"). */
+export const queueName = (queue: DeviceQueue): string => resolveQueueName(i18n as unknown as Translator, queue);
+
+/** The same for the queue playing now, which may have no entry in `items` yet. */
+export const playingQueueName = (playing: PlayingQueue, items: readonly DeviceQueue[]): string =>
+  resolvePlayingQueueName(i18n as unknown as Translator, playing, items);
 
 export { i18n };
 export default i18n;

@@ -450,11 +450,21 @@ let activeObjectUrl: string | null = null;
 
 const lazyCoverChecked = new Set<string>();
 
+let fileIds: { entries: LibraryIndex['entries']; ids: Set<string> } | null = null;
+const ownFiles = (): Set<string> => {
+  if (fileIds?.entries !== index.entries) {
+    fileIds = { entries: index.entries, ids: new Set(index.entries.map((e) => e.id)) };
+  }
+  return fileIds.ids;
+};
+
 /**
  * Whether a track plays without a network here: a local file, a song with a finished download,
  * or a song streamed here before that the stream cache still holds whole.
  */
 export const isAvailableOffline = (trackId: string): boolean => {
+  // A queue from another device can hold that device's files.
+  if (trackId.startsWith('local:') && snapshot.ready) return ownFiles().has(trackId);
   return !!localLibrary.localIdFor(trackId) || !!savedStreamFor(trackId);
 };
 

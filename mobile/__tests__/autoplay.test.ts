@@ -3,6 +3,7 @@ import { useDevicePrefsStore } from '../src/store/devicePrefs';
 import { useModeStore } from '../src/store/mode';
 import { autoplay, startAutoplay } from '../src/store/autoplay';
 import { api } from '../src/data/api';
+import { isAutoplayAdded } from '../../shared/player/queue';
 import type { Track } from '../src/data/types';
 
 const t = (id: string) => ({ id, title: id, artist: '', source: 'server' }) as Track;
@@ -82,6 +83,23 @@ describe('autoplay', () => {
     expect(related).toHaveBeenCalledTimes(1);
     expect(related).toHaveBeenCalledWith('yt:u9');
     expect(ids()).toContain('yt:e');
+  });
+
+  it('MOB-AUTO-005 the added songs are marked, also after a restart, until the listener picks one', async () => {
+    jest.spyOn(api, 'relatedTracks').mockResolvedValue([e, f]);
+    usePlayerStore.getState().playTrack(a, [a, b]);
+    await settle();
+    const marked = () =>
+      usePlayerStore
+        .getState()
+        .queue.filter(isAutoplayAdded)
+        .map((x) => x.id);
+    expect(marked()).toEqual(['yt:e', 'yt:f']);
+    usePlayerStore.setState({ queue: JSON.parse(JSON.stringify(usePlayerStore.getState().queue)) });
+    expect(marked()).toEqual(['yt:e', 'yt:f']);
+    jest.spyOn(api, 'relatedTracks').mockResolvedValue([]);
+    usePlayerStore.getState().playTrack(e, usePlayerStore.getState().queue);
+    expect(marked()).toEqual([]);
   });
 
   it('MOB-AUTO-004 while the rest of a recent queue’s list loads, nothing is asked for', async () => {

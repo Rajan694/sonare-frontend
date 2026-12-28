@@ -7,6 +7,7 @@ import { renderWithProviders } from '../helpers/render';
 import { API, apiError, http, HttpResponse, useMockServer, server } from '../helpers/server';
 import { testUser } from '../helpers/fixtures';
 import { getRecentPlays, rememberRecentPlay } from '../../src/storage/recentPlays';
+import { saveRecentQueues } from '../../src/storage/recentQueues';
 import { pendingPlaysFor } from '../../src/api/plays';
 import { setYouMayLike } from '../../src/store/aiSlice';
 
@@ -87,6 +88,8 @@ describe('account details', () => {
       }),
     );
     const { user } = open();
+    // A removal the account hasn't heard of would outlast signing out, but not this.
+    saveRecentQueues({ items: [], removed: ['q1'] });
     await user.click(screen.getByRole('button', { name: 'Delete account' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Enter your password to delete the account');
 
@@ -104,6 +107,7 @@ describe('account details', () => {
     expect(sent).toEqual({ password: 'oldpass12' });
     expect(getAccessToken()).toBeNull();
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Account deleted' }));
+    expect(localStorage.getItem('sonare_recent_queues')).toBeNull();
   });
 
   it('WEB-ACCT-004 cancelling clear play history does nothing', async () => {

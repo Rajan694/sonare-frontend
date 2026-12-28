@@ -1,8 +1,9 @@
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from '../data/api';
 import { useAuthStore } from '../data/auth';
 import type { Track } from '../data/types';
-import { readPlayingFrom } from '../../../shared/player/savedQueue';
+import { accountHeader, readListTotal, readPlayingFrom } from '../../../shared/player/savedQueue';
 import { continuesQueue } from '../../../shared/player/recentQueues';
 import { playedQueue, usePlayerStore, type PlayingFrom, type RestoredPlayer } from './player';
 import { keepQueue } from './recentQueues';
@@ -20,7 +21,9 @@ const STORAGE_KEY = 'sonare.playerState';
 const MAX_QUEUE = 300;
 const SAVE_DELAY_MS = 1000;
 const POSITION_EVERY_MS = 5000;
-const SERVER_DELAY_MS = 8000;
+const ACCOUNT_DELAY_MS = 8000;
+/** While music just plays on, the account gets the position this often: not a request every few seconds. */
+const ACCOUNT_POSITION_MS = 60_000;
 
 interface Saved {
   queue: Track[];
@@ -33,6 +36,8 @@ interface Saved {
   playingFrom: PlayingFrom | null;
   /** The queue's entry in Recent queues. */
   recentId?: string | null;
+  /** How many songs its list has, while only part of them is in the queue. */
+  listTotal?: number | null;
   /** When it was saved (epoch ms); older saves have none. */
   savedAt?: number;
 }
@@ -54,7 +59,9 @@ const toRestored = (saved: Partial<Saved>): RestoredPlayer | null => {
     shuffle: saved.shuffle === true,
     repeat: saved.repeat === 'all' || saved.repeat === 'one' ? saved.repeat : 'off',
     playingFrom: readPlayingFrom(saved.playingFrom),
-    recentId: typeof saved.recentId === 'string' ? saved.recentId : null,
+    // A guest has no recent queues: what an account left behind stays that account's.
+    recentId: typeof saved.recentId === 'string' && useAuthStore.getState().status !== 'guest' ? saved.recentId : null,
+    listTotal: readListTotal(saved.listTotal),
   };
 };
 
@@ -74,6 +81,7 @@ const snapshot = (): Saved | null => {
     repeat: s.repeat,
     playingFrom: s.playingFrom,
     recentId: s.recentId,
+    listTotal: s.listTotal,
     savedAt: Date.now(),
   };
 };
@@ -84,7 +92,11 @@ let shownSavedAt = 0;
 let playedSinceLaunch = false;
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
-let serverTimer: ReturnType<typeof setTimeout> | undefined;
+let accountTimer: ReturnType<typeof setTimeout> | undefined;
+/** When the account's copy is due; 0 when nothing waits. */
+let accountDue = 0;
+/** Something other than the position changed since the last save. */
+let moreThanPosition = false;
 let lastPositionSave = 0;
 /**
  * A song asked to play but not heard yet (its playId). Nothing is saved until it sounds: a
@@ -93,37 +105,56 @@ let lastPositionSave = 0;
  */
 let awaitingSound: number | null = null;
 
-const saveSoon = () => {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    const saved = snapshot();
-    lastPositionSave = Date.now();
-    if (saved) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(saved)).catch(() => {});
-    else AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
-    saveToAccountSoon();
-  }, SAVE_DELAY_MS);
+const saveToAccount = () => {
+  clearTimeout(accountTimer);
+  accountDue = 0;
+  const saved = snapshot();
+  if (!saved || useAuthStore.getState().status !== 'signedIn') return;
+  const index = saved.index ?? saved.queue.findIndex((t) => t.id === saved.currentId);
+  const current = saved.queue[index];
+  api
+    .savePlayerState({
+      trackRef: current?.source === 'server' ? { kind: 'server', id: current.id } : null,
+      positionMs: saved.positionMs,
+      // The account keeps the tracks themselves, so another install can rebuild the queue.
+      queue: [accountHeader(saved), ...saved.queue],
+      index: Math.max(0, index),
+      shuffle: saved.shuffle,
+      repeat: saved.repeat,
+    })
+    .catch(() => {});
 };
 
-const saveToAccountSoon = () => {
-  if (useAuthStore.getState().status !== 'signedIn') return;
-  clearTimeout(serverTimer);
-  serverTimer = setTimeout(() => {
-    const saved = snapshot();
-    if (!saved) return;
-    const index = saved.index ?? saved.queue.findIndex((t) => t.id === saved.currentId);
-    const current = saved.queue[index];
-    api
-      .savePlayerState({
-        trackRef: current?.source === 'server' ? { kind: 'server', id: current.id } : null,
-        positionMs: saved.positionMs,
-        // The account keeps the tracks themselves, so another install can rebuild the queue.
-        queue: [{ v: 1, playingFrom: saved.playingFrom, recentId: saved.recentId }, ...saved.queue],
-        index: Math.max(0, index),
-        shuffle: saved.shuffle,
-        repeat: saved.repeat,
-      })
-      .catch(() => {});
-  }, SERVER_DELAY_MS);
+/** The account's copy, at the latest after `delayMs`. A save already due sooner covers this change too. */
+const saveToAccountWithin = (delayMs: number) => {
+  const due = Date.now() + delayMs;
+  if (accountDue && accountDue <= due) return;
+  clearTimeout(accountTimer);
+  accountDue = due;
+  accountTimer = setTimeout(saveToAccount, delayMs);
+};
+
+const saveNow = () => {
+  clearTimeout(saveTimer);
+  const delayMs = moreThanPosition ? ACCOUNT_DELAY_MS : ACCOUNT_POSITION_MS;
+  moreThanPosition = false;
+  const saved = snapshot();
+  if (saved) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(saved)).catch(() => {});
+  else AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
+  if (!saved || useAuthStore.getState().status !== 'signedIn') return;
+  saveToAccountWithin(delayMs);
+  // Paused with the screen off: nothing would come by to send it later.
+  if (AppState.currentState === 'background' && !usePlayerStore.getState().isPlaying) saveToAccount();
+};
+
+/** The queue, the entry or the position changed (`playedOn`: just the song playing on): save a moment later. */
+const saveSoon = (playedOn = false) => {
+  if (!playedOn) moreThanPosition = true;
+  lastPositionSave = Date.now();
+  clearTimeout(saveTimer);
+  // Timers stop while the app is in the background.
+  if (AppState.currentState === 'background') saveNow();
+  else saveTimer = setTimeout(saveNow, SAVE_DELAY_MS);
 };
 
 const restoreFromPhone = async (): Promise<boolean> => {
@@ -150,7 +181,9 @@ const restoreFromAccount = async () => {
     const queue = (isTrack(meta) ? [meta, ...rest] : rest).filter(isTrack);
     const index = queue[state.index] ? state.index : 0;
     const current = queue[index];
-    const head = isTrack(meta) ? null : (meta as { playingFrom?: PlayingFrom; recentId?: string } | undefined);
+    const head = isTrack(meta)
+      ? null
+      : (meta as { playingFrom?: PlayingFrom; recentId?: string; listTotal?: number } | undefined);
     const restored = current
       ? toRestored({
           queue,
@@ -161,6 +194,7 @@ const restoreFromAccount = async () => {
           repeat: state.repeat,
           playingFrom: head?.playingFrom ?? null,
           recentId: head?.recentId,
+          listTotal: head?.listTotal,
         })
       : null;
     // Something started playing while this was loading: that wins.
@@ -182,6 +216,15 @@ let wired = false;
 export const watchPlayerPersistence = (): void => {
   if (wired) return;
   wired = true;
+
+  let account = useAuthStore.getState().user?.id;
+  useAuthStore.subscribe(({ status, user }) => {
+    if (status === 'loading') return;
+    // The queue's entry belongs to the account that just left; a guest has none.
+    const left = !!account && user?.id !== account;
+    if ((left || status === 'guest') && usePlayerStore.getState().recentId) usePlayerStore.setState({ recentId: null });
+    account = user?.id;
+  });
 
   restoreFromPhone().then(() => {
     // Signed in, the account may hold a newer queue: this phone's last install, or another device.
@@ -218,8 +261,11 @@ export const watchPlayerPersistence = (): void => {
       state.repeat !== prev.repeat ||
       state.playingFrom !== prev.playingFrom ||
       state.recentId !== prev.recentId ||
+      state.listTotal !== prev.listTotal ||
       state.isPlaying !== prev.isPlaying;
     const positionDue = state.positionMs !== prev.positionMs && Date.now() - lastPositionSave >= POSITION_EVERY_MS;
-    if (changed || positionDue) saveSoon();
+    if (changed || positionDue) saveSoon(!changed);
+    // With the screen off no timer runs, but the song's progress still arrives here.
+    if (accountDue && Date.now() >= accountDue) saveToAccount();
   });
 };

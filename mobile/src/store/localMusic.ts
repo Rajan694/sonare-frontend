@@ -246,11 +246,21 @@ export const deviceTracks = (state: Pick<LocalMusicStore, 'songs' | 'hidden'>): 
     .map(deviceTrack);
 };
 
+/** The uris of the last scan by song id: whole queues are looked up, and the ids are hashes. */
+let uris: { songs: DeviceSong[]; byId: Map<string, string> } | null = null;
+
 /** The content:// uri of a song on the phone (a `local:` id), for the player. */
 export const deviceUriFor = (trackId: string): string | null => {
   if (!trackId.startsWith('local:')) return null;
-  const song = useLocalMusicStore.getState().songs.find((s) => localId(s) === trackId);
-  return song?.uri ?? null;
+  const { songs } = useLocalMusicStore.getState();
+  if (uris?.songs !== songs) uris = { songs, byId: new Map(songs.map((s) => [localId(s), s.uri])) };
+  return uris.byId.get(trackId) ?? null;
+};
+
+/** Whether the phone's songs are known: until they were read, a missing one may still turn up. */
+export const phoneSongsKnown = (): boolean => {
+  const { permission, scannedAt, error } = useLocalMusicStore.getState();
+  return permission === 'denied' || scannedAt !== null || error !== null;
 };
 
 /** The MediaStore row id of a song on the phone (local or downloaded), for cover art. */

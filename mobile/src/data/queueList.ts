@@ -42,9 +42,11 @@ const libraryList = async (from: PlayingFrom): Promise<Track[]> => {
   }
 };
 
-/** Whether a reopened queue has a list to load the rest of its songs from (an artist's is all of it). */
+/** Whether a reopened queue has a list to load the rest of its songs from (a search has none). */
 export const hasList = (from: PlayingFrom | null): from is PlayingFrom =>
-  !!from && ['playlist', 'album', 'library', 'folder'].includes(from.kind.toLowerCase()) && !!(from.id || from.nameKey);
+  !!from &&
+  ['playlist', 'album', 'artist', 'library', 'folder'].includes(from.kind.toLowerCase()) &&
+  !!(from.id || from.nameKey);
 
 /** All songs of the list a queue came from; empty when it can't be read here, e.g. offline. */
 export const loadList = async (from: PlayingFrom): Promise<Track[]> => {
@@ -61,6 +63,7 @@ export const loadList = async (from: PlayingFrom): Promise<Track[]> => {
   }
   if (!isOnline()) return kind === 'playlist' ? (useOfflinePlaylistsStore.getState().tracks[id] ?? []) : [];
   if (kind === 'album') return fetchAllPages((cursor) => api.albumTracks(id, cursor));
+  if (kind === 'artist') return (await api.artistTopTracks(id)).items;
   if (isOwnPlaylist(id)) return (await api.myPlaylistTracks(id)).items;
   return fetchAllPages((cursor) => api.playlistTracks(id, cursor));
 };
