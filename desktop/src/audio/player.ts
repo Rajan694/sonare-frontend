@@ -1112,10 +1112,11 @@ export const pause = (): void => {
 };
 
 export const toggle = (): void => {
-  const m = active.decoded ?? el(active);
-  if (!active.decoded && !el(active).src) return;
+  // Nothing is loaded yet while a failed song's stream is looked up again, but it can still be
+  // paused or set to play.
   const reload = reloadOfActive();
-  if (reload ? !reload.playing : m.paused) void play();
+  if (!reload && !active.decoded && !el(active).src) return;
+  if (reload ? !reload.playing : (active.decoded ?? el(active)).paused) void play();
   else pause();
 };
 

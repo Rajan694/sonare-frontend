@@ -1070,6 +1070,7 @@ request a test did not mock (`test/helpers/server.ts`).
 | `WEB-PLAYER-036` | Retry keeps the second when the fresh stream dies at once or none is found                          |
 | `WEB-PLAYER-037` | a seek, a pause or another song during Retry wins                                                   |
 | `WEB-PLAYER-038` | a song asked for part-way that found no stream starts there on Retry                                |
+| `WEB-PLAYER-039` | the play button works while Retry looks for a stream, even with nothing loaded                      |
 
 ## `test/unit/streamPlayback.test.ts`
 

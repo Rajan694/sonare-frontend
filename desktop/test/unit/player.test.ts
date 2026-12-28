@@ -479,6 +479,23 @@ describe('the Retry button', () => {
     await expect(player.playTrackId('yt:t3')).rejects.toThrow();
     expect(player.getStatus()).toMatchObject({ trackId: 'yt:t3', positionMs: 0 });
   });
+
+  it('WEB-PLAYER-039 the play button works while Retry looks for a stream, even with nothing loaded', async () => {
+    server.use(http.get(`${API}/tracks/:id/stream`, () => apiError(503, 'NO_AUDIO_STREAM')));
+    const player = await freshPlayer();
+    await expect(player.playTrackId('yt:t1', false, 42_000)).rejects.toThrow();
+    streamEndpoint();
+    const retried = player.retry();
+    expect(audio().getAttribute('src')).toBeNull();
+    player.toggle();
+    expect(player.getStatus()).toMatchObject({ playing: false, positionMs: 42_000 });
+    player.toggle();
+    expect(player.getStatus()).toMatchObject({ playing: true, positionMs: 42_000 });
+    player.toggle();
+    await retried;
+    expect(audio().play).not.toHaveBeenCalled();
+    expect(player.getStatus()).toMatchObject({ playing: false, loading: false, positionMs: 42_000 });
+  });
 });
 
 describe('a song that will not play', () => {
