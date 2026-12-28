@@ -95,8 +95,8 @@ android {
         applicationId "com.sonare.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1009004
-        versionName "1.9.4"
+        versionCode 1010000
+        versionName "1.10.0"
         // Read by JS through com.sonare.app.buildinfo.SonareBuildModule.
         buildConfigField "boolean", "SONARE_DEV", sonareDev.toString()
     }
